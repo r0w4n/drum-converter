@@ -1,0 +1,611 @@
+schema_version: 1
+catalogue: drum-dataset-survey
+generated: 2026-12-13
+issue: 14
+record: docs/research/records/2026-12-13-drum-dataset-survey.md
+scope: >-
+  Metadata-only survey of legally usable drum audio datasets for Drum Converter
+  separation and transcription evaluation. No audio, archives or weights are
+  stored here. Fields that could not be verified from a primary source are set
+  to "unknown" with an "unknown_reason"; they are never guessed.
+
+product_needs:
+  outputs:
+    - drumless audio
+    - MIDI
+  midi_fields:
+    - instrument identity
+    - onset time
+    - estimated velocity
+  instrument_groups:
+    - kick
+    - snare
+    - hi-hat (closed / open / pedal)
+    - toms
+    - cymbals (crash / ride)
+  separation_targets:
+    - drumless mixture
+    - isolated drums
+
+coverage_summary:
+  separation_only:
+    - musdb18
+  transcription_only:
+    - e-gmd
+    - groove-midi
+  separation_and_transcription:
+    - enst-drums
+    - mdb-drums
+    - slakh2100
+    - idmt-smt-drums
+  velocity_ground_truth:
+    - e-gmd
+    - groove-midi
+    - slakh2100
+  permissive_redistribution:
+    - e-gmd
+    - groove-midi
+    - slakh2100
+  ci_downloadable_under_14gb:
+    - mdb-drums
+    - e-gmd (MIDI-only archive)
+    - groove-midi
+    - slakh2100 (BabySlakh only)
+    - idmt-smt-drums
+    - musdb18 (size fits, licence/access does not)
+
+datasets:
+  - id: enst-drums
+    name: ENST-Drums
+    maintainer: ADASP group, Telecom Paris (O. Gillet and G. Richard)
+    source_url: https://perso.telecom-paristech.fr/grichard/ENST-Drums/
+    access:
+      mechanism: signed-agreement
+      non_interactive_ci: "no"
+      detail: >-
+        Read, fill and sign the licence contract (ENST_Drums_License.pdf), send it
+        to Gael Richard, then receive a personal access code and password by email.
+        The public subset is then downloadable.
+    licence:
+      audio: research-only-non-commercial
+      annotations: unknown
+      code: not-stated
+      spdx: NOASSERTION
+      status: partially-verified
+      primary_source: https://perso.telecom-paristech.fr/grichard/ENST-Drums/
+      quote: >-
+        The use and exploitation of the database should be limited to research
+        purposes. No commercial use is possible.
+      unknown_reason: >-
+        The full contract text (ENST_Drums_License.pdf) was not reviewed; only the
+        summary conditions on the official page were verified.
+    size:
+      archive: unknown
+      uncompressed: not-published
+      unknown_reason: Download requires a personal access code, so the payload was not listed.
+    audio:
+      duration_hours: 3.75
+      duration_basis: About 75 minutes recorded per drummer, three drummers.
+      tracks: unknown
+      sample_rate_hz: unknown
+      formats: [unknown]
+      genres: Varied; each professional drummer specialises in different genres and uses a different kit.
+      unknown_reason: Per-sequence counts and formats are only in the dataset/paper, which requires access.
+    stems:
+      isolated_drums: "yes"
+      drumless: "partial"
+      multistem: "yes"
+      detail: Eight individual audio channels plus background accompaniment sequences.
+    annotations:
+      onset: "yes"
+      instrument: "yes"
+      velocity: unknown
+      taxonomy: unknown
+      detail: The page states each sequence is fully annotated; exact classes and fields are not published on the page.
+      unknown_reason: Annotation format is described in the ISMIR 2006 paper, which was not machine-read here.
+    metrics_support:
+      separation: "partial"
+      transcription: "yes"
+      velocity: not-verified
+      velocity_note: Whether ENST annotations include velocity was not verified here.
+    splits:
+      official: none-documented
+      guidance: Split by drummer/recording; three drummers give a natural recording-level separation.
+    redistribution:
+      audio: "no"
+      derived_midi: not-reviewed
+      detail: Research-only contract; redistribution terms were not reviewed.
+    ci:
+      feasible: "no"
+      reason: Requires a signed agreement and personal credentials; cannot be obtained non-interactively.
+      download_size: unknown
+      fits_14gb_runner: unknown
+      unknown_reason: Access is gated, so no payload listing or size is available.
+      estimated_time: not-measured
+    hazards:
+      - A third-party GitHub mirror of ENST-Drums material exists; its authorisation is unverified and it must not be used.
+      - No official train/validation/test split is documented.
+    evidence:
+      - https://perso.telecom-paristech.fr/grichard/ENST-Drums/
+    notes: >-
+      Attractive acoustically (real drummers, real kits, isolated channels), but
+      access is gated and the licence is research-only.
+
+  - id: mdb-drums
+    name: MDB Drums
+    maintainer: Carl Southall (Birmingham City University); audio from MedleyDB (NYU MARL)
+    source_url: https://github.com/CarlSouthall/MDBDrums
+    access:
+      mechanism: direct-download
+      non_interactive_ci: "yes"
+      detail: Public GitHub repository (clone or archive).
+    licence:
+      audio: CC-BY-NC-SA-4.0
+      annotations: CC-BY-NC-SA-4.0
+      code: not-stated
+      spdx: CC-BY-NC-SA-4.0
+      status: verified
+      primary_source: https://raw.githubusercontent.com/CarlSouthall/MDBDrums/master/README.md
+      quote: >-
+        The audio and annotation files are published under a Creative Commons
+        Attribution-NonCommercial-ShareAlike 4.0 International License.
+    size:
+      archive: about-1.30-GiB-repository
+      uncompressed: not-published
+      detail: GitHub API reports repository size 1359042 KiB.
+    audio:
+      duration_hours: unknown
+      tracks: 23
+      sample_rate_hz: unknown
+      formats: [wav]
+      genres: Various MedleyDB styles (track names include rock, jazz, latin, gospel, punk, metal).
+      unknown_reason: Duration and sample rate are not stated in the README; per-track metadata was not downloaded.
+    stems:
+      isolated_drums: "yes"
+      drumless: "derivable"
+      multistem: "yes"
+      detail: Drum-only, full mix and original multi-track WAV files are included per track.
+    annotations:
+      onset: "yes"
+      instrument: "yes"
+      velocity: "no"
+      taxonomy: Two label sets; 6 classes (class) and 21 classes (subclass by instrument and playing technique).
+      detail: >-
+        Plain text rows of "time <tab> label". Inspected files use class labels
+        KD, SD, HH and CY and subclass labels CHH, OHH and CRC; the complete label
+        list is defined by the dataset and paper. 7994 onsets in total.
+      velocity_detail: No velocity column exists in the annotation files.
+    metrics_support:
+      separation: "yes"
+      transcription: "yes"
+      velocity: "no"
+    splits:
+      official: mirex-2017-50-50
+      detail: 12 training tracks and 11 test tracks listed in MIREX2017.md.
+    redistribution:
+      audio: yes-under-CC-BY-NC-SA
+      derived_midi: yes-under-CC-BY-NC-SA
+      detail: Non-commercial only; share-alike applies to derivatives. Commercial use is not granted.
+    ci:
+      feasible: "yes"
+      reason: Public repository of about 1.30 GiB fits a 14 GB runner.
+      download_size: about-1.30-GiB
+      fits_14gb_runner: "yes"
+      estimated_time: not-measured
+    hazards:
+      - Tracks are MedleyDB recordings; MUSDB18 also contains 46 MedleyDB tracks, so overlap must be audited before cross-dataset splits.
+      - Only 23 tracks and a single annotator group; no velocity truth.
+    evidence:
+      - https://github.com/CarlSouthall/MDBDrums
+      - https://raw.githubusercontent.com/CarlSouthall/MDBDrums/master/README.md
+      - https://raw.githubusercontent.com/CarlSouthall/MDBDrums/master/MIREX2017.md
+      - https://raw.githubusercontent.com/CarlSouthall/MDBDrums/master/MDB%20Drums/annotations/class/MusicDelta_Disco_class.txt
+    notes: Best verified real-acoustic onset/instrument ground truth, but non-commercial.
+
+  - id: musdb18
+    name: MUSDB18 / MUSDB18-HQ
+    maintainer: SigSep community; Z. Rafii, A. Liutkus, F.-R. Stoter, S. I. Mimilakis, R. Bittner
+    source_url: https://sigsep.github.io/datasets/musdb.html
+    access:
+      mechanism: access-request-required
+      non_interactive_ci: "no"
+      detail: >-
+        The SigSep page says the Zenodo download requires a manually approved
+        academic request. The Zenodo record pages themselves display "Open" and
+        direct download links. The conflict is unresolved; treat as restricted.
+    licence:
+      audio: non-commercial-educational-only
+      annotations: none-provided
+      code: not-stated
+      spdx: NOASSERTION
+      status: verified-with-conflict
+      primary_source: https://zenodo.org/records/1117372
+      quote: >-
+        MUSDB18 is provided for educational purposes only and the material
+        contained in them should not be used for any commercial purpose without
+        the express permission of the copyright holders.
+      detail: >-
+        Zenodo lists "Other (Non-Commercial)". Tracks come from DSD100/Mixing
+        Secrets, MedleyDB (CC BY-NC-SA 4.0), Native Instruments and The Easton
+        Ellises (CC BY-NC-SA 3.0).
+    size:
+      archive: 4.7 GB (MUSDB18); 22.7 GB (MUSDB18-HQ)
+      uncompressed: not-published
+      detail: The SigSep page states 4.4 GB and 22.7 GB downloads.
+    audio:
+      duration_hours: 10
+      tracks: 150
+      sample_rate_hz: 44100
+      formats: [mp4-stems-aac, wav]
+      genres: Different styles across 150 full-track songs.
+      detail: Stereo; MUSDB18 is AAC 256 kbps STEMS, MUSDB18-HQ is uncompressed WAV.
+    stems:
+      isolated_drums: "yes"
+      drumless: "derivable"
+      multistem: "yes"
+      detail: Mixture, drums, bass, other, vocals. Drumless can be built from other+bass+vocals or mixture minus drums.
+    annotations:
+      onset: "no"
+      instrument: "no"
+      velocity: "no"
+      taxonomy: none
+      detail: No per-hit drum annotations. SigSep provides activity-based cutlists for excerpts, not instrument ground truth.
+    metrics_support:
+      separation: "yes"
+      transcription: "no"
+      velocity: "no"
+    splits:
+      official: train-100-test-50
+      detail: The test set is public, so it is held-out only if never used for tuning.
+    redistribution:
+      audio: "no"
+      derived_midi: not-applicable-no-annotations
+      detail: Non-commercial/educational only; explicit permission needed for anything else.
+    ci:
+      feasible: "no"
+      reason: Access terms require approval and the licence is non-commercial; do not download unattended.
+      download_size: 4.7-GB-or-22.7-GB
+      fits_14gb_runner: "partial"
+      fits_detail: MUSDB18 fits 14 GB; MUSDB18-HQ does not.
+      estimated_time: not-measured
+    hazards:
+      - Published errata list stem bleed (other instruments inside drums/vocals for several tracks).
+      - 46 tracks come from MedleyDB, which overlaps with the MDB Drums source recordings.
+      - AAC STEMS limit bandwidth to about 16 kHz in the compressed version.
+    evidence:
+      - https://sigsep.github.io/datasets/musdb.html
+      - https://zenodo.org/records/1117372
+      - https://zenodo.org/records/3338373
+    notes: The reference dataset for drum separation, but no drum transcription ground truth.
+
+  - id: e-gmd
+    name: Expanded Groove MIDI Dataset (E-GMD)
+    maintainer: Google LLC / Magenta
+    source_url: https://magenta.tensorflow.org/datasets/e-gmd
+    access:
+      mechanism: direct-download
+      non_interactive_ci: "yes"
+      detail: HTTPS zip from storage.googleapis.com; also mirrored on Zenodo record 4300943 per the page.
+    licence:
+      audio: CC-BY-4.0
+      annotations: CC-BY-4.0
+      code: not-stated
+      spdx: CC-BY-4.0
+      status: verified
+      primary_source: https://magenta.tensorflow.org/datasets/e-gmd
+      quote: >-
+        The dataset is made available by Google LLC under a Creative Commons
+        Attribution 4.0 International (CC BY 4.0) License.
+    size:
+      archive: 90 GB
+      uncompressed: 132 GB
+      midi_only_archive: 103 MB
+      midi_only_uncompressed: 164 MB
+    audio:
+      duration_hours: 444.5
+      tracks: 45537 sequences (1059 unique)
+      sample_rate_hz: 44100
+      formats: [wav, midi, csv]
+      genres: Groove MIDI style list (afrobeat, rock, jazz, latin, pop, funk, hiphop and others).
+      detail: 43 drum kits, 24-bit recordings aligned within 2 ms of the source MIDI.
+    stems:
+      isolated_drums: "yes"
+      drumless: "no"
+      multistem: "no"
+      detail: Drum-only audio; no musical mixture or drumless target.
+    annotations:
+      onset: "yes"
+      instrument: "yes"
+      velocity: "yes"
+      taxonomy: General MIDI percussion, with a published simplified mapping.
+      detail: Human-performed MIDI on a Roland TD-11, re-recorded on 43 kits with a TD-17.
+    metrics_support:
+      separation: "no"
+      transcription: "yes"
+      velocity: "yes"
+    splits:
+      official: train-validation-test
+      detail: Split by sequence; every kit appears in every split.
+    redistribution:
+      audio: yes-with-attribution
+      derived_midi: yes-with-attribution
+    ci:
+      feasible: "partial"
+      reason: The 90 GB audio archive cannot fit a 14 GB runner; the 103 MB MIDI-only archive can.
+      download_size: 90-GB-or-103-MB
+      fits_14gb_runner: "no"
+      fits_detail: MIDI-only archive fits; audio does not.
+      estimated_time: not-measured
+    hazards:
+      - Audio is drum-only and recorded on electronic kits, not acoustic ensemble mixtures.
+      - The authors note some unusable tracks from the semi-manual recording pipeline.
+    evidence:
+      - https://magenta.tensorflow.org/datasets/e-gmd
+    notes: Strongest permissively licensed velocity ground truth for transcription.
+
+  - id: groove-midi
+    name: Groove MIDI Dataset (GMD)
+    maintainer: Google LLC / Magenta
+    source_url: https://magenta.tensorflow.org/datasets/groove
+    access:
+      mechanism: direct-download
+      non_interactive_ci: "yes"
+      detail: HTTPS zip from storage.googleapis.com.
+    licence:
+      audio: CC-BY-4.0
+      annotations: CC-BY-4.0
+      code: not-stated
+      spdx: CC-BY-4.0
+      status: verified
+      primary_source: https://magenta.tensorflow.org/datasets/groove
+      quote: >-
+        The dataset is made available by Google LLC under a Creative Commons
+        Attribution 4.0 International (CC BY 4.0) License.
+    size:
+      archive: 4.76 GB
+      midi_only_archive: 3.11 MB
+      uncompressed: not-published
+    audio:
+      duration_hours: 13.6
+      tracks: 1150 MIDI files
+      sample_rate_hz: unknown
+      unknown_reason: The Magenta page does not state the audio sample rate or channel count.
+      formats: [wav, midi, csv]
+      genres: Eighteen styles including rock, jazz, funk, latin, pop, hiphop.
+    stems:
+      isolated_drums: "yes"
+      drumless: "no"
+      multistem: "no"
+      detail: Synthesized Roland TD-11 drum audio only.
+    annotations:
+      onset: "yes"
+      instrument: "yes"
+      velocity: "yes"
+      taxonomy: General MIDI percussion, with a published simplified mapping.
+      detail: Human performance MIDI; 10 drummers.
+    metrics_support:
+      separation: "no"
+      transcription: "yes"
+      velocity: "yes"
+    splits:
+      official: train-validation-test
+    redistribution:
+      audio: yes-with-attribution
+      derived_midi: yes-with-attribution
+    ci:
+      feasible: "yes"
+      reason: 4.76 GB audio or 3.11 MB MIDI fits a 14 GB runner.
+      download_size: 4.76-GB-or-3.11-MB
+      fits_14gb_runner: "yes"
+      estimated_time: not-measured
+    hazards:
+      - Drum-only synthesized audio, not acoustic mixtures.
+      - Same underlying performances as E-GMD; do not mix splits across the two.
+    evidence:
+      - https://magenta.tensorflow.org/datasets/groove
+    notes: Small, permissive, velocity-annotated symbolic set for fast iteration.
+
+  - id: slakh2100
+    name: Slakh2100 (redux) / BabySlakh
+    maintainer: E. Manilow, G. Wichern, P. Seetharaman, J. Le Roux (Northwestern University, MERL)
+    source_url: https://zenodo.org/records/4599666
+    access:
+      mechanism: direct-download
+      non_interactive_ci: "yes"
+      detail: Zenodo HTTP download; BabySlakh subset at Zenodo record 4603870.
+    licence:
+      audio: CC-BY-4.0
+      annotations: CC-BY-4.0
+      code: not-stated
+      spdx: CC-BY-4.0
+      status: verified
+      primary_source: https://zenodo.org/api/records/4599666
+      quote: Zenodo metadata license id cc-by-4.0.
+    size:
+      archive: 104.3 GB (Slakh2100 redux); 883 MB (BabySlakh)
+      uncompressed: about-500-GB-wav
+      detail: Zenodo file slakh2100_flac_redux.tar.gz is 104322767708 bytes.
+    audio:
+      duration_hours: 145
+      tracks: 2100
+      sample_rate_hz: 44100
+      formats: [flac, midi, yaml]
+      genres: Derived from Lakh MIDI; varied.
+      detail: Mono 16-bit; 187 instrument patches in 34 classes; every mix has piano, guitar, drums and bass.
+    stems:
+      isolated_drums: "yes"
+      drumless: "derivable"
+      multistem: "yes"
+      detail: Mixture plus one audio file per source, with aligned MIDI.
+    annotations:
+      onset: "yes"
+      instrument: "yes"
+      velocity: "yes"
+      taxonomy: 34 instrument classes; drums is one class, with MIDI note-level identity.
+      detail: MIDI-derived ground truth for synthesized audio; drum-to-GM mapping was not verified.
+    metrics_support:
+      separation: "yes"
+      transcription: "yes"
+      velocity: "yes"
+    splits:
+      official: train-validation-test
+      detail: >-
+        The original release contained duplicate MIDI across splits. The redux
+        version moves duplicates to an "omitted" directory; do not use those
+        tracks for transcription training or evaluation.
+    redistribution:
+      audio: yes-with-attribution
+      derived_midi: yes-with-attribution
+    ci:
+      feasible: "partial"
+      reason: The full 104 GB archive cannot fit a 14 GB runner; BabySlakh (883 MB) and metadata can.
+      download_size: 104.3-GB-or-883-MB
+      fits_14gb_runner: "no"
+      fits_detail: BabySlakh fits; full Slakh2100 does not.
+      estimated_time: not-measured
+    hazards:
+      - Documented duplicate MIDI across the original splits.
+      - Synthesized instruments; drum realism depends on the sample library.
+      - Drum MIDI may be sparse compared with a human performance.
+    evidence:
+      - https://zenodo.org/api/records/4599666
+      - https://zenodo.org/api/records/4603870
+    notes: Best permissive mixture-plus-stems option; BabySlakh makes CI prototyping feasible.
+
+  - id: idmt-smt-drums
+    name: IDMT-SMT-Drums
+    maintainer: Fraunhofer IDMT (F. Weber, M. Winges, C. Dittmar, D. Gaertner)
+    source_url: https://www.idmt.fraunhofer.de/en/publications/datasets/drums.html
+    access:
+      mechanism: direct-download
+      non_interactive_ci: "yes"
+      detail: Zenodo record 7544164, open access.
+    licence:
+      audio: CC-BY-NC-ND-4.0
+      annotations: CC-BY-NC-ND-4.0
+      code: not-stated
+      spdx: CC-BY-NC-ND-4.0
+      status: verified
+      primary_source: https://www.idmt.fraunhofer.de/en/publications/datasets/drums.html
+      quote: >-
+        The dataset is provided for evaluation purpose under the Creative Commons
+        licence CC BY-NC-ND 4.0.
+    size:
+      archive: 287 MB
+      uncompressed: not-published
+      detail: Zenodo file IDMT-SMT-DRUMS-V2.zip is 287075649 bytes.
+    audio:
+      duration_hours: 2.17
+      tracks: 608 WAV files (104 polyphonic loops plus training files)
+      sample_rate_hz: 44100
+      formats: [wav, xml, svl]
+      genres: RealDrum (acoustic), WaveDrum (sample libraries), TechnoDrum (synthesizers).
+      detail: Mono 16-bit.
+    stems:
+      isolated_drums: "yes"
+      drumless: "no"
+      multistem: "partial"
+      detail: 64 loops have perfectly isolated kick, snare and hi-hat tracks; mixing them yields the loop.
+    annotations:
+      onset: "yes"
+      instrument: "yes"
+      velocity: unknown
+      taxonomy: Kick drum, snare drum and hi-hat only.
+      detail: Manual onset annotations in XML and SVL, with MATLAB parsers.
+      unknown_reason: Velocity is not documented on the official page.
+    metrics_support:
+      separation: "partial"
+      transcription: "yes"
+      velocity: "no"
+    splits:
+      official: none-documented
+      guidance: Split by source and loop; per-loop training files create leakage risk.
+    redistribution:
+      audio: no-derivatives
+      derived_midi: legally-risky-nd
+      detail: NonCommercial and NoDerivatives; converting annotations or audio may count as a derivative.
+    ci:
+      feasible: "yes"
+      reason: 287 MB fits a 14 GB runner, but the ND/NC terms constrain use.
+      download_size: 287-MB
+      fits_14gb_runner: "yes"
+      estimated_time: not-measured
+    hazards:
+      - Only three drum instruments; no toms, cymbals or velocity.
+      - No official split; training files accompany each loop.
+      - NoDerivatives makes derived MIDI and resampled audio legally risky.
+    evidence:
+      - https://www.idmt.fraunhofer.de/en/publications/datasets/drums.html
+      - https://zenodo.org/api/records/7544164
+    notes: Useful only as a small kick/snare/hi-hat sanity check, not as a core benchmark.
+
+  - id: medleydb
+    name: MedleyDB / MedleyDB 2.0
+    maintainer: NYU Music and Audio Research Lab (R. Bittner et al.)
+    source_url: http://medleydb.weebly.com/
+    access:
+      mechanism: access-request-required
+      non_interactive_ci: "no"
+      detail: Zenodo audio repositories require a quick permission request; annotations are on GitHub.
+    licence:
+      audio: reported-CC-BY-NC-SA-4.0
+      annotations: unknown
+      code: MIT
+      spdx: NOASSERTION
+      status: reported-not-fully-verified
+      primary_source: http://medleydb.weebly.com/
+      quote: >-
+        Both MedleyDB and MedleyDB 2.0 now have up-to-date and monitored Zenodo
+        repositories, where the full datasets are available for download with a
+        quick permission request.
+      unknown_reason: >-
+        The site describes the data as royalty-free with permission, but the exact
+        licence text was not found on it. MUSDB18 and a downstream Zenodo record
+        state CC BY-NC-SA 4.0 for MedleyDB audio.
+    size:
+      archive: unknown
+      uncompressed: not-published
+      detail: The open MedleyDB Sample is 415502011 bytes; the full corpus is restricted.
+      unknown_reason: Restricted Zenodo records hide file listings.
+    audio:
+      duration_hours: unknown
+      unknown_reason: The site gives durations piecewise (17 excerpts, 105 full tracks, 74 more) but no total.
+      tracks: 196
+      sample_rate_hz: 44100
+      formats: [wav]
+      genres: Singer/Songwriter, Classical, Rock, World/Folk, Fusion, Jazz, Pop, Musical Theatre, Rap.
+      detail: 16-bit multitracks; 122 in the original release plus 74 in 2.0.
+    stems:
+      isolated_drums: "yes"
+      drumless: "derivable"
+      multistem: "yes"
+      detail: Processed stems and raw multitracks; drum kit is one instrument group.
+    annotations:
+      onset: "no"
+      instrument: activation-only
+      velocity: "no"
+      taxonomy: Instrument activations (not per-hit drum onsets).
+      detail: Melody f0, instrument activations and genre; drum hits are not annotated per instrument.
+    metrics_support:
+      separation: "yes"
+      transcription: "no"
+      velocity: "no"
+    splits:
+      official: none-documented
+      guidance: Split by track; do not mix with MDB Drums or MUSDB-derived MedleyDB tracks.
+    redistribution:
+      audio: "no"
+      derived_midi: not-applicable
+    ci:
+      feasible: "no"
+      reason: Permission request required for the full corpus.
+      download_size: unknown
+      fits_14gb_runner: unknown
+      estimated_time: not-measured
+    hazards:
+      - Parent corpus of MDB Drums and of 46 MUSDB18 tracks; combining them without a track-level audit leaks recordings across splits.
+      - Only one drum-kit activation, not per-instrument hit truth.
+    evidence:
+      - http://medleydb.weebly.com/
+      - https://zenodo.org/api/records/1715175
+    notes: Included as the shared parent corpus, not as a benchmark candidate.
