@@ -1,0 +1,50 @@
+# Install alongside bounded-review.yml (named adversarial-review.yml in the
+# consumer). Follow protected central main in both callers, or pin both to the
+# same reviewed full central release SHA and update them together.
+name: Reconcile missing AI reviews
+on:
+  workflow_run:
+    # Replace these with consumer-owned mandatory CI workflow *names*.
+    # At least one must run on PR ready_for_review as well as opened,
+    # synchronize and reopened, so promoting a draft wakes discovery too.
+    # Keep the AI task caller name and close-run title in sync with its example.
+    workflows: [CI, OpenCode AI task]
+    types: [completed]
+  push:
+    branches: [main]
+  # The controller only acts on workflow completions, default-branch pushes,
+  # the hourly sweep and manual dispatch. Other PR/issue events were no-op
+  # wake-ups; owner hold/release and ready/draft transitions converge on the
+  # sweep. pull_request_target is not usable on public repositories.
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  reconcile:
+    # Both CI completion and the episode close wake the same controller.
+    # The run title narrows wakeups only. Live PR state is authoritative.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.name != 'OpenCode AI task' ||
+      (github.event.workflow_run.event == 'workflow_dispatch' &&
+       startsWith(github.event.workflow_run.display_title, 'Close AI CI remediation for PR #'))
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      actions: write
+      checks: read
+      statuses: write
+    uses: r0w4n/central-ai-workflow/.github/workflows/reconcile-review.yml@main
+    with:
+      automation_pr_author: central-ai-publisher[bot]
+      approved_base: ${{ github.event.repository.default_branch }}
+      required_checks: '["CI"]'
+      review_router: adversarial-review.yml
+      handover_recovery: true
+      # Publish only for approved AI PRs; do not make this globally required.
+      publish_native_statuses: true
+    secrets:
+      APP_ID: ${{ secrets.APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
