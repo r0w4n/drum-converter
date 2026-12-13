@@ -1,0 +1,15 @@
+# Legacy TorchScript ONNX exporter, opset 17
+# Full log: RUNNER_TEMP onnx-export-opset17.log (2560 lines)
+/home/runner/work/drum-converter/drum-converter/research/demucs/export_onnx.py:51: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+3:/tmp/opencode/demucs-work/venv/lib/python3.14/site-packages/demucs/htdemucs.py:535: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+5:/tmp/opencode/demucs-work/venv/lib/python3.14/site-packages/demucs/htdemucs.py:433: TracerWarning: Converting a tensor to a Python float might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+7:/tmp/opencode/demucs-work/venv/lib/python3.14/site-packages/demucs/hdemucs.py:30: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  File "/tmp/opencode/demucs-work/venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/utils.py", line 1783, in _run_symbolic_function
+    return symbolic_fn(graph_context, *inputs, **attrs)
+  File "/tmp/opencode/demucs-work/venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/symbolic_helper.py", line 387, in wrapper
+    return fn(g, *args, **kwargs)
+  File "/tmp/opencode/demucs-work/venv/lib/python3.14/site-packages/torch/onnx/_internal/torchscript_exporter/symbolic_opset17.py", line 141, in stft
+    raise errors.SymbolicValueError(
+        msg="STFT does not currently support complex types", value=input
+    )
+torch.onnx.errors.SymbolicValueError: STFT does not currently support complex types  [Caused by the value '669 defined in (%669 : Float(*, *, strides=[351232, 1], requires_grad=0, device=cpu) = onnx::Reshape[allowzero=0](%659, %668), scope: __main__.Wrapper::/demucs.htdemucs.HTDemucs::model # /tmp/opencode/demucs-work/venv/lib/python3.14/site-packages/torch/functional.py:679:0

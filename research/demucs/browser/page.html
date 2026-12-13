@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>onnxruntime-web WASM probe</title>
+  </head>
+  <body>
+    <p>onnxruntime-web WASM probe (tiny model, not Demucs)</p>
+    <script src="/node_modules/onnxruntime-web/dist/ort.min.js"></script>
+    <script>
+      (async () => {
+        const out = {
+          userAgent: navigator.userAgent,
+          webgpu_navigator_gpu_present: !!navigator.gpu,
+          backend_requested: "wasm",
+          load: false,
+          run: false,
+        };
+        try {
+          ort.env.wasm.wasmPaths = "/node_modules/onnxruntime-web/dist/";
+          ort.env.wasm.numThreads = 1;
+          const expected = await (await fetch("/tiny-expected.json")).json();
+
+          const t0 = performance.now();
+          const session = await ort.InferenceSession.create("/tiny.onnx", {
+            executionProviders: ["wasm"],
+          });
+          out.load = true;
+          out.load_ms = performance.now() - t0;
+
+          const t1 = performance.now();
+          const input = new ort.Tensor(
+            "float32",
+            new Float32Array(expected.input),
+            expected.input_shape,
+          );
+          const result = await session.run({ input });
+          out.run = true;
+          out.run_ms = performance.now() - t1;
+
+          const output = Array.from(result.output.data);
+          out.output = output;
+          out.expected_output = expected.output;
+          const maxAbs = Math.max(
+            ...output.map((v, i) => Math.abs(v - expected.output[i])),
+          );
+          out.max_abs_error = maxAbs;
+          out.matches_expected = maxAbs < 1e-5;
+        } catch (e) {
+          out.error = String((e && e.stack) || e);
+        }
+        window.__result = out;
+      })();
+    </script>
+  </body>
+</html>

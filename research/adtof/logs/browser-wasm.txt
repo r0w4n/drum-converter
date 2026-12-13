@@ -1,0 +1,29 @@
+Browser WASM smoke test: onnxruntime-web 1.31.1, Chromium 158.0.8127.0 headless,
+WASM execution provider, 1 thread (no cross-origin isolation on the static server).
+
+Served with: python3 -m http.server 8765 --bind 127.0.0.1
+Run with:    chromium --headless=new --no-sandbox --disable-gpu \
+               --virtual-time-budget=30000 --dump-dom http://127.0.0.1:8765/index.html
+
+Result from the page (<pre id="out">):
+{
+  "status": "ok",
+  "frames": 400,
+  "loadMs": 20,
+  "runMs": 0,
+  "outputLength": 2000,
+  "maxAbsDiff": 0.0000012516975402832031,
+  "ep": "wasm",
+  "threads": 1
+}
+
+Interpretation: the exported model loads and runs under onnxruntime-web with the
+WASM backend, and its output matches the Python CPU reference (max abs diff
+1.25e-06). loadMs is wall-clock from the page. runMs is NOT a reliable latency
+measurement: Chromium's --virtual-time-budget freezes the virtual clock during
+synchronous execution, so the reported inference duration rounds to 0. Browser
+latency is therefore reported as unmeasured; the Python ONNX Runtime CPU latency
+(13.2 ms median for 4 s of audio) is the only measured latency.
+
+WebGPU: not measured. This runner has no GPU, so the WebGPU execution provider is
+explicitly unvalidated.

@@ -1,0 +1,11 @@
+{
+  "model": "htdemucs",
+  "device": "cpu",
+  "threads": 4,
+  "input_seconds": 3.0,
+  "wall_seconds": 3.604,
+  "peak_rss_mib": 1038.0,
+  "shifts": 0,
+  "split": true,
+  "overlap": 0.25
+}
