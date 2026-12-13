@@ -58,6 +58,14 @@ ENST-Drums).
 | [14] MedleyDB site and Zenodo metadata | 196 tracks, permission request, annotations on GitHub |
 | [15] GitHub hosted-runner reference | ubuntu-latest: 4 CPU, 16 GB RAM, 14 GB SSD |
 
+## Experiment-template fields not applicable
+
+This is a feasibility survey, not an experiment, so the template's `Baseline`,
+`Change`, `Parameters`, `Metrics` and `Regressions` fields do not apply and no
+result is claimed. The applicable fields are recorded here: `Hypothesis`,
+`Limitations` and `Adoption recommendation`. No dataset or model version was
+pinned because nothing was run.
+
 ## Dataset assessments
 
 Full fields are in the catalogue. The conclusions are summarised here.
@@ -190,7 +198,7 @@ target for separation.
 | Kick, snare, hi-hat onsets | MDB Drums, E-GMD, Groove MIDI, Slakh2100, IDMT, ENST | Taxonomies differ; IDMT has only these three |
 | Toms and cymbals | E-GMD, Groove MIDI, Slakh2100, MDB Drums (class/subclass) | MDB label list not fully enumerated; Slakh drum-to-GM mapping unverified |
 | Hi-hat openness / pedal | E-GMD, Groove MIDI (GM + CC4 pedal on GMD) | MDB uses CHH/OHH but pedal is unclear; others unknown |
-| Velocity | E-GMD, Groove MIDI, Slakh2100 (MIDI-derived) | **No human velocity truth for real acoustic drums**; MDB has none; MDB Drums++ offers third-party estimates only |
+| Velocity | E-GMD, Groove MIDI, Slakh2100 (MIDI-derived) | **No human velocity truth for real acoustic drums**; MDB Drums has none |
 | Drumless target | MUSDB18, MDB Drums, Slakh2100, MedleyDB, ENST | No permissive dataset pairs a real acoustic drumless target with per-hit truth |
 | Isolated drums | All assessed datasets provide drum-only audio or a drums stem | Real acoustic ensemble mixtures only in MDB Drums, MUSDB18 and ENST-Drums |
 
@@ -345,7 +353,8 @@ approved.
 ## Limitations
 
 - Documentation-only: no audio was listened to and no annotation quality was
-  measured.
+  measured. Tempo distributions are not published by the sources, so tempo is
+  recorded as `unknown` with a reason in the catalogue rather than estimated.
 - The MDB Drums and ENST-Drums papers are PDFs and were not machine-read; some
   fields remain `unknown`.
 - MedleyDB's exact licence text was not found on its primary page and is

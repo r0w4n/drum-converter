@@ -91,6 +91,10 @@ datasets:
       formats: [unknown]
       genres: Varied; each professional drummer specialises in different genres and uses a different kit.
       unknown_reason: Per-sequence counts and formats are only in the dataset/paper, which requires access.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: The official page publishes no tempo distribution and the gated audio was not analysed.
+        recording_diversity: Three professional drummers, each with a different kit and genre specialism.
     stems:
       isolated_drums: "yes"
       drumless: "partial"
@@ -160,6 +164,10 @@ datasets:
       formats: [wav]
       genres: Various MedleyDB styles (track names include rock, jazz, latin, gospel, punk, metal).
       unknown_reason: Duration and sample rate are not stated in the README; per-track metadata was not downloaded.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: The README publishes no tempo distribution; per-track tempo was not analysed.
+        recording_diversity: 23 MedleyDB recordings across multiple styles, from a single annotation source.
     stems:
       isolated_drums: "yes"
       drumless: "derivable"
@@ -239,6 +247,10 @@ datasets:
       formats: [mp4-stems-aac, wav]
       genres: Different styles across 150 full-track songs.
       detail: Stereo; MUSDB18 is AAC 256 kbps STEMS, MUSDB18-HQ is uncompressed WAV.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: The SigSep page publishes no tempo distribution; per-track tempo was not analysed.
+        recording_diversity: 150 full songs across styles; 100 from DSD100/Mixing Secrets and 46 from MedleyDB.
     stems:
       isolated_drums: "yes"
       drumless: "derivable"
@@ -271,7 +283,7 @@ datasets:
     hazards:
       - Published errata list stem bleed (other instruments inside drums/vocals for several tracks).
       - 46 tracks come from MedleyDB, which overlaps with the MDB Drums source recordings.
-      - AAC STEMS limit bandwidth to about 16 kHz in the compressed version.
+      - MUSDB18 audio is AAC-compressed STEMS at 256 kbps, so it is lossy; MUSDB18-HQ is the uncompressed WAV release.
     evidence:
       - https://sigsep.github.io/datasets/musdb.html
       - https://zenodo.org/records/1117372
@@ -308,6 +320,10 @@ datasets:
       formats: [wav, midi, csv]
       genres: Groove MIDI style list (afrobeat, rock, jazz, latin, pop, funk, hiphop and others).
       detail: 43 drum kits, 24-bit recordings aligned within 2 ms of the source MIDI.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: Tempo is embedded in the MIDI performances but no distribution was verified here.
+        recording_diversity: 43 drum kits re-recorded from the Groove MIDI performances (1059 unique sequences).
     stems:
       isolated_drums: "yes"
       drumless: "no"
@@ -372,6 +388,10 @@ datasets:
       unknown_reason: The Magenta page does not state the audio sample rate or channel count.
       formats: [wav, midi, csv]
       genres: Eighteen styles including rock, jazz, funk, latin, pop, hiphop.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: Tempo is present in the MIDI/CSV metadata but no distribution was verified here.
+        recording_diversity: 1150 performances by 10 drummers across 18 styles on a Roland TD-11.
     stems:
       isolated_drums: "yes"
       drumless: "no"
@@ -432,6 +452,10 @@ datasets:
       formats: [flac, midi, yaml]
       genres: Derived from Lakh MIDI; varied.
       detail: Mono 16-bit; 187 instrument patches in 34 classes; every mix has piano, guitar, drums and bass.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: Tempo is embedded in the MIDI but no distribution was verified here.
+        recording_diversity: 2100 synthesized mixtures derived from Lakh MIDI, 187 patches in 34 classes.
     stems:
       isolated_drums: "yes"
       drumless: "derivable"
@@ -501,6 +525,10 @@ datasets:
       formats: [wav, xml, svl]
       genres: RealDrum (acoustic), WaveDrum (sample libraries), TechnoDrum (synthesizers).
       detail: Mono 16-bit.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: The official page publishes no tempo distribution; loops were not analysed.
+        recording_diversity: Acoustic, sample-library and synthesized drum material in 104 polyphonic loops.
     stems:
       isolated_drums: "yes"
       drumless: "no"
@@ -575,6 +603,10 @@ datasets:
       formats: [wav]
       genres: Singer/Songwriter, Classical, Rock, World/Folk, Fusion, Jazz, Pop, Musical Theatre, Rap.
       detail: 16-bit multitracks; 122 in the original release plus 74 in 2.0.
+      tempo_and_diversity:
+        tempo_bpm: unknown
+        tempo_unknown_reason: No tempo distribution is published on the site; tracks were not downloaded.
+        recording_diversity: 196 multitrack recordings across nine listed genres.
     stems:
       isolated_drums: "yes"
       drumless: "derivable"
