@@ -1,0 +1,27 @@
+{
+  "sample_rate": 44100,
+  "duration_seconds": 3.0,
+  "stems": {
+    "drums": {
+      "rms_dbfs": -26.426079730943755,
+      "si_sdr_db_vs_ground_truth": 19.077053627001042
+    },
+    "bass": {
+      "rms_dbfs": -30.87941139893242,
+      "si_sdr_db_vs_ground_truth": -0.9277910583322531
+    },
+    "other": {
+      "rms_dbfs": -44.82422336016353,
+      "si_sdr_db_vs_ground_truth": -38.675252633974345
+    },
+    "vocals": {
+      "rms_dbfs": -61.522943349855225,
+      "si_sdr_db_vs_ground_truth": -112.70295503833242
+    }
+  },
+  "drumless": {
+    "si_sdr_db_vs_true_non_drum": 14.622118090471323,
+    "residual_drum_energy_ratio_db": -48.437712821381986,
+    "estimated_drum_component_scale_in_drumless": 0.003785422496824907
+  }
+}

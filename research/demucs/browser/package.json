@@ -1,0 +1,9 @@
+{
+  "name": "demucs-onnx-browser-probe",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "onnxruntime-web": "1.23.2",
+    "puppeteer-core": "24.34.0"
+  }
+}
