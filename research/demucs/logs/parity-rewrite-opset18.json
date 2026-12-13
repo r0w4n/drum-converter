@@ -1,0 +1,41 @@
+{
+  "mode": "rewrite",
+  "opset": 18,
+  "dynamo": true,
+  "input_shape": [
+    1,
+    2,
+    132300
+  ],
+  "export": "ok",
+  "export_seconds": 13.43,
+  "onnx_bytes": 2994312,
+  "parity": {
+    "drums": {
+      "si_sdr_db": 76.99,
+      "max_abs_error": 0.0003276243805885315,
+      "ref_rms": 0.0478583425283432,
+      "err_rms": 6.76910485708504e-06
+    },
+    "bass": {
+      "si_sdr_db": 75.708,
+      "max_abs_error": 0.00021233409643173218,
+      "ref_rms": 0.02850962243974209,
+      "err_rms": 4.687438831751933e-06
+    },
+    "other": {
+      "si_sdr_db": 62.147,
+      "max_abs_error": 0.0004590451717376709,
+      "ref_rms": 0.0059196907095611095,
+      "err_rms": 4.623347649612697e-06
+    },
+    "vocals": {
+      "si_sdr_db": 52.041,
+      "max_abs_error": 0.0003081895411014557,
+      "ref_rms": 0.000764254538808018,
+      "err_rms": 1.9025536630579154e-06
+    }
+  },
+  "pytorch_seconds": 3.818,
+  "onnxruntime_cpu_seconds": 4.03
+}
