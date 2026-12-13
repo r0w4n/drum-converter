@@ -1,0 +1,93 @@
+{
+  "schema_note": "Compact summaries of actual runs on 2026-12-13. Full result JSON remained outside the checkout. Reference models are plumbing fixtures, not accuracy evidence.",
+  "environment": {
+    "platform": "Linux x86_64 GitHub Actions-style runner",
+    "cpu_count": 4,
+    "memory_gib": 15,
+    "gpu": false,
+    "python": "3.14.4",
+    "numpy": "2.5.5",
+    "chromium": "158.0.8127.0"
+  },
+  "babyslakh": {
+    "dataset": "BabySlakh",
+    "version": "16k-zenodo-4603870",
+    "licence": "CC BY 4.0",
+    "source_url": "https://zenodo.org/records/4603870",
+    "archive": {
+      "bytes": 882818115,
+      "sha256": "6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0",
+      "zenodo_md5": "311096dc2bde7d61c97e930edbfc7f78"
+    },
+    "subset": {
+      "tracks": ["Track00001", "Track00002", "Track00003"],
+      "split": "development",
+      "note": "Bounded subset of 3 of 20 tracks; each manifest entry pins mix.wav, the drum stem and its MIDI with SHA-256."
+    },
+    "command": "python -m drum_bench run --manifest babyslakh-manifest.json --root babyslakh_16k --split development --separator reference-identity --transcriber reference-spectral-flux --output-dir babyslakh-out",
+    "runtime_seconds": 3.23,
+    "max_rss_kib": 291548,
+    "result": {
+      "mode": "audio-pipeline",
+      "tracks": 3,
+      "transcription_mixture_macro_f1": 0.14019026216843472,
+      "transcription_drums_macro_f1": 0.14019026216843472,
+      "drums_si_sdr": -5.791073474623321,
+      "residual_drums_db": null,
+      "timings_seconds": {
+        "separation": 0.0010512806666914305,
+        "transcription_mixture": 0.3079207166667094,
+        "transcription_drums": 0.3009360903333042
+      },
+      "note": "Identity separator returns the mixture as 'drums' and silence as 'drumless'; per-track residual is -inf and the aggregate filters non-finite values to null. These numbers are plumbing only."
+    }
+  },
+  "groove_midi": {
+    "dataset": "Groove MIDI",
+    "version": "v1.0.0-midionly",
+    "licence": "CC BY 4.0",
+    "source_url": "https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip",
+    "archive": {
+      "bytes": 3260318,
+      "sha256": "651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e"
+    },
+    "subset": {
+      "tracks": 20,
+      "split": "development",
+      "recording_policy": "recording = drummer/session directory; split by drummer (drummer1 development, drummer2 validation, drummer3 held-out)",
+      "note": "First 20 drummer1 files; 18 validation and 20 held-out files were also represented in the manifest but not run."
+    },
+    "command": "python -m drum_bench run --manifest groove-manifest.json --root groove --split development --output-dir groove-out",
+    "runtime_seconds": 0.26,
+    "max_rss_kib": 42872,
+    "result": {
+      "mode": "symbolic-midi",
+      "tracks": 20,
+      "macro_f1_mean": 1.0,
+      "velocity_source": "midi-derived",
+      "note": "Symbolic oracle: the ground-truth MIDI is fed back as the prediction. Macro F1 1.0 validates parsing and metrics only, not transcription."
+    }
+  },
+  "browser_wasm_self_test": {
+    "command": "node self-test.mjs --workdir browser-work --python venv/bin/python --chromium /usr/bin/chromium",
+    "model": "generated tiny ONNX graph Relu(x + 1), shape [1,4], no weights",
+    "backend_requested": "wasm",
+    "session_created": true,
+    "run_completed": true,
+    "load_ms_observed": [840.8, 585.8],
+    "run_ms_observed": [16.4, 9.6],
+    "max_abs_error": 0.0,
+    "used_js_heap_bytes": 3908093,
+    "webgpu": {
+      "validated": false,
+      "reason": "No adapter-backed WebGPU session was run; a WASM run does not validate WebGPU."
+    }
+  },
+  "limitations": [
+    "BabySlakh audio is 16 kHz WAV and only 3 of 20 tracks were run; the full archive is 883 MB and a full run is out of scope for this task.",
+    "Groove MIDI uses an oracle prediction; it measures parsing and metric plumbing only.",
+    "The bundled separator/detector are non-production references.",
+    "Timings are single CI CPU measurements, not user hardware or browser latency.",
+    "Zenodo publishes an MD5 for BabySlakh; the SHA-256 above was computed locally after download."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "entries": {
+    "model=reference-spectral-flux|dataset=BabySlakh|split=development": {
+      "metrics": {
+        "aggregate.separation.drums_si_sdr": 1.674368981115884,
+        "aggregate.separation.non_drum_damage_lsd_db": 88.04267244558369,
+        "aggregate.timings_seconds.separation": 4.7170000016194535e-05,
+        "aggregate.timings_seconds.transcription_drums": 0.005287665000196284,
+        "aggregate.timings_seconds.transcription_mixture": 0.011669294000057562,
+        "aggregate.tracks": 1.0,
+        "aggregate.transcription_drums.false_positives": 5.0,
+        "aggregate.transcription_drums.macro_f1": 0.3571428571428572,
+        "aggregate.transcription_drums.misses": 2.0,
+        "aggregate.transcription_drums.onset_abs_error_median": 0.029251700680272164,
+        "aggregate.transcription_mixture.false_positives": 5.0,
+        "aggregate.transcription_mixture.macro_f1": 0.3571428571428572,
+        "aggregate.transcription_mixture.misses": 2.0,
+        "aggregate.transcription_mixture.onset_abs_error_median": 0.029251700680272164
+      },
+      "note": "Plumbing baseline from the deterministic synthetic fixture. Not accuracy evidence."
+    }
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,14 @@
+# Pinned research/benchmark dependencies.
+# Verified on Python 3.14 in the Central AI workflow environment (2026-12-13).
+numpy==2.5.5
+
+# Test runner
+pytest==9.2.0
+
+# Optional: ONNX export/CPU parity and the browser harness
+onnx==1.23.2
+onnxruntime==1.32.0
+
+# Optional model extras are NOT pinned here and are never required.
+# Install Demucs/ADTOF separately from their own pinned repositories if a
+# research run explicitly uses them.

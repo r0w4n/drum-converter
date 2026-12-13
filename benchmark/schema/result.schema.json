@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://drum-converter.local/schema/result-v1.json",
+  "title": "Drum Converter benchmark result",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "git_sha",
+    "generated_at",
+    "environment",
+    "dataset",
+    "models",
+    "split",
+    "metrics",
+    "timings",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "git_sha": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string"},
+    "environment": {"type": "object"},
+    "dataset": {"type": "object"},
+    "models": {"type": "object"},
+    "split": {"type": "string", "enum": ["development", "validation", "held-out"]},
+    "metrics": {"type": "object"},
+    "timings": {"type": "object"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "heldout_reason": {"type": "string", "minLength": 1}
+  }
+}

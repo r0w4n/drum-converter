@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drum-bench"
+version = "0.1.0"
+description = "Reproducible, model-independent drum separation and transcription benchmark"
+requires-python = ">=3.11"
+dependencies = ["numpy==2.5.5"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+onnx = ["onnx==1.23.2", "onnxruntime==1.32.0"]
+dev = ["pytest==9.2.0", "onnx==1.23.2", "onnxruntime==1.32.0"]
+
+[project.scripts]
+drum-bench = "drum_bench.cli:main"
+
+[tool.setuptools]
+packages = ["drum_bench"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"

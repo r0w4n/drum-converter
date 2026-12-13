@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>Drum benchmark ONNX harness</title>
+    <script src="/ort/ort.min.js"></script>
+  </head>
+  <body>
+    <pre id="status">ready</pre>
+    <script>
+      // wasmPaths keeps ORT's WASM artifacts on the local static server.
+      if (window.ort) {
+        ort.env.wasm.wasmPaths = "/ort/";
+        ort.env.logLevel = "error";
+      }
+
+      function memorySnapshot() {
+        if (performance.memory) {
+          return {
+            used_js_heap_bytes: performance.memory.usedJSHeapSize,
+            total_js_heap_bytes: performance.memory.totalJSHeapSize,
+          };
+        }
+        return { used_js_heap_bytes: null, total_js_heap_bytes: null };
+      }
+
+      window.runModel = async function runModel({ modelUrl, input, backend }) {
+        const result = {
+          backend_requested: backend,
+          session_created: false,
+          run_completed: false,
+          load_ms: null,
+          run_ms: null,
+          output: null,
+          output_shape: null,
+          input_names: null,
+          output_names: null,
+          memory: memorySnapshot(),
+          webgpu: {
+            navigator_gpu_present: Boolean(navigator.gpu),
+            adapter_available: false,
+            session_created: false,
+            validated: false,
+            note: "WebGPU was not requested or no adapter session ran.",
+          },
+        };
+        try {
+          if (backend === "webgpu") {
+            if (!navigator.gpu) {
+              result.webgpu.note = "navigator.gpu is absent; WebGPU remains unvalidated.";
+              throw new Error("WebGPU requested but navigator.gpu is absent");
+            }
+            const adapter = await navigator.gpu.requestAdapter();
+            result.webgpu.adapter_available = Boolean(adapter);
+            if (!adapter) {
+              result.webgpu.note = "No WebGPU adapter; WebGPU remains unvalidated.";
+              throw new Error("WebGPU requested but no adapter is available");
+            }
+          }
+          const loadStart = performance.now();
+          const session = await ort.InferenceSession.create(modelUrl, {
+            executionProviders: [backend],
+          });
+          result.load_ms = performance.now() - loadStart;
+          result.session_created = true;
+          result.input_names = session.inputNames;
+          result.output_names = session.outputNames;
+          if (backend === "webgpu") {
+            result.webgpu.session_created = true;
+          }
+          const tensor = new ort.Tensor(
+            "float32",
+            Float32Array.from(input.data.flat()),
+            input.shape,
+          );
+          const feeds = {};
+          feeds[session.inputNames[0]] = tensor;
+          const runStart = performance.now();
+          const output = await session.run(feeds);
+          result.run_ms = performance.now() - runStart;
+          const first = output[session.outputNames[0]];
+          result.output = Array.from(first.data);
+          result.output_shape = first.dims;
+          result.run_completed = true;
+          if (backend === "webgpu" && result.webgpu.session_created) {
+            result.webgpu.validated = true;
+            result.webgpu.note = "WebGPU session created and inference completed.";
+          } else if (backend !== "webgpu") {
+            result.webgpu.note = "WASM run only; WebGPU remains unvalidated.";
+          }
+          result.memory = memorySnapshot();
+          return result;
+        } catch (error) {
+          result.error = String(error && error.message ? error.message : error);
+          result.memory = memorySnapshot();
+          return result;
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "description": "Regression gate demonstration against the bounded BabySlakh subset result.",
+  "baseline_key": "model=reference-spectral-flux|dataset=BabySlakh|split=development",
+  "pass_case": {
+    "passed": true,
+    "findings": [],
+    "missing": [],
+    "compared": [
+      "aggregate.separation.drums_si_sdr",
+      "aggregate.separation.non_drum_damage_lsd_db",
+      "aggregate.transcription_drums.false_positives",
+      "aggregate.transcription_drums.macro_f1",
+      "aggregate.transcription_drums.misses",
+      "aggregate.transcription_drums.onset_abs_error_median",
+      "aggregate.transcription_mixture.false_positives",
+      "aggregate.transcription_mixture.macro_f1",
+      "aggregate.transcription_mixture.misses",
+      "aggregate.transcription_mixture.onset_abs_error_median"
+    ],
+    "ignored": [
+      "aggregate.timings_seconds.separation",
+      "aggregate.timings_seconds.transcription_drums",
+      "aggregate.timings_seconds.transcription_mixture",
+      "aggregate.tracks"
+    ]
+  },
+  "deliberately_worsened_primary_metric": {
+    "baseline_value": 0.9,
+    "current_value": 0.14019026216843472,
+    "delta": -0.7598097378315654,
+    "passed": false,
+    "findings": [
+      {
+        "metric": "aggregate.transcription_mixture.macro_f1",
+        "kind": "primary",
+        "baseline": 0.9,
+        "current": 0.14019026216843472,
+        "delta": -0.7598097378315654,
+        "reason": "primary metric dropped beyond tolerance 0.01"
+      }
+    ]
+  }
+}
