@@ -1,0 +1,71 @@
+PAGE CONSOLE: Failed to load resource: the server responded with a status of 404 (Not Found)
+PAGE CONSOLE: [0;93m2026-12-13 23:38:05.627700 [W:onnxruntime:Default, cpuid_info.cc:91 LogEarlyWarning] Unknown CPU vendor. cpuinfo_vendor value: 0[m
+{
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "webgpu_navigator_gpu_present": true,
+  "webgpu_session_created": false,
+  "backend_requested": "wasm",
+  "load": true,
+  "run": true,
+  "memory_before": {
+    "js_heap_used_bytes": 7143949,
+    "js_heap_total_bytes": 7750917
+  },
+  "load_ms": 4069.6999999999534,
+  "memory_after_load": {
+    "js_heap_used_bytes": 8349362,
+    "js_heap_total_bytes": 11978870
+  },
+  "run_ms": 24054.400000000023,
+  "memory_after_run": {
+    "js_heap_used_bytes": 13453122,
+    "js_heap_total_bytes": 16998902
+  },
+  "output_shape": [
+    1,
+    4,
+    2,
+    132300
+  ],
+  "per_stem": [
+    {
+      "source": "drums",
+      "max_abs_error": 0.0017656534910202026,
+      "snr_db": 62.0609589138618
+    },
+    {
+      "source": "bass",
+      "max_abs_error": 0.0011514751240611076,
+      "snr_db": 56.752521561056625
+    },
+    {
+      "source": "other",
+      "max_abs_error": 0.003003939986228943,
+      "snr_db": 44.29671504361227
+    },
+    {
+      "source": "vocals",
+      "max_abs_error": 0.0020706914365291595,
+      "snr_db": 33.417315197756025
+    }
+  ],
+  "max_abs_error": 0.003003939986228943,
+  "overall_snr_db": 58.236826568540124,
+  "parity_gate": "overall_snr_db >= 40",
+  "matches_reference": true,
+  "cdp_metrics": {
+    "Timestamp": 710.667362,
+    "Documents": 1,
+    "Frames": 1,
+    "JSEventListeners": 0,
+    "Nodes": 21,
+    "LayoutCount": 2,
+    "RecalcStyleCount": 2,
+    "LayoutDuration": 0.007814,
+    "RecalcStyleDuration": 0.000402,
+    "ScriptDuration": 0.011582,
+    "TaskDuration": 27.969011,
+    "JSHeapUsedSize": 3313660,
+    "JSHeapTotalSize": 6537216
+  }
+}
