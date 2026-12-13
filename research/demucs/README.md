@@ -14,7 +14,8 @@ Nothing here is a production runtime. Python is used for research only.
 | `separate_demo.py` | Runs the real pinned Demucs model without torchaudio's FFmpeg loader; records latency and peak RSS |
 | `analyze_separation.py` | SI-SDR and residual-drum metrics against the synthetic ground truth |
 | `export_onnx.py` | ONNX export attempt (legacy or dynamo exporter), full error capture |
-| `browser/` | Headless-Chromium `onnxruntime-web` WASM probe with a tiny ONNX model |
+| `export_rewrite.py` | Second export attempt: removes the `pad1d` asserts and/or rewrites the complex STFT path to real-valued ops, with optional ONNX parity |
+| `browser/` | Headless-Chromium `onnxruntime-web` probes: the tiny-model WASM check and the rewritten htdemucs model |
 | `logs/` | Small text evidence only |
 
 ## Reproduction
@@ -42,6 +43,42 @@ cd "$RUNNER_TEMP/browser" && npm ci
 "$RUNNER_TEMP/venv/bin/python" make_tiny_onnx.py --out-dir .
 node run_wasm.mjs
 ```
+
+## Resolving the export blocker (issue #19)
+
+`export_rewrite.py` retries the export with a bounded rewrite. On a successful
+export it can measure parity against the unmodified PyTorch model
+(`--parity`); a produced ONNX graph stays outside the repository.
+
+```bash
+# Classify the failure: remove only the data-dependent pad1d asserts.
+"$RUNNER_TEMP/venv/bin/python" research/demucs/export_rewrite.py \
+  --mode asserts --dynamo --opset 18 --input "$RUNNER_TEMP/signal/mixture.wav" \
+  --out "$RUNNER_TEMP/asserts.onnx"
+
+# Real-valued STFT/iSTFT rewrite + export + parity.
+"$RUNNER_TEMP/venv/bin/python" research/demucs/export_rewrite.py \
+  --mode rewrite --dynamo --opset 18 --input "$RUNNER_TEMP/signal/mixture.wav" \
+  --out "$RUNNER_TEMP/rewrite.onnx" --parity \
+  --metrics-out "$RUNNER_TEMP/rewrite.json"
+```
+
+The dynamo exporter writes weights to an external-data sidecar. To run the real
+model in the browser, prepare a single-file model plus the deterministic input
+and PyTorch reference, then run the headless probe:
+
+```bash
+"$RUNNER_TEMP/venv/bin/python" research/demucs/browser/prepare_demucs_browser.py \
+  --onnx "$RUNNER_TEMP/rewrite.onnx" --input "$RUNNER_TEMP/signal/mixture.wav" \
+  --out-dir "$RUNNER_TEMP/browser-demucs"
+cp research/demucs/browser/package*.json research/demucs/browser/page_demucs.html \
+  research/demucs/browser/run_demucs.mjs "$RUNNER_TEMP/browser-demucs/"
+cd "$RUNNER_TEMP/browser-demucs" && npm ci && node run_demucs.mjs
+```
+
+`run_demucs.mjs` requests the WASM backend only; WebGPU is never attempted and
+remains unvalidated. The measured results are recorded in
+[`docs/research/records/2026-12-13-demucs-onnx-export-rewrite.md`](../../docs/research/records/2026-12-13-demucs-onnx-export-rewrite.md).
 
 The htdemucs weights are downloaded by `demucs.pretrained.get_model` from
 `https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th`

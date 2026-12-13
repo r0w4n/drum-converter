@@ -1,0 +1,5 @@
+# Legacy TorchScript ONNX exporter, opset 17, real-valued-STFT rewrite
+# Full log: RUNNER_TEMP onnx-export-rewrite-opset17.log
+# Result: FAILS later, on a different operator (attention), not on STFT.
+    raise errors.UnsupportedOperatorError(
+torch.onnx.errors.UnsupportedOperatorError: Exporting the operator 'aten::_native_multi_head_attention' to ONNX opset version 17 is not supported

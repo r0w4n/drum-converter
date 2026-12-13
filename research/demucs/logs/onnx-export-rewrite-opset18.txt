@@ -1,0 +1,53 @@
+W1213 23:33:53.086000 1304 torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::nms
+W1213 23:33:53.087000 1304 torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_align
+W1213 23:33:53.087000 1304 torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::roi_pool
+W1213 23:33:53.087000 1304 torch/onnx/_internal/exporter/_registration.py:107] torchvision is not installed. Skipping torchvision::deform_conv2d
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+Skipping constant folding for op Split with multiple outputs.
+[0;93m2026-12-13 23:34:05.397478412 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+mode=rewrite opset=18 dynamo=True input=(1, 2, 132300) out=rewrite-opset18.onnx
+[torch.onnx] Obtain model graph for `Wrapper([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `Wrapper([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decompositions...
+[torch.onnx] Run decompositions... ✅
+[torch.onnx] Translate the graph into ONNX...
+[torch.onnx] Translate the graph into ONNX... ✅
+[torch.onnx] Optimize the ONNX graph...
+[torch.onnx] Optimize the ONNX graph... ✅
+ONNX EXPORT SUCCEEDED (2994312 bytes, 13.43 s)
+{
+  "parity": {
+    "drums": {
+      "si_sdr_db": 76.99,
+      "max_abs_error": 0.0003276243805885315,
+      "ref_rms": 0.0478583425283432,
+      "err_rms": 6.76910485708504e-06
+    },
+    "bass": {
+      "si_sdr_db": 75.708,
+      "max_abs_error": 0.00021233409643173218,
+      "ref_rms": 0.02850962243974209,
+      "err_rms": 4.687438831751933e-06
+    },
+    "other": {
+      "si_sdr_db": 62.147,
+      "max_abs_error": 0.0004590451717376709,
+      "ref_rms": 0.0059196907095611095,
+      "err_rms": 4.623347649612697e-06
+    },
+    "vocals": {
+      "si_sdr_db": 52.041,
+      "max_abs_error": 0.0003081895411014557,
+      "ref_rms": 0.000764254538808018,
+      "err_rms": 1.9025536630579154e-06
+    }
+  },
+  "pytorch_seconds": 3.818,
+  "onnxruntime_cpu_seconds": 4.03
+}

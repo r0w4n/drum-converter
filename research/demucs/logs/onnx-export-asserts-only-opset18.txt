@@ -1,0 +1,12 @@
+# Dynamo/torch.export ONNX exporter, opset 18, pad1d asserts removed only
+# Full log: RUNNER_TEMP onnx-export-asserts-opset18.log
+# Result: torch.export graph capture SUCCEEDS; ONNX translation FAILS on a
+# complex-valued aten.pad after view_as_complex.
+    raise _errors.DispatchError(
+        f"No ONNX function found for {node.target!r}. Failure message: {message}"
+torch.onnx._internal.exporter._errors.DispatchError: No ONNX function found for <OpOverload(op='aten.pad', overload='default')>. Failure message: No decompositions registered for the complex-valued input
+    raise _errors.ConversionError(
+        f"Error when translating node {node.format_node()}. See the stack trace for more information."
+torch.onnx._internal.exporter._errors.ConversionError: Error when translating node %pad_6 : [num_users=1] = call_function[target=torch.ops.aten.pad.default](args = (%view_as_complex, [0, 0, 0, 1]), kwargs = {}). See the stack trace for more information.
+    raise _errors.ConversionError(
+torch.onnx._internal.exporter._errors.ConversionError: Failed to convert the exported program to an ONNX model. [96mThis is step 3/3[0m of exporting the model to ONNX. Next steps:
