@@ -39,7 +39,7 @@ jobs:
       required_checks: '["CI"]'
       setup: false
       # Opt in only after live review/revision validation and native strict protection.
-      auto_merge: false
+      auto_merge: true
       # Advisory AI policy only; the consumer's CI remains separately required.
       publish_native_statuses: true
     secrets:
