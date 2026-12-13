@@ -1,0 +1,31 @@
+# Direct dependencies for the ADTOF feasibility experiment (CPU only).
+# Installed into a fresh venv on Python 3.14.4; see requirements.lock.txt for the
+# full resolved environment and README.md for the exact commands.
+#
+# ADTOF itself is not installed as a package: the pinned checkout is placed on
+# PYTHONPATH. `setup.py` also lists tapcorrect, which inference does not use and
+# which declares no licence, so it was deliberately not installed.
+tensorflow==2.22.0
+tf_keras==2.22.0            # Keras 2 shim; ADTOF uses the legacy Keras API (TF_USE_LEGACY_KERAS=1)
+librosa==1.0.1
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+matplotlib==3.11.2
+pretty_midi==0.2.11.post0
+mir_eval==0.8.2
+jellyfish==1.3.0
+pyunpack==0.3
+ffmpeg-python==0.2.0
+beautifulsoup4==4.15.0
+soundfile==0.14.0
+# madmom is pinned to a commit because the 0.16.1 release does not import on
+# Python >= 3.10 (`from collections import MutableSequence`).
+madmom @ git+https://github.com/CPJKU/madmom@27f032e8947204902c675e5e341a3faf5dc86dae
+# Build tooling for madmom.
+Cython==3.3.2
+setuptools==80.10.2
+# ONNX export and runtime.
+onnx==1.23.2
+onnxruntime==1.32.0
+tf2onnx==1.17.0

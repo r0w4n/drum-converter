@@ -1,0 +1,16 @@
+ADTOF Frame_RNN ONNX Runtime CPU benchmark (onnxruntime 1.32.0,
+CPUExecutionProvider, 4 vCPU CI runner, CPU only).
+
+input shape: (1, 400, 84, 1) (400 frames = 4.0s at 100 fps)
+onnx model size: 1817549 bytes
+parity max abs diff vs TensorFlow: 9.239e-07
+parity mean abs diff vs TensorFlow: 3.724e-08
+tf output range: 0.0001..0.3158
+onnx output range: 0.0001..0.3158
+cpu latency median: 13.2 ms
+cpu latency min/max: 13.1 / 22.8 ms
+rss before session: 957.6 MiB (includes TensorFlow loaded for the parity check)
+rss high-water after runs: 989.4 MiB
+onnxruntime: 1.32.0 providers=['AzureExecutionProvider', 'CPUExecutionProvider']
+
+These are CI CPU timings, not user-hardware results.
