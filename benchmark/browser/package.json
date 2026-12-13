@@ -1,0 +1,14 @@
+{
+  "name": "drum-bench-browser",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Headless Chromium ONNX measurement harness for the drum benchmark",
+  "scripts": {
+    "self-test": "node self-test.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1",
+    "puppeteer-core": "24.34.0"
+  }
+}
