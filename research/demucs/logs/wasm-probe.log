@@ -1,0 +1,23 @@
+PAGE CONSOLE: Failed to load resource: the server responded with a status of 404 (Not Found)
+PAGE CONSOLE: [0;93m2026-12-13 20:39:12.922498 [W:onnxruntime:Default, cpuid_info.cc:91 LogEarlyWarning] Unknown CPU vendor. cpuinfo_vendor value: 0[m
+{
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "webgpu_navigator_gpu_present": true,
+  "backend_requested": "wasm",
+  "load": true,
+  "run": true,
+  "load_ms": 803.1000000000931,
+  "run_ms": 10.79999999993015,
+  "output": [
+    2,
+    6,
+    10
+  ],
+  "expected_output": [
+    2,
+    6,
+    10
+  ],
+  "max_abs_error": 0,
+  "matches_expected": true
+}
