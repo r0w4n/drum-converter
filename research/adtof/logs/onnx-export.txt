@@ -1,0 +1,10 @@
+ADTOF Frame_RNN -> ONNX export (TensorFlow 2.22.0 + tf-keras 2.22.0 + tf2onnx 1.17.0)
+
+command: TF_USE_LEGACY_KERAS=1 PYTHONPATH=<ADTOF checkout> python ../export_onnx.py adtof_frame_rnn.onnx 17
+result:  exported adtof_frame_rnn.onnx (opset 17, 87 nodes)
+onnx file size: 1817549 bytes
+input signature: (None, None, 84, 1) float32, name "x"
+output: (None, None, 5) float32
+
+Export succeeded on the first attempt with opset 17. No unsupported operators
+were reported by tf2onnx.

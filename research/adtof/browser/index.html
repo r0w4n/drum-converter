@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ADTOF ONNX Runtime Web smoke test</title>
+  <script src="node_modules/onnxruntime-web/dist/ort.min.js"></script>
+</head>
+<body>
+<pre id="out">running</pre>
+<script>
+// Deterministic input, identical to prepare_fixture.py's deterministic_input().
+function makeInput(frames) {
+  const values = new Float32Array(frames * 84);
+  let i = 0;
+  for (let t = 0; t < frames; t++) {
+    for (let f = 0; f < 84; f++) {
+      values[i++] = Math.fround(Math.sin(0.01 * t + 0.1 * f) * 0.5);
+    }
+  }
+  return values;
+}
+
+async function main() {
+  const out = document.getElementById("out");
+  const result = { status: "error" };
+  try {
+    ort.env.wasm.numThreads = 1; // no cross-origin isolation on the plain static server
+    ort.env.wasm.wasmPaths = new URL("node_modules/onnxruntime-web/dist/", location.href).href;
+    const input = await (await fetch("input.json")).json();
+    const expected = await (await fetch("expected.json")).json();
+    const modelBytes = new Uint8Array(await (await fetch("adtof_frame_rnn.onnx")).arrayBuffer());
+    const frames = input.length / 84;
+    const x = new Float32Array(input);
+
+    const t0 = performance.now();
+    const session = await ort.InferenceSession.create(modelBytes, { executionProviders: ["wasm"] });
+    const t1 = performance.now();
+    const tensor = new ort.Tensor("float32", x, [1, frames, 84, 1]);
+    const inputName = session.inputNames[0];
+    const output = await session.run({ [inputName]: tensor });
+    const t2 = performance.now();
+    const y = output[session.outputNames[0]].data;
+
+    let maxDiff = 0;
+    for (let i = 0; i < y.length; i++) maxDiff = Math.max(maxDiff, Math.abs(y[i] - expected.values[i]));
+    result.status = "ok";
+    result.frames = frames;
+    result.loadMs = Math.round(t1 - t0);
+    result.runMs = Math.round((t2 - t1) * 10) / 10;
+    result.outputLength = y.length;
+    result.maxAbsDiff = maxDiff;
+    result.ep = "wasm";
+    result.threads = ort.env.wasm.numThreads;
+  } catch (e) {
+    result.message = String(e && e.message ? e.message : e);
+    result.stack = String(e && e.stack ? e.stack : "");
+  }
+  out.textContent = JSON.stringify(result, null, 2);
+  document.title = "done-" + result.status;
+}
+
+main();
+</script>
+</body>
+</html>
