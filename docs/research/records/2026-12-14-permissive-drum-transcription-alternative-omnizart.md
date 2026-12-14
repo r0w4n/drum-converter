@@ -269,6 +269,25 @@ Compared with the recorded ADTOF mixture baseline on the same tracks:
 | Misses | 3787 → 3341 (improvement) |
 | Onset p95 | 0.0348 → 0.03165 s (improvement) |
 
+## Results
+
+Measured on the same three BabySlakh mixtures as the ADTOF baseline:
+
+- Omnizart's shipped inference is drum-aware but writes only kick, snare and
+  hi-hat. It reaches mean per-track macro F1 0.2772 and pooled macro F1 0.2527.
+- ADTOF reaches 0.2761 mean and 0.2683 pooled on the same tracks, so the
+  aggregate result is a near-tie with a different error profile, not a win.
+- The hi-hat weakness that dominates ADTOF is absent for Omnizart (F1 0.532 vs
+  0.002), while Omnizart emits no tom, ride or crash events at all (three zeros
+  against ADTOF's 0.116 tom and 0.521 crash).
+- No velocity is predicted, so there is no velocity result to report.
+- No ONNX export was produced, so there is no browser load, inference or memory
+  result. The browser rows are an open gap, not a measured capability.
+
+The negative result is informative: the best permissive-code drum-aware
+candidate found is accuracy-comparable to ADTOF but does not improve the
+licence position, because its weights and training data remain unresolved.
+
 ## Limitations
 
 - Only three synthesized BabySlakh tracks were used, the same bounded subset as
