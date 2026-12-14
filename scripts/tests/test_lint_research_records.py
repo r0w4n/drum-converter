@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS_DIR))
@@ -148,10 +150,42 @@ class LintResearchRecordsTests(unittest.TestCase):
     def test_legacy_allowlist_is_explicit(self):
         name = "2026-12-13-drum-dataset-survey.md"
         self.assertIn(name, linter.LEGACY_RECORDS)
-        self.assertEqual(len(linter.LEGACY_RECORDS[name]), 64)
+        entry = linter.LEGACY_RECORDS[name]
+        self.assertEqual(len(entry.sha256), 64)
+        self.assertTrue(entry.reason.strip())
         text = (linter.DEFAULT_RECORDS_DIR / name).read_text(encoding="utf-8")
         self.assertTrue(linter.is_legacy_record(name, text))
         self.assertFalse(linter.is_legacy_record(name, text + "\nmodified\n"))
+
+    def test_allowlist_entries_predate_cutoff_and_have_reasons(self):
+        self.assertTrue(linter.LEGACY_RECORDS)
+        for name, entry in linter.LEGACY_RECORDS.items():
+            date = linter.record_date(name)
+            self.assertIsNotNone(date, name)
+            self.assertLess(date, linter.CUTOFF_DATE, name)
+            self.assertEqual(len(entry.sha256), 64, name)
+            self.assertTrue(entry.reason.strip(), name)
+
+    def test_post_cutoff_record_cannot_be_allowlisted(self):
+        name = f"{linter.CUTOFF_DATE}-new-record.md"
+        text = "# Experiment: new record\n"
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        with mock.patch.dict(
+            linter.LEGACY_RECORDS,
+            {name: linter.LegacyRecord(digest, "test-only entry")},
+        ):
+            self.assertFalse(linter.is_legacy_record(name, text))
+        self.assertEqual(linter.exit_code(linter.lint_text(text)), 1)
+
+    def test_current_record_set_lints_cleanly(self):
+        paths = sorted(linter.DEFAULT_RECORDS_DIR.glob("*.md"))
+        self.assertTrue(paths)
+        findings = []
+        for path in paths:
+            findings.extend(linter.lint_file(path))
+        errors = [item for item in findings if item.severity == "error"]
+        self.assertEqual(errors, [])
+        self.assertEqual(linter.exit_code(findings), 0)
 
     def test_modified_legacy_record_is_strict(self):
         name = "2026-12-13-drum-dataset-survey.md"
