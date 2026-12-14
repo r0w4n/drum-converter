@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ADTOF browser inference parity</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "onnxruntime-web": "../node_modules/onnxruntime-web/dist/ort.wasm.min.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <pre id="out">running</pre>
+    <script type="module">
+      // Runs the locally exported ADTOF ONNX model on the Python feature
+      // fixture and compares activations with the Python ONNX Runtime
+      // reference. Model and reference are gitignored, so this page reports a
+      // clear skip instead of failing when they are absent.
+      import * as ort from "onnxruntime-web";
+
+      ort.env.wasm.numThreads = 1;
+      ort.env.logLevel = "error";
+
+      const result = { status: "error" };
+      try {
+        const referenceResponse = await fetch("../test/fixtures/inference-reference.json");
+        if (!referenceResponse.ok) throw new Error("inference reference fixture missing");
+        const reference = await referenceResponse.json();
+        const modelResponse = await fetch("../model/adtof.onnx");
+        if (!modelResponse.ok) throw new Error("model/adtof.onnx missing");
+        const model = new Uint8Array(await modelResponse.arrayBuffer());
+
+        const session = await ort.InferenceSession.create(model, {
+          executionProviders: ["wasm"],
+          graphOptimizationLevel: "all",
+        });
+        const frames = reference.features.frames;
+        const bands = reference.features.bands;
+        const input = new ort.Tensor("float32", Float32Array.from(reference.features.data), [
+          1,
+          frames,
+          bands,
+          1,
+        ]);
+        const output = await session.run({ [session.inputNames[0]]: input });
+        const actual = output[session.outputNames[0]].data;
+        const expected = reference.activations.data;
+
+        let maxAbsDiff = 0;
+        let dot = 0;
+        let normActual = 0;
+        let normExpected = 0;
+        for (let i = 0; i < actual.length; i++) {
+          maxAbsDiff = Math.max(maxAbsDiff, Math.abs(actual[i] - expected[i]));
+          dot += actual[i] * expected[i];
+          normActual += actual[i] * actual[i];
+          normExpected += expected[i] * expected[i];
+        }
+        Object.assign(result, {
+          status: "ok",
+          frames,
+          classes: reference.activations.classes,
+          outputLength: actual.length,
+          maxAbsDiff,
+          correlation: dot / Math.sqrt(normActual * normExpected),
+          providers: session.executionProviders || ["wasm"],
+          userAgent: navigator.userAgent,
+        });
+      } catch (error) {
+        result.message = String(error && error.message ? error.message : error);
+      }
+      document.getElementById("out").textContent = JSON.stringify(result, null, 2);
+      window.__result = result;
+      document.title = "done";
+    </script>
+  </body>
+</html>

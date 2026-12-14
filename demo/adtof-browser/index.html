@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADTOF browser transcription demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "onnxruntime-web": "./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <h1>ADTOF browser transcription demo</h1>
+      <p class="subtitle">
+        Local-only drum transcription: audio → 84-bin log features → ADTOF ONNX (WASM) → onset
+        MIDI. No upload, no backend, no remote inference.
+      </p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>1. Audio</h2>
+        <input id="file-input" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" />
+        <p id="file-name" class="muted">No file selected.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Model</h2>
+        <p id="model-status">Checking for a local model…</p>
+        <pre id="model-instructions" hidden>
+The ADTOF ONNX model is not present. It is not committed to this repository
+(the weights are CC BY-NC-SA 4.0).
+
+  1. Follow demo/adtof-browser/README.md to obtain the pinned ADTOF checkpoint.
+  2. Run demo/adtof-browser/tools/export_model.sh /path/to/ADTOF
+  3. Place the exported adtof.onnx at demo/adtof-browser/model/adtof.onnx
+
+Then reload this page. Nothing is uploaded: the model file is served from the
+same static directory as this page.</pre>
+      </section>
+
+      <section class="card">
+        <h2>3. Transcribe</h2>
+        <div class="row">
+          <button id="run-button" disabled>Transcribe</button>
+          <button id="cancel-button" disabled>Cancel</button>
+        </div>
+        <div class="progress-wrap">
+          <progress id="progress" max="1" value="0"></progress>
+          <p id="progress-text" class="muted">Idle.</p>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="results" class="card" hidden>
+        <h2>4. Result</h2>
+        <p id="timing"></p>
+        <p id="onset-summary"></p>
+        <p>
+          <a id="download-midi" download="adtof-transcription.mid">Download MIDI</a>
+          <span class="muted">
+            General MIDI drum pitches, fixed velocity 100: ADTOF has no velocity output.
+          </span>
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (s)</th>
+                <th>Instrument</th>
+                <th>GM pitch</th>
+                <th>Activation</th>
+              </tr>
+            </thead>
+            <tbody id="onset-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card limitations">
+        <h2>Limitations</h2>
+        <ul>
+          <li>
+            ADTOF code and weights are <strong>CC BY-NC-SA 4.0</strong> (non-commercial,
+            share-alike). This demo is a research prototype, not the product UI, and the model is
+            not distributed here.
+          </li>
+          <li>
+            <strong>No velocity:</strong> the model emits one activation per instrument class per
+            frame, so MIDI notes use a fixed velocity of 100.
+          </li>
+          <li><strong>No separation:</strong> the full mix is transcribed; drums are not isolated.</li>
+          <li>
+            <strong>No WebGPU validation:</strong> this demo uses single-threaded WASM. Threaded
+            WASM needs COOP/COEP cross-origin isolation, which plain static hosting does not
+            provide by default.
+          </li>
+          <li>
+            Peak picking is simplified compared with madmom's <code>NotePeakPickingProcessor</code>
+            (documented thresholds, local maximum, 20 ms separation).
+          </li>
+          <li>
+            Accuracy is not claimed: feature parity is measured on a deterministic signal, not
+            musical accuracy on a dataset.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
