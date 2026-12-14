@@ -43,7 +43,7 @@ are non-production fixtures, not learned systems.
 | --- | --- | --- | --- |
 | BabySlakh archive | `babyslakh_16k.tar.gz`, 882,818,115 B, <https://zenodo.org/records/4603870> | SHA-256 `6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0` (Zenodo MD5 `311096dc2bde7d61c97e930edbfc7f78`) | CC BY 4.0 |
 | Subset | `Track00001`–`Track00003`, one drum source each (`S01`, `S09`, `S06`) | per-file SHA-256 in [`research/baseline/output/babyslakh-manifest.json`](../../../research/baseline/output/babyslakh-manifest.json) | CC BY 4.0 |
-| Demucs separator | `htdemucs` (`demucs==4.0.1`) | weights `955717e8-8726e21a.th`, 84,141,911 B, SHA-256 `8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4` | MIT (code); see upstream for weights |
+| Demucs separator | `htdemucs` (`demucs==4.0.1`) | weights `955717e8-8726e21a.th`, 84,141,911 B, SHA-256 `8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4` | Code MIT; weights terms unstated (see upstream) |
 | ADTOF transcriber | `Frame_RNN` / `adtofAll` / fold 0, commit `b3968fb332f69b65ee07c089fc62f436503755db` | checkpoint data SHA-256 `ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779` (5,419,973 B); index SHA-256 `3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f` (8,569 B) | CC BY-NC-SA 4.0 |
 
 Runtime: Python 3.14.4, NumPy 2.5.5, PyTorch 2.15.0+cpu, torchaudio 2.11.1+cpu,
@@ -98,15 +98,18 @@ budget; that is a documented parameter choice, not a hidden change.
 
 ### Separation (Demucs htdemucs, per track)
 
-| Track | Drums SI-SDR (dB) | Drumless SI-SDR (dB) | Residual drums (dB) | Non-drum LSD (dB) |
-| --- | --- | --- | --- | --- |
-| Track00001 | 14.62 | 21.33 | -33.13 | 13.11 |
-| Track00002 | 5.54 | 11.24 | -25.90 | 7.22 |
-| Track00003 | 9.90 | 15.17 | -19.86 | 15.25 |
-| **Mean** | **10.02** | **15.91** | **-26.29** | **11.86** |
+| Track | Drums SI-SDR (dB) | Drumless SI-SDR (dB) | Non-drum SI-SDR (dB) | Residual drums (dB) | Non-drum LSD (dB) |
+| --- | --- | --- | --- | --- | --- |
+| Track00001 | 14.62 | 21.33 | 21.33 | -33.13 | 13.11 |
+| Track00002 | 5.54 | 11.24 | 11.24 | -25.90 | 7.22 |
+| Track00003 | 9.90 | 15.17 | 15.17 | -19.86 | 15.25 |
+| **Mean** | **10.02** | **15.91** | **15.91** | **-26.29** | **11.86** |
 
-Residual drums and LSD are lower-is-better guards. The spread across tracks is
-large (drums SI-SDR 5.54–14.62 dB), so the mean of three tracks is fragile.
+The merged `evaluate_separation` defines `non_drum_damage_si_sdr` as the
+drumless-stem SI-SDR, so the two columns carry the same value; both are shown so
+the non-drum SI-SDR requirement is explicit. Residual drums and LSD are
+lower-is-better guards. The spread across tracks is large (drums SI-SDR
+5.54–14.62 dB), so the mean of three tracks is fragile.
 
 ### Transcription (ADTOF, native six-class comparison)
 
