@@ -62,6 +62,25 @@ def test_shared_ancestry_warns_across_splits():
     assert check_shared_ancestry(same_split) == []
 
 
+def test_shared_ancestry_includes_mdb_drums():
+    # MDB Drums is a MedleyDB subset; a manifest pair in different splits must
+    # be reported by the default ancestry groups, not only by an extended one.
+    assignments = [
+        assignment("a", "rec-1", "development", dataset="MDB Drums"),
+        assignment("b", "rec-2", "validation", dataset="MUSDB18"),
+    ]
+    report = validate_splits(assignments)
+    warnings = [warning for warning in report.warnings if warning.code == "shared-ancestry"]
+    assert len(warnings) == 1
+    assert set(warnings[0].tracks) == {"MDB Drums/a", "MUSDB18/b"}
+
+    same_split = [
+        assignment("a", "rec-1", "development", dataset="MDB Drums"),
+        assignment("b", "rec-2", "development", dataset="MedleyDB"),
+    ]
+    assert check_shared_ancestry(same_split) == []
+
+
 def test_heldout_lock():
     with pytest.raises(HeldOutLocked):
         require_heldout_access("held-out")
