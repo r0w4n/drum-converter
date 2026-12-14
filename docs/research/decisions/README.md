@@ -5,10 +5,13 @@ Converter. A decision record explains **why** a choice was made and what evidenc
 supported it; it does not replace an experiment record. See
 [`../README.md`](../README.md) for the research process.
 
-Nothing here is a validated technology decision yet. Reference candidates such as
-Demucs, ADTOF, ONNX Runtime Web, WebGPU, WebAssembly CPU fallback, Web Audio API,
-`@tonejs/midi`, Python, GitHub Pages, ENST-Drums, MDB Drums and MUSDB18 remain
-**unvalidated** until a record with evidence says otherwise.
+[ADR-0001](ADR-0001-noncommercial-distribution-policy.md) records an **accepted**
+distribution policy; the other records are **proposed**. An accepted policy is
+not an adoption: no model or dataset is adopted by any record here. Reference
+candidates such as Demucs, ADTOF, ONNX Runtime Web, WebGPU, WebAssembly CPU
+fallback, Web Audio API, `@tonejs/midi`, Python, GitHub Pages, ENST-Drums, MDB
+Drums and MUSDB18 remain **unvalidated as choices** until a record with evidence
+and approval says otherwise.
 
 ## When a decision record is required
 
@@ -89,8 +92,8 @@ Distinguish measured evidence from expectations.>
 
 ## Index
 
-| ID | Title | Status | Date |
-| --- | --- | --- | --- |
-| [ADR-0001](ADR-0001-noncommercial-distribution-policy.md) | Non-commercial distribution policy for Drum Converter | accepted | 2026-12-14 |
-| [ADR-0002](ADR-0002-dataset-roles-and-split-policy.md) | Dataset roles and split policy for benchmark evaluation | proposed | 2026-12-14 |
-| [ADR-0003](ADR-0003-browser-runtime-and-delivery-architecture.md) | Browser runtime and delivery architecture | proposed | 2026-12-14 |
+| ID | Title | Status | Date | Summary (adopts nothing) |
+| --- | --- | --- | --- | --- |
+| [ADR-0001](ADR-0001-noncommercial-distribution-policy.md) | Non-commercial distribution policy for Drum Converter | accepted | 2026-12-14 | Free, non-commercial distribution; CC BY-NC use is conditional and no model or dataset is adopted. |
+| [ADR-0002](ADR-0002-dataset-roles-and-split-policy.md) | Dataset roles and split policy for benchmark evaluation | proposed | 2026-12-14 | Proposes dataset roles and recording-level splits; no dataset is adopted and owner approval is pending. |
+| [ADR-0003](ADR-0003-browser-runtime-and-delivery-architecture.md) | Browser runtime and delivery architecture | proposed | 2026-12-14 | Proposes a static, worker-based, WASM-first architecture with budgets; no model is adopted, WebGPU is experimental and owner approval is pending. |
