@@ -61,8 +61,14 @@ BASE=$RUNNER_TEMP/velocity
   --groove-midi-root "$BASE/data/groove-midi/groove" \
   --cache "$BASE/work/features.json" \
   --output research/velocity/results/velocity-baseline.json \
-  --markdown research/velocity/results/velocity-baseline.md
+  --markdown research/velocity/results/velocity-baseline.md \
+  --matched-onsets
 ```
+
+`--matched-onsets` adds the secondary view: held-out onsets are detected with
+the benchmark's non-production `reference-spectral-flux` transcriber, matched
+one-to-one to MIDI notes within 50 ms, and scored with the same estimators. It
+does not change fitting or model selection.
 
 BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no

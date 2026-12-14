@@ -25,8 +25,10 @@ is not corroborated by validation.
   a one-hot feature, plus a per-instrument heuristic calibration. Per-instrument
   learned models were not trained because several instruments have little
   development support; this is recorded as a limitation.
-- **Input assumption:** onsets and instrument labels are given (oracle onsets).
-  This isolates velocity estimation from onset detection.
+- **Input assumption:** the primary view assumes onsets and instrument labels are
+  given (oracle onsets), which isolates velocity estimation from onset detection.
+  A secondary view (below) repeats the comparison on onsets *detected* by the
+  benchmark's `reference-spectral-flux` transcriber.
 
 ## Baseline
 
@@ -151,6 +153,44 @@ Per-instrument held-out MAE (support) for the learned model:
 Full per-instrument tables, correlations and error histograms are in
 [`research/velocity/results/velocity-baseline.json`](../../../research/velocity/results/velocity-baseline.json).
 
+### Matched-onset secondary view
+
+The benchmark core already provides `reference-spectral-flux`
+(`benchmark/drum_bench/models.py`), a deterministic non-production transcriber.
+It emits onset times and crude band-energy instrument labels but **no velocity**;
+a velocity estimator is therefore still required after it. It was run on every
+held-out recording, and each detected onset was matched one-to-one to a MIDI
+note within 50 ms (shortest time difference first, each note used once).
+Features are extracted at the detected onset time; the matched MIDI note
+supplies the instrument label and velocity truth. The estimators are the same
+ones fitted on oracle development onsets; no fitting or selection used the
+matched data.
+
+| Dataset | Detected | MIDI truth | Matched | Mean abs Δ |
+| --- | --- | --- | --- | --- |
+| BabySlakh | 3,688 | 6,282 | 2,885 | 28.0 ms |
+| Groove MIDI | 98 | 150 | 70 | 29.1 ms |
+
+| Dataset | Estimator | Matched MAE | RMSE | Macro r |
+| --- | --- | --- | --- | --- |
+| BabySlakh | constant 100 | 28.74 | 34.45 | n/a |
+| BabySlakh | heuristic | **14.25** | **20.00** | **0.54** |
+| BabySlakh | learned (ridge) | 15.51 | 20.39 | 0.31 |
+| Groove MIDI | constant 100 | 38.00 | 42.69 | n/a |
+| Groove MIDI | heuristic | 26.31 | 31.19 | 0.10 |
+| Groove MIDI | learned (ridge) | **24.46** | **31.04** | 0.09 |
+
+On matched onsets the heuristic again beats the learned model on BabySlakh
+(14.25 vs 15.51 MAE); on the 70 matched Groove onsets the learned model is
+slightly better (24.46 vs 26.31) but both correlations are near zero, so this is
+not evidence of a useful learned gain.
+
+**ADTOF:** loading `AdtofTranscriber()` raised `OptionalDependencyError`:
+"ADTOF adapter requires the optional 'adtof' extra installed from its pinned
+repository. The benchmark core does not import it." ADTOF weights and
+dependencies therefore could not be loaded in this environment, so ADTOF was not
+run; the reference transcriber above is the available onset source.
+
 Key observations:
 
 - On **BabySlakh** the heuristic cuts MAE from 30.7 to 17.1 and the learned model
@@ -185,9 +225,12 @@ constant reference, the heuristic regresses on the Groove validation split
   150 onsets across 2 sessions; per-instrument support is as low as 31.
 - Overlapping simultaneous hits share one analysis window; per-onset amplitude
   is ambiguous by construction.
-- No transcription model with a velocity output was available in this
-  environment, so velocity on matched transcription onsets was **not** scored.
-  Only oracle onsets are evaluated.
+- The matched-onset view uses `reference-spectral-flux`, a non-production
+  reference transcriber: its instrument labels are a crude band-energy heuristic
+  and it does not predict velocity. ADTOF could not be loaded (missing optional
+  extra/weights), so no learned transcriber was available. Matching is
+  time-only within 50 ms and can pair a detected onset with the wrong note when
+  hits overlap.
 - No per-instrument learned models and no hyperparameter search beyond two
   candidate estimators.
 - Browser inference cost is negligible for these estimators (a linear model of
@@ -205,6 +248,7 @@ justified.
 **Next experiment:** build a larger, balanced Groove subset (at least 30
 held-out recordings spanning multiple drummers) with per-instrument learned
 models and a proper variance estimate across seeds, then re-test whether the
-learned model beats the heuristic on real acoustic drums. Once a
-velocity-capable transcriber exists, repeat the comparison on matched
-transcription onsets rather than oracle onsets.
+learned model beats the heuristic on real acoustic drums. The matched-onset
+view should be repeated with a learned transcriber once ADTOF weights can be
+loaded, and instrument labels should come from the transcriber rather than the
+matched MIDI note to measure the full pipeline error.

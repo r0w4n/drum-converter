@@ -18,6 +18,14 @@ Per-instrument held-out MAE (support):
 - **heuristic**: crash 30.23 (n=1197), hihat 13.21 (n=2525), kick 14.20 (n=1026), ride 12.15 (n=718), snare 18.04 (n=702), tom 15.74 (n=114)
 - **learned**: crash 27.87 (n=1197), hihat 13.13 (n=2525), kick 15.14 (n=1026), ride 7.55 (n=718), snare 17.27 (n=702), tom 15.02 (n=114)
 
+Matched onsets from `reference-spectral-flux` (tolerance 50 ms): 2885.
+
+| Estimator | Matched-onset MAE | RMSE | Macro r |
+| --- | --- | --- | --- |
+| constant | 28.74 | 34.45 | n/a |
+| heuristic | 14.25 | 20.00 | 0.54 |
+| learned | 15.51 | 20.39 | 0.31 |
+
 ## Groove MIDI
 
 Onsets: 9276. Split counts: {'development': 7940, 'validation': 1186, 'held-out': 150}.
@@ -34,9 +42,17 @@ Per-instrument held-out MAE (support):
 - **heuristic**: hihat 24.35 (n=49), kick 13.41 (n=36), snare 38.26 (n=34), tom 24.26 (n=31)
 - **learned**: hihat 10.49 (n=49), kick 18.09 (n=36), snare 30.69 (n=34), tom 22.50 (n=31)
 
+Matched onsets from `reference-spectral-flux` (tolerance 50 ms): 70.
+
+| Estimator | Matched-onset MAE | RMSE | Macro r |
+| --- | --- | --- | --- |
+| constant | 38.00 | 42.69 | n/a |
+| heuristic | 26.31 | 31.19 | 0.10 |
+| learned | 24.46 | 31.04 | 0.09 |
+
 ## Limitations
 
 - BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.
 - Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.
 - Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.
-- No transcription model was available, so velocity on matched onsets was not scored.
+- The matched-onset view uses the non-production reference-spectral-flux transcriber, whose instrument labels are a crude band-energy heuristic and which does not predict velocity; it is not a production transcriber.
