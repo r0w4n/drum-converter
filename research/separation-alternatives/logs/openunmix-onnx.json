@@ -1,0 +1,52 @@
+{
+  "model": "umxhq",
+  "target": "drums",
+  "opset": 17,
+  "input_shape": [
+    1,
+    2,
+    2049,
+    130
+  ],
+  "sample_rate": 44100,
+  "export_succeeded": true,
+  "export_error": null,
+  "torch_version": "2.15.0+cpu",
+  "onnx_version": "1.23.2",
+  "onnxruntime_version": "1.32.0",
+  "onnx_size_bytes": 35637614,
+  "onnx_parameter_tensor_bytes": 35614368,
+  "onnx_ops": [
+    "Add",
+    "BatchNormalization",
+    "Concat",
+    "Constant",
+    "Expand",
+    "Gather",
+    "LSTM",
+    "MatMul",
+    "Mul",
+    "Relu",
+    "Reshape",
+    "Shape",
+    "Slice",
+    "Tanh",
+    "Transpose",
+    "Unsqueeze"
+  ],
+  "cpu_load_seconds": 0.059,
+  "cpu_inference_seconds": [
+    0.018825054168701172,
+    0.01953887939453125,
+    0.020821571350097656,
+    0.0190277099609375,
+    0.018909215927124023
+  ],
+  "cpu_inference_median_seconds": 0.019,
+  "cpu_parity": {
+    "snr_db": 128.88173680143274,
+    "si_sdr_db": 129.00663467358783,
+    "max_abs_error": 7.43865966796875e-05
+  },
+  "peak_rss_mib": 512.6875
+}
