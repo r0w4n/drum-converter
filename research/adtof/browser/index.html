@@ -2,60 +2,253 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>ADTOF ONNX Runtime Web smoke test</title>
-  <script src="node_modules/onnxruntime-web/dist/ort.min.js"></script>
+  <title>ADTOF ONNX Runtime Web real-clock benchmark</title>
+  <script src="/ort/ort.min.js"></script>
 </head>
 <body>
 <pre id="out">running</pre>
 <script>
-// Deterministic input, identical to prepare_fixture.py's deterministic_input().
-function makeInput(frames) {
-  const values = new Float32Array(frames * 84);
-  let i = 0;
-  for (let t = 0; t < frames; t++) {
-    for (let f = 0; f < 84; f++) {
-      values[i++] = Math.fround(Math.sin(0.01 * t + 0.1 * f) * 0.5);
+// Capture every WebAssembly.Memory the runtime creates or imports, so the WASM
+// linear-memory size is observable after load and after each input length. This
+// is the same instrumentation pattern used by research/demucs/browser.
+(function () {
+  window.__wasmMemories = [];
+  const OrigMemory = WebAssembly.Memory;
+  function WrappedMemory(...args) {
+    const memory = new OrigMemory(...args);
+    window.__wasmMemories.push(memory);
+    return memory;
+  }
+  WrappedMemory.prototype = OrigMemory.prototype;
+  WebAssembly.Memory = WrappedMemory;
+
+  const record = (value) => {
+    if (value instanceof WebAssembly.Memory) window.__wasmMemories.push(value);
+  };
+  const capture = (result, imports) => {
+    try {
+      const instance = result && result.instance ? result.instance : result;
+      if (instance && instance.exports) {
+        for (const key of Object.keys(instance.exports)) record(instance.exports[key]);
+      }
+    } catch (e) {}
+    try {
+      const seen = new Set();
+      const walk = (object) => {
+        if (!object || typeof object !== "object" || seen.has(object)) return;
+        seen.add(object);
+        for (const key of Object.keys(object)) {
+          const value = object[key];
+          if (value instanceof WebAssembly.Memory) record(value);
+          else walk(value);
+        }
+      };
+      if (imports) walk(imports);
+    } catch (e) {}
+  };
+  for (const name of ["instantiate", "instantiateStreaming"]) {
+    const original = WebAssembly[name];
+    if (!original) continue;
+    WebAssembly[name] = async function (...args) {
+      const result = await original.apply(this, args);
+      capture(result, args[1]);
+      return result;
+    };
+  }
+})();
+
+function wasmMemoryBytes() {
+  let max = 0;
+  for (const memory of window.__wasmMemories || []) {
+    try {
+      max = Math.max(max, memory.buffer.byteLength);
+    } catch (e) {}
+  }
+  return max || null;
+}
+
+function jsHeap() {
+  if (!performance.memory) return null;
+  return {
+    js_heap_used_bytes: performance.memory.usedJSHeapSize,
+    js_heap_total_bytes: performance.memory.totalJSHeapSize,
+  };
+}
+
+function memorySnapshot() {
+  return { js: jsHeap(), wasm_bytes: wasmMemoryBytes() };
+}
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+// Bounded wait so an unavailable WebGPU adapter cannot hang the page forever.
+function withTimeout(promise, ms, message) {
+  promise.catch(() => {});
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function fetchFloat32(url) {
+  const buffer = await (await fetch(url)).arrayBuffer();
+  return new Float32Array(buffer);
+}
+
+// Simplified per-class onset picker over the model's sigmoid activations. It is
+// NOT the reference madmom NotePeakPickingProcessor: it uses the documented
+// per-class thresholds, a local-maximum test and a fixed 20 ms separation. It is
+// reported only as an event count to show the output is usable; onset accuracy
+// is not measured.
+const CLASS_THRESHOLDS = [0.22, 0.24, 0.32, 0.22, 0.30];
+const CLASS_NAMES = ["BD", "SD", "TT", "HH", "CY+RD"];
+function countOnsets(activation, frames) {
+  const counts = new Array(CLASS_THRESHOLDS.length).fill(0);
+  const minSeparationFrames = 2;
+  for (let c = 0; c < CLASS_THRESHOLDS.length; c++) {
+    let last = -Infinity;
+    for (let t = 1; t < frames - 1; t++) {
+      const value = activation[t * CLASS_THRESHOLDS.length + c];
+      if (value < CLASS_THRESHOLDS[c]) continue;
+      const previous = activation[(t - 1) * CLASS_THRESHOLDS.length + c];
+      const next = activation[(t + 1) * CLASS_THRESHOLDS.length + c];
+      if (value >= previous && value > next && t - last >= minSeparationFrames) {
+        counts[c] += 1;
+        last = t;
+      }
     }
   }
-  return values;
+  return Object.fromEntries(CLASS_NAMES.map((name, i) => [name, counts[i]]));
 }
 
 async function main() {
   const out = document.getElementById("out");
   const result = { status: "error" };
   try {
-    ort.env.wasm.numThreads = 1; // no cross-origin isolation on the plain static server
-    ort.env.wasm.wasmPaths = new URL("node_modules/onnxruntime-web/dist/", location.href).href;
-    const input = await (await fetch("input.json")).json();
-    const expected = await (await fetch("expected.json")).json();
-    const modelBytes = new Uint8Array(await (await fetch("adtof_frame_rnn.onnx")).arrayBuffer());
-    const frames = input.length / 84;
-    const x = new Float32Array(input);
+    const config = await (await fetch("/config.json")).json();
+    const reference = await (await fetch("/fixtures/reference.json")).json();
 
-    const t0 = performance.now();
-    const session = await ort.InferenceSession.create(modelBytes, { executionProviders: ["wasm"] });
-    const t1 = performance.now();
-    const tensor = new ort.Tensor("float32", x, [1, frames, 84, 1]);
+    result.label = config.label;
+    result.backend_requested = config.backend;
+    result.threads_requested = config.threads;
+    result.repeats = config.repeats;
+    result.warmup = config.warmup;
+    result.frames = config.lengths;
+    result.userAgent = navigator.userAgent;
+    result.hardwareConcurrency = navigator.hardwareConcurrency;
+    result.crossOriginIsolated = self.crossOriginIsolated === true;
+    result.sharedArrayBufferPresent = typeof SharedArrayBuffer !== "undefined";
+    result.webgpu = {
+      navigator_gpu_present: !!navigator.gpu,
+      adapter_obtained: false,
+      session_created: false,
+      validated: false,
+      note: "WebGPU was not requested.",
+    };
+
+    ort.env.wasm.wasmPaths = "/ort/";
+    ort.env.wasm.numThreads = config.threads;
+    ort.env.logLevel = "error";
+
+    let providers = ["wasm"];
+    if (config.backend === "webgpu") {
+      if (!navigator.gpu) {
+        result.webgpu.note = "navigator.gpu is absent; WebGPU remains unvalidated.";
+        throw new Error("WebGPU requested but navigator.gpu is absent");
+      }
+      const adapter = await withTimeout(
+        navigator.gpu.requestAdapter(),
+        8000,
+        "requestAdapter did not resolve within 8 s; WebGPU remains unvalidated.",
+      );
+      result.webgpu.adapter_obtained = !!adapter;
+      if (!adapter) {
+        result.webgpu.note = "No WebGPU adapter; WebGPU remains unvalidated.";
+        throw new Error("WebGPU requested but no adapter is available");
+      }
+      providers = ["webgpu"];
+      result.webgpu.note = "Adapter obtained; attempting a WebGPU session.";
+    }
+
+    const modelBytes = new Uint8Array(await (await fetch("/model.onnx")).arrayBuffer());
+    result.model_bytes = modelBytes.byteLength;
+    result.reference_model_sha256 = reference.model_sha256;
+    result.memory_before = memorySnapshot();
+
+    // Real clock: this page is driven by a normal (non virtual-time) browser, so
+    // performance.now() advances during synchronous WASM execution.
+    const loadStart = performance.now();
+    const sessionPromise = ort.InferenceSession.create(modelBytes, { executionProviders: providers });
+    const session = providers[0] === "webgpu"
+      ? await withTimeout(sessionPromise, 15000, "WebGPU session creation did not resolve within 15 s; WebGPU remains unvalidated.")
+      : await sessionPromise;
+    result.load_ms = performance.now() - loadStart;
+    result.providers_used = providers;
+    result.memory_after_load = memorySnapshot();
+    if (config.backend === "webgpu") {
+      result.webgpu.session_created = true;
+      result.webgpu.note = "WebGPU session created.";
+    } else {
+      result.webgpu.note = "WASM run only; WebGPU remains unvalidated.";
+    }
+
     const inputName = session.inputNames[0];
-    const output = await session.run({ [inputName]: tensor });
-    const t2 = performance.now();
-    const y = output[session.outputNames[0]].data;
+    const outputName = session.outputNames[0];
+    result.input_name = inputName;
+    result.output_name = outputName;
 
-    let maxDiff = 0;
-    for (let i = 0; i < y.length; i++) maxDiff = Math.max(maxDiff, Math.abs(y[i] - expected.values[i]));
+    result.lengths = [];
+    for (const frames of config.lengths) {
+      const input = await fetchFloat32(`/fixtures/input-${frames}.bin`);
+      const expected = await fetchFloat32(`/fixtures/expected-${frames}.bin`);
+      const tensor = new ort.Tensor("float32", input, [1, frames, 84, 1]);
+      const runs = [];
+      let maxAbsDiff = 0;
+      let outputLength = 0;
+      let lastOutput = null;
+      for (let run = 0; run < config.warmup + config.repeats; run++) {
+        const start = performance.now();
+        const output = await session.run({ [inputName]: tensor });
+        const elapsed = performance.now() - start;
+        lastOutput = output[outputName].data;
+        outputLength = lastOutput.length;
+        for (let i = 0; i < lastOutput.length; i++) {
+          maxAbsDiff = Math.max(maxAbsDiff, Math.abs(lastOutput[i] - expected[i]));
+        }
+        if (run >= config.warmup) runs.push(elapsed);
+      }
+      result.lengths.push({
+        frames,
+        audio_seconds: frames / 100,
+        runs_ms: runs.map((value) => Math.round(value * 1000) / 1000),
+        median_ms: Math.round(median(runs) * 1000) / 1000,
+        min_ms: Math.round(Math.min(...runs) * 1000) / 1000,
+        max_ms: Math.round(Math.max(...runs) * 1000) / 1000,
+        output_length: outputLength,
+        expected_output_length: frames * CLASS_THRESHOLDS.length,
+        max_abs_diff: maxAbsDiff,
+        simple_onset_counts: countOnsets(lastOutput, frames),
+        memory_after: memorySnapshot(),
+      });
+    }
+
+    if (config.backend === "webgpu") {
+      result.webgpu.validated = true;
+      result.webgpu.note = "WebGPU session created and inference completed.";
+    }
     result.status = "ok";
-    result.frames = frames;
-    result.loadMs = Math.round(t1 - t0);
-    result.runMs = Math.round((t2 - t1) * 10) / 10;
-    result.outputLength = y.length;
-    result.maxAbsDiff = maxDiff;
-    result.ep = "wasm";
-    result.threads = ort.env.wasm.numThreads;
-  } catch (e) {
-    result.message = String(e && e.message ? e.message : e);
-    result.stack = String(e && e.stack ? e.stack : "");
+  } catch (error) {
+    result.message = String(error && error.message ? error.message : error);
+    result.stack = String(error && error.stack ? error.stack : "");
+    result.memory_after_error = memorySnapshot();
   }
   out.textContent = JSON.stringify(result, null, 2);
+  window.__result = result;
   document.title = "done-" + result.status;
 }
 
