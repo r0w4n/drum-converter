@@ -26,7 +26,12 @@ import numpy as np
 
 from drum_bench.audio import save_wav
 from drum_bench.datasets import Manifest
-from drum_bench.metrics import DEFAULT_ONSET_TOLERANCE, evaluate_separation, evaluate_transcription
+from drum_bench.metrics import (
+    DEFAULT_ONSET_TOLERANCE,
+    evaluate_separation,
+    evaluate_transcription,
+    si_sdr,
+)
 from drum_bench.pipeline import TrackEvaluation, aggregate_evaluations
 from drum_bench.results import get_git_sha
 
@@ -54,16 +59,152 @@ def _best_lag(reference: np.ndarray, estimate: np.ndarray) -> int:
     return int(lags[int(np.argmax(values))])
 
 
+def _alignment_slices(reference_size: int, estimate_size: int, lag: int) -> tuple[slice, slice]:
+    """Slices that trim the delayed signal so both views cover the same samples.
+
+    ``lag`` follows :func:`_best_lag`: positive means the reference is delayed
+    relative to the estimate.
+    """
+
+    n = min(reference_size, estimate_size)
+    if lag > 0:
+        return slice(lag, n), slice(0, n - lag)
+    if lag < 0:
+        return slice(0, n + lag), slice(-lag, n)
+    return slice(0, n), slice(0, n)
+
+
+def _aligned_views(
+    reference: np.ndarray, estimate: np.ndarray
+) -> tuple[int, slice, slice]:
+    """Lag and same-sample slices for ``reference`` paired with ``estimate``.
+
+    ``lag`` comes from :func:`_best_lag`, whose positive direction means the
+    reference is delayed. The slices are derived with the reference as the first
+    signal so callers cannot pair the two views on opposite sides of the lag.
+    """
+
+    lag = _best_lag(reference, estimate)
+    reference_slice, estimate_slice = _alignment_slices(
+        reference.size, estimate.size, lag
+    )
+    return lag, reference_slice, estimate_slice
+
+
 def _aligned_si_sdr(reference: np.ndarray, estimate: np.ndarray) -> tuple[int, float | None]:
     from drum_bench.metrics import si_sdr
 
-    lag = _best_lag(reference, estimate)
-    if lag > 0:
-        reference, estimate = reference[lag:], estimate[: reference.size - lag]
-    elif lag < 0:
-        reference, estimate = reference[: lag], estimate[-lag:]
-    return lag, si_sdr(reference, estimate)
+    lag, reference_slice, estimate_slice = _aligned_views(reference, estimate)
+    return lag, si_sdr(reference[reference_slice], estimate[estimate_slice])
 
+
+def _rms_db(signal: np.ndarray) -> float | None:
+    rms = float(np.sqrt(np.mean(np.square(np.asarray(signal, dtype=np.float64)))))
+    return float(20.0 * np.log10(rms)) if rms > 0 else None
+
+
+def _production_diagnostics(
+    mixture: np.ndarray, drum_stem: np.ndarray, multitrack_sum: np.ndarray | None
+) -> dict[str, object]:
+    """Quantify how far the drum-only stem is from the drum component of the mix.
+
+    MDB Drums ships a close-miked drum-only stem, not the drum component of the
+    full mix. The residual projection below measures drum energy left in
+    ``mixture - drum_stem``: a large negative value means the stem is close to
+    the mix's drum component, a value near 0 dB means the subtraction removes
+    almost nothing. When multitrack stems are available the drum-only stem is
+    also compared with their sum (RMS difference, LSD, SI-SDR).
+    """
+
+    from drum_bench.metrics import log_spectral_distance, residual_drum_energy_db, si_sdr
+
+    mixture = np.asarray(mixture, dtype=np.float64)
+    drum_stem = np.asarray(drum_stem, dtype=np.float64)
+    n = min(mixture.size, drum_stem.size)
+    mixture, drum_stem = mixture[:n], drum_stem[:n]
+    drumless = mixture - drum_stem
+    diagnostics: dict[str, object] = {
+        "mixture_rms_db": _rms_db(mixture),
+        "drum_stem_rms_db": _rms_db(drum_stem),
+        "drum_to_mixture_rms_db": (
+            _rms_db(drum_stem) - _rms_db(mixture)
+            if _rms_db(drum_stem) is not None and _rms_db(mixture) is not None
+            else None
+        ),
+        "reference_drumless_residual_drums_db": residual_drum_energy_db(drumless, drum_stem),
+        "multitrack_stems_available": multitrack_sum is not None,
+    }
+    if multitrack_sum is not None:
+        multitrack_sum = np.asarray(multitrack_sum, dtype=np.float64)[:n]
+        difference = drum_stem - multitrack_sum
+        diagnostics |= {
+            "multitrack_sum_rms_db": _rms_db(multitrack_sum),
+            "drum_stem_minus_multitrack_sum_rms_db": _rms_db(difference),
+            "drum_stem_vs_multitrack_sum_lsd_db": log_spectral_distance(multitrack_sum, drum_stem),
+            "drum_stem_vs_multitrack_sum_si_sdr_db": si_sdr(multitrack_sum, drum_stem),
+        }
+    return diagnostics
+
+
+_DRUM_INSTRUMENT_HINTS = (
+    "drum",
+    "kick",
+    "snare",
+    "tom",
+    "hi-hat",
+    "hihat",
+    "hat",
+    "cymbal",
+    "ride",
+    "crash",
+    "percussion",
+)
+
+
+def _load_multitrack_drum_sum(
+    multitrack_root: Path | None, track_id: str
+) -> tuple[np.ndarray | None, list[str], list[str]]:
+    """Sum the drum-related STEMS of one track using its published metadata.
+
+    Returns ``(sum, selected_stems, available_stems)``. The stem instrument
+    labels come from ``<track>_METADATA.yaml``; selection is the documented
+    keyword rule below, not a hand-picked list.
+    """
+
+    if multitrack_root is None:
+        return None, [], []
+    track_dir = multitrack_root / track_id
+    metadata_path = track_dir / f"{track_id}_METADATA.yaml"
+    if not metadata_path.is_file():
+        return None, [], []
+    import yaml
+
+    payload = yaml.safe_load(metadata_path.read_text()) or {}
+    stem_dir = track_dir / str(payload.get("stem_dir", f"{track_id}_STEMS"))
+    stems = payload.get("stems") or {}
+    selected: list[str] = []
+    available: list[str] = []
+    total: np.ndarray | None = None
+    for entry in stems.values():
+        instrument = str(entry.get("instrument", ""))
+        filename = entry.get("filename")
+        if not filename:
+            continue
+        label = f"{filename} ({instrument})"
+        available.append(label)
+        if not any(hint in instrument.lower() for hint in _DRUM_INSTRUMENT_HINTS):
+            continue
+        path = stem_dir / str(filename)
+        if not path.is_file():
+            continue
+        audio = baseline_helpers._load_audio(path).as_mono_array().astype(np.float64)
+        if total is None:
+            total = audio
+        else:
+            n = min(total.size, audio.size)
+            total = total[:n] + audio[:n]
+        selected.append(label)
+    return total, selected, available
 
 
 def _markdown(result: dict) -> str:
@@ -91,22 +232,91 @@ def _markdown(result: dict) -> str:
     lines += ["", "| Separation metric | Value |", "| --- | --- |"]
     for key, value in separation.items():
         lines.append(f"| {key} | {value} |")
+    alignment = result["alignment_protocol"]
+    aligned_drumless = alignment["mean_aligned_drumless_si_sdr_db"]
+    aligned_drumless_text = (
+        f"{aligned_drumless} dB" if isinstance(aligned_drumless, (int, float)) else "n/a"
+    )
     lines += [
+        "",
+        "## Alignment protocol",
+        "",
+        f"- {alignment['protocol']}",
+        f"- Mean mixture-vs-reference-drums lag: {alignment['mean_mixture_vs_reference_drums_lag_ms']} ms "
+        f"(max |lag| {alignment['max_abs_mixture_vs_reference_drums_lag_ms']} ms; "
+        f"{alignment['tracks_with_abs_lag_at_least_5ms']} tracks at or above 5 ms).",
+        f"- Mean drums SI-SDR: raw {alignment['mean_raw_drums_si_sdr_db']} dB, "
+        f"aligned {alignment['mean_aligned_drums_si_sdr_db']} dB; "
+        f"mean aligned drumless SI-SDR {aligned_drumless_text}.",
         "",
         "## Per track",
         "",
-        "| Track | Duration (s) | Mixture macro F1 | Demucs-stem macro F1 | Drums SI-SDR (dB) | Drumless SI-SDR (dB) | Residual drums (dB) | LSD (dB) |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Track | Duration (s) | Mixture macro F1 | Demucs-stem macro F1 | Drums SI-SDR (dB) | Drumless SI-SDR (dB) | Residual drums (dB) | LSD (dB) | Mix-vs-drum lag (ms) | Aligned drums SI-SDR (dB) | Ride events |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
+
+    def _fmt(value: object, digits: int = 2) -> str:
+        return f"{value:.{digits}f}" if isinstance(value, (int, float)) else "n/a"
+
     for track in result["metrics"]["tracks"]:
         separation = track["separation"]
+        aux = track["separation_alignment_aux"]
         lines.append(
             f"| {track['track_id']} | {track['duration_seconds']} | "
-            f"{track['transcription_mixture']['macro_f1']:.4f} | "
-            f"{track['transcription_drums']['macro_f1']:.4f} | "
-            f"{separation['drums_si_sdr']:.2f} | {separation['drumless_si_sdr']:.2f} | "
-            f"{separation['residual_drums_db']:.2f} | {separation['non_drum_damage_lsd_db']:.2f} |"
+            f"{_fmt(track['transcription_mixture']['macro_f1'], 4)} | "
+            f"{_fmt(track['transcription_drums']['macro_f1'], 4)} | "
+            f"{_fmt(separation['drums_si_sdr'])} | {_fmt(separation['drumless_si_sdr'])} | "
+            f"{_fmt(separation['residual_drums_db'])} | {_fmt(separation['non_drum_damage_lsd_db'])} | "
+            f"{_fmt(aux['mixture_vs_reference_drums_lag_ms'], 3)} | "
+            f"{_fmt(aux['aligned_drums_si_sdr'])} | "
+            f"{track['reference_instrument_counts'].get('ride', 0)} |"
         )
+    lines += [
+        "",
+        "## Production diagnostics",
+        "",
+        "The drum-only stem is a close-miked mono track, not necessarily the drum component of the mix. "
+        "`residual drums` is the drum energy left in `mixture - drum stem` (more negative is better); "
+        "`stem vs multitrack sum` compares the drum-only stem with the sum of the metadata-labelled "
+        "drum STEMS (RMS difference, LSD, SI-SDR).",
+        "",
+        "| Track | Drum/mix RMS (dB) | Residual drums in mix-minus-drum (dB) | Multitrack drum stems | Stem vs sum RMS diff (dB) | Stem vs sum LSD (dB) | Stem vs sum SI-SDR (dB) |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for track in result["metrics"]["tracks"]:
+        production = track["production_diagnostics"]
+        lines.append(
+            f"| {track['track_id']} | {_fmt(production['drum_to_mixture_rms_db'])} | "
+            f"{_fmt(production['reference_drumless_residual_drums_db'])} | "
+            f"{len(production['multitrack_drum_stems_selected'])} | "
+            f"{_fmt(production.get('drum_stem_minus_multitrack_sum_rms_db'))} | "
+            f"{_fmt(production.get('drum_stem_vs_multitrack_sum_lsd_db'))} | "
+            f"{_fmt(production.get('drum_stem_vs_multitrack_sum_si_sdr_db'))} |"
+        )
+    ride = result["metrics"]["ride_coverage"]
+    lines += [
+        "",
+        "## Ride-cymbal coverage",
+        "",
+        f"- Tracks with reference ride events: {ride['tracks_with_reference_ride']} / {ride['tracks_total']}",
+        f"- Reference ride events: {ride['reference_ride_events']}; reference crash events: {ride['reference_crash_events']}",
+        f"- {ride['note']}",
+        "",
+        "| Taxonomy view | Run | Macro F1 | Crash F1 | Ride F1 |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for view in ("native", "cymbal_collapsed"):
+        for run in ("mixture", "drums"):
+            entry = ride[view][run]
+            crash = entry.get("crash") or {}
+            ride_row = entry.get("ride") or {}
+            lines.append(
+                f"| {view} | {run} | {_fmt(entry['macro_f1'], 4)} | "
+                f"{_fmt(crash.get('f1'), 4)} | {_fmt(ride_row.get('f1'), 4)} |"
+            )
+    if result["failures"]:
+        lines += ["", "## Failing tracks", ""]
+        lines += [f"- {item['track_id']}: {item['error']}" for item in result["failures"]]
     lines += ["", "## Limitations", ""]
     lines += [f"- {item}" for item in result["limitations"]]
     lines.append("")
@@ -122,6 +332,11 @@ def main() -> int:
     parser.add_argument("--demucs-python", required=True)
     parser.add_argument("--adtof-python", required=True)
     parser.add_argument("--adtof-root", required=True)
+    parser.add_argument(
+        "--multitrack-root",
+        default=None,
+        help="optional MDB Drums audio/multi-tracks directory for production diagnostics",
+    )
     parser.add_argument("--work-dir", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--markdown", default=None)
@@ -152,6 +367,7 @@ def main() -> int:
     }
 
     track_results: list[dict] = []
+    failures: list[dict] = []
     native_runs = {"mixture": [], "drums": []}
     collapsed_runs = {"mixture": [], "drums": []}
     evaluations: list[TrackEvaluation] = []
@@ -196,20 +412,38 @@ def main() -> int:
         estimated_drums = baseline_helpers._load_audio(separated / "drums.wav")
         estimated_drumless = baseline_helpers._load_audio(separated / "drumless.wav")
 
+        mixture_mono = mixture.as_mono_array()
+        reference_drums_mono = reference_drums.as_mono_array()
         reference = {
-            "drums": reference_drums.as_mono_array(),
-            "drumless": mixture.as_mono_array() - reference_drums.as_mono_array(),
+            "drums": reference_drums_mono,
+            "drumless": mixture_mono - reference_drums_mono,
         }
         estimated = {
             "drums": estimated_drums.as_mono_array(),
             "drumless": estimated_drumless.as_mono_array(),
         }
         separation_metrics = evaluate_separation(estimated, reference)
-        # Auxiliary only: the MDB drum-only stem is not sample-aligned with the
-        # full mix on every track, which penalises SI-SDR. The primary metrics
-        # above keep the dataset's own alignment; this quantifies the offset.
-        stem_lag = _best_lag(reference["drums"], estimated["drums"])
-        aligned_lag, aligned_drums_si_sdr = _aligned_si_sdr(reference["drums"], estimated["drums"])
+        # Alignment protocol (recorded in the result JSON): the raw metrics
+        # above are primary. The corrected views below are auxiliary, use one
+        # fixed rule on every track, and never replace the raw values. Positive
+        # lag means the first signal is delayed relative to the second.
+        mixture_vs_drum_lag, mix_slice, drum_slice = _aligned_views(
+            mixture_mono, reference_drums_mono
+        )
+        aligned_reference_drumless = mixture_mono[mix_slice] - reference_drums_mono[drum_slice]
+        aligned_estimated_drumless = estimated["drumless"][mix_slice]
+        stem_lag, aligned_drums_si_sdr = _aligned_si_sdr(reference_drums_mono, estimated["drums"])
+        aligned_drumless_si_sdr = si_sdr(
+            aligned_reference_drumless, aligned_estimated_drumless
+        )
+        multitrack_sum, multitrack_stems, available_stems = _load_multitrack_drum_sum(
+            Path(args.multitrack_root) if args.multitrack_root else None, track.track_id
+        )
+        production = _production_diagnostics(
+            mixture_mono, reference_drums_mono, multitrack_sum
+        )
+        production["multitrack_drum_stems_selected"] = multitrack_stems
+        production["multitrack_stems_in_metadata"] = available_stems
 
         adtof_output = track_work / "adtof.json"
         if not (args.reuse_cache and adtof_output.is_file()):
@@ -288,14 +522,23 @@ def main() -> int:
                 "duration_seconds": round(mixture.duration, 3),
                 "sample_rate": mixture.sample_rate,
                 "reference_events": len(reference_events),
+                "reference_instrument_counts": {
+                    instrument: sum(
+                        1 for event in reference_events if event.instrument == instrument
+                    )
+                    for instrument in sorted({event.instrument for event in reference_events})
+                },
                 "annotation_diagnostics": loaded.metadata.get("annotation_diagnostics"),
                 "separation": separation_metrics.to_dict(),
+                "production_diagnostics": production,
                 "separation_alignment_aux": {
-                    "mixture_vs_reference_drums_lag_samples": _best_lag(
-                        mixture.as_mono_array(), reference_drums.as_mono_array()
+                    "mixture_vs_reference_drums_lag_samples": mixture_vs_drum_lag,
+                    "mixture_vs_reference_drums_lag_ms": round(
+                        mixture_vs_drum_lag / mixture.sample_rate * 1000.0, 3
                     ),
                     "estimate_vs_reference_drums_lag_samples": stem_lag,
                     "aligned_drums_si_sdr": aligned_drums_si_sdr,
+                    "aligned_drumless_si_sdr": aligned_drumless_si_sdr,
                     "note": (
                         "Auxiliary diagnostic only. Positive lag means the first signal is "
                         "delayed relative to the second. The primary separation metrics keep "
@@ -316,6 +559,90 @@ def main() -> int:
         print(f"{track.track_id}: done in {timings['track_total']} s", file=sys.stderr)
 
     aggregate = aggregate_evaluations(evaluations)
+
+    def _finite_mean(values: list[float | None]) -> float | None:
+        present = [value for value in values if value is not None and np.isfinite(value)]
+        return float(np.mean(present)) if present else None
+
+    lags_ms = [
+        track["separation_alignment_aux"]["mixture_vs_reference_drums_lag_ms"]
+        for track in track_results
+    ]
+    alignment_summary = {
+        "protocol": (
+            "Raw separation metrics are primary. Alignment-corrected values are auxiliary, "
+            "use one fixed rule for every track (cross-correlation lag; positive means the "
+            "first signal is delayed), and are never substituted for the raw values."
+        ),
+        "tracks": len(track_results),
+        "mean_mixture_vs_reference_drums_lag_ms": _finite_mean(lags_ms),
+        "max_abs_mixture_vs_reference_drums_lag_ms": (
+            max(abs(value) for value in lags_ms) if lags_ms else None
+        ),
+        "tracks_with_abs_lag_at_least_5ms": sum(1 for value in lags_ms if abs(value) >= 5.0),
+        "mean_raw_drums_si_sdr_db": aggregate["separation"]["drums_si_sdr"],
+        "mean_aligned_drums_si_sdr_db": _finite_mean(
+            [
+                track["separation_alignment_aux"]["aligned_drums_si_sdr"]
+                for track in track_results
+            ]
+        ),
+        "mean_aligned_drumless_si_sdr_db": _finite_mean(
+            [
+                track["separation_alignment_aux"]["aligned_drumless_si_sdr"]
+                for track in track_results
+            ]
+        ),
+    }
+
+    pooled = {
+        "mixture": baseline_helpers._pooled_transcription(native_runs["mixture"], args.tolerance),
+        "drums": baseline_helpers._pooled_transcription(native_runs["drums"], args.tolerance),
+        "mixture_cymbal_collapsed": baseline_helpers._pooled_transcription(
+            collapsed_runs["mixture"], args.tolerance
+        ),
+        "drums_cymbal_collapsed": baseline_helpers._pooled_transcription(
+            collapsed_runs["drums"], args.tolerance
+        ),
+    }
+
+    def _cymbal_view(mode: str) -> dict[str, object]:
+        entry = pooled[mode]
+        instruments = entry["per_instrument"]
+        return {
+            "macro_f1": entry["macro_f1"],
+            "crash": instruments.get("crash"),
+            "ride": instruments.get("ride"),
+        }
+
+    ride_coverage = {
+        "tracks_total": len(track_results),
+        "tracks_with_reference_ride": sum(
+            1
+            for track in track_results
+            if track["reference_instrument_counts"].get("ride", 0)
+        ),
+        "reference_ride_events": sum(
+            track["reference_instrument_counts"].get("ride", 0) for track in track_results
+        ),
+        "reference_crash_events": sum(
+            track["reference_instrument_counts"].get("crash", 0) for track in track_results
+        ),
+        "native": {
+            "mixture": _cymbal_view("mixture"),
+            "drums": _cymbal_view("drums"),
+        },
+        "cymbal_collapsed": {
+            "mixture": _cymbal_view("mixture_cymbal_collapsed"),
+            "drums": _cymbal_view("drums_cymbal_collapsed"),
+        },
+        "note": (
+            "ADTOF emits one merged CY+RD class. Native keeps reference ride and crash "
+            "separate (ride predictions are scored as ride); cymbal_collapsed projects "
+            "reference ride onto crash."
+        ),
+    }
+
     self_rss = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
     result = {
         "schema_version": 1,
@@ -370,20 +697,14 @@ def main() -> int:
                 "the *_cymbal_collapsed entries project reference ride onto crash as an auxiliary view."
             ),
         },
+        "alignment_protocol": alignment_summary,
         "metrics": {
             "aggregate": aggregate,
-            "aggregate_pooled_transcription": {
-                "mixture": baseline_helpers._pooled_transcription(native_runs["mixture"], args.tolerance),
-                "drums": baseline_helpers._pooled_transcription(native_runs["drums"], args.tolerance),
-                "mixture_cymbal_collapsed": baseline_helpers._pooled_transcription(
-                    collapsed_runs["mixture"], args.tolerance
-                ),
-                "drums_cymbal_collapsed": baseline_helpers._pooled_transcription(
-                    collapsed_runs["drums"], args.tolerance
-                ),
-            },
+            "aggregate_pooled_transcription": pooled,
+            "ride_coverage": ride_coverage,
             "tracks": track_results,
         },
+        "failures": failures,
         "timings_seconds": {
             "total_wall": round(time.perf_counter() - total_start, 3),
             "summed_stages": {key: round(value, 3) for key, value in stage_timings.items()},
