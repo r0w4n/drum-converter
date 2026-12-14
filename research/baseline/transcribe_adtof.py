@@ -41,6 +41,29 @@ ADTOF_SAMPLE_RATE = 44100
 # ADTOF's five classes are GM percussion pitches. CY+RD merges crash and ride.
 GM_TO_BENCHMARK = {35: "kick", 38: "snare", 47: "tom", 42: "hihat", 49: "crash"}
 GM_LABELS = {35: "BD", 38: "SD", 47: "TT", 42: "HH", 49: "CY+RD"}
+CLASS_ORDER = [35, 38, 47, 42, 49]
+
+
+def activation_statistics(activations, thresholds: list[float]) -> dict[str, dict[str, float]]:
+    """Per-class activation distribution and counts above the published thresholds."""
+
+    import numpy as np
+
+    stats: dict[str, dict[str, float]] = {}
+    for index, pitch in enumerate(CLASS_ORDER):
+        values = np.asarray(activations)[:, index]
+        stats[GM_LABELS[pitch]] = {
+            "max": round(float(values.max()), 6),
+            "mean": round(float(values.mean()), 6),
+            "std": round(float(values.std()), 6),
+            "p50": round(float(np.percentile(values, 50)), 6),
+            "p90": round(float(np.percentile(values, 90)), 6),
+            "p95": round(float(np.percentile(values, 95)), 6),
+            "p99": round(float(np.percentile(values, 99)), 6),
+            "threshold": float(thresholds[index]),
+            "frames_above_threshold": int((values > thresholds[index]).sum()),
+        }
+    return stats
 
 
 def main() -> int:
@@ -54,6 +77,11 @@ def main() -> int:
         help="audio to transcribe; may be repeated",
     )
     parser.add_argument("--output", required=True)
+    parser.add_argument(
+        "--activation-dump",
+        default=None,
+        help="write the full per-frame activation matrices to this .npz (one array per --audio label)",
+    )
     args = parser.parse_args()
 
     sys.path.insert(0, str(Path(args.adtof_root).resolve()))
@@ -77,6 +105,7 @@ def main() -> int:
     model_load_seconds = time.perf_counter() - load_start
 
     results = []
+    activation_dump: dict[str, np.ndarray] = {}
     with tempfile.TemporaryDirectory(prefix="adtof-input-") as temporary:
         for label, path in inputs:
             prepared = Path(temporary) / f"{label}.wav"
@@ -108,6 +137,7 @@ def main() -> int:
                 for onset in times
             ]
             events.sort(key=lambda event: (event["onset"], event["gm_pitch"]))
+            activation_dump[label] = np.asarray(activations, dtype=np.float32)
             results.append(
                 {
                     "label": label,
@@ -119,6 +149,10 @@ def main() -> int:
                     "peak_pick_seconds": round(peak_seconds, 3),
                     "peak_thresholds": [float(value) for value in hparams["peakThreshold"]],
                     "activation_max": [round(float(value), 6) for value in activations.max(axis=0)],
+                    "activation_stats": activation_statistics(
+                        activations, [float(value) for value in hparams["peakThreshold"]]
+                    ),
+                    "onset_counts": {str(pitch): len(times) for pitch, times in onsets.items()},
                     "onsets": {str(pitch): [float(t) for t in times] for pitch, times in onsets.items()},
                     "events": events,
                 }
@@ -143,6 +177,10 @@ def main() -> int:
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(stats, indent=2) + "\n")
+    if args.activation_dump:
+        dump_path = Path(args.activation_dump)
+        dump_path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(dump_path, **activation_dump)
     print(json.dumps({key: stats[key] for key in ("model", "model_load_seconds", "peak_rss_mib")}, indent=2))
     for run in results:
         print(f"{run['label']}: frames={run['frames']} events={len(run['events'])}")
