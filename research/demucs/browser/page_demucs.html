@@ -136,6 +136,8 @@
           let maxAbs = 0;
           let errSq = 0;
           let refSq = 0;
+          let dotSq = 0;
+          let estSq = 0;
           const perStem = [];
           const [, stems, channels, samples] = meta.output_shape;
           const stride = channels * samples;
@@ -143,6 +145,8 @@
             let m = 0;
             let e2 = 0;
             let r2 = 0;
+            let dot = 0;
+            let g2 = 0;
             for (let i = s * stride; i < (s + 1) * stride; i++) {
               const d = output[i] - reference[i];
               const e = Math.abs(d);
@@ -150,17 +154,34 @@
               if (e > maxAbs) maxAbs = e;
               e2 += d * d;
               r2 += reference[i] * reference[i];
+              dot += output[i] * reference[i];
+              g2 += output[i] * output[i];
             }
-            perStem.push({ source: meta.sources[s], max_abs_error: m, snr_db: 10 * Math.log10(r2 / (e2 + 1e-12)) });
+            // Scale-invariant SDR: project the estimate onto the reference first.
+            const alpha = dot / (r2 + 1e-12);
+            const target2 = alpha * alpha * r2;
+            const noise2 = g2 - 2 * alpha * dot + alpha * alpha * r2;
+            perStem.push({
+              source: meta.sources[s],
+              max_abs_error: m,
+              snr_db: 10 * Math.log10(r2 / (e2 + 1e-12)),
+              si_sdr_db: 10 * Math.log10(target2 / (noise2 + 1e-12) + 1e-12),
+            });
           }
           for (let i = 0; i < output.length; i++) {
             const d = output[i] - reference[i];
             errSq += d * d;
             refSq += reference[i] * reference[i];
+            dotSq += output[i] * reference[i];
+            estSq += output[i] * output[i];
           }
+          const alphaAll = dotSq / (refSq + 1e-12);
+          const targetAll = alphaAll * alphaAll * refSq;
+          const noiseAll = estSq - 2 * alphaAll * dotSq + alphaAll * alphaAll * refSq;
           out.per_stem = perStem;
           out.max_abs_error = maxAbs;
           out.overall_snr_db = 10 * Math.log10(refSq / (errSq + 1e-12));
+          out.overall_si_sdr_db = 10 * Math.log10(targetAll / (noiseAll + 1e-12) + 1e-12);
           // Material-parity gate carried over from the baseline record: 40 dB
           // overall SNR. max_abs_error is reported but is not the threshold.
           out.parity_gate = "overall_snr_db >= 40";

@@ -83,7 +83,9 @@ no recording-leakage risk. All ONNX models, audio and `node_modules` stay in
   so run-to-run variance is **not** characterised. Parity values are deterministic
   and reproduce exactly across runs.
 - Raw artifacts: `research/demucs/logs/2026-12-14-cost-reduction-summary.json`
-  (measured fields only). Models, audio and `node_modules` remain in `RUNNER_TEMP`.
+  (measured fields only). Models, audio and `node_modules` remain in `RUNNER_TEMP`;
+  they were discarded after the runs, so the recorded numbers cannot be re-derived
+  without repeating the experiment.
 - Known nondeterminism: WASM/CPU wall times vary per runner; WASM float32 rounding
   differs from CPU PyTorch kernels.
 
@@ -91,7 +93,8 @@ no recording-leakage risk. All ONNX models, audio and `node_modules` stay in
 
 Browser, real clock, 3 s input. "WASM mem" is `WebAssembly.Memory.buffer.byteLength`,
 captured by observing `WebAssembly.Memory` construction and `WebAssembly.instantiate*`
-imports/exports.
+imports/exports. Parity is reported as SNR (scale-sensitive) and maximum absolute
+error; per-stem SI-SDR was not captured for these runs (see Limitations).
 
 | Variant | Loads | Load | Inference | Overall SNR | Max abs err | WASM mem after run |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -183,6 +186,13 @@ unvalidated on this CPU-only runner.
   mixed-precision recipe was not explored.
 - int8 used default dynamic quantisation only; QDQ/static calibration was not tried.
 - WebGPU could not be validated on this CPU-only runner.
+- The recorded parity metric is SNR, not per-stem SI-SDR. The raw variant models,
+  input and reference tensors were discarded after the runs, so SI-SDR cannot be
+  recomputed from the saved aggregates; `prepare_variants.py` and the browser page
+  now also emit `si_sdr_db` (scale-invariant SDR after projecting the estimate onto
+  the reference) for the next rerun. The formula was checked numerically against a
+  pure-Python reference on synthetic arrays, but no SI-SDR value has been measured
+  for these variants.
 - Weight redistribution and commercial training-data terms (issue #19) remain
   unresolved and gate any adoption.
 

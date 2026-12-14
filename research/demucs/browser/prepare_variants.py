@@ -40,6 +40,14 @@ def single_file(model, path):
     return path
 
 
+def si_sdr(reference, estimate):
+    """Scale-invariant SDR (dB) of estimate against reference, as a 1-D array pair."""
+    alpha = float((reference * estimate).sum() / ((reference * reference).sum() + 1e-12))
+    target = alpha * reference
+    noise = estimate - target
+    return 10 * np.log10((target * target).sum() / ((noise * noise).sum() + 1e-12) + 1e-12)
+
+
 def cpu_parity(path, input_name, feed, reference):
     """Run one variant on CPU and return per-stem SNR / max abs error or an error."""
     try:
@@ -56,12 +64,14 @@ def cpu_parity(path, input_name, feed, reference):
         err = g - r
         stems.append({
             "snr_db": float(10 * np.log10((r * r).sum() / ((err * err).sum() + 1e-12) + 1e-12)),
+            "si_sdr_db": float(si_sdr(r, g)),
             "max_abs_error": float(np.abs(err).max()),
             "ref_rms": float(np.sqrt((r * r).mean())),
         })
     return {
         "loads": True,
         "overall_snr_db": float(10 * np.log10((ref * ref).sum() / (((got - ref) ** 2).sum()) + 1e-12)),
+        "overall_si_sdr_db": float(si_sdr(ref.reshape(-1), got.reshape(-1))),
         "max_abs_error": float(np.abs(got - ref).max()),
         "per_stem": stems,
         "onnx_bytes": os.path.getsize(path),
