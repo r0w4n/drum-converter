@@ -1,0 +1,1456 @@
+{
+  "dataset": {
+    "archive": {
+      "filename": "babyslakh_16k.tar.gz",
+      "sha256": "6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0",
+      "url": "https://zenodo.org/api/records/4603870/files/babyslakh_16k.tar.gz/content"
+    },
+    "licence": "CC BY 4.0",
+    "manifest": "babyslakh-manifest.json",
+    "name": "BabySlakh",
+    "source_url": "https://zenodo.org/records/4603870",
+    "tracks": [
+      {
+        "checksums": {
+          "drums": "sha256:7fa2a4720f0a2cff5d424fefe821ca06fed2c8936e61fa3d0e4386cf2f8aff7f",
+          "midi": "sha256:1fd7413b8f01be812d8b45ab9c7926fa849bdcfd6f6b1fe8763d59a53019bcfb",
+          "mixture": "sha256:e6590a50b9c4d6aa84d67e03368b42e0d79d56ba4b1244c26c5b9d6ecab89f34"
+        },
+        "id": "Track00001"
+      },
+      {
+        "checksums": {
+          "drums": "sha256:c75622dc1f64368a572f30b4a74839fb04aa7de1b62192c31f1222f72cf0309e",
+          "midi": "sha256:3b768324c8be07d3ccad7a557b0028abb5cb712e5d472bc5a1c07fdd5d5aa1e8",
+          "mixture": "sha256:06de7810c57fab9be8ace4e2fe05e24c267696993e0bddad5c1985df1ccde6a4"
+        },
+        "id": "Track00002"
+      },
+      {
+        "checksums": {
+          "drums": "sha256:e197ceab1d89a43c6d6e7b43b8bfad3eaa2f6464216693aa29d90e09df7947cb",
+          "midi": "sha256:bb4ed2d2c1c702b34bc1f3585e829d57e344311052bbd5d7cbf8b0f707054f70",
+          "mixture": "sha256:c628dbf30b818417c30941fccd2fa6ee8a5ad941a45fc8eb85f2d758a1922def"
+        },
+        "id": "Track00003"
+      }
+    ],
+    "version": "16k-zenodo-4603870"
+  },
+  "environment": {
+    "packages": {
+      "demucs": "4.0.1",
+      "drum-bench": "0.1.0",
+      "madmom": null,
+      "numpy": "2.5.5",
+      "tensorflow": null,
+      "torch": "2.15.0+cpu",
+      "torchaudio": "2.11.1+cpu"
+    },
+    "python": "3.14.4"
+  },
+  "generated_at": "2026-12-14T08:22:45+00:00",
+  "git_sha": "4b04b0ca8fcfc2b3df5cedfba6db24a26b8b270a",
+  "kind": "babyslakh-separation-transcription-baseline",
+  "limitations": [
+    "Only three BabySlakh tracks were run; this is a bounded subset, not a population estimate.",
+    "BabySlakh audio is synthesized from MIDI sound-font rendering, so this is not real-acoustic evidence.",
+    "ADTOF emits five GM classes (BD, SD, TT, HH, CY+RD) and no velocity; velocity error is not reported.",
+    "ADTOF's CY+RD class merges ride and crash; the native six-class comparison penalises that taxonomy mismatch.",
+    "Demucs separates at 44.1 kHz while BabySlakh is 16 kHz, so the audio is resampled up and back down.",
+    "ADTOF is CC BY-NC-SA 4.0 and is used here for research evidence only, not product adoption.",
+    "CI CPU timings are not user-hardware or browser measurements."
+  ],
+  "metrics": {
+    "aggregate": {
+      "separation": {
+        "drumless_si_sdr": 15.910948633991424,
+        "drums_si_sdr": 10.022575242543791,
+        "non_drum_damage_lsd_db": 11.858629820510108,
+        "residual_drums_db": -26.294972589923873
+      },
+      "timings_seconds": {
+        "separation": 65.66533333333335,
+        "transcription_drums": 2.189,
+        "transcription_mixture": 2.1803333333333335
+      },
+      "tracks": 3,
+      "transcription_drums": {
+        "false_positives": 734,
+        "macro_f1": 0.25353090445035925,
+        "misses": 4293,
+        "onset_abs_error_median": 0.0049083333333304795
+      },
+      "transcription_mixture": {
+        "false_positives": 1746,
+        "macro_f1": 0.2761475007778775,
+        "misses": 3787,
+        "onset_abs_error_median": 0.009330777777781426
+      }
+    },
+    "aggregate_pooled_transcription": {
+      "drums": {
+        "false_positives": 734,
+        "macro_f1": 0.23257864326569008,
+        "misses": 4293,
+        "onset_abs_error_median": 0.004791666666648098,
+        "onset_abs_error_p95": 0.020000000000003126,
+        "per_instrument": {
+          "crash": {
+            "f1": 0.0037105751391465678,
+            "fn": 1074,
+            "fp": 0,
+            "precision": 1.0,
+            "predicted": 2,
+            "recall": 0.0018587360594795538,
+            "support": 1076,
+            "tp": 2
+          },
+          "hihat": {
+            "f1": 0.0,
+            "fn": 1688,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 1688,
+            "tp": 0
+          },
+          "kick": {
+            "f1": 0.5846338535414165,
+            "fn": 323,
+            "fp": 369,
+            "precision": 0.5689252336448598,
+            "predicted": 856,
+            "recall": 0.6012345679012345,
+            "support": 810,
+            "tp": 487
+          },
+          "ride": {
+            "f1": 0.0,
+            "fn": 456,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 456,
+            "tp": 0
+          },
+          "snare": {
+            "f1": 0.28226555246053847,
+            "fn": 490,
+            "fp": 283,
+            "precision": 0.34942528735632183,
+            "predicted": 435,
+            "recall": 0.2367601246105919,
+            "support": 642,
+            "tp": 152
+          },
+          "tom": {
+            "f1": 0.5248618784530388,
+            "fn": 262,
+            "fp": 82,
+            "precision": 0.6985294117647058,
+            "predicted": 272,
+            "recall": 0.42035398230088494,
+            "support": 452,
+            "tp": 190
+          }
+        },
+        "true_positives": 831,
+        "velocity_mae": null,
+        "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
+      },
+      "drums_cymbal_collapsed": {
+        "false_positives": 734,
+        "macro_f1": 0.2788737692769179,
+        "misses": 4293,
+        "onset_abs_error_median": 0.004791666666648098,
+        "onset_abs_error_p95": 0.020000000000003126,
+        "per_instrument": {
+          "crash": {
+            "f1": 0.002607561929595828,
+            "fn": 1530,
+            "fp": 0,
+            "precision": 1.0,
+            "predicted": 2,
+            "recall": 0.0013054830287206266,
+            "support": 1532,
+            "tp": 2
+          },
+          "hihat": {
+            "f1": 0.0,
+            "fn": 1688,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 1688,
+            "tp": 0
+          },
+          "kick": {
+            "f1": 0.5846338535414165,
+            "fn": 323,
+            "fp": 369,
+            "precision": 0.5689252336448598,
+            "predicted": 856,
+            "recall": 0.6012345679012345,
+            "support": 810,
+            "tp": 487
+          },
+          "snare": {
+            "f1": 0.28226555246053847,
+            "fn": 490,
+            "fp": 283,
+            "precision": 0.34942528735632183,
+            "predicted": 435,
+            "recall": 0.2367601246105919,
+            "support": 642,
+            "tp": 152
+          },
+          "tom": {
+            "f1": 0.5248618784530388,
+            "fn": 262,
+            "fp": 82,
+            "precision": 0.6985294117647058,
+            "predicted": 272,
+            "recall": 0.42035398230088494,
+            "support": 452,
+            "tp": 190
+          }
+        },
+        "true_positives": 831,
+        "velocity_mae": null,
+        "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
+      },
+      "mixture": {
+        "false_positives": 1746,
+        "macro_f1": 0.26827672864696844,
+        "misses": 3787,
+        "onset_abs_error_median": 0.000662666666670475,
+        "onset_abs_error_p95": 0.034791666666663446,
+        "per_instrument": {
+          "crash": {
+            "f1": 0.5206043956043956,
+            "fn": 697,
+            "fp": 1,
+            "precision": 0.9973684210526316,
+            "predicted": 380,
+            "recall": 0.35223048327137546,
+            "support": 1076,
+            "tp": 379
+          },
+          "hihat": {
+            "f1": 0.0023557126030624266,
+            "fn": 1686,
+            "fp": 8,
+            "precision": 0.2,
+            "predicted": 10,
+            "recall": 0.001184834123222749,
+            "support": 1688,
+            "tp": 2
+          },
+          "kick": {
+            "f1": 0.5796752856283826,
+            "fn": 328,
+            "fp": 371,
+            "precision": 0.5650644783118406,
+            "predicted": 853,
+            "recall": 0.5950617283950618,
+            "support": 810,
+            "tp": 482
+          },
+          "ride": {
+            "f1": 0.0,
+            "fn": 456,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 456,
+            "tp": 0
+          },
+          "snare": {
+            "f1": 0.3914816492976892,
+            "fn": 210,
+            "fp": 1133,
+            "precision": 0.276038338658147,
+            "predicted": 1565,
+            "recall": 0.6728971962616822,
+            "support": 642,
+            "tp": 432
+          },
+          "tom": {
+            "f1": 0.11554332874828062,
+            "fn": 410,
+            "fp": 233,
+            "precision": 0.15272727272727274,
+            "predicted": 275,
+            "recall": 0.09292035398230089,
+            "support": 452,
+            "tp": 42
+          }
+        },
+        "true_positives": 1337,
+        "velocity_mae": null,
+        "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
+      },
+      "mixture_cymbal_collapsed": {
+        "false_positives": 1746,
+        "macro_f1": 0.29709989818435323,
+        "misses": 3787,
+        "onset_abs_error_median": 0.000662666666670475,
+        "onset_abs_error_p95": 0.034791666666663446,
+        "per_instrument": {
+          "crash": {
+            "f1": 0.39644351464435146,
+            "fn": 1153,
+            "fp": 1,
+            "precision": 0.9973684210526316,
+            "predicted": 380,
+            "recall": 0.24738903394255873,
+            "support": 1532,
+            "tp": 379
+          },
+          "hihat": {
+            "f1": 0.0023557126030624266,
+            "fn": 1686,
+            "fp": 8,
+            "precision": 0.2,
+            "predicted": 10,
+            "recall": 0.001184834123222749,
+            "support": 1688,
+            "tp": 2
+          },
+          "kick": {
+            "f1": 0.5796752856283826,
+            "fn": 328,
+            "fp": 371,
+            "precision": 0.5650644783118406,
+            "predicted": 853,
+            "recall": 0.5950617283950618,
+            "support": 810,
+            "tp": 482
+          },
+          "snare": {
+            "f1": 0.3914816492976892,
+            "fn": 210,
+            "fp": 1133,
+            "precision": 0.276038338658147,
+            "predicted": 1565,
+            "recall": 0.6728971962616822,
+            "support": 642,
+            "tp": 432
+          },
+          "tom": {
+            "f1": 0.11554332874828062,
+            "fn": 410,
+            "fp": 233,
+            "precision": 0.15272727272727274,
+            "predicted": 275,
+            "recall": 0.09292035398230089,
+            "support": 452,
+            "tp": 42
+          }
+        },
+        "true_positives": 1337,
+        "velocity_mae": null,
+        "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
+      }
+    },
+    "tracks": [
+      {
+        "duration_seconds": 241.557,
+        "ignored_midi_keys": {},
+        "peak_rss_mib": {
+          "adtof": 2217.4,
+          "demucs": 1690.6
+        },
+        "reference_events": 1059,
+        "sample_rate": 16000,
+        "separation": {
+          "drumless_si_sdr": 21.328271331278394,
+          "drums_si_sdr": 14.624775197410031,
+          "non_drum_damage_lsd_db": 13.108033912434552,
+          "non_drum_damage_si_sdr": 21.328271331278394,
+          "per_stem_sdr": {
+            "drumless": 21.356719322010346,
+            "drums": 14.743878033357307
+          },
+          "per_stem_si_sdr": {
+            "drumless": 21.328271331278394,
+            "drums": 14.624775197410031
+          },
+          "residual_drums_db": -33.12772974462389
+        },
+        "split": "development",
+        "timings_seconds": {
+          "adtof_model_load": 0.548,
+          "dataset_preprocessing": 0.04,
+          "demucs_model_load": 0.223,
+          "separation": 72.932,
+          "track_total": 85.624,
+          "transcription_drums": 2.551,
+          "transcription_mixture": 2.392
+        },
+        "track_id": "Track00001",
+        "transcription_drums": {
+          "false_positives": 2,
+          "macro_f1": 0.37744107744107747,
+          "misses": 819,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0047249999999863235,
+          "onset_abs_error_p95": 0.009192528124989961,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.02484472049689441,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 157,
+              "precision": 1.0,
+              "predicted": 2,
+              "recall": 0.012578616352201259,
+              "support": 159,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 163,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 163,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9751552795031055,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 8,
+              "precision": 1.0,
+              "predicted": 157,
+              "recall": 0.9515151515151515,
+              "support": 165,
+              "true_positives": 157
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 412,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 412,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.686868686868687,
+              "false_positives": 0,
+              "instrument": "snare",
+              "misses": 62,
+              "precision": 1.0,
+              "predicted": 68,
+              "recall": 0.5230769230769231,
+              "support": 130,
+              "true_positives": 68
+            },
+            "tom": {
+              "f1": 0.5777777777777778,
+              "false_positives": 2,
+              "instrument": "tom",
+              "misses": 17,
+              "precision": 0.8666666666666667,
+              "predicted": 15,
+              "recall": 0.43333333333333335,
+              "support": 30,
+              "true_positives": 13
+            }
+          },
+          "true_positives": 240,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 2,
+          "macro_f1": 0.4493565093883783,
+          "misses": 819,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0047249999999863235,
+          "onset_abs_error_p95": 0.009192528124989961,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.006980802792321117,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 569,
+              "precision": 1.0,
+              "predicted": 2,
+              "recall": 0.0035026269702276708,
+              "support": 571,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 163,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 163,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9751552795031055,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 8,
+              "precision": 1.0,
+              "predicted": 157,
+              "recall": 0.9515151515151515,
+              "support": 165,
+              "true_positives": 157
+            },
+            "snare": {
+              "f1": 0.686868686868687,
+              "false_positives": 0,
+              "instrument": "snare",
+              "misses": 62,
+              "precision": 1.0,
+              "predicted": 68,
+              "recall": 0.5230769230769231,
+              "support": 130,
+              "true_positives": 68
+            },
+            "tom": {
+              "f1": 0.5777777777777778,
+              "false_positives": 2,
+              "instrument": "tom",
+              "misses": 17,
+              "precision": 0.8666666666666667,
+              "predicted": 15,
+              "recall": 0.43333333333333335,
+              "support": 30,
+              "true_positives": 13
+            }
+          },
+          "true_positives": 240,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 185,
+          "macro_f1": 0.37244525304578735,
+          "misses": 744,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0027840000000054488,
+          "onset_abs_error_p95": 0.007053600000005746,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.21348314606741572,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 140,
+              "precision": 1.0,
+              "predicted": 19,
+              "recall": 0.11949685534591195,
+              "support": 159,
+              "true_positives": 19
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 163,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 163,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9589905362776024,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 13,
+              "precision": 1.0,
+              "predicted": 152,
+              "recall": 0.9212121212121213,
+              "support": 165,
+              "true_positives": 152
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 412,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 412,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.6927710843373494,
+              "false_positives": 87,
+              "instrument": "snare",
+              "misses": 15,
+              "precision": 0.5693069306930693,
+              "predicted": 202,
+              "recall": 0.8846153846153846,
+              "support": 130,
+              "true_positives": 115
+            },
+            "tom": {
+              "f1": 0.3694267515923567,
+              "false_positives": 98,
+              "instrument": "tom",
+              "misses": 1,
+              "precision": 0.2283464566929134,
+              "predicted": 127,
+              "recall": 0.9666666666666667,
+              "support": 30,
+              "true_positives": 29
+            }
+          },
+          "true_positives": 315,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 185,
+          "macro_f1": 0.4171190303736651,
+          "misses": 744,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0027840000000054488,
+          "onset_abs_error_p95": 0.007053600000005746,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.06440677966101695,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 552,
+              "precision": 1.0,
+              "predicted": 19,
+              "recall": 0.03327495621716287,
+              "support": 571,
+              "true_positives": 19
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 163,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 163,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9589905362776024,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 13,
+              "precision": 1.0,
+              "predicted": 152,
+              "recall": 0.9212121212121213,
+              "support": 165,
+              "true_positives": 152
+            },
+            "snare": {
+              "f1": 0.6927710843373494,
+              "false_positives": 87,
+              "instrument": "snare",
+              "misses": 15,
+              "precision": 0.5693069306930693,
+              "predicted": 202,
+              "recall": 0.8846153846153846,
+              "support": 130,
+              "true_positives": 115
+            },
+            "tom": {
+              "f1": 0.3694267515923567,
+              "false_positives": 98,
+              "instrument": "tom",
+              "misses": 1,
+              "precision": 0.2283464566929134,
+              "predicted": 127,
+              "recall": 0.9666666666666667,
+              "support": 30,
+              "true_positives": 29
+            }
+          },
+          "true_positives": 315,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "duration_seconds": 190.38,
+        "ignored_midi_keys": {},
+        "peak_rss_mib": {
+          "adtof": 1992.4,
+          "demucs": 1582.9
+        },
+        "reference_events": 2244,
+        "sample_rate": 16000,
+        "separation": {
+          "drumless_si_sdr": 11.23756207377875,
+          "drums_si_sdr": 5.5379543200424735,
+          "non_drum_damage_lsd_db": 7.216045670769218,
+          "non_drum_damage_si_sdr": 11.23756207377875,
+          "per_stem_sdr": {
+            "drumless": 11.541995586350446,
+            "drums": 6.102354892724604
+          },
+          "per_stem_si_sdr": {
+            "drumless": 11.23756207377875,
+            "drums": 5.5379543200424735
+          },
+          "residual_drums_db": -25.899650580236532
+        },
+        "split": "development",
+        "timings_seconds": {
+          "adtof_model_load": 0.524,
+          "dataset_preprocessing": 0.015,
+          "demucs_model_load": 0.215,
+          "separation": 58.173,
+          "track_total": 69.688,
+          "transcription_drums": 2.549,
+          "transcription_mixture": 2.005
+        },
+        "track_id": "Track00002",
+        "transcription_drums": {
+          "false_positives": 120,
+          "macro_f1": 0.33571552482559514,
+          "misses": 1746,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0,
+          "onset_abs_error_p95": 0.010000000000005116,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 769,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 769,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 705,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 705,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9013605442176871,
+              "false_positives": 58,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 0.8204334365325078,
+              "predicted": 323,
+              "recall": 1.0,
+              "support": 265,
+              "true_positives": 265
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 7,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 7,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.4754098360655738,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 126,
+              "precision": 0.9666666666666667,
+              "predicted": 60,
+              "recall": 0.31521739130434784,
+              "support": 184,
+              "true_positives": 58
+            },
+            "tom": {
+              "f1": 0.6375227686703097,
+              "false_positives": 60,
+              "instrument": "tom",
+              "misses": 139,
+              "precision": 0.7446808510638298,
+              "predicted": 235,
+              "recall": 0.5573248407643312,
+              "support": 314,
+              "true_positives": 175
+            }
+          },
+          "true_positives": 498,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 120,
+          "macro_f1": 0.40285862979071413,
+          "misses": 1746,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0,
+          "onset_abs_error_p95": 0.010000000000005116,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 776,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 776,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 705,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 705,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9013605442176871,
+              "false_positives": 58,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 0.8204334365325078,
+              "predicted": 323,
+              "recall": 1.0,
+              "support": 265,
+              "true_positives": 265
+            },
+            "snare": {
+              "f1": 0.4754098360655738,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 126,
+              "precision": 0.9666666666666667,
+              "predicted": 60,
+              "recall": 0.31521739130434784,
+              "support": 184,
+              "true_positives": 58
+            },
+            "tom": {
+              "f1": 0.6375227686703097,
+              "false_positives": 60,
+              "instrument": "tom",
+              "misses": 139,
+              "precision": 0.7446808510638298,
+              "predicted": 235,
+              "recall": 0.5573248407643312,
+              "support": 314,
+              "true_positives": 175
+            }
+          },
+          "true_positives": 498,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 221,
+          "macro_f1": 0.38785900212203245,
+          "misses": 1433,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0,
+          "onset_abs_error_p95": 0.010000000000005116,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.6371681415929203,
+              "false_positives": 1,
+              "instrument": "crash",
+              "misses": 409,
+              "precision": 0.997229916897507,
+              "predicted": 361,
+              "recall": 0.4681404421326398,
+              "support": 769,
+              "true_positives": 360
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 705,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 705,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.8848080133555927,
+              "false_positives": 69,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 0.7934131736526946,
+              "predicted": 334,
+              "recall": 1.0,
+              "support": 265,
+              "true_positives": 265
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 7,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 7,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.7505330490405119,
+              "false_positives": 109,
+              "instrument": "snare",
+              "misses": 8,
+              "precision": 0.6175438596491228,
+              "predicted": 285,
+              "recall": 0.9565217391304348,
+              "support": 184,
+              "true_positives": 176
+            },
+            "tom": {
+              "f1": 0.0546448087431694,
+              "false_positives": 42,
+              "instrument": "tom",
+              "misses": 304,
+              "precision": 0.19230769230769232,
+              "predicted": 52,
+              "recall": 0.03184713375796178,
+              "support": 314,
+              "true_positives": 10
+            }
+          },
+          "true_positives": 811,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 221,
+          "macro_f1": 0.4646462507450052,
+          "misses": 1433,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.0,
+          "onset_abs_error_p95": 0.010000000000005116,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.633245382585752,
+              "false_positives": 1,
+              "instrument": "crash",
+              "misses": 416,
+              "precision": 0.997229916897507,
+              "predicted": 361,
+              "recall": 0.4639175257731959,
+              "support": 776,
+              "true_positives": 360
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 705,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 705,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.8848080133555927,
+              "false_positives": 69,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 0.7934131736526946,
+              "predicted": 334,
+              "recall": 1.0,
+              "support": 265,
+              "true_positives": 265
+            },
+            "snare": {
+              "f1": 0.7505330490405119,
+              "false_positives": 109,
+              "instrument": "snare",
+              "misses": 8,
+              "precision": 0.6175438596491228,
+              "predicted": 285,
+              "recall": 0.9565217391304348,
+              "support": 184,
+              "true_positives": 176
+            },
+            "tom": {
+              "f1": 0.0546448087431694,
+              "false_positives": 42,
+              "instrument": "tom",
+              "misses": 304,
+              "precision": 0.19230769230769232,
+              "predicted": 52,
+              "recall": 0.03184713375796178,
+              "support": 314,
+              "true_positives": 10
+            }
+          },
+          "true_positives": 811,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "duration_seconds": 218.72,
+        "ignored_midi_keys": {},
+        "peak_rss_mib": {
+          "adtof": 2125.2,
+          "demucs": 1668.5
+        },
+        "reference_events": 1821,
+        "sample_rate": 16000,
+        "separation": {
+          "drumless_si_sdr": 15.16701249691712,
+          "drums_si_sdr": 9.904996210178869,
+          "non_drum_damage_lsd_db": 15.25180987832655,
+          "non_drum_damage_si_sdr": 15.16701249691712,
+          "per_stem_sdr": {
+            "drumless": 15.283779785436828,
+            "drums": 10.327401710929923
+          },
+          "per_stem_si_sdr": {
+            "drumless": 15.16701249691712,
+            "drums": 9.904996210178869
+          },
+          "residual_drums_db": -19.857537444911195
+        },
+        "split": "development",
+        "timings_seconds": {
+          "adtof_model_load": 0.531,
+          "dataset_preprocessing": 0.016,
+          "demucs_model_load": 0.233,
+          "separation": 65.891,
+          "track_total": 76.631,
+          "transcription_drums": 1.467,
+          "transcription_mixture": 2.144
+        },
+        "track_id": "Track00003",
+        "transcription_drums": {
+          "false_positives": 612,
+          "macro_f1": 0.04743611108440505,
+          "misses": 1728,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.010000000000005116,
+          "onset_abs_error_p95": 0.04520833333333485,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 148,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 148,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 820,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 820,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.17195767195767198,
+              "false_positives": 311,
+              "instrument": "kick",
+              "misses": 315,
+              "precision": 0.17287234042553193,
+              "predicted": 376,
+              "recall": 0.17105263157894737,
+              "support": 380,
+              "true_positives": 65
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 37,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 37,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.08188976377952756,
+              "false_positives": 281,
+              "instrument": "snare",
+              "misses": 302,
+              "precision": 0.08469055374592833,
+              "predicted": 307,
+              "recall": 0.07926829268292683,
+              "support": 328,
+              "true_positives": 26
+            },
+            "tom": {
+              "f1": 0.030769230769230767,
+              "false_positives": 20,
+              "instrument": "tom",
+              "misses": 106,
+              "precision": 0.09090909090909091,
+              "predicted": 22,
+              "recall": 0.018518518518518517,
+              "support": 108,
+              "true_positives": 2
+            }
+          },
+          "true_positives": 93,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 612,
+          "macro_f1": 0.05692333330128606,
+          "misses": 1728,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.010000000000005116,
+          "onset_abs_error_p95": 0.04520833333333485,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 185,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 185,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 820,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 820,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.17195767195767198,
+              "false_positives": 311,
+              "instrument": "kick",
+              "misses": 315,
+              "precision": 0.17287234042553193,
+              "predicted": 376,
+              "recall": 0.17105263157894737,
+              "support": 380,
+              "true_positives": 65
+            },
+            "snare": {
+              "f1": 0.08188976377952756,
+              "false_positives": 281,
+              "instrument": "snare",
+              "misses": 302,
+              "precision": 0.08469055374592833,
+              "predicted": 307,
+              "recall": 0.07926829268292683,
+              "support": 328,
+              "true_positives": 26
+            },
+            "tom": {
+              "f1": 0.030769230769230767,
+              "false_positives": 20,
+              "instrument": "tom",
+              "misses": 106,
+              "precision": 0.09090909090909091,
+              "predicted": 22,
+              "recall": 0.018518518518518517,
+              "support": 108,
+              "true_positives": 2
+            }
+          },
+          "true_positives": 93,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 1340,
+          "macro_f1": 0.06813824716581254,
+          "misses": 1610,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.025208333333338828,
+          "onset_abs_error_p95": 0.04187500000000455,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 148,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 148,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.0048192771084337345,
+              "false_positives": 8,
+              "instrument": "hihat",
+              "misses": 818,
+              "precision": 0.2,
+              "predicted": 10,
+              "recall": 0.0024390243902439024,
+              "support": 820,
+              "true_positives": 2
+            },
+            "kick": {
+              "f1": 0.17402945113788487,
+              "false_positives": 302,
+              "instrument": "kick",
+              "misses": 315,
+              "precision": 0.1771117166212534,
+              "predicted": 367,
+              "recall": 0.17105263157894737,
+              "support": 380,
+              "true_positives": 65
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 37,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 37,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.20056899004267428,
+              "false_positives": 937,
+              "instrument": "snare",
+              "misses": 187,
+              "precision": 0.13079777365491652,
+              "predicted": 1078,
+              "recall": 0.4298780487804878,
+              "support": 328,
+              "true_positives": 141
+            },
+            "tom": {
+              "f1": 0.029411764705882353,
+              "false_positives": 93,
+              "instrument": "tom",
+              "misses": 105,
+              "precision": 0.03125,
+              "predicted": 96,
+              "recall": 0.027777777777777776,
+              "support": 108,
+              "true_positives": 3
+            }
+          },
+          "true_positives": 211,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 1340,
+          "macro_f1": 0.08176589659897505,
+          "misses": 1610,
+          "notes": [
+            "velocity truth exists but no matched pair carried velocity"
+          ],
+          "onset_abs_error_median": 0.025208333333338828,
+          "onset_abs_error_p95": 0.04187500000000455,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 185,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 185,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.0048192771084337345,
+              "false_positives": 8,
+              "instrument": "hihat",
+              "misses": 818,
+              "precision": 0.2,
+              "predicted": 10,
+              "recall": 0.0024390243902439024,
+              "support": 820,
+              "true_positives": 2
+            },
+            "kick": {
+              "f1": 0.17402945113788487,
+              "false_positives": 302,
+              "instrument": "kick",
+              "misses": 315,
+              "precision": 0.1771117166212534,
+              "predicted": 367,
+              "recall": 0.17105263157894737,
+              "support": 380,
+              "true_positives": 65
+            },
+            "snare": {
+              "f1": 0.20056899004267428,
+              "false_positives": 937,
+              "instrument": "snare",
+              "misses": 187,
+              "precision": 0.13079777365491652,
+              "predicted": 1078,
+              "recall": 0.4298780487804878,
+              "support": 328,
+              "true_positives": 141
+            },
+            "tom": {
+              "f1": 0.029411764705882353,
+              "false_positives": 93,
+              "instrument": "tom",
+              "misses": 105,
+              "precision": 0.03125,
+              "predicted": 96,
+              "recall": 0.027777777777777776,
+              "support": 108,
+              "true_positives": 3
+            }
+          },
+          "true_positives": 211,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      }
+    ]
+  },
+  "models": {
+    "separation": {
+      "id": "demucs-htdemucs",
+      "weights": {
+        "bytes": 84141911,
+        "path": "955717e8-8726e21a.th",
+        "sha256": "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4"
+      }
+    },
+    "transcription": {
+      "checkpoints": {
+        "Frame_RNN_adtofAll_0.data-00000-of-00001": {
+          "bytes": 5419973,
+          "sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779"
+        },
+        "Frame_RNN_adtofAll_0.index": {
+          "bytes": 8569,
+          "sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f"
+        }
+      },
+      "id": "adtof-Frame_RNN-adtofAll-fold0"
+    }
+  },
+  "peak_rss_mib": {
+    "adtof": 2217.4,
+    "demucs": 1690.6,
+    "orchestrator": 372.4,
+    "overall": 2217.4
+  },
+  "schema_version": 1,
+  "split": "development",
+  "taxonomy_mapping": {
+    "adtof_gm_classes": {
+      "35": "kick",
+      "38": "snare",
+      "42": "hihat",
+      "47": "tom",
+      "49": "crash"
+    },
+    "note": "ADTOF's CY+RD class merges ride and crash. The native comparison keeps the BabySlakh taxonomy; the *_cymbal_collapsed entries additionally project reference ride events onto crash as an auxiliary taxonomy projection."
+  },
+  "timings_seconds": {
+    "summed_stages": {
+      "adtof_model_load": 1.603,
+      "dataset_preprocessing": 0.071,
+      "demucs_model_load": 0.671,
+      "separation": 196.996,
+      "track_total": 231.943,
+      "transcription_drums": 6.567,
+      "transcription_mixture": 6.541
+    },
+    "total_wall": 232.025
+  },
+  "tolerance_seconds": 0.05
+}
