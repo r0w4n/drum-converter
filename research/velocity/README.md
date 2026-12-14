@@ -68,6 +68,20 @@ BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no
 session leaks across splits.
 
+Besides the oracle-onset comparison, the runner scores a secondary view on
+onsets detected by the benchmark's non-production `reference-spectral-flux`
+detector. Detected onsets are matched one-to-one per instrument to ground-truth
+MIDI events within 50 ms (the benchmark matching protocol); velocity is then
+estimated from the detected onset/instrument and compared with the matched
+reference MIDI velocity. The detector itself does not output velocity, its
+instrument labels are a crude band heuristic, and nothing from the matched set is
+used for training or model selection.
+
+ADTOF was not loaded for this view: its optional package and checkpoint are not
+installed in this environment (`import adtof` raises `ModuleNotFoundError`) and
+its CC BY-NC-SA licence rules it out for the product. The reference detector is
+the available transcriber that can be run without extra weights.
+
 ## Tests
 
 ```bash

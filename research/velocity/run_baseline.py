@@ -35,7 +35,11 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "benchmark"))
 
+from drum_bench.audio import Audio  # noqa: E402
+from drum_bench.events import DrumEvent  # noqa: E402
+from drum_bench.metrics import DEFAULT_ONSET_TOLERANCE, _match_events  # noqa: E402
 from drum_bench.midi import load_drum_midi  # noqa: E402
+from drum_bench.models import load_transcription  # noqa: E402
 
 from velocity_features import (  # noqa: E402
     FEATURE_NAMES,
@@ -47,6 +51,8 @@ from velocity_metrics import evaluate_predictions  # noqa: E402
 
 CONSTANT_VELOCITY = 100
 MIN_CALIBRATION_SAMPLES = 8
+TRANSCRIBER_ID = "reference-spectral-flux"
+CACHE_SCHEMA_VERSION = 2
 
 
 # --------------------------------------------------------------------------- data
@@ -127,8 +133,15 @@ def assign_groove_splits(recordings: list[dict]) -> dict[str, str]:
 # ----------------------------------------------------------------------- features
 
 
-def extract_recording(item: dict) -> list[tuple[str, np.ndarray, int]]:
-    """Return ``(instrument, feature_vector, velocity)`` for one recording."""
+def extract_recording(
+    item: dict, transcriber=None
+) -> tuple[list[tuple[str, np.ndarray, int]], list[tuple[str, np.ndarray, int]]]:
+    """Return oracle rows and matched detected-onset rows for one recording.
+
+    Both row lists contain ``(instrument, feature_vector, velocity)``. Matched
+    rows use the detector's onset time and instrument label but the reference
+    MIDI velocity of the matched ground-truth event.
+    """
 
     audio, sr = load_audio(str(item["audio_path"]))
     notes = load_drum_midi(item["midi_path"], velocity=True)
@@ -140,34 +153,35 @@ def extract_recording(item: dict) -> list[tuple[str, np.ndarray, int]]:
         if np.isnan(features.values).any():
             continue
         rows.append((event.instrument, features.values, int(event.velocity)))
-    return rows
+
+    matched_rows: list[tuple[str, np.ndarray, int]] = []
+    if transcriber is not None:
+        detected = transcriber.transcribe(Audio(audio, sr))
+        reference = [
+            DrumEvent(onset=event.onset, instrument=event.instrument, velocity=int(event.velocity))
+            for event in events
+        ]
+        # Same one-to-one, per-instrument, 50 ms matching protocol as the
+        # benchmark metrics; unmatched detections/references are ignored here
+        # because this secondary view only scores velocity on matched onsets.
+        matches, _, _ = _match_events(detected, reference, DEFAULT_ONSET_TOLERANCE)
+        detected_context = build_recording_context(
+            audio, sr, [(event.onset, event.instrument) for event in detected]
+        )
+        for predicted, truth in matches:
+            features = extract_onset_features(
+                audio, sr, predicted.onset, predicted.instrument, detected_context
+            )
+            if np.isnan(features.values).any():
+                continue
+            matched_rows.append((predicted.instrument, features.values, int(truth.velocity)))
+    return rows, matched_rows
 
 
-def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
-    if cache is not None and cache.is_file():
-        payload = json.loads(cache.read_text())
-        return {
-            "X": np.asarray(payload["X"], dtype=np.float64),
-            "y": np.asarray(payload["y"], dtype=np.int64),
-            "instrument": np.asarray(payload["instrument"]),
-            "split": np.asarray(payload["split"]),
-            "dataset": np.asarray(payload["dataset"]),
-            "recording": np.asarray(payload["recording"]),
-            "feature_names": tuple(payload["feature_names"]),
-        }
-
-    xs, ys, instruments, splits, datasets, recs = [], [], [], [], [], []
-    for item in recordings:
-        rows = extract_recording(item)
-        for instrument, vector, velocity in rows:
-            xs.append(vector)
-            ys.append(velocity)
-            instruments.append(instrument)
-            splits.append(item["split"])
-            datasets.append(item["dataset"])
-            recs.append(item["recording"])
-        print(f"  {item['dataset']}/{item['id']}: {len(rows)} onsets", flush=True)
-    table = {
+def _make_table(
+    xs: list, ys: list, instruments: list, splits: list, datasets: list, recs: list
+) -> dict:
+    return {
         "X": np.asarray(xs, dtype=np.float64).reshape(len(xs), len(FEATURE_NAMES)),
         "y": np.asarray(ys, dtype=np.int64),
         "instrument": np.asarray(instruments),
@@ -176,22 +190,88 @@ def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
         "recording": np.asarray(recs),
         "feature_names": FEATURE_NAMES,
     }
+
+
+def build_feature_table(recordings: list[dict], cache: Path | None) -> tuple[dict, dict]:
+    if cache is not None and cache.is_file():
+        payload = json.loads(cache.read_text())
+        if payload.get("schema_version") == CACHE_SCHEMA_VERSION and "matched_X" in payload:
+            return (
+                _table_from_payload(payload),
+                _table_from_payload(payload, prefix="matched_"),
+            )
+
+    xs, ys, instruments, splits, datasets, recs = [], [], [], [], [], []
+    mxs, mys, minstruments, mdatasets, mrecs = [], [], [], [], []
+    transcriber = load_transcription(TRANSCRIBER_ID)
+    for item in recordings:
+        rows, matched_rows = extract_recording(item, transcriber)
+        for instrument, vector, velocity in rows:
+            xs.append(vector)
+            ys.append(velocity)
+            instruments.append(instrument)
+            splits.append(item["split"])
+            datasets.append(item["dataset"])
+            recs.append(item["recording"])
+        for instrument, vector, velocity in matched_rows:
+            mxs.append(vector)
+            mys.append(velocity)
+            minstruments.append(instrument)
+            mdatasets.append(item["dataset"])
+            mrecs.append(item["recording"])
+        print(
+            f"  {item['dataset']}/{item['id']}: {len(rows)} onsets, "
+            f"{len(matched_rows)} matched detected onsets",
+            flush=True,
+        )
+    table = _make_table(xs, ys, instruments, splits, datasets, recs)
+    matched = _make_table(mxs, mys, minstruments, ["matched"] * len(mxs), mdatasets, mrecs)
     if cache is not None:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(
             json.dumps(
                 {
+                    "schema_version": CACHE_SCHEMA_VERSION,
                     "X": table["X"].tolist(),
                     "y": table["y"].tolist(),
                     "instrument": table["instrument"].tolist(),
                     "split": table["split"].tolist(),
                     "dataset": table["dataset"].tolist(),
                     "recording": table["recording"].tolist(),
+                    "matched_X": matched["X"].tolist(),
+                    "matched_y": matched["y"].tolist(),
+                    "matched_instrument": matched["instrument"].tolist(),
+                    "matched_dataset": matched["dataset"].tolist(),
+                    "matched_recording": matched["recording"].tolist(),
                     "feature_names": list(FEATURE_NAMES),
                 }
             )
         )
-    return table
+    return table, matched
+
+
+def _table_from_payload(payload: dict, prefix: str = "") -> dict:
+    return {
+        "X": np.asarray(payload[f"{prefix}X"], dtype=np.float64),
+        "y": np.asarray(payload[f"{prefix}y"], dtype=np.int64),
+        "instrument": np.asarray(payload[f"{prefix}instrument"]),
+        "split": np.asarray(payload["split"] if not prefix else ["matched"] * len(payload[f"{prefix}y"])),
+        "dataset": np.asarray(payload[f"{prefix}dataset"]),
+        "recording": np.asarray(payload[f"{prefix}recording"]),
+        "feature_names": tuple(payload["feature_names"]),
+    }
+
+
+def _concat_tables(first: dict, second: dict) -> dict:
+    return {
+        "X": np.concatenate([first["X"], second["X"]], axis=0),
+        "y": np.concatenate([first["y"], second["y"]]),
+        "instrument": np.concatenate([first["instrument"], second["instrument"]]),
+        "split": np.concatenate([first["split"], second["split"]]),
+        "dataset": np.concatenate([first["dataset"], second["dataset"]]),
+        "recording": np.concatenate([first["recording"], second["recording"]]),
+        "feature_names": first["feature_names"],
+    }
 
 
 # ------------------------------------------------------------------------- models
@@ -201,7 +281,10 @@ def instrument_one_hot(instrument: np.ndarray, instruments: list[str]) -> np.nda
     matrix = np.zeros((len(instrument), len(instruments)))
     index = {name: i for i, name in enumerate(instruments)}
     for row, name in enumerate(instrument):
-        matrix[row, index[name]] = 1.0
+        # A detector may emit an instrument with no development support; leave
+        # its one-hot row empty rather than failing the run.
+        if name in index:
+            matrix[row, index[name]] = 1.0
     return matrix
 
 
@@ -240,7 +323,7 @@ def fit_heuristic(table, instruments):
         peak = table["X"][mask, peak_index]
         pred = np.empty(len(peak))
         for i, (value, name) in enumerate(zip(peak, table["instrument"][mask])):
-            slope, intercept = calibration[name]
+            slope, intercept = calibration.get(name, (0.0, global_mean))
             pred[i] = slope * value + intercept
         return np.clip(pred, 1, 127)
 
@@ -248,6 +331,7 @@ def fit_heuristic(table, instruments):
         "development": predict(table["split"] == "development"),
         "validation": predict(table["split"] == "validation"),
         "held-out": predict(table["split"] == "held-out"),
+        "matched": predict(table["split"] == "matched"),
     }
 
 
@@ -291,6 +375,7 @@ def fit_learned(table, instruments, seed: int):
             "development": predict(dev),
             "validation": predict(val),
             "held-out": predict(table["split"] == "held-out"),
+            "matched": predict(table["split"] == "matched"),
         },
         "mean": mean,
         "std": std,
@@ -343,14 +428,22 @@ def main() -> int:
         raise SystemExit(f"recording leakage across splits: {leaked}")
 
     print(f"extracting features for {len(recordings)} recordings", flush=True)
-    table = build_feature_table(recordings, args.cache)
+    table, matched = build_feature_table(recordings, args.cache)
     instruments = sorted(set(table["instrument"]))
     print(f"{len(table['y'])} onsets, instruments={instruments}", flush=True)
+    print(
+        f"{len(matched['y'])} matched detected onsets from {TRANSCRIBER_ID}", flush=True
+    )
 
     per_dataset = {}
     for dataset in sorted(set(table["dataset"])):
         subset_mask = table["dataset"] == dataset
         subset = {key: value[subset_mask] if key != "feature_names" else value for key, value in table.items()}
+        matched_mask = matched["dataset"] == dataset
+        matched_subset = {
+            key: value[matched_mask] if key != "feature_names" else value for key, value in matched.items()
+        }
+        combined = _concat_tables(subset, matched_subset)
         instruments_subset = sorted(set(subset["instrument"]))
         split_counts = {
             split: int((subset["split"] == split).sum()) for split in ("development", "validation", "held-out")
@@ -359,9 +452,10 @@ def main() -> int:
             "development": np.full(int((subset["split"] == "development").sum()), CONSTANT_VELOCITY),
             "validation": np.full(int((subset["split"] == "validation").sum()), CONSTANT_VELOCITY),
             "held-out": np.full(int((subset["split"] == "held-out").sum()), CONSTANT_VELOCITY),
+            "matched": np.full(int((combined["split"] == "matched").sum()), CONSTANT_VELOCITY),
         }
-        calibration, heuristic = fit_heuristic(subset, instruments_subset)
-        learned = fit_learned(subset, instruments_subset, args.seed)
+        calibration, heuristic = fit_heuristic(combined, instruments_subset)
+        learned = fit_learned(combined, instruments_subset, args.seed)
         per_dataset[dataset] = {
             "onsets": int(subset_mask.sum()),
             "split_counts": split_counts,
@@ -382,6 +476,15 @@ def main() -> int:
                 "validation_mae": score(subset, learned["predictions"], "validation")["summary"]["mae"],
                 "held_out": score(subset, learned["predictions"], "held-out"),
             },
+            "matched_onsets": {
+                "transcriber": TRANSCRIBER_ID,
+                "onset_tolerance_seconds": DEFAULT_ONSET_TOLERANCE,
+                "matching": "one-to-one nearest per instrument; detected onset/instrument, reference MIDI velocity",
+                "support": int((combined["split"] == "matched").sum()),
+                "constant": score(combined, constant, "matched"),
+                "heuristic": score(combined, heuristic, "matched"),
+                "learned": score(combined, learned["predictions"], "matched"),
+            },
         }
         print(f"{dataset}: validation MAE constant={per_dataset[dataset]['constant']['validation_mae']:.3f} "
               f"heuristic={per_dataset[dataset]['heuristic']['validation_mae']:.3f} "
@@ -399,7 +502,11 @@ def main() -> int:
             "BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.",
             "Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.",
             "Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.",
-            "No transcription model was available, so velocity on matched onsets was not scored.",
+            "The secondary matched-onset view uses the non-production reference-spectral-flux detector; "
+            "its instrument labels are a crude band heuristic (kick/snare/hihat only), so matched support "
+            "is small and instrument identity is approximate.",
+            "ADTOF was not loaded for the secondary view: its optional package and checkpoint are not "
+            "installed in this environment and its CC BY-NC-SA licence blocks product use.",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -443,6 +550,23 @@ def render_markdown(result: dict) -> str:
                 if metrics["support"]
             )
             lines.append(f"- **{name}**: {cells or 'no support'}")
+        matched = payload["matched_onsets"]
+        lines += [
+            "",
+            f"Secondary view: velocity on {matched['support']} matched onsets detected by "
+            f"`{matched['transcriber']}` (one-to-one per instrument, "
+            f"{matched['onset_tolerance_seconds']:.3f} s tolerance).",
+            "",
+            "| Estimator | Matched MAE | Matched RMSE | Matched macro r |",
+            "| --- | --- | --- | --- |",
+        ]
+        for name in ("constant", "heuristic", "learned"):
+            summary = matched[name]["summary"]
+            label = name if name != "learned" else f"learned ({payload['learned']['selected']})"
+            lines.append(
+                f"| {label} | {_fmt(summary['mae'])} | {_fmt(summary['rmse'])} | "
+                f"{_fmt(summary['macro_pearson'])} |"
+            )
         lines.append("")
     lines += ["## Limitations", ""] + [f"- {item}" for item in result["limitations"]] + [""]
     return "\n".join(lines)

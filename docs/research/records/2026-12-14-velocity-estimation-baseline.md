@@ -25,8 +25,13 @@ is not corroborated by validation.
   a one-hot feature, plus a per-instrument heuristic calibration. Per-instrument
   learned models were not trained because several instruments have little
   development support; this is recorded as a limitation.
-- **Input assumption:** onsets and instrument labels are given (oracle onsets).
-  This isolates velocity estimation from onset detection.
+- **Input assumption:** the primary comparison uses given onsets and instrument
+  labels (oracle onsets), isolating velocity estimation from onset detection. A
+  secondary view applies the same estimators to onsets detected by the
+  benchmark's non-production `reference-spectral-flux` detector, matched
+  one-to-one per instrument to ground-truth events within 50 ms (the benchmark
+  matching protocol). Nothing from the matched set is used for fitting or
+  selection.
 
 ## Baseline
 
@@ -107,6 +112,33 @@ No audio, archive or weight is committed.
 - Exact commands:
   [`research/velocity/README.md`](../../../research/velocity/README.md).
 
+## Exact commands
+
+```bash
+BASE=$RUNNER_TEMP/velocity
+python3 -m venv "$BASE/venv"
+"$BASE/venv/bin/pip" install -r research/velocity/requirements.lock.txt
+
+# Data preparation (checksums above; BabySlakh and Groove metadata/audio subset).
+tar xzf "$BASE/data/babyslakh_16k.tar.gz" -C "$BASE/data"
+unzip -q "$BASE/data/groove-v1.0.0-midionly.zip" -d "$BASE/data/groove-midi"
+"$BASE/venv/bin/python" research/velocity/fetch_groove_subset.py \
+  --info-csv "$BASE/data/groove-midi/groove/info.csv" \
+  --out-dir "$BASE/data/groove-subset" --count 24
+
+# Full baseline, including the matched detected-onset secondary view.
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --babyslakh-root "$BASE/data/babyslakh_16k" \
+  --babyslakh-manifest benchmark/manifests/babyslakh.manifest.json \
+  --groove-dir "$BASE/data/groove-subset" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features.json" \
+  --output research/velocity/results/velocity-baseline.json \
+  --markdown research/velocity/results/velocity-baseline.md
+
+"$BASE/venv/bin/python" -m pytest research/velocity/tests -q
+```
+
 ## Reproducibility
 
 - Random seeds: 0 (gradient boosting).
@@ -151,6 +183,30 @@ Per-instrument held-out MAE (support) for the learned model:
 Full per-instrument tables, correlations and error histograms are in
 [`research/velocity/results/velocity-baseline.json`](../../../research/velocity/results/velocity-baseline.json).
 
+### Secondary view: matched detected onsets
+
+The three estimators were also applied to onsets detected by the non-production
+`reference-spectral-flux` detector and matched one-to-one per instrument to
+ground-truth MIDI events within 50 ms. The detector emits only kick, snare and
+hihat and does not output velocity; the matched reference MIDI velocity is the
+truth. These 9,367 onsets are never used for fitting or selection.
+
+| Dataset | Matched onsets | Estimator | MAE | RMSE | Macro r |
+| --- | --- | --- | --- | --- | --- |
+| BabySlakh | 7,240 | constant 100 | 16.02 | 20.92 | n/a |
+| BabySlakh | 7,240 | heuristic | **14.98** | **19.18** | **0.48** |
+| BabySlakh | 7,240 | learned (ridge) | 17.84 | 22.11 | 0.14 |
+| Groove MIDI | 2,127 | constant 100 | 32.78 | 37.93 | n/a |
+| Groove MIDI | 2,127 | heuristic | **31.38** | 38.13 | **0.36** |
+| Groove MIDI | 2,127 | learned (ridge) | 46.01 | 53.68 | 0.22 |
+
+On detector-labelled onsets the heuristic is the best estimator on both
+datasets and the learned model is the worst, especially on Groove. Features and
+the instrument one-hot calibrated on oracle onsets do not transfer to the
+coarse detector labels, so this secondary view reinforces the heuristic
+recommendation rather than the learned model. It is a weak detector, so the
+absolute errors are not a product-quality claim.
+
 Key observations:
 
 - On **BabySlakh** the heuristic cuts MAE from 30.7 to 17.1 and the learned model
@@ -185,9 +241,17 @@ constant reference, the heuristic regresses on the Groove validation split
   150 onsets across 2 sessions; per-instrument support is as low as 31.
 - Overlapping simultaneous hits share one analysis window; per-onset amplitude
   is ambiguous by construction.
-- No transcription model with a velocity output was available in this
-  environment, so velocity on matched transcription onsets was **not** scored.
-  Only oracle onsets are evaluated.
+- The secondary matched-onset view uses the non-production
+  `reference-spectral-flux` detector. Its instrument labels are a crude
+  band-energy heuristic and it emits only kick, snare and hihat, so matched
+  support is small and instrument identity is approximate. The detector does not
+  output velocity; velocity is estimated by the three baselines.
+- ADTOF was not loaded for the secondary view: `import adtof` raises
+  `ModuleNotFoundError` in this environment (the optional package, its
+  TensorFlow/madmom dependencies and the checkpoint are not installed), and its
+  CC BY-NC-SA 4.0 code/weights licence blocks product use. It could be run as a
+  research-only detector if those dependencies were installed, but the
+  reference detector was sufficient to exercise matched-onset scoring.
 - No per-instrument learned models and no hyperparameter search beyond two
   candidate estimators.
 - Browser inference cost is negligible for these estimators (a linear model of
@@ -205,6 +269,7 @@ justified.
 **Next experiment:** build a larger, balanced Groove subset (at least 30
 held-out recordings spanning multiple drummers) with per-instrument learned
 models and a proper variance estimate across seeds, then re-test whether the
-learned model beats the heuristic on real acoustic drums. Once a
-velocity-capable transcriber exists, repeat the comparison on matched
-transcription onsets rather than oracle onsets.
+learned model beats the heuristic on real acoustic drums. Repeat the comparison
+on matched onsets from a stronger licensed transcription model (the
+`reference-spectral-flux` secondary view here is intentionally weak), and add a
+velocity-capable transcriber if one becomes available.
