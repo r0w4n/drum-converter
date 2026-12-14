@@ -1,0 +1,342 @@
+{
+  "dataset": {
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "name": "BabySlakh",
+    "source_url": "https://zenodo.org/records/4603870",
+    "version": "16k-zenodo-4603870"
+  },
+  "download": {
+    "filename": "babyslakh_16k.tar.gz",
+    "sha256": "6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0",
+    "url": "https://zenodo.org/api/records/4603870/files/babyslakh_16k.tar.gz/content"
+  },
+  "schema_version": 1,
+  "selection": {
+    "official_split_available": false,
+    "policy": "numeric track order; index % 5 -> development x3, validation, held-out",
+    "tracks": 20
+  },
+  "tracks": [
+    {
+      "checksums": {
+        "drums": "sha256:7fa2a4720f0a2cff5d424fefe821ca06fed2c8936e61fa3d0e4386cf2f8aff7f",
+        "midi": "sha256:1fd7413b8f01be812d8b45ab9c7926fa849bdcfd6f6b1fe8763d59a53019bcfb",
+        "mixture": "sha256:e6590a50b9c4d6aa84d67e03368b42e0d79d56ba4b1244c26c5b9d6ecab89f34"
+      },
+      "drum_source_id": "S01",
+      "files": {
+        "drums": "Track00001/stems/S01.wav",
+        "midi": "Track00001/MIDI/S01.mid",
+        "mixture": "Track00001/mix.wav"
+      },
+      "id": "Track00001",
+      "recording": "Track00001",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:c75622dc1f64368a572f30b4a74839fb04aa7de1b62192c31f1222f72cf0309e",
+        "midi": "sha256:3b768324c8be07d3ccad7a557b0028abb5cb712e5d472bc5a1c07fdd5d5aa1e8",
+        "mixture": "sha256:06de7810c57fab9be8ace4e2fe05e24c267696993e0bddad5c1985df1ccde6a4"
+      },
+      "drum_source_id": "S09",
+      "files": {
+        "drums": "Track00002/stems/S09.wav",
+        "midi": "Track00002/MIDI/S09.mid",
+        "mixture": "Track00002/mix.wav"
+      },
+      "id": "Track00002",
+      "recording": "Track00002",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:e197ceab1d89a43c6d6e7b43b8bfad3eaa2f6464216693aa29d90e09df7947cb",
+        "midi": "sha256:bb4ed2d2c1c702b34bc1f3585e829d57e344311052bbd5d7cbf8b0f707054f70",
+        "mixture": "sha256:c628dbf30b818417c30941fccd2fa6ee8a5ad941a45fc8eb85f2d758a1922def"
+      },
+      "drum_source_id": "S06",
+      "files": {
+        "drums": "Track00003/stems/S06.wav",
+        "midi": "Track00003/MIDI/S06.mid",
+        "mixture": "Track00003/mix.wav"
+      },
+      "id": "Track00003",
+      "recording": "Track00003",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:95c9f3729d96dc929adec5662eebcaaec5f2d73549c714d0752749a6034ba6f9",
+        "midi": "sha256:ae629d36c5a713aa39be63eba7d7e0dc30d147f60b14159c96a161b0b4806230",
+        "mixture": "sha256:d4c1c15491a38a3e2831880a3bcdbedac0b61c1f5064901b6b246017fc32fabe"
+      },
+      "drum_source_id": "S08",
+      "files": {
+        "drums": "Track00004/stems/S08.wav",
+        "midi": "Track00004/MIDI/S08.mid",
+        "mixture": "Track00004/mix.wav"
+      },
+      "id": "Track00004",
+      "recording": "Track00004",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:6849cfdf488fd660babc640af44f9366261d3437e594df8d62289e5d8c5ee6b7",
+        "midi": "sha256:de9a2a48a9ac72e074fef75d681a956cb82df23e8d8fcd208f4d55741b04a3a9",
+        "mixture": "sha256:2ada57d35631b349283bde7e6fa8339091520c956d5cd5f9920651280d63919f"
+      },
+      "drum_source_id": "S00",
+      "files": {
+        "drums": "Track00005/stems/S00.wav",
+        "midi": "Track00005/MIDI/S00.mid",
+        "mixture": "Track00005/mix.wav"
+      },
+      "id": "Track00005",
+      "recording": "Track00005",
+      "split": "held-out"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:3dfb8f7a5bd3ef004ea5fdef475c2d8cd1fcc579d3b6b739d63a0ca95e66fcaf",
+        "midi": "sha256:d00ed4cd47d07cc53b3af6f3299e60f7b5ffcc8e8839f478f8f4c9dff22467f5",
+        "mixture": "sha256:46c959fd4ff102aa0eac6b2b3f998a70dcfbe3c980de4eb3452e45b21de9440d"
+      },
+      "drum_source_id": "S00",
+      "files": {
+        "drums": "Track00006/stems/S00.wav",
+        "midi": "Track00006/MIDI/S00.mid",
+        "mixture": "Track00006/mix.wav"
+      },
+      "id": "Track00006",
+      "recording": "Track00006",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:e148ba5345f0f70b4a329edf0bc16cb63755ed088c86820b845b4f605da14137",
+        "midi": "sha256:b0f3cc9b66ad66ef48bc7396fd74bff6ad93a73e8681af2942a36ef00b68c5f9",
+        "mixture": "sha256:91c0142ad5373c2383499dd323feeb3bac86936c02455446cbaf23f685cf57e8"
+      },
+      "drum_source_id": "S00",
+      "files": {
+        "drums": "Track00007/stems/S00.wav",
+        "midi": "Track00007/MIDI/S00.mid",
+        "mixture": "Track00007/mix.wav"
+      },
+      "id": "Track00007",
+      "recording": "Track00007",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:83449209fbce3f71372783d7c02a5a7810895e455045dea35129b0e06554578c",
+        "midi": "sha256:22bebe06f89583dc0358d6c7397fad9d7095ebb1f2afa89942870e312985da0b",
+        "mixture": "sha256:a771ddc3a0d2d92d3dfc0ed9b93838be253781279a1231b59244d8b1369abcde"
+      },
+      "drum_source_id": "S01",
+      "files": {
+        "drums": "Track00008/stems/S01.wav",
+        "midi": "Track00008/MIDI/S01.mid",
+        "mixture": "Track00008/mix.wav"
+      },
+      "id": "Track00008",
+      "recording": "Track00008",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:5d596a62df38f97489672eb378dc8ece3ad40dc842e18ca65bb1a9813e6fa8db",
+        "midi": "sha256:6b29bf7205ac4c300ef24d98d0e5ebc8cfee9a5bb624cc9dd786039246641c33",
+        "mixture": "sha256:0ca93ceaf8222984bd9391b9e6df80d29572b564c4ca174da4fab2aff1b4c3fd"
+      },
+      "drum_source_id": "S07",
+      "files": {
+        "drums": "Track00009/stems/S07.wav",
+        "midi": "Track00009/MIDI/S07.mid",
+        "mixture": "Track00009/mix.wav"
+      },
+      "id": "Track00009",
+      "recording": "Track00009",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:e1327d72dea13300be90d4e80e61a5ad11d45840c583a3d3646fb175cc08df29",
+        "midi": "sha256:6bcc50da0e6d3a37bd0b30ed4d13b4c4ef11dd71e50f099e405e9523790eef26",
+        "mixture": "sha256:6cd939f61c3c44895ac6d00e945cb6d0ff07b23c2f77815e346d9c48ff0f28bb"
+      },
+      "drum_source_id": "S06",
+      "files": {
+        "drums": "Track00010/stems/S06.wav",
+        "midi": "Track00010/MIDI/S06.mid",
+        "mixture": "Track00010/mix.wav"
+      },
+      "id": "Track00010",
+      "recording": "Track00010",
+      "split": "held-out"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:3b6ab9b0a638953e7fad66b8f8773bad8277b5c6ef9631db258fd204a48b485a",
+        "midi": "sha256:a2ed7c73f2468276a0c7a78ceb7f44306dd0c2d98409e3025b3776d7c81fc989",
+        "mixture": "sha256:adb9b52c1ecb28b047fd5de6f7eb886586c4bc6c7dc0bd21b4c99ee045daf111"
+      },
+      "drum_source_id": "S08",
+      "files": {
+        "drums": "Track00011/stems/S08.wav",
+        "midi": "Track00011/MIDI/S08.mid",
+        "mixture": "Track00011/mix.wav"
+      },
+      "id": "Track00011",
+      "recording": "Track00011",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:e42685e9aa17e379bb314bd8f6d82fcd24058c1ff83c0bc24a071518b36c2e48",
+        "midi": "sha256:be95e70835c0e2d21e9de91d0cad6f22ec3d37c53985e06711c82b731804be8c",
+        "mixture": "sha256:2b5d03c3f9795985cfd85002decd28014c10e2a0044042235321262510dcc597"
+      },
+      "drum_source_id": "S00",
+      "files": {
+        "drums": "Track00012/stems/S00.wav",
+        "midi": "Track00012/MIDI/S00.mid",
+        "mixture": "Track00012/mix.wav"
+      },
+      "id": "Track00012",
+      "recording": "Track00012",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:b159c4015adc7b601c816628db0814a58028c8abef4f8f5b9003b3bb855a6a44",
+        "midi": "sha256:b77a1196345bd8c722911a1c626caf2b981773a6fe7bca21798379c79f7cca20",
+        "mixture": "sha256:29e2f1cb9e806077b97e4d39d0cc5c7fb5491276498196021f5e92d57320c5c0"
+      },
+      "drum_source_id": "S08",
+      "files": {
+        "drums": "Track00013/stems/S08.wav",
+        "midi": "Track00013/MIDI/S08.mid",
+        "mixture": "Track00013/mix.wav"
+      },
+      "id": "Track00013",
+      "recording": "Track00013",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:46fd060df888d1ce68cc222a67ac17d17faea2e9e1575548161a92843ecf1bc7",
+        "midi": "sha256:2d776f46e02dd6aa3214050653295638faa3a0967b0c7a01b98f081dde40fada",
+        "mixture": "sha256:3e92fc90f7e7cf999b459246dff2a43bd20e67c5f3d78b74129bc82c3bf7f410"
+      },
+      "drum_source_id": "S08",
+      "files": {
+        "drums": "Track00014/stems/S08.wav",
+        "midi": "Track00014/MIDI/S08.mid",
+        "mixture": "Track00014/mix.wav"
+      },
+      "id": "Track00014",
+      "recording": "Track00014",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:6c97bdfd17511e786f6f275be6922c304d775cc25df31c302430140a0da9133d",
+        "midi": "sha256:1e402807282984cd35459f2758597404db13a3299841781f9301f29fb2ea085c",
+        "mixture": "sha256:3fdfb90022f17933810dc9fe06e0c05cec2c6c982a459b7c140c226a13913c04"
+      },
+      "drum_source_id": "S05",
+      "files": {
+        "drums": "Track00015/stems/S05.wav",
+        "midi": "Track00015/MIDI/S05.mid",
+        "mixture": "Track00015/mix.wav"
+      },
+      "id": "Track00015",
+      "recording": "Track00015",
+      "split": "held-out"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:e1cb456026aaa65c0ccd6b349473bc46eeba5b4e586caea18ef242cc5d63c98e",
+        "midi": "sha256:26e1dee2199e09eade17d775c5fec81255a1b57e25509da911c20b849bf0ba09",
+        "mixture": "sha256:750a138e0f11ce9b9f2e8f0a9b0e91cb95adaf586176c7c5ee0b173c8bd4dfa9"
+      },
+      "drum_source_id": "S09",
+      "files": {
+        "drums": "Track00016/stems/S09.wav",
+        "midi": "Track00016/MIDI/S09.mid",
+        "mixture": "Track00016/mix.wav"
+      },
+      "id": "Track00016",
+      "recording": "Track00016",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:7faabe15ca60431542c23b730d8ef1ed240aa8e9e14d358ffa6b2677c4c1600f",
+        "midi": "sha256:ec1b4655107514a23ba9b342add6784a874356fe5f076ff786d8d7b45780275e",
+        "mixture": "sha256:43b3cabb5dc423894dda1cbd4c33dc40a424b13742ebc4213ca977b99ea8b0b9"
+      },
+      "drum_source_id": "S00",
+      "files": {
+        "drums": "Track00017/stems/S00.wav",
+        "midi": "Track00017/MIDI/S00.mid",
+        "mixture": "Track00017/mix.wav"
+      },
+      "id": "Track00017",
+      "recording": "Track00017",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:ba0b3bd0cc7ba9268eafa9e96037d9f9c93d97b8537e518af7f985ba6af57d6b",
+        "midi": "sha256:4359b5f6e15e5a5e8e043847fd52ca646a2af66340ae21e30891bed3dd5262ee",
+        "mixture": "sha256:696378bfb0d3abc76ea09485a69661e2a6a86d79f00e67af114e405dd03ad6cb"
+      },
+      "drum_source_id": "S17",
+      "files": {
+        "drums": "Track00018/stems/S17.wav",
+        "midi": "Track00018/MIDI/S17.mid",
+        "mixture": "Track00018/mix.wav"
+      },
+      "id": "Track00018",
+      "recording": "Track00018",
+      "split": "development"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:fa587a6b8b2be0d085b115285c9af6b6d09199b4d5635c7f2cdc65d82a83a00c",
+        "midi": "sha256:3e21d48d87d5cc4836608584e15970904780cfaa65d9ce7d726444a9e258bb1f",
+        "mixture": "sha256:c870751da492e28d0deeb90765224ef9bd346ae85c1cb41e6b5dea84b1e8fb49"
+      },
+      "drum_source_id": "S02",
+      "files": {
+        "drums": "Track00019/stems/S02.wav",
+        "midi": "Track00019/MIDI/S02.mid",
+        "mixture": "Track00019/mix.wav"
+      },
+      "id": "Track00019",
+      "recording": "Track00019",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "drums": "sha256:614856d9f961600028274eab16800b6b0b2d7c3d4b4de4509de0d6f462ee7d1d",
+        "midi": "sha256:f3157a51812102e7606a76b899a244fbf3107668f1b47d2a4c4fc343c45f3ece",
+        "mixture": "sha256:ace79e02353e22d068ac8f869c38e6c03f4e88824a70728785493e1f8df58ea3"
+      },
+      "drum_source_id": "S00",
+      "files": {
+        "drums": "Track00020/stems/S00.wav",
+        "midi": "Track00020/MIDI/S00.mid",
+        "mixture": "Track00020/mix.wav"
+      },
+      "id": "Track00020",
+      "recording": "Track00020",
+      "split": "held-out"
+    }
+  ]
+}
