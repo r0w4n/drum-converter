@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 
-# Error histogram edges in MIDI velocity units (prediction - truth).
-HISTOGRAM_EDGES: tuple[int, ...] = (-60, -40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40, 60)
+# Error histogram edges in MIDI velocity units (prediction - truth). Both sides
+# are clipped to 1-127, so the error is bounded by -126..126; the outer edges
+# cover that whole range instead of silently dropping large errors.
+HISTOGRAM_EDGES: tuple[int, ...] = (-126, -60, -40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40, 60, 126)
 
 
 def _pearson(truth: np.ndarray, pred: np.ndarray) -> float | None:

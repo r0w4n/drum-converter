@@ -61,12 +61,17 @@ BASE=$RUNNER_TEMP/velocity
   --groove-midi-root "$BASE/data/groove-midi/groove" \
   --cache "$BASE/work/features.json" \
   --output research/velocity/results/velocity-baseline.json \
-  --markdown research/velocity/results/velocity-baseline.md
+  --markdown research/velocity/results/velocity-baseline.md \
+  --secondary-view
 ```
 
 BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no
 session leaks across splits.
+
+The feature cache records a fingerprint of the recordings, splits and input
+files. A cache from a different manifest, split assignment or file set is
+ignored and rebuilt instead of being mixed with new labels.
 
 ## Tests
 

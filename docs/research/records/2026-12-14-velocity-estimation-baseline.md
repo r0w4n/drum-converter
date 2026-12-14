@@ -69,8 +69,8 @@ No audio, archive or weight is committed.
 ## Split evidence
 
 - **BabySlakh:** the committed `benchmark/manifests/babyslakh.manifest.json`
-  policy (numeric track order, index % 5) gives 14 development, 3 validation and
-  3 held-out tracks. Each track is one recording, so a recording cannot appear in
+  policy (numeric track order, index % 5) gives 12 development, 4 validation and
+  4 held-out tracks. Each track is one recording, so a recording cannot appear in
   two splits; the runner aborts if it detects one.
 - **Groove MIDI:** whole **sessions** (not individual performances) are assigned
   to splits by sorted-session index % 5, giving 8 development, 2 validation and
@@ -90,7 +90,7 @@ No audio, archive or weight is committed.
 - Spectral frame: 64 ms Hann window centred on the attack.
 - Frequency bands (Hz): 20-120, 120-250, 250-500, 500-1000, 1000-2000,
   2000-4000, 4000-8000.
-- Features (19): absolute and recording-relative peak dB, attack/decay RMS dB,
+- Features (20): absolute and recording-relative peak dB, attack/decay RMS dB,
   crest dB, attack and decay time (ms), onset strength dB, spectral centroid,
   bandwidth, rolloff-85, flatness, seven band energies dB, high-minus-low band dB.
 - Random seed 0 for all models.
@@ -99,8 +99,10 @@ No audio, archive or weight is committed.
 ## Execution environment
 
 - Code commit: the checkout this record was produced from (issue #52 branch).
-- OS / hardware: Linux CPU-only GitHub runner.
-- Runtime: CPU (Python 3.14.4).
+- OS / hardware: Linux CPU-only GitHub runner, `x86_64`, AMD EPYC 9V45
+  96-Core Processor (`Linux-7.0.0-1020-azure-x86_64-with-glibc2.43`).
+- Runtime: CPU (Python 3.14.4). The estimator-cost timings below were measured
+  on this machine.
 - Dependencies: see
   [`research/velocity/requirements.lock.txt`](../../../research/velocity/requirements.lock.txt)
   (NumPy 2.5.5, SciPy 1.16.3, soundfile 0.13.1, scikit-learn 1.8.0).
@@ -123,8 +125,9 @@ No audio, archive or weight is committed.
 - **Pearson r** per instrument (undefined, reported as `null`, when either side
   has zero variance or fewer than two samples).
 - **Support** = held-out onsets per instrument.
-- **Error histogram** in 5-10 velocity-unit bins per instrument (stored in the
-  result JSON).
+- **Error histogram** per instrument with edges spanning the full possible
+  error range, -126..126 (both sides are clipped to 1-127), stored in the result
+  JSON. Large errors are no longer silently dropped.
 - Summary MAE/RMSE are support-weighted across instruments; macro r averages the
   per-instrument correlations that are defined.
 
@@ -151,6 +154,52 @@ Per-instrument held-out MAE (support) for the learned model:
 Full per-instrument tables, correlations and error histograms are in
 [`research/velocity/results/velocity-baseline.json`](../../../research/velocity/results/velocity-baseline.json).
 
+## Estimator cost
+
+Serialized size and per-onset inference time measured on the recorded hardware
+over the held-out onsets (20 repeats; the learned column includes feature
+standardisation and instrument one-hot):
+
+| Dataset | Estimator | Serialized bytes | Parameters | ms/onset |
+| --- | --- | --- | --- | --- |
+| BabySlakh | heuristic | 304 | 12 | 0.000433 |
+| BabySlakh | learned (ridge) | 648 | 27 | 0.000230 |
+| Groove MIDI | heuristic | 295 | 12 | 0.000302 |
+| Groove MIDI | learned (ridge) | 648 | 27 | 0.000375 |
+
+Both estimators are far below 1 ms per onset on this CPU, and the learned ridge
+model is not measurably slower than the heuristic. These are desktop-CPU
+measurements, not in-browser measurements.
+
+## Matched-onset secondary view
+
+The `reference-spectral-flux` transcriber from the benchmark core was run on the
+held-out audio. It emits onsets and crude band-energy instrument labels but no
+velocity. Detected onsets were matched one-to-one per instrument within 50 ms of
+the MIDI reference, and the three estimators supplied the velocity for each
+matched onset.
+
+| Dataset | Reference onsets | Detected | Matched | False positives | Misses | Mean macro F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| BabySlakh | 6282 | 3688 | 1713 | 1975 | 4569 | 0.25 |
+| Groove MIDI | 154 | 98 | 48 | 50 | 106 | 0.21 |
+
+Velocity error on matched onsets:
+
+| Dataset | Estimator | MAE | RMSE | Macro r | Support |
+| --- | --- | --- | --- | --- | --- |
+| BabySlakh | constant 100 | 17.65 | 23.91 | n/a | 1713 |
+| BabySlakh | heuristic | **16.12** | **21.28** | **0.62** | 1713 |
+| BabySlakh | learned (ridge) | 18.82 | 23.72 | 0.26 | 1713 |
+| Groove MIDI | constant 100 | 37.35 | 40.35 | n/a | 48 |
+| Groove MIDI | heuristic | **21.84** | **28.42** | **0.23** | 48 |
+| Groove MIDI | learned (ridge) | 38.44 | 50.20 | 0.03 | 48 |
+
+ADTOF was also attempted: its optional adapter requires the pinned `adtof`
+package, model weights and a caller-supplied inference callable. `import adtof`
+in the pinned environment fails with `ModuleNotFoundError: No module named
+'adtof'`, and no weights are present, so an ADTOF run was not possible.
+
 Key observations:
 
 - On **BabySlakh** the heuristic cuts MAE from 30.7 to 17.1 and the learned model
@@ -168,6 +217,12 @@ Key observations:
   velocity reasonably when audio is synthesised from the MIDI (BabySlakh), but
   much less reliably for real acoustic drums (Groove), where dynamics, stick
   technique and overlapping hits break the simple amplitude relation.
+- On **matched transcription onsets** the heuristic is the best estimator on
+  both datasets (BabySlakh MAE 16.1, learned 18.8, constant 17.7; Groove 21.8,
+  38.4 and 37.4). The transcriber's onsets and band-energy instrument labels are
+  noisy (mean macro F1 0.25 and 0.21), so this view is secondary and its absolute
+  errors are not comparable with the oracle-onset table. It does not support the
+  learned model.
 
 ## Regressions
 
@@ -185,26 +240,26 @@ constant reference, the heuristic regresses on the Groove validation split
   150 onsets across 2 sessions; per-instrument support is as low as 31.
 - Overlapping simultaneous hits share one analysis window; per-onset amplitude
   is ambiguous by construction.
-- No transcription model with a velocity output was available in this
-  environment, so velocity on matched transcription onsets was **not** scored.
-  Only oracle onsets are evaluated.
+- The primary view scores oracle MIDI onsets only. The matched-onset secondary
+  view uses `reference-spectral-flux`, a non-production onset detector with
+  crude instrument labels and low F1, so it is not an end-to-end transcription
+  accuracy claim. No ADTOF run was possible (dependencies and weights absent).
 - No per-instrument learned models and no hyperparameter search beyond two
   candidate estimators.
-- Browser inference cost is negligible for these estimators (a linear model of
-  ~25 coefficients or a 200-tree GBR, well under 1 ms per onset), but it was not
-  measured in-browser. The heuristic is a few arithmetic operations per onset.
+- Inference cost was measured on the desktop CPU (Table above), not in a
+  browser; a browser measurement is still outstanding.
 
 ## Adoption recommendation
 
 **Heuristic sufficient; learned model not justified yet.** The per-instrument
 calibrated onset-amplitude heuristic captures most of the measurable signal on
-BabySlakh at a fraction of the complexity, and the acoustic evidence is
-inconclusive. No ONNX export was produced because the learned model is not
-justified.
+BabySlakh at a fraction of the complexity, the acoustic evidence is
+inconclusive, and the heuristic also wins on matched transcription onsets. No
+ONNX export was produced because the learned model is not justified.
 
 **Next experiment:** build a larger, balanced Groove subset (at least 30
 held-out recordings spanning multiple drummers) with per-instrument learned
 models and a proper variance estimate across seeds, then re-test whether the
-learned model beats the heuristic on real acoustic drums. Once a
-velocity-capable transcriber exists, repeat the comparison on matched
-transcription onsets rather than oracle onsets.
+learned model beats the heuristic on real acoustic drums. Repeat the
+matched-onset comparison with a stronger transcriber and measure inference cost
+in the browser.

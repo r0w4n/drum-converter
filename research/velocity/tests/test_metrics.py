@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from velocity_metrics import evaluate_predictions, instrument_metrics
+from velocity_metrics import HISTOGRAM_EDGES, evaluate_predictions, instrument_metrics
 
 
 def test_mae_rmse_pearson_hand_computed():
@@ -37,6 +37,19 @@ def test_histogram_counts_all_errors():
     metrics = instrument_metrics(np.array([100.0, 100.0]), np.array([95.0, 130.0]))
     total = sum(metrics["histogram"].values())
     assert total == 2
+
+
+def test_histogram_covers_errors_beyond_sixty():
+    # Errors of +/-126 are possible because both sides are clipped to 1-127.
+    assert HISTOGRAM_EDGES[0] == -126
+    assert HISTOGRAM_EDGES[-1] == 126
+    truth = np.array([1.0, 127.0, 100.0])
+    pred = np.array([127.0, 1.0, 145.0])  # +126, -126, +45
+    metrics = instrument_metrics(truth, pred)
+    assert sum(metrics["histogram"].values()) == 3
+    assert metrics["histogram"]["-126..-60"] == 1
+    assert metrics["histogram"]["40..60"] == 1
+    assert metrics["histogram"]["60..126"] == 1
 
 
 def test_summary_is_support_weighted():
