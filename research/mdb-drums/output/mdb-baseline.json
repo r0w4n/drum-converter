@@ -1,4 +1,14 @@
 {
+  "alignment_protocol": {
+    "max_abs_mixture_vs_reference_drums_lag_ms": 14.354,
+    "mean_aligned_drumless_si_sdr_db": 5.397434292951697,
+    "mean_aligned_drums_si_sdr_db": -1.1867317455766158,
+    "mean_mixture_vs_reference_drums_lag_ms": 2.632454545454545,
+    "mean_raw_drums_si_sdr_db": -7.395491934841323,
+    "protocol": "Raw separation metrics are primary. Alignment-corrected values are auxiliary, use one fixed rule for every track (cross-correlation lag; positive means the first signal is delayed), and are never substituted for the raw values.",
+    "tracks": 11,
+    "tracks_with_abs_lag_at_least_5ms": 3
+  },
   "dataset": {
     "commit": "b29e2d63c3a023506f4bf353c5b2e8a558eed135",
     "licence": "CC BY-NC-SA 4.0",
@@ -6,10 +16,65 @@
     "name": "MDB Drums",
     "selection": {
       "policy": "MIREX 2017 test split only; sorted by full-mix duration ascending then name; first N",
-      "tracks": 3
+      "tracks": 11
     },
     "source_url": "https://github.com/CarlSouthall/MDBDrums",
     "tracks": [
+      {
+        "checksums": {
+          "class_annotations": "sha256:228aa364e124421875d8a23c9136e9a0342cd26196c0626e94d73eb8636e8ffb",
+          "drums": "sha256:397230a78da321ad499df6aef31f09cfb58eb6048c85ecec0f2468b4a55da597",
+          "mixture": "sha256:067361cc522ba15e19544d56357a06cec2cd1001ea823a27b0f25b3cf8d6d9cb",
+          "subclass_annotations": "sha256:97028b8d78dd4622fe3925ea84b6ffb3d39f244666c06bf33f9c0ae105ecddf6"
+        },
+        "duration_seconds": 36.374,
+        "id": "MusicDelta_Beatles",
+        "mirex_2017_split": "test"
+      },
+      {
+        "checksums": {
+          "class_annotations": "sha256:63f864a960220c648871ffe961ec67f9913768a1e44732bab8eb8c9f45b9a87e",
+          "drums": "sha256:53c08889cb84012db48e75c3c92c7323d6a4998f08c57560723fe5f53721a450",
+          "mixture": "sha256:18c3503e51991093b335a87caaddb6946173160cd4cfc930d6ce3fa7204c0675",
+          "subclass_annotations": "sha256:a6b19caa2e06610a5fe031018fa0cea2b8a7b67cfd46057154195a88ccb5a144"
+        },
+        "duration_seconds": 34.743,
+        "id": "MusicDelta_Country1",
+        "mirex_2017_split": "test"
+      },
+      {
+        "checksums": {
+          "class_annotations": "sha256:cc7a1b10240284c15b1e2618737bf08f4ef5c57f8c74045cf4fc0ed4d94fde1b",
+          "drums": "sha256:8fc40df387baa6b937c52c67e60c8a0156d671a27b16b27c57d45d9f73858477",
+          "mixture": "sha256:e4634f2e4f1a6ebeee9a5a41773a4ba3f0770c49d678f26b40f2646d798f611e",
+          "subclass_annotations": "sha256:851e76c2caf3fda988de8e7b7971e10d944e4be6668f3ee97b5be2fce8c16322"
+        },
+        "duration_seconds": 104.322,
+        "id": "MusicDelta_FreeJazz",
+        "mirex_2017_split": "test"
+      },
+      {
+        "checksums": {
+          "class_annotations": "sha256:a26434b87bebaea45661c333f622c7e16091368a8293940b65a973a0e765f973",
+          "drums": "sha256:e804b8ce3aa919979f508df387c5d569170b9456cbaa68cd8e42974dc2b35e97",
+          "mixture": "sha256:6ef416529e04da940f63588d4fa50d3ad51bf7164d349ab27e4ae29bfe1b26b0",
+          "subclass_annotations": "sha256:866aeca813686e26d3550bcb013fc7e98c505710665def3d34e5cb9705a16aad"
+        },
+        "duration_seconds": 75.737,
+        "id": "MusicDelta_Gospel",
+        "mirex_2017_split": "test"
+      },
+      {
+        "checksums": {
+          "class_annotations": "sha256:8bd82d43ceed0118a87c79b6d570b5608670fb64189cbe04e79e5cdf65aafeeb",
+          "drums": "sha256:b2be3cb850ac52f405d705c54f567d85a2a0eb6c488437277615579ff36d4f48",
+          "mixture": "sha256:04525544158c988648067badc830485b8cf159cf4f72e9cc0b48b1654176fc91",
+          "subclass_annotations": "sha256:d33bdba2b79b9e214ddb4e3a15c3ea9fd022aaf4a84c9a7eca8133b6b1677b58"
+        },
+        "duration_seconds": 41.854,
+        "id": "MusicDelta_Grunge",
+        "mirex_2017_split": "test"
+      },
       {
         "checksums": {
           "class_annotations": "sha256:2293bb59abab5fdc02612601ea022b2b4d26dc843921ed9ed8c0e989b8383e38",
@@ -19,6 +84,28 @@
         },
         "duration_seconds": 19.844,
         "id": "MusicDelta_Hendrix",
+        "mirex_2017_split": "test"
+      },
+      {
+        "checksums": {
+          "class_annotations": "sha256:65cb632d57a448dedff43429ebcd05af9feb3abc5fa2693bd52526dba694372d",
+          "drums": "sha256:576102ab921432a9f1e2ad56e0ee99805c8c5ee7981ba5dfd005709ea3cffab0",
+          "mixture": "sha256:a641411b727cd5776f65a99d6cbf0dd53992bc942e683b76c112915fcb1e324d",
+          "subclass_annotations": "sha256:1b45155eba92275bb719d2b232dabc33892916cb433cf365f218dd70ca38ef53"
+        },
+        "duration_seconds": 66.966,
+        "id": "MusicDelta_LatinJazz",
+        "mirex_2017_split": "test"
+      },
+      {
+        "checksums": {
+          "class_annotations": "sha256:e8011ee681320c822305daa5c668c02403c6f770a731dbca4104e88eec2eb842",
+          "drums": "sha256:58cd77928638db57f2a0857a700d4471f8c9ecc55b60c4f9dd770c2205cca173",
+          "mixture": "sha256:d46f38558ecac334245eae8fdccac222df09713937301942d566b56f9cff2c73",
+          "subclass_annotations": "sha256:693f5be70d5abac4cd7200a657c57a9fb27d158e61afff2236ce75ac9a296a2b"
+        },
+        "duration_seconds": 103.779,
+        "id": "MusicDelta_ModalJazz",
         "mirex_2017_split": "test"
       },
       {
@@ -34,13 +121,24 @@
       },
       {
         "checksums": {
-          "class_annotations": "sha256:63f864a960220c648871ffe961ec67f9913768a1e44732bab8eb8c9f45b9a87e",
-          "drums": "sha256:53c08889cb84012db48e75c3c92c7323d6a4998f08c57560723fe5f53721a450",
-          "mixture": "sha256:18c3503e51991093b335a87caaddb6946173160cd4cfc930d6ce3fa7204c0675",
-          "subclass_annotations": "sha256:a6b19caa2e06610a5fe031018fa0cea2b8a7b67cfd46057154195a88ccb5a144"
+          "class_annotations": "sha256:ce69aac0c6d28d6dfb5745310ee9536999bdd2ac71d88f573f84f4b915434891",
+          "drums": "sha256:17c24c43b9ef16aa0ca9c1a047d0dfa60ea15c1c9c85c17d0940e83fe12a1917",
+          "mixture": "sha256:f06822eb6ff3be072ddb208f8a5d176919fd0c9d040be73489789a29cceb776c",
+          "subclass_annotations": "sha256:401efc99f1d17f77ce7e00a88621baeee5d8e5e5043bd35435390198a1308a58"
         },
-        "duration_seconds": 34.743,
-        "id": "MusicDelta_Country1",
+        "duration_seconds": 36.008,
+        "id": "MusicDelta_SpeedMetal",
+        "mirex_2017_split": "test"
+      },
+      {
+        "checksums": {
+          "class_annotations": "sha256:3a5a1d32d30a41ae885d09b1d489f8c4e64c10bc513f30bbf0c1df593575c293",
+          "drums": "sha256:7519caa3a5f32ac9de5b2e49724c57f16eefed9529dd92c70e965227b70c162a",
+          "mixture": "sha256:2ee44312d1b417460bd81b646ab750a6b29317f07673e996bd42bb2f424bb163",
+          "subclass_annotations": "sha256:998cfffa65809688f0e6d88b66e271829d2ca711f758f346d8590f6fcea650d8"
+        },
+        "duration_seconds": 89.513,
+        "id": "MusicDelta_SwingJazz",
         "mirex_2017_split": "test"
       }
     ],
@@ -58,298 +156,2865 @@
     },
     "python": "3.14.4"
   },
-  "generated_at": "2026-12-14T10:55:42+00:00",
-  "git_sha": "59cb5794a757289763f40fdc97d77849c876b06c",
+  "failures": [],
+  "generated_at": "2026-12-14T11:38:39+00:00",
+  "git_sha": "0298a2d7d4bb163cbbeefc5231bac61ef623ccf1",
   "kind": "mdb-drums-separation-transcription-baseline",
   "limitations": [
-    "Only 3 MDB Drums tracks were run; this is a bounded, directional subset, not a population estimate.",
-    "All tracks come from the MIREX 2017 test split of a 23-track MedleyDB subset, so genre coverage is narrow.",
-    "MDB Drums has no velocity ground truth; ADTOF also predicts no velocity, so velocity error is not reported.",
+    "All 11 MIREX 2017 test tracks were run; one dataset's test split is directional, not a population estimate.",
     "ADTOF emits five GM classes (BD, SD, TT, HH, CY+RD); ride is merged into its crash class in the native comparison.",
-    "The reference drumless signal is the mono mixture minus the mono drum stem, not an independently mastered drumless mix.",
-    "MDB Drums is CC BY-NC-SA 4.0 and is used for non-commercial research evidence only; no audio or annotations are committed.",
     "ADTOF is CC BY-NC-SA 4.0 and is used for research evidence only, not product adoption.",
+    "All tracks come from the MIREX 2017 test split of a 23-track MedleyDB subset, so genre coverage is narrow.",
+    "CI CPU timings are not user-hardware or browser measurements.",
     "Demucs runs with overlap 0.1 (below its 0.25 default) to keep CPU runtime bounded.",
-    "CI CPU timings are not user-hardware or browser measurements."
+    "MDB Drums has no velocity ground truth; ADTOF also predicts no velocity, so velocity error is not reported.",
+    "MDB Drums is CC BY-NC-SA 4.0 and is used for non-commercial research evidence only; no audio or annotations are committed.",
+    "The reference drumless signal is the mono mixture minus the mono drum stem, not an independently mastered drumless mix."
   ],
   "metrics": {
     "aggregate": {
       "separation": {
-        "drumless_si_sdr": 2.5217203397851766,
-        "drums_si_sdr": -10.58210336856382,
-        "non_drum_damage_lsd_db": 9.359773602311119,
-        "residual_drums_db": -19.00750150742942
+        "drumless_si_sdr": 5.642256346080917,
+        "drums_si_sdr": -7.395491934841323,
+        "non_drum_damage_lsd_db": 12.98640220415251,
+        "residual_drums_db": -22.906415956850562
       },
       "timings_seconds": {
-        "separation": 15.403,
-        "transcription_drums": 0.4246666666666667,
-        "transcription_mixture": 1.471
+        "separation": 30.21572727272728,
+        "transcription_drums": 0.761,
+        "transcription_mixture": 1.8659999999999999
       },
-      "tracks": 3,
+      "tracks": 11,
       "transcription_drums": {
-        "false_positives": 43,
-        "macro_f1": 0.8438133518516656,
-        "misses": 24,
-        "onset_abs_error_median": 0.00999999999999924
+        "false_positives": 1086,
+        "macro_f1": 0.6281282692882811,
+        "misses": 1333,
+        "onset_abs_error_median": 0.00999999999999983
       },
       "transcription_mixture": {
-        "false_positives": 111,
-        "macro_f1": 0.7220221755059836,
-        "misses": 39,
-        "onset_abs_error_median": 0.009459499999999288
+        "false_positives": 1314,
+        "macro_f1": 0.6077609378295002,
+        "misses": 1487,
+        "onset_abs_error_median": 0.009503181818179662
       }
     },
     "aggregate_pooled_transcription": {
       "drums": {
-        "false_positives": 43,
-        "macro_f1": 0.8697193977162506,
-        "misses": 24,
-        "onset_abs_error_median": 0.009999999999999787,
-        "onset_abs_error_p95": 0.022134199999999105,
+        "false_positives": 1086,
+        "macro_f1": 0.519275881687164,
+        "misses": 1333,
+        "note": "Merged from per-track counts; pooled onset error is not reconstructable.",
+        "onset_abs_error_median": null,
+        "onset_abs_error_p95": null,
         "per_instrument": {
           "crash": {
-            "f1": 0.7419354838709677,
-            "fn": 10,
-            "fp": 6,
-            "precision": 0.7931034482758621,
-            "predicted": 29,
-            "recall": 0.696969696969697,
-            "support": 33,
-            "tp": 23
+            "f1": 0.18101545253863133,
+            "fn": 12,
+            "fp": 730,
+            "precision": 0.10098522167487685,
+            "predicted": 812,
+            "recall": 0.8723404255319149,
+            "support": 94,
+            "tp": 82
           },
           "hihat": {
-            "f1": 0.98,
-            "fn": 4,
-            "fp": 2,
-            "precision": 0.9865771812080537,
-            "predicted": 149,
-            "recall": 0.9735099337748344,
-            "support": 151,
-            "tp": 147
+            "f1": 0.7902542372881356,
+            "fn": 290,
+            "fp": 106,
+            "precision": 0.8755868544600939,
+            "predicted": 852,
+            "recall": 0.7200772200772201,
+            "support": 1036,
+            "tp": 746
           },
           "kick": {
-            "f1": 0.9547038327526133,
-            "fn": 0,
-            "fp": 13,
-            "precision": 0.9133333333333333,
-            "predicted": 150,
-            "recall": 1.0,
-            "support": 137,
-            "tp": 137
+            "f1": 0.9372246696035242,
+            "fn": 27,
+            "fp": 87,
+            "precision": 0.9072494669509595,
+            "predicted": 938,
+            "recall": 0.969248291571754,
+            "support": 878,
+            "tp": 851
+          },
+          "ride": {
+            "f1": 0.0,
+            "fn": 641,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 641,
+            "tp": 0
           },
           "snare": {
-            "f1": 0.8148148148148148,
-            "fn": 8,
-            "fp": 22,
-            "precision": 0.75,
-            "predicted": 88,
-            "recall": 0.8918918918918919,
-            "support": 74,
-            "tp": 66
+            "f1": 0.8262085497403117,
+            "fn": 316,
+            "fp": 119,
+            "precision": 0.8967909800520382,
+            "predicted": 1153,
+            "recall": 0.7659259259259259,
+            "support": 1350,
+            "tp": 1034
           },
           "tom": {
-            "f1": 0.8571428571428571,
-            "fn": 2,
-            "fp": 0,
-            "precision": 1.0,
-            "predicted": 6,
-            "recall": 0.75,
-            "support": 8,
-            "tp": 6
+            "f1": 0.380952380952381,
+            "fn": 47,
+            "fp": 44,
+            "precision": 0.3888888888888889,
+            "predicted": 72,
+            "recall": 0.37333333333333335,
+            "support": 75,
+            "tp": 28
           }
         },
-        "true_positives": 379,
+        "true_positives": 2741,
         "velocity_mae": null,
         "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
       },
       "drums_cymbal_collapsed": {
-        "false_positives": 43,
-        "macro_f1": 0.8697193977162506,
-        "misses": 24,
-        "onset_abs_error_median": 0.009999999999999787,
-        "onset_abs_error_p95": 0.022134199999999105,
+        "false_positives": 516,
+        "macro_f1": 0.7555123243365214,
+        "misses": 763,
+        "note": "Merged from per-track counts; pooled onset error is not reconstructable.",
+        "onset_abs_error_median": null,
+        "onset_abs_error_p95": null,
         "per_instrument": {
           "crash": {
-            "f1": 0.7419354838709677,
-            "fn": 10,
-            "fp": 6,
-            "precision": 0.7931034482758621,
-            "predicted": 29,
-            "recall": 0.696969696969697,
-            "support": 33,
-            "tp": 23
+            "f1": 0.8429217840982547,
+            "fn": 83,
+            "fp": 160,
+            "precision": 0.8029556650246306,
+            "predicted": 812,
+            "recall": 0.8870748299319728,
+            "support": 735,
+            "tp": 652
           },
           "hihat": {
-            "f1": 0.98,
-            "fn": 4,
-            "fp": 2,
-            "precision": 0.9865771812080537,
-            "predicted": 149,
-            "recall": 0.9735099337748344,
-            "support": 151,
-            "tp": 147
+            "f1": 0.7902542372881356,
+            "fn": 290,
+            "fp": 106,
+            "precision": 0.8755868544600939,
+            "predicted": 852,
+            "recall": 0.7200772200772201,
+            "support": 1036,
+            "tp": 746
           },
           "kick": {
-            "f1": 0.9547038327526133,
-            "fn": 0,
-            "fp": 13,
-            "precision": 0.9133333333333333,
-            "predicted": 150,
-            "recall": 1.0,
-            "support": 137,
-            "tp": 137
+            "f1": 0.9372246696035242,
+            "fn": 27,
+            "fp": 87,
+            "precision": 0.9072494669509595,
+            "predicted": 938,
+            "recall": 0.969248291571754,
+            "support": 878,
+            "tp": 851
           },
           "snare": {
-            "f1": 0.8148148148148148,
-            "fn": 8,
-            "fp": 22,
-            "precision": 0.75,
-            "predicted": 88,
-            "recall": 0.8918918918918919,
-            "support": 74,
-            "tp": 66
+            "f1": 0.8262085497403117,
+            "fn": 316,
+            "fp": 119,
+            "precision": 0.8967909800520382,
+            "predicted": 1153,
+            "recall": 0.7659259259259259,
+            "support": 1350,
+            "tp": 1034
           },
           "tom": {
-            "f1": 0.8571428571428571,
-            "fn": 2,
-            "fp": 0,
-            "precision": 1.0,
-            "predicted": 6,
-            "recall": 0.75,
-            "support": 8,
-            "tp": 6
+            "f1": 0.380952380952381,
+            "fn": 47,
+            "fp": 44,
+            "precision": 0.3888888888888889,
+            "predicted": 72,
+            "recall": 0.37333333333333335,
+            "support": 75,
+            "tp": 28
           }
         },
-        "true_positives": 379,
+        "true_positives": 3311,
         "velocity_mae": null,
         "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
       },
       "mixture": {
-        "false_positives": 111,
-        "macro_f1": 0.7750685805422647,
-        "misses": 39,
-        "onset_abs_error_median": 0.00999999999999801,
-        "onset_abs_error_p95": 0.020501500000000464,
+        "false_positives": 1314,
+        "macro_f1": 0.5116285203049787,
+        "misses": 1487,
+        "note": "Merged from per-track counts; pooled onset error is not reconstructable.",
+        "onset_abs_error_median": null,
+        "onset_abs_error_p95": null,
         "per_instrument": {
           "crash": {
-            "f1": 0.7272727272727273,
-            "fn": 9,
-            "fp": 9,
-            "precision": 0.7272727272727273,
-            "predicted": 33,
-            "recall": 0.7272727272727273,
-            "support": 33,
-            "tp": 24
+            "f1": 0.1758957654723127,
+            "fn": 13,
+            "fp": 746,
+            "precision": 0.09794437726723096,
+            "predicted": 827,
+            "recall": 0.8617021276595744,
+            "support": 94,
+            "tp": 81
           },
           "hihat": {
-            "f1": 0.7999999999999999,
-            "fn": 15,
-            "fp": 53,
-            "precision": 0.7195767195767195,
-            "predicted": 189,
-            "recall": 0.9006622516556292,
-            "support": 151,
-            "tp": 136
+            "f1": 0.7717622080679406,
+            "fn": 309,
+            "fp": 121,
+            "precision": 0.8573113207547169,
+            "predicted": 848,
+            "recall": 0.7017374517374517,
+            "support": 1036,
+            "tp": 727
           },
           "kick": {
-            "f1": 0.9614035087719298,
-            "fn": 0,
-            "fp": 11,
-            "precision": 0.9256756756756757,
-            "predicted": 148,
-            "recall": 1.0,
-            "support": 137,
-            "tp": 137
+            "f1": 0.8497899159663865,
+            "fn": 69,
+            "fp": 217,
+            "precision": 0.7884990253411306,
+            "predicted": 1026,
+            "recall": 0.9214123006833713,
+            "support": 878,
+            "tp": 809
+          },
+          "ride": {
+            "f1": 0.0,
+            "fn": 641,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 641,
+            "tp": 0
           },
           "snare": {
-            "f1": 0.7199999999999999,
-            "fn": 11,
-            "fp": 38,
-            "precision": 0.6237623762376238,
-            "predicted": 101,
-            "recall": 0.8513513513513513,
-            "support": 74,
-            "tp": 63
+            "f1": 0.7523232323232324,
+            "fn": 419,
+            "fp": 194,
+            "precision": 0.8275555555555556,
+            "predicted": 1125,
+            "recall": 0.6896296296296296,
+            "support": 1350,
+            "tp": 931
           },
           "tom": {
-            "f1": 0.6666666666666666,
-            "fn": 4,
-            "fp": 0,
-            "precision": 1.0,
-            "predicted": 4,
-            "recall": 0.5,
-            "support": 8,
-            "tp": 4
+            "f1": 0.52,
+            "fn": 36,
+            "fp": 36,
+            "precision": 0.52,
+            "predicted": 75,
+            "recall": 0.52,
+            "support": 75,
+            "tp": 39
           }
         },
-        "true_positives": 364,
+        "true_positives": 2587,
         "velocity_mae": null,
         "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
       },
       "mixture_cymbal_collapsed": {
-        "false_positives": 111,
-        "macro_f1": 0.7750685805422647,
-        "misses": 39,
-        "onset_abs_error_median": 0.00999999999999801,
-        "onset_abs_error_p95": 0.020501500000000464,
+        "false_positives": 732,
+        "macro_f1": 0.7485574016172225,
+        "misses": 905,
+        "note": "Merged from per-track counts; pooled onset error is not reconstructable.",
+        "onset_abs_error_median": null,
+        "onset_abs_error_p95": null,
         "per_instrument": {
           "crash": {
-            "f1": 0.7272727272727273,
-            "fn": 9,
-            "fp": 9,
-            "precision": 0.7272727272727273,
-            "predicted": 33,
-            "recall": 0.7272727272727273,
-            "support": 33,
-            "tp": 24
+            "f1": 0.8489116517285531,
+            "fn": 72,
+            "fp": 164,
+            "precision": 0.8016928657799275,
+            "predicted": 827,
+            "recall": 0.9020408163265307,
+            "support": 735,
+            "tp": 663
           },
           "hihat": {
-            "f1": 0.7999999999999999,
-            "fn": 15,
-            "fp": 53,
-            "precision": 0.7195767195767195,
-            "predicted": 189,
-            "recall": 0.9006622516556292,
-            "support": 151,
-            "tp": 136
+            "f1": 0.7717622080679406,
+            "fn": 309,
+            "fp": 121,
+            "precision": 0.8573113207547169,
+            "predicted": 848,
+            "recall": 0.7017374517374517,
+            "support": 1036,
+            "tp": 727
           },
           "kick": {
-            "f1": 0.9614035087719298,
-            "fn": 0,
-            "fp": 11,
-            "precision": 0.9256756756756757,
-            "predicted": 148,
-            "recall": 1.0,
-            "support": 137,
-            "tp": 137
+            "f1": 0.8497899159663865,
+            "fn": 69,
+            "fp": 217,
+            "precision": 0.7884990253411306,
+            "predicted": 1026,
+            "recall": 0.9214123006833713,
+            "support": 878,
+            "tp": 809
           },
           "snare": {
-            "f1": 0.7199999999999999,
-            "fn": 11,
-            "fp": 38,
-            "precision": 0.6237623762376238,
-            "predicted": 101,
-            "recall": 0.8513513513513513,
-            "support": 74,
-            "tp": 63
+            "f1": 0.7523232323232324,
+            "fn": 419,
+            "fp": 194,
+            "precision": 0.8275555555555556,
+            "predicted": 1125,
+            "recall": 0.6896296296296296,
+            "support": 1350,
+            "tp": 931
           },
           "tom": {
-            "f1": 0.6666666666666666,
-            "fn": 4,
-            "fp": 0,
-            "precision": 1.0,
-            "predicted": 4,
-            "recall": 0.5,
-            "support": 8,
-            "tp": 4
+            "f1": 0.52,
+            "fn": 36,
+            "fp": 36,
+            "precision": 0.52,
+            "predicted": 75,
+            "recall": 0.52,
+            "support": 75,
+            "tp": 39
           }
         },
-        "true_positives": 364,
+        "true_positives": 3169,
         "velocity_mae": null,
         "velocity_unavailable_reason": "ADTOF predicts class activations only; no velocity head"
       }
     },
+    "ride_coverage": {
+      "cymbal_collapsed": {
+        "drums": {
+          "crash": {
+            "f1": 0.8429217840982547,
+            "fn": 83,
+            "fp": 160,
+            "precision": 0.8029556650246306,
+            "predicted": 812,
+            "recall": 0.8870748299319728,
+            "support": 735,
+            "tp": 652
+          },
+          "macro_f1": 0.7555123243365214,
+          "ride": null
+        },
+        "mixture": {
+          "crash": {
+            "f1": 0.8489116517285531,
+            "fn": 72,
+            "fp": 164,
+            "precision": 0.8016928657799275,
+            "predicted": 827,
+            "recall": 0.9020408163265307,
+            "support": 735,
+            "tp": 663
+          },
+          "macro_f1": 0.7485574016172225,
+          "ride": null
+        }
+      },
+      "native": {
+        "drums": {
+          "crash": {
+            "f1": 0.18101545253863133,
+            "fn": 12,
+            "fp": 730,
+            "precision": 0.10098522167487685,
+            "predicted": 812,
+            "recall": 0.8723404255319149,
+            "support": 94,
+            "tp": 82
+          },
+          "macro_f1": 0.519275881687164,
+          "ride": {
+            "f1": 0.0,
+            "fn": 641,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 641,
+            "tp": 0
+          }
+        },
+        "mixture": {
+          "crash": {
+            "f1": 0.1758957654723127,
+            "fn": 13,
+            "fp": 746,
+            "precision": 0.09794437726723096,
+            "predicted": 827,
+            "recall": 0.8617021276595744,
+            "support": 94,
+            "tp": 81
+          },
+          "macro_f1": 0.5116285203049787,
+          "ride": {
+            "f1": 0.0,
+            "fn": 641,
+            "fp": 0,
+            "precision": 0.0,
+            "predicted": 0,
+            "recall": 0.0,
+            "support": 641,
+            "tp": 0
+          }
+        }
+      },
+      "note": "ADTOF emits one merged CY+RD class. Native keeps reference ride and crash separate; cymbal_collapsed projects reference ride onto crash.",
+      "reference_crash_events": 94,
+      "reference_ride_events": 641,
+      "tracks_total": 11,
+      "tracks_with_reference_ride": 4
+    },
     "tracks": [
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
+            "kick": 47,
+            "snare": 45,
+            "tom": 30
+          },
+          "emitted_events": 122,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 154,
+          "skipped_non_scoring": {
+            "other": 32
+          },
+          "source_label_counts": {
+            "KD": 47,
+            "LFT": 30,
+            "SD": 45,
+            "TMB": 32
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 36.374,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1278.3,
+          "demucs": 1269.9
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -18.962851266417204,
+          "drum_stem_rms_db": -27.039458094276082,
+          "drum_stem_vs_multitrack_sum_lsd_db": 14.75377819645852,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -0.7786966835660745,
+          "drum_to_mixture_rms_db": -14.814746481493282,
+          "mixture_rms_db": -12.2247116127828,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_Beatles_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_Beatles_STEM_01.wav (drum set)",
+            "MusicDelta_Beatles_STEM_02.wav (electric bass)",
+            "MusicDelta_Beatles_STEM_03.wav (clean electric guitar)",
+            "MusicDelta_Beatles_STEM_04.wav (clean electric guitar)",
+            "MusicDelta_Beatles_STEM_05.wav (acoustic guitar)",
+            "MusicDelta_Beatles_STEM_06.wav (clean electric guitar)",
+            "MusicDelta_Beatles_STEM_07.wav (male singer)",
+            "MusicDelta_Beatles_STEM_08.wav (female singer)"
+          ],
+          "multitrack_sum_rms_db": -17.21491770968676,
+          "reference_drumless_residual_drums_db": 0.6183403270011506
+        },
+        "reference_events": 122,
+        "reference_instrument_counts": {
+          "kick": 47,
+          "snare": 45,
+          "tom": 30
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": 5.206960035024646,
+          "drums_si_sdr": -2.003803591996389,
+          "non_drum_damage_lsd_db": 7.540257312265664,
+          "non_drum_damage_si_sdr": 5.206960035024646,
+          "per_stem_sdr": {
+            "drumless": 6.3464027294898955,
+            "drums": -7.991859687894798
+          },
+          "per_stem_si_sdr": {
+            "drumless": 5.206960035024646,
+            "drums": -2.003803591996389
+          },
+          "residual_drums_db": -13.783821799220096
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": 5.206960035024646,
+          "aligned_drums_si_sdr": -2.003803591996389,
+          "estimate_vs_reference_drums_lag_samples": 0,
+          "mixture_vs_reference_drums_lag_ms": 0.0,
+          "mixture_vs_reference_drums_lag_samples": 0,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.012,
+          "dataset_preprocessing": 0.027,
+          "demucs_model_load": 0.35,
+          "separation": 21.395,
+          "track_total": 32.39,
+          "transcription_drums": 0.506,
+          "transcription_mixture": 1.557
+        },
+        "track_id": "MusicDelta_Beatles",
+        "transcription_drums": {
+          "false_positives": 45,
+          "macro_f1": 0.5880662791950206,
+          "misses": 28,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999999787,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 31,
+              "instrument": "hihat",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 31,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9787234042553191,
+              "false_positives": 1,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.9787234042553191,
+              "predicted": 47,
+              "recall": 0.9787234042553191,
+              "support": 47,
+              "true_positives": 46
+            },
+            "snare": {
+              "f1": 0.8311688311688311,
+              "false_positives": 0,
+              "instrument": "snare",
+              "misses": 13,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 0.7111111111111111,
+              "support": 45,
+              "true_positives": 32
+            },
+            "tom": {
+              "f1": 0.5423728813559322,
+              "false_positives": 13,
+              "instrument": "tom",
+              "misses": 14,
+              "precision": 0.5517241379310345,
+              "predicted": 29,
+              "recall": 0.5333333333333333,
+              "support": 30,
+              "true_positives": 16
+            }
+          },
+          "true_positives": 94,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 45,
+          "macro_f1": 0.5880662791950206,
+          "misses": 28,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999999787,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 31,
+              "instrument": "hihat",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 31,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9787234042553191,
+              "false_positives": 1,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.9787234042553191,
+              "predicted": 47,
+              "recall": 0.9787234042553191,
+              "support": 47,
+              "true_positives": 46
+            },
+            "snare": {
+              "f1": 0.8311688311688311,
+              "false_positives": 0,
+              "instrument": "snare",
+              "misses": 13,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 0.7111111111111111,
+              "support": 45,
+              "true_positives": 32
+            },
+            "tom": {
+              "f1": 0.5423728813559322,
+              "false_positives": 13,
+              "instrument": "tom",
+              "misses": 14,
+              "precision": 0.5517241379310345,
+              "predicted": 29,
+              "recall": 0.5333333333333333,
+              "support": 30,
+              "true_positives": 16
+            }
+          },
+          "true_positives": 94,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 49,
+          "macro_f1": 0.597927604310583,
+          "misses": 28,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 39,
+              "instrument": "hihat",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 39,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9787234042553191,
+              "false_positives": 1,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.9787234042553191,
+              "predicted": 47,
+              "recall": 0.9787234042553191,
+              "support": 47,
+              "true_positives": 46
+            },
+            "snare": {
+              "f1": 0.8311688311688311,
+              "false_positives": 0,
+              "instrument": "snare",
+              "misses": 13,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 0.7111111111111111,
+              "support": 45,
+              "true_positives": 32
+            },
+            "tom": {
+              "f1": 0.5818181818181818,
+              "false_positives": 9,
+              "instrument": "tom",
+              "misses": 14,
+              "precision": 0.64,
+              "predicted": 25,
+              "recall": 0.5333333333333333,
+              "support": 30,
+              "true_positives": 16
+            }
+          },
+          "true_positives": 94,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 49,
+          "macro_f1": 0.597927604310583,
+          "misses": 28,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 39,
+              "instrument": "hihat",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 39,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.9787234042553191,
+              "false_positives": 1,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.9787234042553191,
+              "predicted": 47,
+              "recall": 0.9787234042553191,
+              "support": 47,
+              "true_positives": 46
+            },
+            "snare": {
+              "f1": 0.8311688311688311,
+              "false_positives": 0,
+              "instrument": "snare",
+              "misses": 13,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 0.7111111111111111,
+              "support": 45,
+              "true_positives": 32
+            },
+            "tom": {
+              "f1": 0.5818181818181818,
+              "false_positives": 9,
+              "instrument": "tom",
+              "misses": 14,
+              "precision": 0.64,
+              "predicted": 25,
+              "recall": 0.5333333333333333,
+              "support": 30,
+              "true_positives": 16
+            }
+          },
+          "true_positives": 94,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
+            "hihat": 37,
+            "kick": 32
+          },
+          "emitted_events": 69,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 101,
+          "skipped_non_scoring": {
+            "other": 32
+          },
+          "source_label_counts": {
+            "CHH": 37,
+            "KD": 32,
+            "SST": 32
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 34.743,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1230.5,
+          "demucs": 1267.0
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -24.859377860716062,
+          "drum_stem_rms_db": -41.00694543235497,
+          "drum_stem_vs_multitrack_sum_lsd_db": 16.62205793324608,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -5.524632983046893,
+          "drum_to_mixture_rms_db": -23.281030720061135,
+          "mixture_rms_db": -17.725914712293832,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_Country1_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_Country1_STEM_01.wav (drum set)",
+            "MusicDelta_Country1_STEM_02.wav (electric bass)",
+            "MusicDelta_Country1_STEM_03.wav (acoustic guitar)",
+            "MusicDelta_Country1_STEM_04.wav (acoustic guitar)",
+            "MusicDelta_Country1_STEM_05.wav (male singer)"
+          ],
+          "multitrack_sum_rms_db": -24.32565013838365,
+          "reference_drumless_residual_drums_db": 6.73871571748154
+        },
+        "reference_events": 69,
+        "reference_instrument_counts": {
+          "hihat": 37,
+          "kick": 32
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": 6.203515788704089,
+          "drums_si_sdr": -6.391325763751094,
+          "non_drum_damage_lsd_db": 3.3157197124172817,
+          "non_drum_damage_si_sdr": 6.203515788704089,
+          "per_stem_sdr": {
+            "drumless": 7.135850324135174,
+            "drums": -16.034684275666017
+          },
+          "per_stem_si_sdr": {
+            "drumless": 6.203515788704089,
+            "drums": -6.391325763751094
+          },
+          "residual_drums_db": -11.168722125703582
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": 5.575023105729255,
+          "aligned_drums_si_sdr": -3.337300725499952,
+          "estimate_vs_reference_drums_lag_samples": 81,
+          "mixture_vs_reference_drums_lag_ms": -1.769,
+          "mixture_vs_reference_drums_lag_samples": -78,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.076,
+          "dataset_preprocessing": 0.013,
+          "demucs_model_load": 0.349,
+          "separation": 17.481,
+          "track_total": 28.436,
+          "transcription_drums": 0.442,
+          "transcription_mixture": 1.596
+        },
+        "track_id": "MusicDelta_Country1",
+        "transcription_drums": {
+          "false_positives": 21,
+          "macro_f1": 0.6621004566210046,
+          "misses": 1,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "hihat": {
+              "f1": 0.9863013698630138,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 1,
+              "precision": 1.0,
+              "predicted": 36,
+              "recall": 0.972972972972973,
+              "support": 37,
+              "true_positives": 36
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 1.0,
+              "support": 32,
+              "true_positives": 32
+            },
+            "snare": {
+              "f1": 0.0,
+              "false_positives": 21,
+              "instrument": "snare",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 21,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 68,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 21,
+          "macro_f1": 0.6621004566210046,
+          "misses": 1,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "hihat": {
+              "f1": 0.9863013698630138,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 1,
+              "precision": 1.0,
+              "predicted": 36,
+              "recall": 0.972972972972973,
+              "support": 37,
+              "true_positives": 36
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 1.0,
+              "support": 32,
+              "true_positives": 32
+            },
+            "snare": {
+              "f1": 0.0,
+              "false_positives": 21,
+              "instrument": "snare",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 21,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 68,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 78,
+          "macro_f1": 0.40217391304347827,
+          "misses": 2,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.021539999999999972,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 1,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 1,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.6086956521739131,
+              "false_positives": 43,
+              "instrument": "hihat",
+              "misses": 2,
+              "precision": 0.44871794871794873,
+              "predicted": 78,
+              "recall": 0.9459459459459459,
+              "support": 37,
+              "true_positives": 35
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 1.0,
+              "support": 32,
+              "true_positives": 32
+            },
+            "snare": {
+              "f1": 0.0,
+              "false_positives": 34,
+              "instrument": "snare",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 34,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 67,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 78,
+          "macro_f1": 0.40217391304347827,
+          "misses": 2,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.021539999999999972,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 1,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 1,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.6086956521739131,
+              "false_positives": 43,
+              "instrument": "hihat",
+              "misses": 2,
+              "precision": 0.44871794871794873,
+              "predicted": 78,
+              "recall": 0.9459459459459459,
+              "support": 37,
+              "true_positives": 35
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 32,
+              "recall": 1.0,
+              "support": 32,
+              "true_positives": 32
+            },
+            "snare": {
+              "f1": 0.0,
+              "false_positives": 34,
+              "instrument": "snare",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 34,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 67,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
+            "crash": 27,
+            "hihat": 7,
+            "kick": 129,
+            "ride": 184,
+            "snare": 329,
+            "tom": 23
+          },
+          "emitted_events": 699,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 699,
+          "skipped_non_scoring": {},
+          "source_label_counts": {
+            "CHH": 6,
+            "CRC": 20,
+            "HFT": 3,
+            "KD": 129,
+            "MHT": 20,
+            "OHH": 1,
+            "RDB": 8,
+            "RDC": 176,
+            "SD": 121,
+            "SDF": 2,
+            "SDG": 206,
+            "SPC": 7
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 104.322,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1479.3,
+          "demucs": 1364.2
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -27.390759772312947,
+          "drum_stem_rms_db": -30.38717987663231,
+          "drum_stem_vs_multitrack_sum_lsd_db": 6.899243454123236,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -29.810186659400067,
+          "drum_to_mixture_rms_db": -15.815460250881404,
+          "mixture_rms_db": -14.571719625750905,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_FreeJazz_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_FreeJazz_STEM_01.wav (drum set)",
+            "MusicDelta_FreeJazz_STEM_02.wav (double bass)",
+            "MusicDelta_FreeJazz_STEM_03.wav (bass clarinet)"
+          ],
+          "multitrack_sum_rms_db": -30.13353978044979,
+          "reference_drumless_residual_drums_db": -0.4166475305142692
+        },
+        "reference_events": 699,
+        "reference_instrument_counts": {
+          "crash": 27,
+          "hihat": 7,
+          "kick": 129,
+          "ride": 184,
+          "snare": 329,
+          "tom": 23
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": 13.42881692847407,
+          "drums_si_sdr": -24.701935532464937,
+          "non_drum_damage_lsd_db": 14.713865630183408,
+          "non_drum_damage_si_sdr": 13.42881692847407,
+          "per_stem_sdr": {
+            "drumless": 13.619313717919514,
+            "drums": -2.298053679916786
+          },
+          "per_stem_si_sdr": {
+            "drumless": 13.42881692847407,
+            "drums": -24.701935532464937
+          },
+          "residual_drums_db": -45.714575641734584
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": 11.889982684250377,
+          "aligned_drums_si_sdr": 5.461346661015644,
+          "estimate_vs_reference_drums_lag_samples": 184,
+          "mixture_vs_reference_drums_lag_ms": -4.172,
+          "mixture_vs_reference_drums_lag_samples": -184,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.086,
+          "dataset_preprocessing": 0.069,
+          "demucs_model_load": 0.378,
+          "separation": 52.489,
+          "track_total": 70.374,
+          "transcription_drums": 1.373,
+          "transcription_mixture": 2.561
+        },
+        "track_id": "MusicDelta_FreeJazz",
+        "transcription_drums": {
+          "false_positives": 224,
+          "macro_f1": 0.3404875630580959,
+          "misses": 355,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.01000000000000012,
+          "onset_abs_error_p95": 0.020000000000003126,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.21487603305785122,
+              "false_positives": 189,
+              "instrument": "crash",
+              "misses": 1,
+              "precision": 0.12093023255813953,
+              "predicted": 215,
+              "recall": 0.9629629629629629,
+              "support": 27,
+              "true_positives": 26
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 7,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 7,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.8659003831417623,
+              "false_positives": 19,
+              "instrument": "kick",
+              "misses": 16,
+              "precision": 0.8560606060606061,
+              "predicted": 132,
+              "recall": 0.875968992248062,
+              "support": 129,
+              "true_positives": 113
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 184,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 184,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.73992673992674,
+              "false_positives": 15,
+              "instrument": "snare",
+              "misses": 127,
+              "precision": 0.9308755760368663,
+              "predicted": 217,
+              "recall": 0.6139817629179332,
+              "support": 329,
+              "true_positives": 202
+            },
+            "tom": {
+              "f1": 0.22222222222222218,
+              "false_positives": 1,
+              "instrument": "tom",
+              "misses": 20,
+              "precision": 0.75,
+              "predicted": 4,
+              "recall": 0.13043478260869565,
+              "support": 23,
+              "true_positives": 3
+            }
+          },
+          "true_positives": 344,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 67,
+          "macro_f1": 0.5374408549736378,
+          "misses": 198,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.010000000000001563,
+          "onset_abs_error_p95": 0.020000000000003126,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.8591549295774648,
+              "false_positives": 32,
+              "instrument": "crash",
+              "misses": 28,
+              "precision": 0.8511627906976744,
+              "predicted": 215,
+              "recall": 0.8672985781990521,
+              "support": 211,
+              "true_positives": 183
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 7,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 7,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.8659003831417623,
+              "false_positives": 19,
+              "instrument": "kick",
+              "misses": 16,
+              "precision": 0.8560606060606061,
+              "predicted": 132,
+              "recall": 0.875968992248062,
+              "support": 129,
+              "true_positives": 113
+            },
+            "snare": {
+              "f1": 0.73992673992674,
+              "false_positives": 15,
+              "instrument": "snare",
+              "misses": 127,
+              "precision": 0.9308755760368663,
+              "predicted": 217,
+              "recall": 0.6139817629179332,
+              "support": 329,
+              "true_positives": 202
+            },
+            "tom": {
+              "f1": 0.22222222222222218,
+              "false_positives": 1,
+              "instrument": "tom",
+              "misses": 20,
+              "precision": 0.75,
+              "predicted": 4,
+              "recall": 0.13043478260869565,
+              "support": 23,
+              "true_positives": 3
+            }
+          },
+          "true_positives": 501,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 309,
+          "macro_f1": 0.292196779197831,
+          "misses": 429,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.020000000000001527,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.20253164556962022,
+              "false_positives": 186,
+              "instrument": "crash",
+              "misses": 3,
+              "precision": 0.11428571428571428,
+              "predicted": 210,
+              "recall": 0.8888888888888888,
+              "support": 27,
+              "true_positives": 24
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 7,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 7,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.5562913907284768,
+              "false_positives": 89,
+              "instrument": "kick",
+              "misses": 45,
+              "precision": 0.48554913294797686,
+              "predicted": 173,
+              "recall": 0.6511627906976745,
+              "support": 129,
+              "true_positives": 84
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 184,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 184,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.60546875,
+              "false_positives": 28,
+              "instrument": "snare",
+              "misses": 174,
+              "precision": 0.8469945355191257,
+              "predicted": 183,
+              "recall": 0.47112462006079026,
+              "support": 329,
+              "true_positives": 155
+            },
+            "tom": {
+              "f1": 0.3888888888888889,
+              "false_positives": 6,
+              "instrument": "tom",
+              "misses": 16,
+              "precision": 0.5384615384615384,
+              "predicted": 13,
+              "recall": 0.30434782608695654,
+              "support": 23,
+              "true_positives": 7
+            }
+          },
+          "true_positives": 270,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 157,
+          "macro_f1": 0.4773507085362997,
+          "misses": 277,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999990905,
+          "onset_abs_error_p95": 0.020000000000003126,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.836104513064133,
+              "false_positives": 34,
+              "instrument": "crash",
+              "misses": 35,
+              "precision": 0.8380952380952381,
+              "predicted": 210,
+              "recall": 0.8341232227488151,
+              "support": 211,
+              "true_positives": 176
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 7,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 7,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.5562913907284768,
+              "false_positives": 89,
+              "instrument": "kick",
+              "misses": 45,
+              "precision": 0.48554913294797686,
+              "predicted": 173,
+              "recall": 0.6511627906976745,
+              "support": 129,
+              "true_positives": 84
+            },
+            "snare": {
+              "f1": 0.60546875,
+              "false_positives": 28,
+              "instrument": "snare",
+              "misses": 174,
+              "precision": 0.8469945355191257,
+              "predicted": 183,
+              "recall": 0.47112462006079026,
+              "support": 329,
+              "true_positives": 155
+            },
+            "tom": {
+              "f1": 0.3888888888888889,
+              "false_positives": 6,
+              "instrument": "tom",
+              "misses": 16,
+              "precision": 0.5384615384615384,
+              "predicted": 13,
+              "recall": 0.30434782608695654,
+              "support": 23,
+              "true_positives": 7
+            }
+          },
+          "true_positives": 422,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
+            "crash": 11,
+            "hihat": 212,
+            "kick": 140,
+            "snare": 137
+          },
+          "emitted_events": 500,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 500,
+          "skipped_non_scoring": {},
+          "source_label_counts": {
+            "CHH": 199,
+            "CRC": 11,
+            "KD": 140,
+            "OHH": 12,
+            "PHH": 1,
+            "SD": 136,
+            "SDG": 1
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 75.737,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1410.6,
+          "demucs": 1300.2
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -19.03233080318781,
+          "drum_stem_rms_db": -24.872092643199075,
+          "drum_stem_vs_multitrack_sum_lsd_db": 8.795118644367857,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -3.947201699799647,
+          "drum_to_mixture_rms_db": -12.416760729991896,
+          "mixture_rms_db": -12.455331913207178,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_Gospel_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_Gospel_STEM_01.wav (drum set)",
+            "MusicDelta_Gospel_STEM_02.wav (electric bass)",
+            "MusicDelta_Gospel_STEM_03.wav (clean electric guitar)",
+            "MusicDelta_Gospel_STEM_04.wav (clean electric guitar)",
+            "MusicDelta_Gospel_STEM_05.wav (claps)",
+            "MusicDelta_Gospel_STEM_06.wav (female singer)"
+          ],
+          "multitrack_sum_rms_db": -17.624523503327655,
+          "reference_drumless_residual_drums_db": -13.111607770269018
+        },
+        "reference_events": 500,
+        "reference_instrument_counts": {
+          "crash": 11,
+          "hihat": 212,
+          "kick": 140,
+          "snare": 137
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": 4.934702884987885,
+          "drums_si_sdr": -4.730745845402188,
+          "non_drum_damage_lsd_db": 13.219206970328564,
+          "non_drum_damage_si_sdr": 4.934702884987885,
+          "per_stem_sdr": {
+            "drumless": 6.140903436142534,
+            "drums": -5.900986681841323
+          },
+          "per_stem_si_sdr": {
+            "drumless": 4.934702884987885,
+            "drums": -4.730745845402188
+          },
+          "residual_drums_db": -21.97115350471565
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": 4.934702884987885,
+          "aligned_drums_si_sdr": -4.730745845402188,
+          "estimate_vs_reference_drums_lag_samples": 0,
+          "mixture_vs_reference_drums_lag_ms": 0.0,
+          "mixture_vs_reference_drums_lag_samples": 0,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.027,
+          "dataset_preprocessing": 0.046,
+          "demucs_model_load": 0.35,
+          "separation": 38.064,
+          "track_total": 52.427,
+          "transcription_drums": 0.968,
+          "transcription_mixture": 2.116
+        },
+        "track_id": "MusicDelta_Gospel",
+        "transcription_drums": {
+          "false_positives": 35,
+          "macro_f1": 0.7333714190862186,
+          "misses": 27,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.010000000000001563,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.7692307692307692,
+              "false_positives": 5,
+              "instrument": "crash",
+              "misses": 1,
+              "precision": 0.6666666666666666,
+              "predicted": 15,
+              "recall": 0.9090909090909091,
+              "support": 11,
+              "true_positives": 10
+            },
+            "hihat": {
+              "f1": 0.9349397590361447,
+              "false_positives": 9,
+              "instrument": "hihat",
+              "misses": 18,
+              "precision": 0.9556650246305419,
+              "predicted": 203,
+              "recall": 0.9150943396226415,
+              "support": 212,
+              "true_positives": 194
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 140,
+              "recall": 1.0,
+              "support": 140,
+              "true_positives": 140
+            },
+            "snare": {
+              "f1": 0.9626865671641791,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 8,
+              "precision": 0.9847328244274809,
+              "predicted": 131,
+              "recall": 0.9416058394160584,
+              "support": 137,
+              "true_positives": 129
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 19,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 19,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 473,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 35,
+          "macro_f1": 0.7333714190862186,
+          "misses": 27,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.010000000000001563,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.7692307692307692,
+              "false_positives": 5,
+              "instrument": "crash",
+              "misses": 1,
+              "precision": 0.6666666666666666,
+              "predicted": 15,
+              "recall": 0.9090909090909091,
+              "support": 11,
+              "true_positives": 10
+            },
+            "hihat": {
+              "f1": 0.9349397590361447,
+              "false_positives": 9,
+              "instrument": "hihat",
+              "misses": 18,
+              "precision": 0.9556650246305419,
+              "predicted": 203,
+              "recall": 0.9150943396226415,
+              "support": 212,
+              "true_positives": 194
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 140,
+              "recall": 1.0,
+              "support": 140,
+              "true_positives": 140
+            },
+            "snare": {
+              "f1": 0.9626865671641791,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 8,
+              "precision": 0.9847328244274809,
+              "predicted": 131,
+              "recall": 0.9416058394160584,
+              "support": 137,
+              "true_positives": 129
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 19,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 19,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 473,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 31,
+          "macro_f1": 0.7200625024415016,
+          "misses": 31,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.01999999999999602,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.7142857142857143,
+              "false_positives": 7,
+              "instrument": "crash",
+              "misses": 1,
+              "precision": 0.5882352941176471,
+              "predicted": 17,
+              "recall": 0.9090909090909091,
+              "support": 11,
+              "true_positives": 10
+            },
+            "hihat": {
+              "f1": 0.927536231884058,
+              "false_positives": 10,
+              "instrument": "hihat",
+              "misses": 20,
+              "precision": 0.9504950495049505,
+              "predicted": 202,
+              "recall": 0.9056603773584906,
+              "support": 212,
+              "true_positives": 192
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 140,
+              "recall": 1.0,
+              "support": 140,
+              "true_positives": 140
+            },
+            "snare": {
+              "f1": 0.9584905660377359,
+              "false_positives": 1,
+              "instrument": "snare",
+              "misses": 10,
+              "precision": 0.9921875,
+              "predicted": 128,
+              "recall": 0.927007299270073,
+              "support": 137,
+              "true_positives": 127
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 13,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 13,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 469,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 31,
+          "macro_f1": 0.7200625024415016,
+          "misses": 31,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.01999999999999602,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.7142857142857143,
+              "false_positives": 7,
+              "instrument": "crash",
+              "misses": 1,
+              "precision": 0.5882352941176471,
+              "predicted": 17,
+              "recall": 0.9090909090909091,
+              "support": 11,
+              "true_positives": 10
+            },
+            "hihat": {
+              "f1": 0.927536231884058,
+              "false_positives": 10,
+              "instrument": "hihat",
+              "misses": 20,
+              "precision": 0.9504950495049505,
+              "predicted": 202,
+              "recall": 0.9056603773584906,
+              "support": 212,
+              "true_positives": 192
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 140,
+              "recall": 1.0,
+              "support": 140,
+              "true_positives": 140
+            },
+            "snare": {
+              "f1": 0.9584905660377359,
+              "false_positives": 1,
+              "instrument": "snare",
+              "misses": 10,
+              "precision": 0.9921875,
+              "predicted": 128,
+              "recall": 0.927007299270073,
+              "support": 137,
+              "true_positives": 127
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 13,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 13,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 469,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
+            "crash": 2,
+            "hihat": 120,
+            "kick": 88,
+            "snare": 58,
+            "tom": 12
+          },
+          "emitted_events": 280,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 280,
+          "skipped_non_scoring": {},
+          "source_label_counts": {
+            "CHH": 118,
+            "CRC": 2,
+            "KD": 88,
+            "LFT": 12,
+            "OHH": 2,
+            "SD": 48,
+            "SDF": 7,
+            "SDG": 3
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 41.854,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1260.0,
+          "demucs": 1236.6
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -17.384857782790114,
+          "drum_stem_rms_db": -28.000809932385415,
+          "drum_stem_vs_multitrack_sum_lsd_db": 11.966248890089275,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -31.657907492061153,
+          "drum_to_mixture_rms_db": -12.6483551438165,
+          "mixture_rms_db": -15.352454788568915,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_Grunge_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_Grunge_STEM_01.wav (drum set)",
+            "MusicDelta_Grunge_STEM_02.wav (electric bass)",
+            "MusicDelta_Grunge_STEM_03.wav (distorted electric guitar)",
+            "MusicDelta_Grunge_STEM_04.wav (distorted electric guitar)",
+            "MusicDelta_Grunge_STEM_05.wav (male singer)"
+          ],
+          "multitrack_sum_rms_db": -17.849022176708644,
+          "reference_drumless_residual_drums_db": 0.626524793210823
+        },
+        "reference_events": 280,
+        "reference_instrument_counts": {
+          "crash": 2,
+          "hihat": 120,
+          "kick": 88,
+          "snare": 58,
+          "tom": 12
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": -1.4288399209755815,
+          "drums_si_sdr": -24.90906616110064,
+          "non_drum_damage_lsd_db": 9.013882444462503,
+          "non_drum_damage_si_sdr": -1.4288399209755815,
+          "per_stem_sdr": {
+            "drumless": 2.3517435035166856,
+            "drums": -10.559701126470118
+          },
+          "per_stem_si_sdr": {
+            "drumless": -1.4288399209755815,
+            "drums": -24.90906616110064
+          },
+          "residual_drums_db": -19.595951412246894
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": -1.2006817004907642,
+          "aligned_drums_si_sdr": -3.3627949064715428,
+          "estimate_vs_reference_drums_lag_samples": -656,
+          "mixture_vs_reference_drums_lag_ms": 14.354,
+          "mixture_vs_reference_drums_lag_samples": 633,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.009,
+          "dataset_preprocessing": 0.021,
+          "demucs_model_load": 0.347,
+          "separation": 20.619,
+          "track_total": 31.83,
+          "transcription_drums": 0.572,
+          "transcription_mixture": 1.62
+        },
+        "track_id": "MusicDelta_Grunge",
+        "transcription_drums": {
+          "false_positives": 8,
+          "macro_f1": 0.824005795138105,
+          "misses": 31,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 2,
+              "recall": 1.0,
+              "support": 2,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.975,
+              "false_positives": 3,
+              "instrument": "hihat",
+              "misses": 3,
+              "precision": 0.975,
+              "predicted": 120,
+              "recall": 0.975,
+              "support": 120,
+              "true_positives": 117
+            },
+            "kick": {
+              "f1": 0.9767441860465117,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 4,
+              "precision": 1.0,
+              "predicted": 84,
+              "recall": 0.9545454545454546,
+              "support": 88,
+              "true_positives": 84
+            },
+            "snare": {
+              "f1": 0.8349514563106797,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 15,
+              "precision": 0.9555555555555556,
+              "predicted": 45,
+              "recall": 0.7413793103448276,
+              "support": 58,
+              "true_positives": 43
+            },
+            "tom": {
+              "f1": 0.3333333333333333,
+              "false_positives": 3,
+              "instrument": "tom",
+              "misses": 9,
+              "precision": 0.5,
+              "predicted": 6,
+              "recall": 0.25,
+              "support": 12,
+              "true_positives": 3
+            }
+          },
+          "true_positives": 249,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 8,
+          "macro_f1": 0.824005795138105,
+          "misses": 31,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 1.0,
+              "predicted": 2,
+              "recall": 1.0,
+              "support": 2,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.975,
+              "false_positives": 3,
+              "instrument": "hihat",
+              "misses": 3,
+              "precision": 0.975,
+              "predicted": 120,
+              "recall": 0.975,
+              "support": 120,
+              "true_positives": 117
+            },
+            "kick": {
+              "f1": 0.9767441860465117,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 4,
+              "precision": 1.0,
+              "predicted": 84,
+              "recall": 0.9545454545454546,
+              "support": 88,
+              "true_positives": 84
+            },
+            "snare": {
+              "f1": 0.8349514563106797,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 15,
+              "precision": 0.9555555555555556,
+              "predicted": 45,
+              "recall": 0.7413793103448276,
+              "support": 58,
+              "true_positives": 43
+            },
+            "tom": {
+              "f1": 0.3333333333333333,
+              "false_positives": 3,
+              "instrument": "tom",
+              "misses": 9,
+              "precision": 0.5,
+              "predicted": 6,
+              "recall": 0.25,
+              "support": 12,
+              "true_positives": 3
+            }
+          },
+          "true_positives": 249,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 13,
+          "macro_f1": 0.8480374444347136,
+          "misses": 15,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.018326800000000476,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.5714285714285715,
+              "false_positives": 3,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.4,
+              "predicted": 5,
+              "recall": 1.0,
+              "support": 2,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.9790794979079498,
+              "false_positives": 2,
+              "instrument": "hihat",
+              "misses": 3,
+              "precision": 0.9831932773109243,
+              "predicted": 119,
+              "recall": 0.975,
+              "support": 120,
+              "true_positives": 117
+            },
+            "kick": {
+              "f1": 0.9707602339181286,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 5,
+              "precision": 1.0,
+              "predicted": 83,
+              "recall": 0.9431818181818182,
+              "support": 88,
+              "true_positives": 83
+            },
+            "snare": {
+              "f1": 0.9189189189189189,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 7,
+              "precision": 0.9622641509433962,
+              "predicted": 53,
+              "recall": 0.8793103448275862,
+              "support": 58,
+              "true_positives": 51
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 6,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.6666666666666666,
+              "predicted": 18,
+              "recall": 1.0,
+              "support": 12,
+              "true_positives": 12
+            }
+          },
+          "true_positives": 265,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 13,
+          "macro_f1": 0.8480374444347136,
+          "misses": 15,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.018326800000000476,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.5714285714285715,
+              "false_positives": 3,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.4,
+              "predicted": 5,
+              "recall": 1.0,
+              "support": 2,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.9790794979079498,
+              "false_positives": 2,
+              "instrument": "hihat",
+              "misses": 3,
+              "precision": 0.9831932773109243,
+              "predicted": 119,
+              "recall": 0.975,
+              "support": 120,
+              "true_positives": 117
+            },
+            "kick": {
+              "f1": 0.9707602339181286,
+              "false_positives": 0,
+              "instrument": "kick",
+              "misses": 5,
+              "precision": 1.0,
+              "predicted": 83,
+              "recall": 0.9431818181818182,
+              "support": 88,
+              "true_positives": 83
+            },
+            "snare": {
+              "f1": 0.9189189189189189,
+              "false_positives": 2,
+              "instrument": "snare",
+              "misses": 7,
+              "precision": 0.9622641509433962,
+              "predicted": 53,
+              "recall": 0.8793103448275862,
+              "support": 58,
+              "true_positives": 51
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 6,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.6666666666666666,
+              "predicted": 18,
+              "recall": 1.0,
+              "support": 12,
+              "true_positives": 12
+            }
+          },
+          "true_positives": 265,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
       {
         "annotation_diagnostics": {
           "coarse_instrument_counts": {
@@ -498,10 +3163,35 @@
         "duration_seconds": 19.844,
         "mirex_2017_split": "test",
         "peak_rss_mib": {
-          "adtof": 1226.3,
-          "demucs": 1255.0
+          "adtof": 1213.3,
+          "demucs": 1185.8
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -14.676021225317735,
+          "drum_stem_rms_db": -15.666637575453171,
+          "drum_stem_vs_multitrack_sum_lsd_db": 17.336662496101592,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -14.436851796280594,
+          "drum_to_mixture_rms_db": -1.3945929941066613,
+          "mixture_rms_db": -14.27204458134651,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_Hendrix_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_Hendrix_STEM_01.wav (drum set)",
+            "MusicDelta_Hendrix_STEM_02.wav (electric bass)",
+            "MusicDelta_Hendrix_STEM_03.wav (distorted electric guitar)",
+            "MusicDelta_Hendrix_STEM_04.wav (male singer)"
+          ],
+          "multitrack_sum_rms_db": -18.450071973247454,
+          "reference_drumless_residual_drums_db": -1.2129188267691668
         },
         "reference_events": 128,
+        "reference_instrument_counts": {
+          "hihat": 64,
+          "kick": 32,
+          "snare": 32
+        },
         "sample_rate": 44100,
         "separation": {
           "drumless_si_sdr": -1.9768824196741508,
@@ -519,20 +3209,22 @@
           "residual_drums_db": -31.763529050856306
         },
         "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": -1.4169974635994553,
           "aligned_drums_si_sdr": -7.138154825971235,
           "estimate_vs_reference_drums_lag_samples": -468,
+          "mixture_vs_reference_drums_lag_ms": 10.476,
           "mixture_vs_reference_drums_lag_samples": 462,
           "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
         },
         "split": "validation",
         "timings_seconds": {
-          "adtof_model_load": 1.0,
-          "dataset_preprocessing": 0.019,
+          "adtof_model_load": 1.049,
+          "dataset_preprocessing": 0.02,
           "demucs_model_load": 0.346,
-          "separation": 10.607,
-          "track_total": 20.079,
-          "transcription_drums": 0.267,
-          "transcription_mixture": 1.36
+          "separation": 10.866,
+          "track_total": 20.936,
+          "transcription_drums": 0.276,
+          "transcription_mixture": 1.34
         },
         "track_id": "MusicDelta_Hendrix",
         "transcription_drums": {
@@ -739,6 +3431,1033 @@
       {
         "annotation_diagnostics": {
           "coarse_instrument_counts": {
+            "crash": 4,
+            "hihat": 179,
+            "kick": 114,
+            "ride": 95,
+            "snare": 199,
+            "tom": 2
+          },
+          "emitted_events": 593,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 593,
+          "skipped_non_scoring": {},
+          "source_label_counts": {
+            "CHC": 1,
+            "CHH": 133,
+            "CRC": 3,
+            "KD": 114,
+            "LFT": 2,
+            "OHH": 44,
+            "PHH": 2,
+            "RDC": 95,
+            "SD": 123,
+            "SDG": 76
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 66.966,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1371.3,
+          "demucs": 1299.9
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -23.65575074685786,
+          "drum_stem_rms_db": -21.79781933117626,
+          "drum_stem_vs_multitrack_sum_lsd_db": 18.465038738273634,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": 4.034431751347206,
+          "drum_to_mixture_rms_db": 2.317863012730161,
+          "mixture_rms_db": -24.11568234390642,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_LatinJazz_STEM_02.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_LatinJazz_STEM_01.wav (electric bass)",
+            "MusicDelta_LatinJazz_STEM_02.wav (drum set)",
+            "MusicDelta_LatinJazz_STEM_03.wav (electric piano)",
+            "MusicDelta_LatinJazz_STEM_04.wav (flute)",
+            "MusicDelta_LatinJazz_STEM_05.wav (trumpet)"
+          ],
+          "multitrack_sum_rms_db": -34.21582070197895,
+          "reference_drumless_residual_drums_db": -1.9890769467469507
+        },
+        "reference_events": 593,
+        "reference_instrument_counts": {
+          "crash": 4,
+          "hihat": 179,
+          "kick": 114,
+          "ride": 95,
+          "snare": 199,
+          "tom": 2
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": -1.7725413902754352,
+          "drums_si_sdr": 1.6877559484356692,
+          "non_drum_damage_lsd_db": 27.974528674071124,
+          "non_drum_damage_si_sdr": -1.7725413902754352,
+          "per_stem_sdr": {
+            "drumless": 2.2053269559979705,
+            "drums": 1.4972589884112397
+          },
+          "per_stem_si_sdr": {
+            "drumless": -1.7725413902754352,
+            "drums": 1.6877559484356692
+          },
+          "residual_drums_db": -29.218125858062777
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": -1.7725413902754352,
+          "aligned_drums_si_sdr": 1.6877559484356692,
+          "estimate_vs_reference_drums_lag_samples": 0,
+          "mixture_vs_reference_drums_lag_ms": 0.0,
+          "mixture_vs_reference_drums_lag_samples": 0,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.004,
+          "dataset_preprocessing": 0.027,
+          "demucs_model_load": 0.369,
+          "separation": 34.77,
+          "track_total": 48.04,
+          "transcription_drums": 0.881,
+          "transcription_mixture": 1.959
+        },
+        "track_id": "MusicDelta_LatinJazz",
+        "transcription_drums": {
+          "false_positives": 165,
+          "macro_f1": 0.4478815918173709,
+          "misses": 175,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.06451612903225806,
+              "false_positives": 116,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.03333333333333333,
+              "predicted": 120,
+              "recall": 1.0,
+              "support": 4,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.7628865979381444,
+              "false_positives": 1,
+              "instrument": "hihat",
+              "misses": 68,
+              "precision": 0.9910714285714286,
+              "predicted": 112,
+              "recall": 0.6201117318435754,
+              "support": 179,
+              "true_positives": 111
+            },
+            "kick": {
+              "f1": 0.9699570815450643,
+              "false_positives": 6,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.9495798319327731,
+              "predicted": 119,
+              "recall": 0.9912280701754386,
+              "support": 114,
+              "true_positives": 113
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 95,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 95,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.8899297423887588,
+              "false_positives": 38,
+              "instrument": "snare",
+              "misses": 9,
+              "precision": 0.8333333333333334,
+              "predicted": 228,
+              "recall": 0.9547738693467337,
+              "support": 199,
+              "true_positives": 190
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 4,
+              "instrument": "tom",
+              "misses": 2,
+              "precision": 0.0,
+              "predicted": 4,
+              "recall": 0.0,
+              "support": 2,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 418,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 96,
+          "macro_f1": 0.6578880177077269,
+          "misses": 106,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.6666666666666666,
+              "false_positives": 47,
+              "instrument": "crash",
+              "misses": 26,
+              "precision": 0.6083333333333333,
+              "predicted": 120,
+              "recall": 0.7373737373737373,
+              "support": 99,
+              "true_positives": 73
+            },
+            "hihat": {
+              "f1": 0.7628865979381444,
+              "false_positives": 1,
+              "instrument": "hihat",
+              "misses": 68,
+              "precision": 0.9910714285714286,
+              "predicted": 112,
+              "recall": 0.6201117318435754,
+              "support": 179,
+              "true_positives": 111
+            },
+            "kick": {
+              "f1": 0.9699570815450643,
+              "false_positives": 6,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.9495798319327731,
+              "predicted": 119,
+              "recall": 0.9912280701754386,
+              "support": 114,
+              "true_positives": 113
+            },
+            "snare": {
+              "f1": 0.8899297423887588,
+              "false_positives": 38,
+              "instrument": "snare",
+              "misses": 9,
+              "precision": 0.8333333333333334,
+              "predicted": 228,
+              "recall": 0.9547738693467337,
+              "support": 199,
+              "true_positives": 190
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 4,
+              "instrument": "tom",
+              "misses": 2,
+              "precision": 0.0,
+              "predicted": 4,
+              "recall": 0.0,
+              "support": 2,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 487,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 189,
+          "macro_f1": 0.43005742853298773,
+          "misses": 201,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.006156499999997678,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.05333333333333332,
+              "false_positives": 142,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.0273972602739726,
+              "predicted": 146,
+              "recall": 1.0,
+              "support": 4,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.7253521126760564,
+              "false_positives": 2,
+              "instrument": "hihat",
+              "misses": 76,
+              "precision": 0.9809523809523809,
+              "predicted": 105,
+              "recall": 0.5754189944134078,
+              "support": 179,
+              "true_positives": 103
+            },
+            "kick": {
+              "f1": 0.9487179487179489,
+              "false_positives": 9,
+              "instrument": "kick",
+              "misses": 3,
+              "precision": 0.925,
+              "predicted": 120,
+              "recall": 0.9736842105263158,
+              "support": 114,
+              "true_positives": 111
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 95,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 95,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.8529411764705881,
+              "false_positives": 35,
+              "instrument": "snare",
+              "misses": 25,
+              "precision": 0.8325358851674641,
+              "predicted": 209,
+              "recall": 0.8743718592964824,
+              "support": 199,
+              "true_positives": 174
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 1,
+              "instrument": "tom",
+              "misses": 2,
+              "precision": 0.0,
+              "predicted": 1,
+              "recall": 0.0,
+              "support": 2,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 392,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 112,
+          "macro_f1": 0.6376471455321023,
+          "misses": 124,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.006326999999998861,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.6612244897959184,
+              "false_positives": 65,
+              "instrument": "crash",
+              "misses": 18,
+              "precision": 0.5547945205479452,
+              "predicted": 146,
+              "recall": 0.8181818181818182,
+              "support": 99,
+              "true_positives": 81
+            },
+            "hihat": {
+              "f1": 0.7253521126760564,
+              "false_positives": 2,
+              "instrument": "hihat",
+              "misses": 76,
+              "precision": 0.9809523809523809,
+              "predicted": 105,
+              "recall": 0.5754189944134078,
+              "support": 179,
+              "true_positives": 103
+            },
+            "kick": {
+              "f1": 0.9487179487179489,
+              "false_positives": 9,
+              "instrument": "kick",
+              "misses": 3,
+              "precision": 0.925,
+              "predicted": 120,
+              "recall": 0.9736842105263158,
+              "support": 114,
+              "true_positives": 111
+            },
+            "snare": {
+              "f1": 0.8529411764705881,
+              "false_positives": 35,
+              "instrument": "snare",
+              "misses": 25,
+              "precision": 0.8325358851674641,
+              "predicted": 209,
+              "recall": 0.8743718592964824,
+              "support": 199,
+              "true_positives": 174
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 1,
+              "instrument": "tom",
+              "misses": 2,
+              "precision": 0.0,
+              "predicted": 1,
+              "recall": 0.0,
+              "support": 2,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 469,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
+            "crash": 12,
+            "hihat": 177,
+            "kick": 27,
+            "ride": 359,
+            "snare": 241
+          },
+          "emitted_events": 816,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 816,
+          "skipped_non_scoring": {},
+          "source_label_counts": {
+            "CHC": 5,
+            "CHH": 1,
+            "CRC": 7,
+            "KD": 27,
+            "OHH": 1,
+            "PHH": 175,
+            "RDC": 359,
+            "SD": 197,
+            "SDG": 44
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 103.779,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1470.4,
+          "demucs": 1367.5
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -43.35863605722375,
+          "drum_stem_rms_db": -32.80718732075473,
+          "drum_stem_vs_multitrack_sum_lsd_db": 2.2473860782062935,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": 10.159158883981373,
+          "drum_to_mixture_rms_db": -11.18628963417482,
+          "mixture_rms_db": -21.62089768657991,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_ModalJazz_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_ModalJazz_STEM_01.wav (drum set)",
+            "MusicDelta_ModalJazz_STEM_02.wav (double bass)",
+            "MusicDelta_ModalJazz_STEM_03.wav (piano)",
+            "MusicDelta_ModalJazz_STEM_04.wav (tenor saxophone)",
+            "MusicDelta_ModalJazz_STEM_05.wav (trumpet)"
+          ],
+          "multitrack_sum_rms_db": -33.096173190717664,
+          "reference_drumless_residual_drums_db": -22.47909922807707
+        },
+        "reference_events": 816,
+        "reference_instrument_counts": {
+          "crash": 12,
+          "hihat": 177,
+          "kick": 27,
+          "ride": 359,
+          "snare": 241
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": 17.716803001945845,
+          "drums_si_sdr": 5.899933043755542,
+          "non_drum_damage_lsd_db": 11.944404759126268,
+          "non_drum_damage_si_sdr": 17.716803001945845,
+          "per_stem_sdr": {
+            "drumless": 17.7872641470648,
+            "drums": 6.891266858473035
+          },
+          "per_stem_si_sdr": {
+            "drumless": 17.716803001945845,
+            "drums": 5.899933043755542
+          },
+          "residual_drums_db": -17.181826532972927
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": 17.716803001945845,
+          "aligned_drums_si_sdr": 5.899933043755542,
+          "estimate_vs_reference_drums_lag_samples": 0,
+          "mixture_vs_reference_drums_lag_ms": 0.0,
+          "mixture_vs_reference_drums_lag_samples": 0,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.025,
+          "dataset_preprocessing": 0.066,
+          "demucs_model_load": 0.347,
+          "separation": 52.558,
+          "track_total": 69.799,
+          "transcription_drums": 1.354,
+          "transcription_mixture": 2.444
+        },
+        "track_id": "MusicDelta_ModalJazz",
+        "transcription_drums": {
+          "false_positives": 468,
+          "macro_f1": 0.30269165356259203,
+          "misses": 556,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999999787,
+          "onset_abs_error_p95": 0.020000000000000507,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.05673758865248227,
+              "false_positives": 399,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.029197080291970802,
+              "predicted": 411,
+              "recall": 1.0,
+              "support": 12,
+              "true_positives": 12
+            },
+            "hihat": {
+              "f1": 0.0111731843575419,
+              "false_positives": 1,
+              "instrument": "hihat",
+              "misses": 176,
+              "precision": 0.5,
+              "predicted": 2,
+              "recall": 0.005649717514124294,
+              "support": 177,
+              "true_positives": 1
+            },
+            "kick": {
+              "f1": 0.5360824742268041,
+              "false_positives": 44,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.37142857142857144,
+              "predicted": 70,
+              "recall": 0.9629629629629629,
+              "support": 27,
+              "true_positives": 26
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 359,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 359,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.9094650205761318,
+              "false_positives": 24,
+              "instrument": "snare",
+              "misses": 20,
+              "precision": 0.9020408163265307,
+              "predicted": 245,
+              "recall": 0.91701244813278,
+              "support": 241,
+              "true_positives": 221
+            }
+          },
+          "true_positives": 260,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 125,
+          "macro_f1": 0.5911622669768203,
+          "misses": 213,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.00999999999999801,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.9079283887468031,
+              "false_positives": 56,
+              "instrument": "crash",
+              "misses": 16,
+              "precision": 0.8637469586374696,
+              "predicted": 411,
+              "recall": 0.9568733153638814,
+              "support": 371,
+              "true_positives": 355
+            },
+            "hihat": {
+              "f1": 0.0111731843575419,
+              "false_positives": 1,
+              "instrument": "hihat",
+              "misses": 176,
+              "precision": 0.5,
+              "predicted": 2,
+              "recall": 0.005649717514124294,
+              "support": 177,
+              "true_positives": 1
+            },
+            "kick": {
+              "f1": 0.5360824742268041,
+              "false_positives": 44,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.37142857142857144,
+              "predicted": 70,
+              "recall": 0.9629629629629629,
+              "support": 27,
+              "true_positives": 26
+            },
+            "snare": {
+              "f1": 0.9094650205761318,
+              "false_positives": 24,
+              "instrument": "snare",
+              "misses": 20,
+              "precision": 0.9020408163265307,
+              "predicted": 245,
+              "recall": 0.91701244813278,
+              "support": 241,
+              "true_positives": 221
+            }
+          },
+          "true_positives": 603,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 569,
+          "macro_f1": 0.22251990161251753,
+          "misses": 602,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999990905,
+          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.057279236276849645,
+              "false_positives": 395,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.029484029484029485,
+              "predicted": 407,
+              "recall": 1.0,
+              "support": 12,
+              "true_positives": 12
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 177,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 177,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.33548387096774196,
+              "false_positives": 102,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.203125,
+              "predicted": 128,
+              "recall": 0.9629629629629629,
+              "support": 27,
+              "true_positives": 26
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 359,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 359,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.719836400817996,
+              "false_positives": 72,
+              "instrument": "snare",
+              "misses": 65,
+              "precision": 0.7096774193548387,
+              "predicted": 248,
+              "recall": 0.7302904564315352,
+              "support": 241,
+              "true_positives": 176
+            }
+          },
+          "true_positives": 214,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 217,
+          "macro_f1": 0.497763229900162,
+          "misses": 250,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999990905,
+          "onset_abs_error_p95": 0.01999999999999602,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.9357326478149101,
+              "false_positives": 43,
+              "instrument": "crash",
+              "misses": 7,
+              "precision": 0.8943488943488943,
+              "predicted": 407,
+              "recall": 0.9811320754716981,
+              "support": 371,
+              "true_positives": 364
+            },
+            "hihat": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "hihat",
+              "misses": 177,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 177,
+              "true_positives": 0
+            },
+            "kick": {
+              "f1": 0.33548387096774196,
+              "false_positives": 102,
+              "instrument": "kick",
+              "misses": 1,
+              "precision": 0.203125,
+              "predicted": 128,
+              "recall": 0.9629629629629629,
+              "support": 27,
+              "true_positives": 26
+            },
+            "snare": {
+              "f1": 0.719836400817996,
+              "false_positives": 72,
+              "instrument": "snare",
+              "misses": 65,
+              "precision": 0.7096774193548387,
+              "predicted": 248,
+              "recall": 0.7302904564315352,
+              "support": 241,
+              "true_positives": 176
+            }
+          },
+          "true_positives": 566,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
             "crash": 33,
             "hihat": 50,
             "kick": 73,
@@ -891,10 +4610,37 @@
         "duration_seconds": 28.763,
         "mirex_2017_split": "test",
         "peak_rss_mib": {
-          "adtof": 1236.8,
-          "demucs": 1218.3
+          "adtof": 1246.8,
+          "demucs": 1202.3
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -21.06107228741606,
+          "drum_stem_rms_db": -27.290412940148514,
+          "drum_stem_vs_multitrack_sum_lsd_db": 7.668128448374819,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -6.905100384093434,
+          "drum_to_mixture_rms_db": -11.438539311689372,
+          "mixture_rms_db": -15.851873628459142,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_Punk_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_Punk_STEM_01.wav (drum set)",
+            "MusicDelta_Punk_STEM_02.wav (electric bass)",
+            "MusicDelta_Punk_STEM_03.wav (distorted electric guitar)",
+            "MusicDelta_Punk_STEM_04.wav (male singer)"
+          ],
+          "multitrack_sum_rms_db": -20.260944111768673,
+          "reference_drumless_residual_drums_db": -23.15925509792813
         },
         "reference_events": 206,
+        "reference_instrument_counts": {
+          "crash": 33,
+          "hihat": 50,
+          "kick": 73,
+          "snare": 42,
+          "tom": 8
+        },
         "sample_rate": 44100,
         "separation": {
           "drumless_si_sdr": 3.338527650325591,
@@ -912,20 +4658,22 @@
           "residual_drums_db": -14.09025334572837
         },
         "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": 2.1897735213359972,
           "aligned_drums_si_sdr": -6.850486987993084,
           "estimate_vs_reference_drums_lag_samples": -454,
+          "mixture_vs_reference_drums_lag_ms": 10.295,
           "mixture_vs_reference_drums_lag_samples": 454,
           "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
         },
         "split": "validation",
         "timings_seconds": {
-          "adtof_model_load": 1.009,
+          "adtof_model_load": 1.043,
           "dataset_preprocessing": 0.013,
-          "demucs_model_load": 0.356,
-          "separation": 18.319,
-          "track_total": 28.549,
-          "transcription_drums": 0.368,
-          "transcription_mixture": 1.472
+          "demucs_model_load": 0.345,
+          "separation": 17.25,
+          "track_total": 28.024,
+          "transcription_drums": 0.362,
+          "transcription_mixture": 1.508
         },
         "track_id": "MusicDelta_Punk",
         "transcription_drums": {
@@ -1220,10 +4968,12 @@
       {
         "annotation_diagnostics": {
           "coarse_instrument_counts": {
-            "hihat": 37,
-            "kick": 32
+            "crash": 4,
+            "hihat": 105,
+            "kick": 114,
+            "snare": 67
           },
-          "emitted_events": 69,
+          "emitted_events": 290,
           "mapping_status": {
             "CHC": {
               "internal": "crash",
@@ -1352,111 +5102,734 @@
               "status": "verified"
             }
           },
-          "rows": 101,
-          "skipped_non_scoring": {
-            "other": 32
-          },
+          "rows": 290,
+          "skipped_non_scoring": {},
           "source_label_counts": {
-            "CHH": 37,
-            "KD": 32,
-            "SST": 32
+            "CHH": 86,
+            "CRC": 4,
+            "KD": 114,
+            "OHH": 18,
+            "PHH": 1,
+            "SD": 67
           },
           "velocity_available": false
         },
-        "duration_seconds": 34.743,
+        "duration_seconds": 36.008,
         "mirex_2017_split": "test",
         "peak_rss_mib": {
-          "adtof": 1268.3,
-          "demucs": 1241.6
+          "adtof": 1287.2,
+          "demucs": 1284.9
         },
-        "reference_events": 69,
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -22.202234526236598,
+          "drum_stem_rms_db": -23.46023874355702,
+          "drum_stem_vs_multitrack_sum_lsd_db": 5.935422434324078,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -2.4876539259958013,
+          "drum_to_mixture_rms_db": -6.1024711631187785,
+          "mixture_rms_db": -17.357767580438242,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_SpeedMetal_STEM_01.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_SpeedMetal_STEM_01.wav (drum set)",
+            "MusicDelta_SpeedMetal_STEM_02.wav (electric bass)",
+            "MusicDelta_SpeedMetal_STEM_03.wav (distorted electric guitar)",
+            "MusicDelta_SpeedMetal_STEM_04.wav (distorted electric guitar)"
+          ],
+          "multitrack_sum_rms_db": -20.322593742012742,
+          "reference_drumless_residual_drums_db": -16.829137574611398
+        },
+        "reference_events": 290,
+        "reference_instrument_counts": {
+          "crash": 4,
+          "hihat": 105,
+          "kick": 114,
+          "snare": 67
+        },
         "sample_rate": 44100,
         "separation": {
-          "drumless_si_sdr": 6.203515788704089,
-          "drums_si_sdr": -6.391325763751094,
-          "non_drum_damage_lsd_db": 3.3157197124172817,
-          "non_drum_damage_si_sdr": 6.203515788704089,
+          "drumless_si_sdr": 1.7302414881250923,
+          "drums_si_sdr": -3.273577317294433,
+          "non_drum_damage_lsd_db": 13.729277424072556,
+          "non_drum_damage_si_sdr": 1.7302414881250923,
           "per_stem_sdr": {
-            "drumless": 7.135850324135174,
-            "drums": -16.034684275666017
+            "drumless": 3.9585834007643186,
+            "drums": -1.310271062717012
           },
           "per_stem_si_sdr": {
-            "drumless": 6.203515788704089,
-            "drums": -6.391325763751094
+            "drumless": 1.7302414881250923,
+            "drums": -3.273577317294433
           },
-          "residual_drums_db": -11.168722125703582
+          "residual_drums_db": -22.83441848494798
         },
         "separation_alignment_aux": {
-          "aligned_drums_si_sdr": -3.337300725499952,
-          "estimate_vs_reference_drums_lag_samples": 81,
-          "mixture_vs_reference_drums_lag_samples": -78,
+          "aligned_drumless_si_sdr": 1.7302414881250923,
+          "aligned_drums_si_sdr": -3.273577317294433,
+          "estimate_vs_reference_drums_lag_samples": 0,
+          "mixture_vs_reference_drums_lag_ms": 0.0,
+          "mixture_vs_reference_drums_lag_samples": 0,
           "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
         },
         "split": "validation",
         "timings_seconds": {
-          "adtof_model_load": 1.037,
-          "dataset_preprocessing": 0.016,
-          "demucs_model_load": 0.361,
-          "separation": 17.283,
-          "track_total": 28.058,
-          "transcription_drums": 0.639,
-          "transcription_mixture": 1.581
+          "adtof_model_load": 1.026,
+          "dataset_preprocessing": 0.014,
+          "demucs_model_load": 0.351,
+          "separation": 20.963,
+          "track_total": 31.747,
+          "transcription_drums": 0.474,
+          "transcription_mixture": 1.577
         },
-        "track_id": "MusicDelta_Country1",
+        "track_id": "MusicDelta_SpeedMetal",
         "transcription_drums": {
-          "false_positives": 21,
-          "macro_f1": 0.6621004566210046,
-          "misses": 1,
+          "false_positives": 22,
+          "macro_f1": 0.644926284059956,
+          "misses": 20,
           "notes": [
             "velocity error not reported: dataset has no reliable velocity truth"
           ],
-          "onset_abs_error_median": 0.00999999999999801,
-          "onset_abs_error_p95": 0.019999999999999574,
+          "onset_abs_error_median": 0.010000000000001563,
+          "onset_abs_error_p95": 0.03999999999999915,
           "onset_tolerance_seconds": 0.05,
           "per_instrument": {
+            "crash": {
+              "f1": 0.3636363636363636,
+              "false_positives": 14,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.2222222222222222,
+              "predicted": 18,
+              "recall": 1.0,
+              "support": 4,
+              "true_positives": 4
+            },
             "hihat": {
-              "f1": 0.9863013698630138,
-              "false_positives": 0,
+              "f1": 0.93,
+              "false_positives": 2,
               "instrument": "hihat",
-              "misses": 1,
-              "precision": 1.0,
-              "predicted": 36,
-              "recall": 0.972972972972973,
-              "support": 37,
-              "true_positives": 36
+              "misses": 12,
+              "precision": 0.9789473684210527,
+              "predicted": 95,
+              "recall": 0.8857142857142857,
+              "support": 105,
+              "true_positives": 93
             },
             "kick": {
-              "f1": 1.0,
-              "false_positives": 0,
+              "f1": 0.9691629955947135,
+              "false_positives": 3,
               "instrument": "kick",
-              "misses": 0,
-              "precision": 1.0,
-              "predicted": 32,
-              "recall": 1.0,
-              "support": 32,
-              "true_positives": 32
+              "misses": 4,
+              "precision": 0.9734513274336283,
+              "predicted": 113,
+              "recall": 0.9649122807017544,
+              "support": 114,
+              "true_positives": 110
             },
             "snare": {
-              "f1": 0.0,
-              "false_positives": 21,
+              "f1": 0.9618320610687023,
+              "false_positives": 1,
               "instrument": "snare",
+              "misses": 4,
+              "precision": 0.984375,
+              "predicted": 64,
+              "recall": 0.9402985074626866,
+              "support": 67,
+              "true_positives": 63
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 2,
+              "instrument": "tom",
               "misses": 0,
               "precision": 0.0,
-              "predicted": 21,
+              "predicted": 2,
               "recall": 0.0,
               "support": 0,
               "true_positives": 0
             }
           },
-          "true_positives": 68,
+          "true_positives": 270,
           "velocity_mae": null,
           "velocity_source": null,
           "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
         },
         "transcription_drums_cymbal_collapsed": {
-          "false_positives": 21,
-          "macro_f1": 0.6621004566210046,
-          "misses": 1,
+          "false_positives": 22,
+          "macro_f1": 0.644926284059956,
+          "misses": 20,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.010000000000001563,
+          "onset_abs_error_p95": 0.03999999999999915,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.3636363636363636,
+              "false_positives": 14,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.2222222222222222,
+              "predicted": 18,
+              "recall": 1.0,
+              "support": 4,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.93,
+              "false_positives": 2,
+              "instrument": "hihat",
+              "misses": 12,
+              "precision": 0.9789473684210527,
+              "predicted": 95,
+              "recall": 0.8857142857142857,
+              "support": 105,
+              "true_positives": 93
+            },
+            "kick": {
+              "f1": 0.9691629955947135,
+              "false_positives": 3,
+              "instrument": "kick",
+              "misses": 4,
+              "precision": 0.9734513274336283,
+              "predicted": 113,
+              "recall": 0.9649122807017544,
+              "support": 114,
+              "true_positives": 110
+            },
+            "snare": {
+              "f1": 0.9618320610687023,
+              "false_positives": 1,
+              "instrument": "snare",
+              "misses": 4,
+              "precision": 0.984375,
+              "predicted": 64,
+              "recall": 0.9402985074626866,
+              "support": 67,
+              "true_positives": 63
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 2,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 2,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 270,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 7,
+          "macro_f1": 0.9267101168228589,
+          "misses": 12,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999999787,
+          "onset_abs_error_p95": 0.030000000000001137,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.8,
+              "false_positives": 2,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.6666666666666666,
+              "predicted": 6,
+              "recall": 1.0,
+              "support": 4,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.9758454106280193,
+              "false_positives": 1,
+              "instrument": "hihat",
+              "misses": 4,
+              "precision": 0.9901960784313726,
+              "predicted": 102,
+              "recall": 0.9619047619047619,
+              "support": 105,
+              "true_positives": 101
+            },
+            "kick": {
+              "f1": 0.9691629955947135,
+              "false_positives": 3,
+              "instrument": "kick",
+              "misses": 4,
+              "precision": 0.9734513274336283,
+              "predicted": 113,
+              "recall": 0.9649122807017544,
+              "support": 114,
+              "true_positives": 110
+            },
+            "snare": {
+              "f1": 0.9618320610687023,
+              "false_positives": 1,
+              "instrument": "snare",
+              "misses": 4,
+              "precision": 0.984375,
+              "predicted": 64,
+              "recall": 0.9402985074626866,
+              "support": 67,
+              "true_positives": 63
+            }
+          },
+          "true_positives": 278,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture_cymbal_collapsed": {
+          "false_positives": 7,
+          "macro_f1": 0.9267101168228589,
+          "misses": 12,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.009999999999999787,
+          "onset_abs_error_p95": 0.030000000000001137,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.8,
+              "false_positives": 2,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.6666666666666666,
+              "predicted": 6,
+              "recall": 1.0,
+              "support": 4,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.9758454106280193,
+              "false_positives": 1,
+              "instrument": "hihat",
+              "misses": 4,
+              "precision": 0.9901960784313726,
+              "predicted": 102,
+              "recall": 0.9619047619047619,
+              "support": 105,
+              "true_positives": 101
+            },
+            "kick": {
+              "f1": 0.9691629955947135,
+              "false_positives": 3,
+              "instrument": "kick",
+              "misses": 4,
+              "precision": 0.9734513274336283,
+              "predicted": 113,
+              "recall": 0.9649122807017544,
+              "support": 114,
+              "true_positives": 110
+            },
+            "snare": {
+              "f1": 0.9618320610687023,
+              "false_positives": 1,
+              "instrument": "snare",
+              "misses": 4,
+              "precision": 0.984375,
+              "predicted": 64,
+              "recall": 0.9402985074626866,
+              "support": 67,
+              "true_positives": 63
+            }
+          },
+          "true_positives": 278,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        }
+      },
+      {
+        "annotation_diagnostics": {
+          "coarse_instrument_counts": {
+            "crash": 1,
+            "hihat": 85,
+            "kick": 82,
+            "ride": 3,
+            "snare": 200
+          },
+          "emitted_events": 371,
+          "mapping_status": {
+            "CHC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "CHH": {
+              "internal": "hihat_closed",
+              "note": null,
+              "source_name": "Hi-hat closed",
+              "status": "verified"
+            },
+            "CRC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "HFT": {
+              "internal": "tom_mid",
+              "note": "A floor tom placed in the mid tier because the proposal has only three tom tiers.",
+              "source_name": "High floor tom",
+              "status": "partially-verified"
+            },
+            "HIT": {
+              "internal": "tom_high",
+              "note": null,
+              "source_name": "High tom",
+              "status": "verified"
+            },
+            "KD": {
+              "internal": "kick",
+              "note": null,
+              "source_name": "Kick drum",
+              "status": "verified"
+            },
+            "LFT": {
+              "internal": "tom_low",
+              "note": null,
+              "source_name": "Low floor tom",
+              "status": "verified"
+            },
+            "MHT": {
+              "internal": "tom_mid",
+              "note": "Source tier is explicit; collapsing into the three-tier proposal is a decision.",
+              "source_name": "High-mid tom",
+              "status": "partially-verified"
+            },
+            "OHH": {
+              "internal": "hihat_open",
+              "note": null,
+              "source_name": "Hi-hat open",
+              "status": "verified"
+            },
+            "PHH": {
+              "internal": "hihat_pedal",
+              "note": null,
+              "source_name": "Hi-hat pedal",
+              "status": "verified"
+            },
+            "RDB": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "RDC": {
+              "internal": "ride",
+              "note": null,
+              "source_name": "Ride cymbal, ride cymbal bell",
+              "status": "verified"
+            },
+            "SD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDB": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDD": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDF": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDG": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SDNS": {
+              "internal": "snare",
+              "note": null,
+              "source_name": "Snare drum, brush, drag, flam, ghost note, no snare",
+              "status": "verified"
+            },
+            "SPC": {
+              "internal": "crash",
+              "note": null,
+              "source_name": "Crash cymbal, china cymbal, splash cymbal",
+              "status": "verified"
+            },
+            "SST": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            },
+            "TMB": {
+              "internal": "other",
+              "note": "MDB Drums itself groups these under \"other percussion\".",
+              "source_name": "Side stick, tambourine",
+              "status": "verified"
+            }
+          },
+          "rows": 371,
+          "skipped_non_scoring": {},
+          "source_label_counts": {
+            "CHH": 1,
+            "CRC": 1,
+            "KD": 82,
+            "OHH": 5,
+            "PHH": 79,
+            "RDC": 3,
+            "SD": 46,
+            "SDB": 46,
+            "SDG": 108
+          },
+          "velocity_available": false
+        },
+        "duration_seconds": 89.513,
+        "mirex_2017_split": "test",
+        "peak_rss_mib": {
+          "adtof": 1413.0,
+          "demucs": 1407.7
+        },
+        "production_diagnostics": {
+          "drum_stem_minus_multitrack_sum_rms_db": -30.592323136899537,
+          "drum_stem_rms_db": -36.161751020876345,
+          "drum_stem_vs_multitrack_sum_lsd_db": 9.924495159941637,
+          "drum_stem_vs_multitrack_sum_si_sdr_db": -7.423956547426415,
+          "drum_to_mixture_rms_db": -12.482738522161753,
+          "mixture_rms_db": -23.67901249871459,
+          "multitrack_drum_stems_selected": [
+            "MusicDelta_SwingJazz_STEM_02.wav (drum set)"
+          ],
+          "multitrack_stems_available": true,
+          "multitrack_stems_in_metadata": [
+            "MusicDelta_SwingJazz_STEM_01.wav (double bass)",
+            "MusicDelta_SwingJazz_STEM_02.wav (drum set)",
+            "MusicDelta_SwingJazz_STEM_03.wav (piano)",
+            "MusicDelta_SwingJazz_STEM_04.wav (clarinet)"
+          ],
+          "multitrack_sum_rms_db": -34.08956135299285,
+          "reference_drumless_residual_drums_db": -28.74128954298502
+        },
+        "reference_events": 371,
+        "reference_instrument_counts": {
+          "crash": 1,
+          "hihat": 85,
+          "kick": 82,
+          "ride": 3,
+          "snare": 200
+        },
+        "sample_rate": 44100,
+        "separation": {
+          "drumless_si_sdr": 14.683515760228039,
+          "drums_si_sdr": 2.4273382785042745,
+          "non_drum_damage_lsd_db": 16.635680224234136,
+          "non_drum_damage_si_sdr": 14.683515760228039,
+          "per_stem_sdr": {
+            "drumless": 14.828068494467463,
+            "drums": 2.616758346390417
+          },
+          "per_stem_si_sdr": {
+            "drumless": 14.683515760228039,
+            "drums": 2.4273382785042745
+          },
+          "residual_drums_db": -24.64819776916704
+        },
+        "separation_alignment_aux": {
+          "aligned_drumless_si_sdr": 14.518511055435228,
+          "aligned_drums_si_sdr": 4.593779346079193,
+          "estimate_vs_reference_drums_lag_samples": 10,
+          "mixture_vs_reference_drums_lag_ms": -0.227,
+          "mixture_vs_reference_drums_lag_samples": -10,
+          "note": "Auxiliary diagnostic only. Positive lag means the first signal is delayed relative to the second. The primary separation metrics keep the dataset's own stem alignment."
+        },
+        "split": "validation",
+        "timings_seconds": {
+          "adtof_model_load": 1.025,
+          "dataset_preprocessing": 0.043,
+          "demucs_model_load": 0.351,
+          "separation": 45.918,
+          "track_total": 60.602,
+          "transcription_drums": 1.163,
+          "transcription_mixture": 2.248
+        },
+        "track_id": "MusicDelta_SwingJazz",
+        "transcription_drums": {
+          "false_positives": 76,
+          "macro_f1": 0.4965403206987365,
+          "misses": 117,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.010000000000001563,
+          "onset_abs_error_p95": 0.020000000000003126,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.6666666666666666,
+              "false_positives": 1,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.5,
+              "predicted": 2,
+              "recall": 1.0,
+              "support": 1,
+              "true_positives": 1
+            },
+            "hihat": {
+              "f1": 0.7377777777777778,
+              "false_positives": 57,
+              "instrument": "hihat",
+              "misses": 2,
+              "precision": 0.5928571428571429,
+              "predicted": 140,
+              "recall": 0.9764705882352941,
+              "support": 85,
+              "true_positives": 83
+            },
+            "kick": {
+              "f1": 0.993939393939394,
+              "false_positives": 1,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 0.9879518072289156,
+              "predicted": 83,
+              "recall": 1.0,
+              "support": 82,
+              "true_positives": 82
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 3,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 3,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.5808580858085808,
+              "false_positives": 15,
+              "instrument": "snare",
+              "misses": 112,
+              "precision": 0.8543689320388349,
+              "predicted": 103,
+              "recall": 0.44,
+              "support": 200,
+              "true_positives": 88
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 2,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 2,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 254,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_drums_cymbal_collapsed": {
+          "false_positives": 75,
+          "macro_f1": 0.5958483848384838,
+          "misses": 116,
+          "notes": [
+            "velocity error not reported: dataset has no reliable velocity truth"
+          ],
+          "onset_abs_error_median": 0.010000000000001563,
+          "onset_abs_error_p95": 0.020000000000003126,
+          "onset_tolerance_seconds": 0.05,
+          "per_instrument": {
+            "crash": {
+              "f1": 0.6666666666666666,
+              "false_positives": 0,
+              "instrument": "crash",
+              "misses": 2,
+              "precision": 1.0,
+              "predicted": 2,
+              "recall": 0.5,
+              "support": 4,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.7377777777777778,
+              "false_positives": 57,
+              "instrument": "hihat",
+              "misses": 2,
+              "precision": 0.5928571428571429,
+              "predicted": 140,
+              "recall": 0.9764705882352941,
+              "support": 85,
+              "true_positives": 83
+            },
+            "kick": {
+              "f1": 0.993939393939394,
+              "false_positives": 1,
+              "instrument": "kick",
+              "misses": 0,
+              "precision": 0.9879518072289156,
+              "predicted": 83,
+              "recall": 1.0,
+              "support": 82,
+              "true_positives": 82
+            },
+            "snare": {
+              "f1": 0.5808580858085808,
+              "false_positives": 15,
+              "instrument": "snare",
+              "misses": 112,
+              "precision": 0.8543689320388349,
+              "predicted": 103,
+              "recall": 0.44,
+              "support": 200,
+              "true_positives": 88
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 2,
+              "instrument": "tom",
+              "misses": 0,
+              "precision": 0.0,
+              "predicted": 2,
+              "recall": 0.0,
+              "support": 0,
+              "true_positives": 0
+            }
+          },
+          "true_positives": 255,
+          "velocity_mae": null,
+          "velocity_source": null,
+          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
+        },
+        "transcription_mixture": {
+          "false_positives": 36,
+          "macro_f1": 0.4817920122535592,
+          "misses": 130,
           "notes": [
             "velocity error not reported: dataset has no reliable velocity truth"
           ],
@@ -1464,163 +5837,146 @@
           "onset_abs_error_p95": 0.019999999999999574,
           "onset_tolerance_seconds": 0.05,
           "per_instrument": {
+            "crash": {
+              "f1": 0.5,
+              "false_positives": 2,
+              "instrument": "crash",
+              "misses": 0,
+              "precision": 0.3333333333333333,
+              "predicted": 3,
+              "recall": 1.0,
+              "support": 1,
+              "true_positives": 1
+            },
             "hihat": {
-              "f1": 0.9863013698630138,
-              "false_positives": 0,
+              "f1": 0.8813559322033897,
+              "false_positives": 14,
               "instrument": "hihat",
-              "misses": 1,
-              "precision": 1.0,
-              "predicted": 36,
-              "recall": 0.972972972972973,
-              "support": 37,
-              "true_positives": 36
+              "misses": 7,
+              "precision": 0.8478260869565217,
+              "predicted": 92,
+              "recall": 0.9176470588235294,
+              "support": 85,
+              "true_positives": 78
             },
             "kick": {
-              "f1": 1.0,
-              "false_positives": 0,
+              "f1": 0.923076923076923,
+              "false_positives": 2,
               "instrument": "kick",
-              "misses": 0,
-              "precision": 1.0,
-              "predicted": 32,
-              "recall": 1.0,
-              "support": 32,
-              "true_positives": 32
+              "misses": 10,
+              "precision": 0.972972972972973,
+              "predicted": 74,
+              "recall": 0.8780487804878049,
+              "support": 82,
+              "true_positives": 72
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "instrument": "ride",
+              "misses": 3,
+              "precision": 0.0,
+              "predicted": 0,
+              "recall": 0.0,
+              "support": 3,
+              "true_positives": 0
             },
             "snare": {
-              "f1": 0.0,
-              "false_positives": 21,
+              "f1": 0.5863192182410423,
+              "false_positives": 17,
               "instrument": "snare",
-              "misses": 0,
-              "precision": 0.0,
-              "predicted": 21,
-              "recall": 0.0,
-              "support": 0,
-              "true_positives": 0
-            }
-          },
-          "true_positives": 68,
-          "velocity_mae": null,
-          "velocity_source": null,
-          "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
-        },
-        "transcription_mixture": {
-          "false_positives": 78,
-          "macro_f1": 0.40217391304347827,
-          "misses": 2,
-          "notes": [
-            "velocity error not reported: dataset has no reliable velocity truth"
-          ],
-          "onset_abs_error_median": 0.00999999999999801,
-          "onset_abs_error_p95": 0.021539999999999972,
-          "onset_tolerance_seconds": 0.05,
-          "per_instrument": {
-            "crash": {
+              "misses": 110,
+              "precision": 0.8411214953271028,
+              "predicted": 107,
+              "recall": 0.45,
+              "support": 200,
+              "true_positives": 90
+            },
+            "tom": {
               "f1": 0.0,
               "false_positives": 1,
-              "instrument": "crash",
+              "instrument": "tom",
               "misses": 0,
               "precision": 0.0,
               "predicted": 1,
               "recall": 0.0,
               "support": 0,
               "true_positives": 0
-            },
-            "hihat": {
-              "f1": 0.6086956521739131,
-              "false_positives": 43,
-              "instrument": "hihat",
-              "misses": 2,
-              "precision": 0.44871794871794873,
-              "predicted": 78,
-              "recall": 0.9459459459459459,
-              "support": 37,
-              "true_positives": 35
-            },
-            "kick": {
-              "f1": 1.0,
-              "false_positives": 0,
-              "instrument": "kick",
-              "misses": 0,
-              "precision": 1.0,
-              "predicted": 32,
-              "recall": 1.0,
-              "support": 32,
-              "true_positives": 32
-            },
-            "snare": {
-              "f1": 0.0,
-              "false_positives": 34,
-              "instrument": "snare",
-              "misses": 0,
-              "precision": 0.0,
-              "predicted": 34,
-              "recall": 0.0,
-              "support": 0,
-              "true_positives": 0
             }
           },
-          "true_positives": 67,
+          "true_positives": 241,
           "velocity_mae": null,
           "velocity_source": null,
           "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
         },
         "transcription_mixture_cymbal_collapsed": {
-          "false_positives": 78,
-          "macro_f1": 0.40217391304347827,
-          "misses": 2,
+          "false_positives": 35,
+          "macro_f1": 0.5924361289899853,
+          "misses": 129,
           "notes": [
             "velocity error not reported: dataset has no reliable velocity truth"
           ],
           "onset_abs_error_median": 0.00999999999999801,
-          "onset_abs_error_p95": 0.021539999999999972,
+          "onset_abs_error_p95": 0.019999999999999574,
           "onset_tolerance_seconds": 0.05,
           "per_instrument": {
             "crash": {
-              "f1": 0.0,
+              "f1": 0.5714285714285715,
               "false_positives": 1,
               "instrument": "crash",
+              "misses": 2,
+              "precision": 0.6666666666666666,
+              "predicted": 3,
+              "recall": 0.5,
+              "support": 4,
+              "true_positives": 2
+            },
+            "hihat": {
+              "f1": 0.8813559322033897,
+              "false_positives": 14,
+              "instrument": "hihat",
+              "misses": 7,
+              "precision": 0.8478260869565217,
+              "predicted": 92,
+              "recall": 0.9176470588235294,
+              "support": 85,
+              "true_positives": 78
+            },
+            "kick": {
+              "f1": 0.923076923076923,
+              "false_positives": 2,
+              "instrument": "kick",
+              "misses": 10,
+              "precision": 0.972972972972973,
+              "predicted": 74,
+              "recall": 0.8780487804878049,
+              "support": 82,
+              "true_positives": 72
+            },
+            "snare": {
+              "f1": 0.5863192182410423,
+              "false_positives": 17,
+              "instrument": "snare",
+              "misses": 110,
+              "precision": 0.8411214953271028,
+              "predicted": 107,
+              "recall": 0.45,
+              "support": 200,
+              "true_positives": 90
+            },
+            "tom": {
+              "f1": 0.0,
+              "false_positives": 1,
+              "instrument": "tom",
               "misses": 0,
               "precision": 0.0,
               "predicted": 1,
               "recall": 0.0,
               "support": 0,
               "true_positives": 0
-            },
-            "hihat": {
-              "f1": 0.6086956521739131,
-              "false_positives": 43,
-              "instrument": "hihat",
-              "misses": 2,
-              "precision": 0.44871794871794873,
-              "predicted": 78,
-              "recall": 0.9459459459459459,
-              "support": 37,
-              "true_positives": 35
-            },
-            "kick": {
-              "f1": 1.0,
-              "false_positives": 0,
-              "instrument": "kick",
-              "misses": 0,
-              "precision": 1.0,
-              "predicted": 32,
-              "recall": 1.0,
-              "support": 32,
-              "true_positives": 32
-            },
-            "snare": {
-              "f1": 0.0,
-              "false_positives": 34,
-              "instrument": "snare",
-              "misses": 0,
-              "precision": 0.0,
-              "predicted": 34,
-              "recall": 0.0,
-              "support": 0,
-              "true_positives": 0
             }
           },
-          "true_positives": 67,
+          "true_positives": 242,
           "velocity_mae": null,
           "velocity_source": null,
           "velocity_unavailable_reason": "no reliable velocity ground truth for this dataset"
@@ -1652,10 +6008,10 @@
     }
   },
   "peak_rss_mib": {
-    "adtof": 1268.3,
-    "demucs": 1255.0,
-    "orchestrator": 265.4,
-    "overall": 1268.3
+    "adtof": 1479.3,
+    "demucs": 1407.7,
+    "orchestrator": 753.5,
+    "overall": 1479.3
   },
   "schema_version": 1,
   "split": "validation",
@@ -1680,15 +6036,15 @@
   },
   "timings_seconds": {
     "summed_stages": {
-      "adtof_model_load": 3.046,
-      "dataset_preprocessing": 0.048,
-      "demucs_model_load": 1.063,
-      "separation": 46.209,
-      "track_total": 76.686,
-      "transcription_drums": 1.274,
-      "transcription_mixture": 4.413
+      "adtof_model_load": 11.382,
+      "dataset_preprocessing": 0.359,
+      "demucs_model_load": 3.883,
+      "separation": 332.373,
+      "track_total": 474.605,
+      "transcription_drums": 8.371,
+      "transcription_mixture": 20.526
     },
-    "total_wall": 77.298
+    "total_wall": 474.754
   },
   "tolerance_seconds": 0.05
 }
