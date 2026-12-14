@@ -1,0 +1,610 @@
+schema_version: 1
+document: internal-drum-taxonomy-and-dataset-mappings
+issue: 23
+date: 2026-12-14
+status: proposal-not-adopted
+record: docs/research/records/2026-12-14-ground-truth-taxonomy.md
+related:
+  dataset_survey: docs/research/records/2026-12-13-drum-dataset-survey.md
+  dataset_catalogue: research/datasets/catalogue.yaml
+  current_benchmark_taxonomy: benchmark/drum_bench/events.py
+scope: >-
+  Proposed internal instrument taxonomy plus per-dataset mappings, velocity
+  availability and hi-hat/pedal articulation coverage. Derived from published
+  documentation and small openly licensed annotation/MIDI metadata only. No
+  audio payload was downloaded. This file does not change the benchmark's
+  default mapping; a follow-up implements it.
+
+verification_status:
+  verified:
+    description: Source label or note number and its meaning are stated by the dataset's primary documentation and, where applicable, observed in the inspected artifact.
+  partially-verified:
+    description: The source label was observed or documented, but its assignment to an internal class involves a documented interpretation or a lossy collapse.
+  unverified:
+    description: The source is known to exist but its instrument mapping could not be checked from available public metadata.
+  ambiguous:
+    description: The source label deliberately spans several internal classes and needs the finer annotation level to resolve.
+  not-applicable:
+    description: The dataset has no per-hit drum annotations to map.
+
+taxonomy:
+  - id: kick
+    label: Kick drum
+    rollup: kick
+    scoring: true
+    definition: Bass drum struck with beater, including acoustic and electronic kick.
+  - id: snare
+    label: Snare drum
+    rollup: snare
+    scoring: true
+    definition: >-
+      Snare head, rim, rimshot, brush, ghost note, flam or drag. All MDB Drums
+      SD subclasses and GM 37/38/39/40 are treated as snare-family.
+  - id: hihat_closed
+    label: Closed hi-hat
+    rollup: hihat
+    scoring: true
+    definition: Hi-hat struck with the pedal down or the cymbals closed.
+  - id: hihat_open
+    label: Open hi-hat
+    rollup: hihat
+    scoring: true
+    definition: Hi-hat struck while the cymbals are open.
+  - id: hihat_pedal
+    label: Pedal hi-hat
+    rollup: hihat
+    scoring: true
+    definition: Sound produced by closing the hi-hat pedal without a stick strike.
+  - id: hihat_unknown
+    label: Hi-hat, openness unspecified
+    rollup: hihat
+    scoring: false
+    definition: A generic hi-hat label that cannot be assigned to closed, open or pedal.
+  - id: tom_high
+    label: High tom
+    rollup: tom
+    scoring: true
+    definition: Highest-pitched tom in the proposed three-tier tom grouping.
+  - id: tom_mid
+    label: Mid tom
+    rollup: tom
+    scoring: true
+    definition: Middle tom tier, including high-mid and high floor tom where collapsed.
+  - id: tom_low
+    label: Low tom
+    rollup: tom
+    scoring: true
+    definition: Lowest tom tier, including floor toms.
+  - id: tom_unknown
+    label: Tom, pitch unspecified
+    rollup: tom
+    scoring: false
+    definition: A generic tom label that cannot be assigned to a tier.
+  - id: crash
+    label: Crash cymbal
+    rollup: crash
+    scoring: true
+    definition: Crash, china and splash cymbal family.
+  - id: ride
+    label: Ride cymbal
+    rollup: ride
+    scoring: true
+    definition: Ride cymbal bow, edge and bell.
+  - id: cymbal_unknown
+    label: Cymbal, type unspecified
+    rollup: crash
+    scoring: false
+    definition: A generic cymbal label that cannot be assigned to crash or ride.
+  - id: other
+    label: Other percussion
+    rollup: null
+    scoring: false
+    definition: >-
+      Non-kit or auxiliary percussion such as tambourine, cowbell, clap and
+      side stick when the source itself groups it as other. Not scored against
+      the current benchmark instruments.
+  - id: unresolved
+    label: Unresolved
+    rollup: null
+    scoring: false
+    definition: Source material exists but the mapping cannot be determined from available metadata.
+
+velocity:
+  policy_proposal: >-
+    Report velocity error only for datasets whose ground truth is MIDI-derived,
+    and always label it "midi-derived". Never present MIDI velocity as measured
+    acoustic strike force. Report acoustic velocity as unavailable unless a
+    primary annotation source is verified.
+  kinds:
+    acoustic:
+      description: Measured or human-annotated strike force of a real acoustic performance.
+      proposed_support: none verified
+    midi-derived:
+      description: MIDI note-on velocity, which reflects controller input or performance MIDI, not acoustic sound pressure.
+      proposed_support: [groove-midi, e-gmd, slakh2100]
+  per_dataset:
+    - dataset: enst-drums
+      available: unknown
+      kind: acoustic-candidate
+      status: unverified
+      evidence: [enst-page, enst-license]
+      detail: >-
+        The official page says every sequence is fully annotated, but neither the
+        page nor the public licence agreement documents annotation fields such as
+        velocity. The ISMIR 2006 paper link on the page is dead, so this is
+        unknown, not absent.
+    - dataset: mdb-drums
+      available: "no"
+      kind: none
+      status: verified
+      evidence: [mdb-readme, mdb-annotations, mdb-paper]
+      detail: >-
+        Class and subclass files are "time <tab> label" rows only. Across all 23
+        tracks there are 15,988 rows in the two label levels (7,994 onsets each),
+        with exactly two whitespace-separated fields and no velocity column.
+    - dataset: musdb18
+      available: "no"
+      kind: none
+      status: verified
+      evidence: [musdb-page]
+      detail: No per-hit drum instrument, onset or velocity annotations; separation stems only.
+    - dataset: e-gmd
+      available: "yes"
+      kind: midi-derived
+      status: verified
+      evidence: [egmd-page, egmd-midi-archive]
+      detail: >-
+        Human-performance MIDI re-recorded on 43 kits. Note-on velocities are MIDI
+        values, not measured acoustic velocity.
+    - dataset: groove-midi
+      available: "yes"
+      kind: midi-derived
+      status: verified
+      evidence: [groove-page, groove-midi-archive]
+      detail: Human-performance MIDI on a Roland TD-11; velocity is controller input.
+    - dataset: slakh2100
+      available: "yes"
+      kind: midi-derived
+      status: partially-verified
+      evidence: [slakh-zenodo, slakh-utils-metadata]
+      detail: >-
+        Aligned MIDI with per-note velocities for synthesized audio. The metadata
+        schema documents is_drum, program_num and midi_program_name, not a drum
+        note mapping or an acoustic velocity measurement.
+    - dataset: idmt-smt-drums
+      available: unknown
+      kind: unknown
+      status: unverified
+      evidence: [idmt-page]
+      detail: >-
+        The page documents manual onset annotations in XML/SVL but does not state
+        whether velocity is included. The archive was not downloaded for this task.
+    - dataset: medleydb
+      available: "no"
+      kind: none
+      status: not-applicable
+      evidence: [medleydb-page]
+      detail: Instrument activation annotations only, not per-hit drum events.
+
+hihat_articulation:
+  summary:
+    - dataset: groove-midi
+      closed: "GM 42 and Roland 22"
+      open: "GM 46 and Roland 26"
+      pedal: "GM 44"
+      pedal_cc: "controller 4"
+      status: verified
+      evidence: [groove-page, groove-midi-archive]
+      detail: >-
+        All 1,150 MIDI files were parsed: 31,724 hits on note 42, 3,906 on 46,
+        52,345 on 44, 34,857 on 22 and 10,246 on 26; controller 4 occurred
+        508,117 times with values 0-127.
+    - dataset: e-gmd
+      closed: "GM 42 and Roland 22"
+      open: "GM 46 and Roland 26"
+      pedal: "GM 44"
+      pedal_cc: "controller 4"
+      status: verified
+      evidence: [egmd-page, egmd-midi-archive]
+      detail: >-
+        All 45,537 MIDI files were parsed: 1,082,015 hits on note 42, 77,240 on
+        46, 1,520,239 on 44, 948,207 on 22 and 286,160 on 26; controller 4
+        occurred 17,482,338 times with values 0-90.
+    - dataset: mdb-drums
+      closed: CHH
+      open: OHH
+      pedal: PHH
+      pedal_cc: not-applicable
+      status: verified
+      evidence: [mdb-paper, mdb-annotations]
+      detail: The paper's Table 1 defines CHH closed, OHH open and PHH pedal; all three were observed in the annotation files.
+    - dataset: idmt-smt-drums
+      closed: not-distinguished
+      open: not-distinguished
+      pedal: not-distinguished
+      pedal_cc: not-documented
+      status: unverified
+      evidence: [idmt-page]
+      detail: Only "hi-hat" is documented as one of the three instruments; no openness or pedal annotation is described.
+    - dataset: slakh2100
+      closed: unverified
+      open: unverified
+      pedal: unverified
+      pedal_cc: unverified
+      status: unverified
+      evidence: [slakh-zenodo, slakh-utils-metadata]
+      detail: >-
+        Drums are one source class with note-level MIDI. The published metadata
+        schema does not document a drum-to-GM mapping, so hi-hat articulation
+        cannot be claimed from metadata alone.
+    - dataset: enst-drums
+      closed: unknown
+      open: unknown
+      pedal: unknown
+      pedal_cc: unknown
+      status: unverified
+      evidence: [enst-page, enst-license]
+      detail: Annotation classes are not published on the page or in the licence agreement.
+    - dataset: musdb18
+      closed: not-applicable
+      open: not-applicable
+      pedal: not-applicable
+      pedal_cc: not-applicable
+      status: not-applicable
+      evidence: [musdb-page]
+      detail: No per-hit annotations.
+    - dataset: medleydb
+      closed: not-applicable
+      open: not-applicable
+      pedal: not-applicable
+      pedal_cc: not-applicable
+      status: not-applicable
+      evidence: [medleydb-page]
+      detail: Activation annotations only.
+
+datasets:
+  - id: groove-midi
+    name: Groove MIDI Dataset (GMD)
+    annotation_kind: General MIDI percussion from a Roland TD-11, merged to channel 9
+    inspected_artifact:
+      url: https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip
+      sha256: 651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e
+      files_parsed: 1150
+      distinct_note_numbers: 22
+    mappings:
+      - source: [36]
+        source_name: Kick
+        internal: kick
+        status: verified
+        evidence: [groove-page, groove-midi-archive]
+      - source: [37, 38, 40]
+        source_name: Snare x-stick, snare head, snare rim
+        internal: snare
+        status: verified
+        evidence: [groove-page, groove-midi-archive]
+      - source: [42, 22]
+        source_name: HH closed bow, HH closed edge
+        internal: hihat_closed
+        status: verified
+        evidence: [groove-page, groove-midi-archive]
+      - source: [46, 26]
+        source_name: HH open bow, HH open edge
+        internal: hihat_open
+        status: verified
+        evidence: [groove-page, groove-midi-archive]
+      - source: [44]
+        source_name: HH pedal
+        internal: hihat_pedal
+        status: verified
+        evidence: [groove-page, groove-midi-archive]
+      - source: [48, 50]
+        source_name: Tom 1 head, tom 1 rim
+        internal: tom_high
+        status: partially-verified
+        evidence: [groove-page, groove-midi-archive]
+        note: The paper mapping collapses both to high tom; the three-tier proposal keeps them high.
+      - source: [45, 47]
+        source_name: Tom 2 head, tom 2 rim
+        internal: tom_mid
+        status: partially-verified
+        evidence: [groove-page, groove-midi-archive]
+        note: The paper mapping collapses both to low-mid tom; the proposal places them mid.
+      - source: [43, 58]
+        source_name: Tom 3 head, tom 3 rim
+        internal: tom_low
+        status: partially-verified
+        evidence: [groove-page, groove-midi-archive]
+        note: The paper mapping collapses both to high floor tom; the proposal places floor toms low.
+      - source: [49, 52, 55, 57]
+        source_name: Crash 1 bow, crash 2 edge, crash 1 edge, crash 2 bow
+        internal: crash
+        status: verified
+        evidence: [groove-page, groove-midi-archive]
+      - source: [51, 53, 59]
+        source_name: Ride bow, ride bell, ride edge
+        internal: ride
+        status: verified
+        evidence: [groove-page, groove-midi-archive]
+
+  - id: e-gmd
+    name: Expanded Groove MIDI Dataset (E-GMD)
+    annotation_kind: The Groove MIDI performances re-recorded on 43 kits; MIDI-only archive
+    inspected_artifact:
+      url: https://storage.googleapis.com/magentadata/datasets/e-gmd/v1.0.0/e-gmd-v1.0.0-midi.zip
+      sha256: 5e70a6f4d760385a5e5ec986a2f02179d96f61181a920e592876b577a75844d3
+      files_parsed: 45537
+      distinct_note_numbers: 25
+    mappings:
+      - source: [36]
+        source_name: Bass drum
+        internal: kick
+        status: verified
+        evidence: [groove-page, egmd-midi-archive]
+      - source: [37, 38, 40]
+        source_name: Side stick, acoustic snare, electric snare
+        internal: snare
+        status: verified
+        evidence: [groove-page, egmd-midi-archive]
+      - source: [39]
+        source_name: Hand clap
+        internal: other
+        status: partially-verified
+        evidence: [egmd-midi-archive]
+        note: Observed in E-GMD (8,215 hits); GM defines it as hand clap. The current benchmark maps it to snare, so this proposal intentionally differs.
+      - source: [42, 22]
+        source_name: HH closed bow, HH closed edge
+        internal: hihat_closed
+        status: verified
+        evidence: [groove-page, egmd-midi-archive]
+      - source: [46, 26]
+        source_name: HH open bow, HH open edge
+        internal: hihat_open
+        status: verified
+        evidence: [groove-page, egmd-midi-archive]
+      - source: [44]
+        source_name: HH pedal
+        internal: hihat_pedal
+        status: verified
+        evidence: [groove-page, egmd-midi-archive]
+      - source: [48, 50]
+        source_name: Hi-mid tom, high tom
+        internal: tom_high
+        status: verified
+        evidence: [egmd-midi-archive, general-midi-standard]
+      - source: [45, 47]
+        source_name: Low tom, low-mid tom
+        internal: tom_mid
+        status: verified
+        evidence: [egmd-midi-archive, general-midi-standard]
+      - source: [41, 43]
+        source_name: Low floor tom, high floor tom
+        internal: tom_low
+        status: verified
+        evidence: [egmd-midi-archive, general-midi-standard]
+      - source: [49, 52, 55, 57]
+        source_name: Crash cymbal 1, chinese cymbal, splash cymbal, crash cymbal 2
+        internal: crash
+        status: verified
+        evidence: [egmd-midi-archive, general-midi-standard]
+      - source: [51, 53, 59]
+        source_name: Ride cymbal 1, ride bell, ride cymbal 2
+        internal: ride
+        status: verified
+        evidence: [egmd-midi-archive, general-midi-standard]
+      - source: [54]
+        source_name: Tambourine
+        internal: other
+        status: partially-verified
+        evidence: [egmd-midi-archive, general-midi-standard]
+        note: Observed in E-GMD (201,551 hits); not part of the GMD drum-mapping table.
+      - source: [56]
+        source_name: Cowbell
+        internal: other
+        status: partially-verified
+        evidence: [egmd-midi-archive, general-midi-standard]
+        note: Observed in E-GMD (5,821 hits); not part of the GMD drum-mapping table.
+
+  - id: mdb-drums
+    name: MDB Drums
+    annotation_kind: Plain text "time <tab> label"; class (6) and subclass (21)
+    inspected_artifact:
+      url: https://github.com/CarlSouthall/MDBDrums/tree/master/MDB%20Drums/annotations
+      files_parsed: 46
+      rows_parsed: 15988
+    mappings:
+      - source: KD
+        level: class
+        source_name: Kick drum
+        internal: kick
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: SD
+        level: class
+        source_name: Snare drum
+        internal: snare
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: HH
+        level: class
+        source_name: Hi-hat
+        internal: hihat_unknown
+        status: ambiguous
+        evidence: [mdb-paper, mdb-annotations]
+        note: Use the subclass (CHH/OHH/PHH) to resolve openness.
+      - source: TT
+        level: class
+        source_name: Toms
+        internal: tom_unknown
+        status: ambiguous
+        evidence: [mdb-paper, mdb-annotations]
+        note: Use the subclass to resolve the tom tier.
+      - source: CY
+        level: class
+        source_name: Cymbals
+        internal: cymbal_unknown
+        status: ambiguous
+        evidence: [mdb-paper, mdb-annotations]
+        note: Use the subclass to resolve crash versus ride.
+      - source: OT
+        level: class
+        source_name: Other percussion
+        internal: other
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: KD
+        level: subclass
+        source_name: Kick drum
+        internal: kick
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: [SD, SDB, SDD, SDF, SDG, SDNS]
+        level: subclass
+        source_name: Snare drum, brush, drag, flam, ghost note, no snare
+        internal: snare
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: CHH
+        level: subclass
+        source_name: Hi-hat closed
+        internal: hihat_closed
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: OHH
+        level: subclass
+        source_name: Hi-hat open
+        internal: hihat_open
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: PHH
+        level: subclass
+        source_name: Hi-hat pedal
+        internal: hihat_pedal
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: HIT
+        level: subclass
+        source_name: High tom
+        internal: tom_high
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: MHT
+        level: subclass
+        source_name: High-mid tom
+        internal: tom_mid
+        status: partially-verified
+        evidence: [mdb-paper, mdb-annotations]
+        note: Source tier is explicit; collapsing into the three-tier proposal is a decision.
+      - source: HFT
+        level: subclass
+        source_name: High floor tom
+        internal: tom_mid
+        status: partially-verified
+        evidence: [mdb-paper, mdb-annotations]
+        note: A floor tom placed in the mid tier because the proposal has only three tom tiers.
+      - source: LFT
+        level: subclass
+        source_name: Low floor tom
+        internal: tom_low
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: [RDC, RDB]
+        level: subclass
+        source_name: Ride cymbal, ride cymbal bell
+        internal: ride
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: [CRC, CHC, SPC]
+        level: subclass
+        source_name: Crash cymbal, china cymbal, splash cymbal
+        internal: crash
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+      - source: [SST, TMB]
+        level: subclass
+        source_name: Side stick, tambourine
+        internal: other
+        status: verified
+        evidence: [mdb-paper, mdb-annotations]
+        note: MDB Drums itself groups these under "other percussion".
+
+  - id: slakh2100
+    name: Slakh2100 (redux) / BabySlakh
+    annotation_kind: Aligned per-source MIDI with metadata YAML
+    mappings:
+      - source: drums source (is_drum true)
+        source_name: MIDI note-level drum performance
+        internal: unresolved
+        status: unverified
+        evidence: [slakh-zenodo, slakh-utils-metadata]
+        note: >-
+          The metadata schema exposes is_drum, program_num and midi_program_name,
+          but no drum note-to-GM mapping. GM drum note numbers must be inspected
+          from a public drum MIDI file in a follow-up.
+
+  - id: idmt-smt-drums
+    name: IDMT-SMT-Drums
+    annotation_kind: Manual onsets in XML and SVL; MATLAB parsers
+    mappings:
+      - source: kick drum
+        source_name: Kick drum
+        internal: kick
+        status: verified
+        evidence: [idmt-page]
+      - source: snare drum
+        source_name: Snare drum
+        internal: snare
+        status: verified
+        evidence: [idmt-page]
+      - source: hi-hat
+        source_name: Hi-hat
+        internal: hihat_unknown
+        status: partially-verified
+        evidence: [idmt-page]
+        note: The page documents one hi-hat instrument with no closed/open/pedal distinction.
+
+  - id: enst-drums
+    name: ENST-Drums
+    annotation_kind: Fully annotated per the official page; classes not published
+    mappings:
+      - source: annotation taxonomy not published
+        source_name: Unknown
+        internal: unresolved
+        status: unverified
+        evidence: [enst-page, enst-license]
+
+  - id: musdb18
+    name: MUSDB18 / MUSDB18-HQ
+    annotation_kind: None; separation stems only
+    mappings:
+      - source: none
+        source_name: No per-hit drum annotations
+        internal: unresolved
+        status: not-applicable
+        evidence: [musdb-page]
+
+  - id: medleydb
+    name: MedleyDB (parent corpus)
+    annotation_kind: Instrument activations, not per-hit drum onsets
+    mappings:
+      - source: drum kit activation
+        source_name: Drum kit as one instrument group
+        internal: unresolved
+        status: not-applicable
+        evidence: [medleydb-page]
+
+evidence_sources:
+  groove-page: https://magenta.tensorflow.org/datasets/groove
+  groove-midi-archive: https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0-midionly.zip
+  egmd-page: https://magenta.tensorflow.org/datasets/e-gmd
+  egmd-midi-archive: https://storage.googleapis.com/magentadata/datasets/e-gmd/v1.0.0/e-gmd-v1.0.0-midi.zip
+  general-midi-standard: https://www.midi.org/specifications-old/item/gm-level-1-sound-set
+  mdb-readme: https://raw.githubusercontent.com/CarlSouthall/MDBDrums/master/README.md
+  mdb-paper: https://carlsouthall.files.wordpress.com/2017/12/ismir2017mdbdrums.pdf
+  mdb-annotations: https://github.com/CarlSouthall/MDBDrums/tree/master/MDB%20Drums/annotations
+  musdb-page: https://sigsep.github.io/datasets/musdb.html
+  slakh-zenodo: https://zenodo.org/records/4599666
+  slakh-utils-metadata: https://github.com/ethman/slakh-utils#metadata
+  idmt-page: https://www.idmt.fraunhofer.de/en/publications/datasets/drums.html
+  enst-page: https://perso.telecom-paristech.fr/grichard/ENST-Drums/
+  enst-license: https://perso.telecom-paristech.fr/grichard/ENST-Drums/ENST_Drums_License.pdf
+  medleydb-page: http://medleydb.weebly.com/
