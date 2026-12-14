@@ -16,6 +16,7 @@ Nothing here is a production runtime. Python is used for research only.
 | `export_onnx.py` | ONNX export attempt (legacy or dynamo exporter), full error capture |
 | `export_rewrite.py` | Second export attempt: removes the `pad1d` asserts and/or rewrites the complex STFT path to real-valued ops, with optional ONNX parity |
 | `browser/` | Headless-Chromium `onnxruntime-web` probes: the tiny-model WASM check and the rewritten htdemucs model |
+| `browser/prepare_variants.py` | Builds fp32/fp16/int8/int4 variants of the rewrite graph and CPU-validates each |
 | `logs/` | Small text evidence only |
 
 ## Reproduction
@@ -79,6 +80,31 @@ cd "$RUNNER_TEMP/browser-demucs" && npm ci && node run_demucs.mjs
 `run_demucs.mjs` requests the WASM backend only; WebGPU is never attempted and
 remains unvalidated. The measured results are recorded in
 [`docs/research/records/2026-12-13-demucs-onnx-export-rewrite.md`](../../docs/research/records/2026-12-13-demucs-onnx-export-rewrite.md).
+
+## Cost reduction variants (issue #29)
+
+`prepare_variants.py` inlines the weights and builds single-file variants
+(`fp32`, `fp16`, `fp16b`, `int8`, `int4`), CPU-checking each against the PyTorch
+reference in a forked child so an ONNX Runtime abort is recorded instead of
+crashing the build. `run_demucs.mjs` is configuration-driven:
+
+```bash
+"$RUNNER_TEMP/venv/bin/python" research/demucs/browser/prepare_variants.py \
+  --onnx "$RUNNER_TEMP/rewrite.onnx" --input "$RUNNER_TEMP/signal/mixture.wav" \
+  --variants fp32,fp16,fp16b,int8,int4 --out-dir "$RUNNER_TEMP/variants"
+cp "$RUNNER_TEMP/variants"/model-*.onnx "$RUNNER_TEMP/variants"/*.bin \
+  "$RUNNER_TEMP/browser-demucs/"   # plus meta.json from variants.json base_meta
+cd "$RUNNER_TEMP/browser-demucs"
+MODEL=model-fp32.onnx THREADS=1 node run_demucs.mjs
+# Threaded WASM needs cross-origin isolation:
+MODEL=model-fp32.onnx THREADS=4 COOP_COEP=1 node run_demucs.mjs
+# WebGPU is only valid if an adapter-backed session actually runs:
+MODEL=model-fp32.onnx BACKEND=webgpu node run_demucs.mjs
+```
+
+`export_rewrite.py --constant-folding` exports the folded graph (a no-op for this
+model). Results are recorded in
+[`docs/research/records/2026-12-14-demucs-browser-cost-reduction.md`](../../docs/research/records/2026-12-14-demucs-browser-cost-reduction.md).
 
 The htdemucs weights are downloaded by `demucs.pretrained.get_model` from
 `https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th`

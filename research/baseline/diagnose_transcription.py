@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """Diagnose the mixture-vs-Demucs-stem ADTOF transcription drop.
 
-For each manifest track this orchestrator prepares several ADTOF inputs:
+For each manifest track this orchestrator prepares ADTOF inputs under one
+fixed, explicit loudness normalisation:
 
-- ``mixture``: the original 16-bit mixture written exactly as the baseline did;
-- ``demucs``: the htdemucs drum stem from ``separate_demucs.py``;
-- ``demucs_rms``: the same stem scaled to the mixture RMS level;
-- ``mixture_peak`` / ``demucs_peak``: each input peak-normalised separately;
-- ``oracle``: the ground-truth drum stem;
-- ``oracle_rms``: the ground-truth stem scaled to the mixture RMS level.
+- ``mixture`` / ``demucs`` / ``oracle``: the mixture, the htdemucs drum stem and
+  the ground-truth drum stem, each normalised with the same method and target;
+- ``*_raw``: the same three inputs unnormalised, for comparison;
+- with ``--roundtrip-hypothesis``: ``mixture_roundtrip`` and
+  ``oracle_roundtrip`` (resampled 16 kHz -> 44.1 kHz -> 16 kHz) and
+  ``demucs_44k`` (the stem kept at Demucs' native 44.1 kHz rate), each
+  normalised the same way. This changes one variable at a time to test whether
+  the 16 kHz round trip explains the cymbal activation loss.
 
 It runs the pinned ADTOF checkpoint once per track (model loaded once) while
 dumping the full activation matrices, then reports per-class activation
-statistics, a per-class threshold sweep over a small documented grid and the
-native/collapsed transcription metrics. Thresholds are reported for diagnosis
-only; nothing is adopted here.
+statistics, crash-band energy, a per-class threshold sweep over a small
+documented grid and the native/collapsed transcription metrics. The normalisation
+provenance (requested method, applied method, meter, target, scale factor and
+output level) is recorded per variant and per track. Thresholds are reported for
+diagnosis only; nothing is adopted here.
 
 Run inside the pinned ADTOF environment (see research/baseline/README.md).
 
@@ -24,6 +29,7 @@ Usage:
         --demucs-python /cache/venv-demucs/bin/python \
         --adtof-python /cache/venv-adtof/bin/python \
         --adtof-root /cache/ADTOF --work-dir /cache/work-diag \
+        --normalization rms --target-dbfs -20 --roundtrip-hypothesis \
         --output research/baseline/output/babyslakh-transcription-diagnosis.json \
         --markdown research/baseline/output/babyslakh-transcription-diagnosis.md
 """
@@ -48,6 +54,9 @@ from drum_bench.events import DrumEvent
 from drum_bench.metrics import DEFAULT_ONSET_TOLERANCE, evaluate_transcription, si_sdr
 from drum_bench.results import get_git_sha
 
+from crash_band import crash_band_report
+from loudness import DEFAULT_METHOD, DEFAULT_TARGET_DBFS, normalize
+
 
 # ADTOF's five GM classes in the order used by its activation columns.
 CLASSES = [
@@ -59,16 +68,21 @@ CLASSES = [
 ]
 PUBLISHED_THRESHOLDS = [0.22, 0.24, 0.32, 0.22, 0.30]
 SWEEP_GRID = [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50]
-VARIANT_NAMES = (
-    "mixture",
-    "demucs",
-    "demucs_rms",
-    "mixture_peak",
-    "demucs_peak",
-    "oracle",
-    "oracle_rms",
-)
 PRIMARY_VARIANTS = ("mixture", "demucs", "oracle")
+RAW_VARIANTS = ("mixture_raw", "demucs_raw", "oracle_raw")
+HYPOTHESIS_VARIANTS = ("mixture_roundtrip", "demucs_44k", "oracle_roundtrip")
+BASE_VARIANTS = PRIMARY_VARIANTS + RAW_VARIANTS
+# The crash-band proxy and the CY+RD activation column used to judge cymbal loss.
+CYMBAL_LABEL = "CY+RD"
+# One common band for every input so the round-trip comparison changes one
+# variable only: 4-8 kHz is available at BabySlakh's 16 kHz rate.
+CRASH_BAND_HZ = (4000.0, 8000.0)
+HYPOTHESIS_RECOVERY_F1 = 0.05
+HYPOTHESIS_RECOVERY_FRAMES = 2.0
+
+
+def _variant_names(hypothesis: bool) -> tuple[str, ...]:
+    return BASE_VARIANTS + (HYPOTHESIS_VARIANTS if hypothesis else ())
 
 
 def _load_audio(path: Path) -> Audio:
@@ -93,8 +107,26 @@ def _db(value: float) -> float | None:
     return round(20.0 * float(np.log10(value)), 3) if value > 0 else None
 
 
-def _scaled(audio: Audio, factor: float) -> Audio:
-    return Audio(audio.samples * np.float32(factor), audio.sample_rate)
+def _resample(audio: Audio, sample_rate: int) -> Audio:
+    import soxr
+
+    if audio.sample_rate == sample_rate:
+        return audio
+    samples = soxr.resample(audio.samples.T, audio.sample_rate, sample_rate)
+    return Audio(np.ascontiguousarray(samples.T, dtype=np.float32), sample_rate)
+
+
+def _roundtrip(audio: Audio, intermediate_rate: int = 44100) -> Audio:
+    """Resample up to the model rate and back, keeping the original rate."""
+
+    return _resample(_resample(audio, intermediate_rate), audio.sample_rate)
+
+
+def _normalised(
+    audio: Audio, method: str, target_dbfs: float
+) -> tuple[Audio, dict]:
+    samples, provenance = normalize(audio.samples, audio.sample_rate, method, target_dbfs)
+    return Audio(samples, audio.sample_rate), provenance
 
 
 def _run(command: list[str], label: str) -> None:
@@ -287,36 +319,57 @@ def _pooled_per_class(per_track: dict[str, list[dict]]) -> dict[str, dict[str, d
 
 
 def _markdown(result: dict) -> str:
+    normalization = result["normalization"]
+    primary_meter = normalization["applied_by_variant"][PRIMARY_VARIANTS[0]]["meter"]
+    displayed = list(PRIMARY_VARIANTS)
+    if result["parameters"]["roundtrip_hypothesis"]:
+        displayed += list(HYPOTHESIS_VARIANTS)
     lines = [
-        "# BabySlakh transcription diagnosis: mixture vs Demucs stem",
+        "# BabySlakh transcription diagnosis: normalised mixture vs Demucs stem",
         "",
         f"- Generated: {result['generated_at']}",
         f"- Git SHA: `{result['git_sha']}`",
         f"- Tracks: {', '.join(track['track_id'] for track in result['tracks'])}",
         f"- Threshold grid: {', '.join(f'{value:.2f}' for value in SWEEP_GRID)}",
+        f"- Normalisation: {normalization['requested_method']} "
+        f"(meter: {primary_meter}), target {normalization['target_dbfs']} dBFS",
+        f"- Crash band: {result['parameters']['crash_band_hz'][0]}-"
+        f"{result['parameters']['crash_band_hz'][1]} Hz",
         "",
         "## Input level and macro F1",
         "",
-        "| Input | Mean RMS dBFS | Mean peak dBFS | Native macro F1 | Collapsed macro F1 |",
-        "| --- | --- | --- | --- | --- |",
+        "| Input | Mean RMS dBFS | Mean peak dBFS | Native macro F1 | Collapsed macro F1 | Onset median (s) |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for name, data in result["aggregate"]["variants"].items():
         lines.append(
             f"| {name} | {data['level']['rms_dbfs']} | {data['level']['peak_dbfs']} | "
-            f"{data['native']['macro_f1']} | {data['collapsed']['macro_f1']} |"
+            f"{data['native']['macro_f1']} | {data['collapsed']['macro_f1']} | "
+            f"{data['onset_abs_error_median']['native']} |"
         )
     lines += ["", "## Per-class F1 (default thresholds, pooled counts)", ""]
     header = "| Input | " + " | ".join(entry["label"] for entry in CLASSES) + " |"
     lines += [header, "|" + " --- |" * (len(CLASSES) + 1)]
-    for name in PRIMARY_VARIANTS:
+    for name in displayed:
         scores = result["aggregate"]["per_class_default"][name]
         lines.append(
             f"| {name} | "
             + " | ".join(f"{scores[entry['label']]['native_f1']:.3f}" for entry in CLASSES)
             + " |"
         )
-    lines += ["", "## Per-class activation statistics (primary inputs)", ""]
-    for name in PRIMARY_VARIANTS:
+    lines += ["", "## Crash-band energy (common band, mean across tracks)", ""]
+    lines += [
+        "| Input | Band Hz | Band RMS dBFS | Band/total dB | Band fraction |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for name in displayed:
+        band = result["aggregate"]["crash_band"][name]
+        lines.append(
+            f"| {name} | {band['band_hz'][0]}-{band['band_hz'][1]} | {band['band_rms_dbfs']} | "
+            f"{band['band_to_total_db']} | {band['band_fraction']} |"
+        )
+    lines += ["", "## Per-class activation statistics", ""]
+    for name in displayed:
         lines += [
             f"### {name}",
             "",
@@ -330,7 +383,34 @@ def _markdown(result: dict) -> str:
                 f"{stats['p99']} | {stats['published_threshold']} | {stats['frames_above_threshold']} |"
             )
         lines.append("")
-    lines += ["## Threshold sweep (mean F1 across tracks; diagnosis only, not adopted)", ""]
+    snare = result["aggregate"]["snare_residual"]
+    lines += [
+        "## Snare residual",
+        "",
+        f"- Classification: **{snare['classification']}**",
+        f"- {snare['explanation']}",
+        f"- Snare F1: mixture {snare['snare_f1']['mixture']}, Demucs {snare['snare_f1']['demucs']}, "
+        f"oracle {snare['snare_f1']['oracle']}",
+    ]
+    hypothesis = result["aggregate"]["hypothesis"]
+    if hypothesis is not None:
+        lines += [
+            "",
+            "## Controlled cymbal-loss hypothesis",
+            "",
+            "| Control | Treatment | Variable | CY+RD F1 | Frames above | Band/total delta dB | Recovered |",
+            "| --- | --- | --- | --- | --- | --- | --- |",
+        ]
+        for pair in hypothesis["pairs"]:
+            lines.append(
+                f"| {pair['control']} | {pair['treatment']} | {pair['variable']} | "
+                f"{pair['cy_rd_f1']['control']} -> {pair['cy_rd_f1']['treatment']} | "
+                f"{pair['cy_rd_frames_above_threshold']['control']} -> "
+                f"{pair['cy_rd_frames_above_threshold']['treatment']} | "
+                f"{pair['crash_band_to_total_db']['delta']} | {pair['recovered']} |"
+            )
+        lines += ["", f"**Conclusion:** {hypothesis['conclusion']}"]
+    lines += ["", "## Threshold sweep (mean F1 across tracks; diagnosis only, not adopted)", ""]
     lines += [
         "| Input | Class | default F1 | best F1 | best threshold |",
         "| --- | --- | --- | --- | --- |",
@@ -349,6 +429,143 @@ def _markdown(result: dict) -> str:
     return "\n".join(lines)
 
 
+def _mean_of(values: list[float | None]) -> float | None:
+    present = [value for value in values if value is not None]
+    return round(float(np.mean(present)), 6) if present else None
+
+
+def _aggregate_crash_band(per_track: list[dict], names: tuple[str, ...]) -> dict[str, dict]:
+    aggregate: dict[str, dict] = {}
+    for name in names:
+        reports = [track["crash_band"][name] for track in per_track]
+        aggregate[name] = {
+            "band_hz": reports[0]["band_hz"],
+            "band_rms_dbfs": _mean_of([report["band_rms_dbfs"] for report in reports]),
+            "band_to_total_db": _mean_of([report["band_to_total_db"] for report in reports]),
+            "band_fraction": _mean_of([report["band_fraction"] for report in reports]),
+        }
+    return aggregate
+
+
+def _snare_residual(per_class: dict, activation: dict, band: dict) -> dict:
+    """Classify the remaining snare gap after level normalisation."""
+
+    f1 = {name: per_class[name]["SD"]["native_f1"] for name in PRIMARY_VARIANTS}
+    frames = {
+        name: activation[name]["SD"]["frames_above_threshold"] for name in PRIMARY_VARIANTS
+    }
+    demucs_to_oracle = f1["oracle"] - f1["demucs"]
+    demucs_to_mixture = f1["mixture"] - f1["demucs"]
+    if demucs_to_oracle <= 0.01:
+        classification = "no residual separation damage beyond level/taxonomy"
+        explanation = (
+            "Under fixed normalisation the Demucs snare F1 is within 0.01 of the "
+            "oracle stem, so the earlier snare gap is explained by input level."
+        )
+    else:
+        classification = "separation damage remains"
+        if demucs_to_mixture <= 0.01:
+            explanation = (
+                f"The Demucs snare F1 trails the oracle stem by {demucs_to_oracle:.3f} "
+                f"while being within 0.01 of the mixture: both mixture and stem are "
+                "equally weak, so this is partly a model limitation on this material, "
+                "but separation does not recover the oracle headroom."
+            )
+        elif demucs_to_mixture < 0:
+            explanation = (
+                f"The Demucs snare F1 is {abs(demucs_to_mixture):.3f} below the mixture "
+                f"and {demucs_to_oracle:.3f} below the oracle stem, so separation damage remains."
+            )
+        else:
+            explanation = (
+                f"The Demucs snare F1 improves on the mixture by {demucs_to_mixture:.3f} "
+                f"but still trails the oracle stem by {demucs_to_oracle:.3f}."
+            )
+    return {
+        "snare_f1": f1,
+        "snare_frames_above_threshold": frames,
+        "snare_band_to_total_db": {
+            name: band[name]["band_to_total_db"] for name in PRIMARY_VARIANTS
+        },
+        "demucs_minus_oracle": round(-demucs_to_oracle, 6),
+        "demucs_minus_mixture": round(-demucs_to_mixture, 6),
+        "classification": classification,
+        "explanation": explanation,
+    }
+
+
+def _hypothesis_summary(per_class: dict, activation: dict, band: dict) -> dict:
+    """One-variable round-trip test for the cymbal activation loss."""
+
+    rows = []
+    for control, treatment in (
+        ("mixture", "mixture_roundtrip"),
+        ("demucs", "demucs_44k"),
+        ("oracle", "oracle_roundtrip"),
+    ):
+        control_frames = activation[control][CYMBAL_LABEL]["frames_above_threshold"]
+        treatment_frames = activation[treatment][CYMBAL_LABEL]["frames_above_threshold"]
+        control_f1 = per_class[control][CYMBAL_LABEL]["native_f1"]
+        treatment_f1 = per_class[treatment][CYMBAL_LABEL]["native_f1"]
+        control_band = band[control]["band_to_total_db"]
+        treatment_band = band[treatment]["band_to_total_db"]
+        recovered = (treatment_f1 - control_f1 >= HYPOTHESIS_RECOVERY_F1) or (
+            treatment_frames >= max(1, control_frames) * HYPOTHESIS_RECOVERY_FRAMES
+        )
+        rows.append(
+            {
+                "control": control,
+                "treatment": treatment,
+                "variable": (
+                    "16 kHz -> 44.1 kHz -> 16 kHz round trip"
+                    if control != "demucs"
+                    else "keep the separated stem at the model's 44.1 kHz rate"
+                ),
+                "cy_rd_f1": {"control": control_f1, "treatment": treatment_f1},
+                "cy_rd_frames_above_threshold": {
+                    "control": control_frames,
+                    "treatment": treatment_frames,
+                },
+                "crash_band_to_total_db": {
+                    "control": control_band,
+                    "treatment": treatment_band,
+                    "delta": (
+                        round(treatment_band - control_band, 6)
+                        if treatment_band is not None and control_band is not None
+                        else None
+                    ),
+                },
+                "recovered": recovered,
+            }
+        )
+    recovered_pairs = [row["treatment"] for row in rows if row["recovered"]]
+    if not recovered_pairs:
+        conclusion = (
+            "The 16 kHz <-> 44.1 kHz round trip does not explain the cymbal activation loss "
+            "on this subset: neither resampling the mixture/oracle up and back nor keeping "
+            "the Demucs stem at 44.1 kHz recovers CY+RD F1 or doubles its activations. "
+            "Separation (or the model's cymbal response) remains the leading explanation."
+        )
+    elif "demucs_44k" in recovered_pairs:
+        conclusion = (
+            "Keeping the Demucs stem at the model rate recovers CY+RD activation, so the "
+            "16 kHz write-back of the separated stem contributes to the cymbal loss."
+        )
+    else:
+        conclusion = (
+            "The round trip changes the mixture/oracle inputs but not the Demucs stem, so it "
+            "is not sufficient to explain the stem-specific cymbal loss."
+        )
+    return {
+        "recovery_rule": {
+            "f1_gain_at_least": HYPOTHESIS_RECOVERY_F1,
+            "or_frames_multiplier_at_least": HYPOTHESIS_RECOVERY_FRAMES,
+        },
+        "pairs": rows,
+        "conclusion": conclusion,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
@@ -364,6 +581,26 @@ def main() -> int:
     parser.add_argument("--tolerance", type=float, default=DEFAULT_ONSET_TOLERANCE)
     parser.add_argument("--demucs-threads", type=int, default=4)
     parser.add_argument("--overlap", type=float, default=0.1)
+    parser.add_argument(
+        "--normalization",
+        choices=["none", "rms", "lufs"],
+        default=DEFAULT_METHOD,
+        help="loudness normalisation applied to every primary input (default: rms)",
+    )
+    parser.add_argument(
+        "--target-dbfs",
+        type=float,
+        default=DEFAULT_TARGET_DBFS,
+        help="normalisation target in dBFS (RMS or LUFS depending on --normalization)",
+    )
+    parser.add_argument(
+        "--roundtrip-hypothesis",
+        action="store_true",
+        help=(
+            "also test the 16 kHz <-> 44.1 kHz round-trip hypothesis: mixture/oracle resampled "
+            "up and back, and the Demucs stem kept at the model rate"
+        ),
+    )
     parser.add_argument("--reuse-cache", action="store_true")
     args = parser.parse_args()
 
@@ -404,46 +641,68 @@ def main() -> int:
             save_wav(mixture_path, loaded.mixture)
 
         separated = track_work / "separated"
-        if not (args.reuse_cache and (separated / "separation-stats.json").is_file()):
-            _run(
-                [
-                    args.demucs_python,
-                    str(Path(__file__).with_name("separate_demucs.py")),
-                    "--mixture",
-                    str(mixture_path),
-                    "--output-dir",
-                    str(separated),
-                    "--threads",
-                    str(args.demucs_threads),
-                    "--overlap",
-                    str(args.overlap),
-                ],
-                "Demucs separation",
-            )
+        keep_model_rate = bool(args.roundtrip_hypothesis)
+        separation_ready = (separated / "separation-stats.json").is_file()
+        if keep_model_rate and not (separated / "drums-model-rate.wav").is_file():
+            separation_ready = False
+        if not (args.reuse_cache and separation_ready):
+            command = [
+                args.demucs_python,
+                str(Path(__file__).with_name("separate_demucs.py")),
+                "--mixture",
+                str(mixture_path),
+                "--output-dir",
+                str(separated),
+                "--threads",
+                str(args.demucs_threads),
+                "--overlap",
+                str(args.overlap),
+            ]
+            if keep_model_rate:
+                command.append("--keep-model-rate")
+            _run(command, "Demucs separation")
         separation_stats = json.loads((separated / "separation-stats.json").read_text())
 
         mixture = load_wav(mixture_path)
         demucs = _load_audio(separated / "drums.wav")
         oracle = loaded.stems["drums"]
-        mixture_rms = _rms(mixture.samples)
-        variants = {
-            "mixture": mixture,
-            "demucs": demucs,
-            "demucs_rms": _scaled(demucs, mixture_rms / _rms(demucs.samples)),
-            "mixture_peak": _scaled(mixture, 1.0 / _peak(mixture.samples)),
-            "demucs_peak": _scaled(demucs, 1.0 / _peak(demucs.samples)),
-            "oracle": oracle,
-            "oracle_rms": _scaled(oracle, mixture_rms / _rms(oracle.samples)),
-        }
+        variant_names = _variant_names(args.roundtrip_hypothesis)
+        variants: dict[str, Audio] = {}
+        normalization: dict[str, dict] = {}
+        for name, audio in (("mixture", mixture), ("demucs", demucs), ("oracle", oracle)):
+            variants[f"{name}_raw"] = audio
+            normalised, provenance = _normalised(audio, args.normalization, args.target_dbfs)
+            variants[name] = normalised
+            normalization[name] = provenance
+        if args.roundtrip_hypothesis:
+            hypothesis_inputs = {
+                "mixture_roundtrip": _roundtrip(mixture),
+                "demucs_44k": _load_audio(separated / "drums-model-rate.wav"),
+                "oracle_roundtrip": _roundtrip(oracle),
+            }
+            for name, audio in hypothesis_inputs.items():
+                normalised, provenance = _normalised(audio, args.normalization, args.target_dbfs)
+                variants[name] = normalised
+                normalization[name] = provenance
         input_paths: dict[str, Path] = {}
-        for name, audio in variants.items():
+        for name in variant_names:
             path = track_work / "inputs" / f"{name}.wav"
-            _write_float(path, audio)
+            _write_float(path, variants[name])
             input_paths[name] = path
+        crash_band = {
+            name: crash_band_report(
+                variants[name].samples, variants[name].sample_rate, band_hz=CRASH_BAND_HZ
+            )
+            for name in variant_names
+        }
 
         adtof_output = track_work / "adtof-diagnosis.json"
         activation_dump = track_work / "activations.npz"
-        if not (args.reuse_cache and adtof_output.is_file() and activation_dump.is_file()):
+        cache_ok = args.reuse_cache and adtof_output.is_file() and activation_dump.is_file()
+        if cache_ok:
+            cached_runs = {run["label"] for run in json.loads(adtof_output.read_text())["runs"]}
+            cache_ok = set(variant_names) <= cached_runs
+        if not cache_ok:
             command = [
                 args.adtof_python,
                 str(Path(__file__).with_name("transcribe_adtof.py")),
@@ -467,7 +726,7 @@ def main() -> int:
         track_native: dict[str, dict] = {}
         track_collapsed: dict[str, dict] = {}
         track_sweep: dict[str, dict] = {}
-        for name in VARIANT_NAMES:
+        for name in variant_names:
             predicted = _events_from_run(runs[name])
             native = _metrics(predicted, reference, args.tolerance)
             collapsed = _metrics(predicted, collapsed_reference, args.tolerance)
@@ -482,8 +741,9 @@ def main() -> int:
             name: {
                 "rms_dbfs": _db(_rms(variants[name].samples)),
                 "peak_dbfs": _db(_peak(variants[name].samples)),
+                "sample_rate": variants[name].sample_rate,
             }
-            for name in VARIANT_NAMES
+            for name in variant_names
         }
         for name, level in track_level.items():
             level_by_track.setdefault(name, []).append(level)
@@ -500,18 +760,27 @@ def main() -> int:
                     "overlap": separation_stats.get("overlap"),
                 },
                 "level": track_level,
-                "native": {name: track_native[name]["macro_f1"] for name in VARIANT_NAMES},
-                "collapsed": {name: track_collapsed[name]["macro_f1"] for name in VARIANT_NAMES},
+                "normalization": normalization,
+                "crash_band": crash_band,
+                "native": {name: track_native[name]["macro_f1"] for name in variant_names},
+                "collapsed": {name: track_collapsed[name]["macro_f1"] for name in variant_names},
+                "onset_abs_error_median": {
+                    name: {
+                        "native": track_native[name]["onset_abs_error_median"],
+                        "collapsed": track_collapsed[name]["onset_abs_error_median"],
+                    }
+                    for name in variant_names
+                },
                 "per_class_native": {
                     name: {
                         entry["label"]: track_native[name]["per_instrument"].get(entry["instrument"])
                         for entry in CLASSES
                     }
-                    for name in PRIMARY_VARIANTS
+                    for name in variant_names
                 },
                 "timings_seconds": {
                     "separation": separation_stats.get("separation_seconds"),
-                    "transcription": {name: runs[name]["predict_seconds"] for name in VARIANT_NAMES},
+                    "transcription": {name: runs[name]["predict_seconds"] for name in variant_names},
                     "track_total": round(time.perf_counter() - track_start, 3),
                 },
             }
@@ -531,6 +800,7 @@ def main() -> int:
 
     native_pooled = _pool(per_variant_native)
     collapsed_pooled = _pool(per_variant_collapsed)
+    variant_names_run = tuple(level_by_track)
     aggregate_level = {
         name: {
             "rms_dbfs": round(float(np.mean([value["rms_dbfs"] for value in levels])), 3),
@@ -543,9 +813,27 @@ def main() -> int:
             "level": aggregate_level[name],
             "native": native_pooled[name],
             "collapsed": collapsed_pooled[name],
+            "onset_abs_error_median": {
+                mode: _mean_of(
+                    [track["onset_abs_error_median"][name][mode] for track in track_results]
+                )
+                for mode in ("native", "collapsed")
+            },
         }
-        for name in VARIANT_NAMES
+        for name in variant_names_run
     }
+    crash_band_aggregate = _aggregate_crash_band(track_results, variant_names_run)
+    activation_summary = {
+        name: _activation_stats(np.concatenate(frames), PUBLISHED_THRESHOLDS)
+        for name, frames in activation_frames.items()
+    }
+    per_class_default = _pooled_per_class(per_variant_native)
+    snare_residual = _snare_residual(per_class_default, activation_summary, crash_band_aggregate)
+    hypothesis = (
+        _hypothesis_summary(per_class_default, activation_summary, crash_band_aggregate)
+        if args.roundtrip_hypothesis
+        else None
+    )
     self_rss = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
     result = {
         "schema_version": 1,
@@ -568,21 +856,38 @@ def main() -> int:
             )["weights"],
             "transcription": "ADTOF Frame_RNN / adtofAll / fold 0",
         },
+        "normalization": {
+            "requested_method": args.normalization,
+            "target_dbfs": args.target_dbfs if args.normalization != "none" else None,
+            "applied_by_variant": {
+                name: {
+                    "applied_method": provenance["applied_method"],
+                    "meter": provenance["meter"],
+                    "scale_factor_db": provenance["scale_factor_db"],
+                    "output_rms_dbfs": provenance["output_level"]["rms_dbfs"],
+                    "clipped_samples": provenance["clipped_samples"],
+                }
+                for name, provenance in track_results[0]["normalization"].items()
+            },
+            "per_track_provenance": "tracks[].normalization",
+        },
         "parameters": {
             "published_thresholds": PUBLISHED_THRESHOLDS,
             "sweep_grid": SWEEP_GRID,
             "class_order": [entry["label"] for entry in CLASSES],
             "overlap": args.overlap,
-            "variants": list(VARIANT_NAMES),
+            "variants": list(variant_names_run),
+            "roundtrip_hypothesis": args.roundtrip_hypothesis,
+            "crash_band_hz": list(CRASH_BAND_HZ),
         },
         "aggregate": {
             "variants": aggregate_variants,
-            "per_class_default": _pooled_per_class(per_variant_native),
+            "per_class_default": per_class_default,
+            "crash_band": crash_band_aggregate,
+            "snare_residual": snare_residual,
+            "hypothesis": hypothesis,
         },
-        "activation_stats": {
-            name: _activation_stats(np.concatenate(frames), PUBLISHED_THRESHOLDS)
-            for name, frames in activation_frames.items()
-        },
+        "activation_stats": activation_summary,
         "sweep": {name: _summarise_sweep(entries) for name, entries in sweep_by_track.items()},
         "tracks": track_results,
         "peak_rss_mib": {"orchestrator": self_rss},
@@ -595,6 +900,9 @@ def main() -> int:
             "ADTOF predicts five GM classes and merges ride into its CY+RD class; the native six-class view penalises that taxonomy.",
             "BabySlakh is 16 kHz while ADTOF operates at 44.1 kHz, so all inputs are resampled up before inference.",
             "ADTOF is CC BY-NC-SA 4.0 and is used here for research evidence only, not product adoption.",
+            "Normalisation is a fixed gain per input; it does not change the model or peak-picking thresholds.",
+            "Crash-band energy is a fixed high-frequency band proxy, not a crash-specific detector.",
+            "The round-trip hypothesis changes one stage at a time; it cannot prove where energy was lost inside Demucs.",
         ],
     }
     output = Path(args.output)

@@ -27,7 +27,7 @@ python3 -m venv "$BASE/venv-demucs"
 "$BASE/venv-demucs/bin/pip" install --index-url https://download.pytorch.org/whl/cpu \
   torch==2.15.0+cpu torchaudio==2.11.1+cpu
 "$BASE/venv-demucs/bin/pip" install -r benchmark/requirements.lock.txt
-"$BASE/venv-demucs/bin/pip" install demucs==4.0.1
+"$BASE/venv-demucs/bin/pip" install demucs==4.0.1 soundfile==0.14.0
 "$BASE/venv-demucs/bin/pip" install -e benchmark
 
 # Benchmark + ADTOF (see research/adtof/README.md for the madmom source build)
@@ -92,10 +92,18 @@ on CPU, so a bounded single-track invocation is the intended CI-friendly unit.
 ## Transcription diagnosis
 
 `diagnose_transcription.py` reuses the same models to explain the
-mixture-versus-Demucs-stem F1 drop: it transcribes the mixture, the Demucs stem,
-the RMS- and peak-normalised inputs and the ground-truth drum stem, dumps the
-full activation matrices and sweeps one published per-class threshold at a time.
-It runs in the ADTOF environment and writes only small JSON/Markdown results.
+mixture-versus-Demucs-stem F1 drop. It applies one **explicit, configurable
+loudness normalisation** to every primary input (mixture, Demucs stem, oracle
+stem), dumps the full activation matrices, reports crash-band energy and sweeps
+one published per-class threshold at a time. It runs in the ADTOF environment
+and writes only small JSON/Markdown results.
+
+`--normalization rms` (the default) scales each input to `--target-dbfs`
+(default `-20`). `--normalization lufs` uses an ITU-R BS.1770 meter only when
+`pyloudnorm` is installed; it never silently falls back to RMS. `none` records
+the measured level without scaling. The requested method, applied method,
+meter, target, scale factor, input/output level and clipped-sample count are
+recorded per variant and per track in the result provenance.
 
 ```bash
 "$BASE/venv-adtof/bin/python" research/baseline/diagnose_transcription.py \
@@ -104,12 +112,27 @@ It runs in the ADTOF environment and writes only small JSON/Markdown results.
   --demucs-python "$BASE/venv-demucs/bin/python" \
   --adtof-python "$BASE/venv-adtof/bin/python" \
   --adtof-root "$BASE/ADTOF" --work-dir "$BASE/work-diag" --overlap 0.1 \
+  --normalization rms --target-dbfs -20 \
   --output research/baseline/output/babyslakh-transcription-diagnosis.json \
   --markdown research/baseline/output/babyslakh-transcription-diagnosis.md
 ```
 
+`--roundtrip-hypothesis` adds a controlled cymbal-loss test that changes one
+variable at a time: `mixture_roundtrip`/`oracle_roundtrip` resample 16 kHz ->
+44.1 kHz -> 16 kHz, and `demucs_44k` keeps the separated stem at Demucs' native
+44.1 kHz rate (written by `separate_demucs.py --keep-model-rate`). Crash-band
+energy is measured in one common 4-8 kHz band for every input so the comparison
+is like-for-like.
+
 Pass `--reuse-cache` to re-aggregate an existing work directory without
-re-running Demucs or ADTOF inference.
+re-running Demucs or ADTOF inference (the cache is invalidated when the variant
+set changes).
+
+Unit tests for the normalisation, crash-band and classification helpers:
+
+```bash
+python -m pytest -q research/baseline/tests
+```
 
 ## Files
 
@@ -119,7 +142,10 @@ re-running Demucs or ADTOF inference.
 | `separate_demucs.py` | htdemucs separation with 16 kHz ↔ 44.1 kHz resampling and timing/RSS |
 | `transcribe_adtof.py` | Pinned ADTOF inference, peak picking, GM→benchmark mapping and optional activation dump |
 | `run_baseline.py` | Orchestrates both models and scores with `drum_bench` metrics |
-| `diagnose_transcription.py` | Level, oracle-stem, activation and threshold-sweep diagnosis |
+| `diagnose_transcription.py` | Normalised level, oracle-stem, crash-band, activation, hypothesis and threshold-sweep diagnosis |
+| `loudness.py` | Configurable RMS/LUFS normalisation with explicit provenance |
+| `crash_band.py` | Fixed-band high-frequency energy proxy for cymbal loss |
+| `tests/` | Unit tests for the normalisation and crash-band helpers |
 | `output/` | Small JSON/Markdown results only |
 
 ## Mapping and metric notes
