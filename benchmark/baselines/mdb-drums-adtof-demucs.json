@@ -1,0 +1,83 @@
+{
+  "entries": {
+    "model=adtof-Frame_RNN-adtofAll-fold0|dataset=MDB Drums|split=validation": {
+      "metrics": {
+        "aggregate.separation.drumless_si_sdr": 5.642256346080917,
+        "aggregate.separation.drums_si_sdr": -7.395491934841323,
+        "aggregate.separation.non_drum_damage_lsd_db": 12.98640220415251,
+        "aggregate.separation.residual_drums_db": -22.906415956850562,
+        "aggregate.transcription_drums.false_positives": 1086.0,
+        "aggregate.transcription_drums.macro_f1": 0.6281282692882811,
+        "aggregate.transcription_drums.misses": 1333.0,
+        "aggregate.transcription_drums.onset_abs_error_median": 0.00999999999999983,
+        "aggregate.transcription_mixture.false_positives": 1314.0,
+        "aggregate.transcription_mixture.macro_f1": 0.6077609378295002,
+        "aggregate.transcription_mixture.misses": 1487.0,
+        "aggregate.transcription_mixture.onset_abs_error_median": 0.009503181818179662,
+        "aggregate_pooled_transcription.drums.false_positives": 1086.0,
+        "aggregate_pooled_transcription.drums.macro_f1": 0.519275881687164,
+        "aggregate_pooled_transcription.drums.misses": 1333.0,
+        "aggregate_pooled_transcription.drums_cymbal_collapsed.false_positives": 516.0,
+        "aggregate_pooled_transcription.drums_cymbal_collapsed.macro_f1": 0.7555123243365214,
+        "aggregate_pooled_transcription.drums_cymbal_collapsed.misses": 763.0,
+        "aggregate_pooled_transcription.mixture.false_positives": 1314.0,
+        "aggregate_pooled_transcription.mixture.macro_f1": 0.5116285203049787,
+        "aggregate_pooled_transcription.mixture.misses": 1487.0,
+        "aggregate_pooled_transcription.mixture_cymbal_collapsed.false_positives": 732.0,
+        "aggregate_pooled_transcription.mixture_cymbal_collapsed.macro_f1": 0.7485574016172225,
+        "aggregate_pooled_transcription.mixture_cymbal_collapsed.misses": 905.0,
+        "ride_coverage.cymbal_collapsed.drums.macro_f1": 0.7555123243365214,
+        "ride_coverage.cymbal_collapsed.mixture.macro_f1": 0.7485574016172225,
+        "ride_coverage.native.drums.macro_f1": 0.519275881687164,
+        "ride_coverage.native.mixture.macro_f1": 0.5116285203049787
+      },
+      "note": "Real-data research baseline from 11 MDB Drums MIREX 2017 test tracks (Demucs htdemucs + ADTOF). Directional evidence, not a population estimate. See docs/research/records/2026-12-14-mdb-drums-regression-baseline.md"
+    }
+  },
+  "provenance": {
+    "alignment_erratum": "Withdrawn: these aligned auxiliary values were computed with an inverted slice pairing (mixture[:n-lag] against drums[lag:], a 2*lag offset). The code is fixed and covered by a synthetic regression test, but the values have not been regenerated because the MDB audio and model environments are not available in this revision environment. Raw values and aligned drums SI-SDR (from _aligned_si_sdr) are unaffected.",
+    "alignment_protocol": "Raw separation metrics are primary. Alignment-corrected values are auxiliary, use one fixed rule for every track (cross-correlation lag; positive means the first signal is delayed), and are never substituted for the raw values.",
+    "conversion": "flatten_metrics(metrics), then keep non-null leaves whose final name segment is in METRIC_SPECS; see docs/research/records/2026-12-14-mdb-drums-regression-baseline.md",
+    "dataset": {
+      "commit": "b29e2d63c3a023506f4bf353c5b2e8a558eed135",
+      "licence": "CC BY-NC-SA 4.0",
+      "manifest": "mdb-manifest.json",
+      "name": "MDB Drums",
+      "split": "validation",
+      "tracks": 11,
+      "version": "github-b29e2d6"
+    },
+    "models": {
+      "separation": {
+        "id": "demucs-htdemucs",
+        "weights": {
+          "bytes": 84141911,
+          "path": "955717e8-8726e21a.th",
+          "sha256": "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4"
+        }
+      },
+      "transcription": {
+        "checkpoints": {
+          "Frame_RNN_adtofAll_0.data-00000-of-00001": {
+            "bytes": 5419973,
+            "sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779"
+          },
+          "Frame_RNN_adtofAll_0.index": {
+            "bytes": 8569,
+            "sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f"
+          }
+        },
+        "id": "adtof-Frame_RNN-adtofAll-fold0"
+      }
+    },
+    "source_generated_at": "2026-12-14T11:38:39+00:00",
+    "source_git_sha": "0298a2d7d4bb163cbbeefc5231bac61ef623ccf1",
+    "source_result": "research/mdb-drums/output/mdb-baseline.json",
+    "source_sha256": "1de08035a2a24af5da2e54f95627a91866f7f8756c15a97e64460216c5c89ca3",
+    "tolerances": {
+      "guard_abs": 0.01,
+      "primary_abs": 0.01
+    }
+  },
+  "schema_version": 1
+}
