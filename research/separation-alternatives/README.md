@@ -24,6 +24,7 @@ clip is worse than Demucs (drums SI-SDR 12.06 dB vs 19.08 dB).
 | `separate_openunmix.py` | Run `umxhq`, write stems, record wall time / peak RSS / params |
 | `analyze_separation.py` | Same SI-SDR / residual-drum metrics as the Demucs record |
 | `export_onnx.py` | Export the drums core model to ONNX, measure CPU parity/time/size, write browser fixtures |
+| `evaluate_mdb_openunmix.py` | Run `umxhq` on the licensed MDB Drums tracks and score with the same `drum_bench` metrics as the Demucs MDB baseline |
 | `browser/` | `onnxruntime-web` WASM probe (page, runner, pinned `package.json`) |
 
 Logs in `logs/` are the measured JSON outputs. Weights, ONNX models, audio and
@@ -49,6 +50,27 @@ cp -r browser /tmp/openunmix-browser && cd /tmp/openunmix-browser
 npm install && cp /tmp/openunmix-onnx/{openunmix-drums.onnx,input.bin,reference.bin,meta.json} .
 MODEL=openunmix-drums.onnx THREADS=1 node run_openunmix.mjs
 ```
+
+Real-acoustic comparison on MDB Drums (CC BY-NC-SA 4.0, non-commercial research
+under ADR-0001; audio stays outside the checkout). The three tracks are the ones
+already used by the Demucs MDB baseline. Fetch the mixture, drum-only stem and
+both annotation files for each track from the pinned GitHub commit (never a
+mirror) and place them at their manifest paths under `$MDB_ROOT`; `Manifest.load`
+verifies every SHA-256 against `research/mdb-drums/output/mdb-manifest.json`.
+
+```bash
+MDB_ROOT=/tmp/mdb-root
+TORCH_HOME=/tmp/openunmix-weights venv/bin/python evaluate_mdb_openunmix.py \
+  --manifest ../mdb-drums/output/mdb-manifest.json --root "$MDB_ROOT" \
+  --track MusicDelta_Hendrix --track MusicDelta_Punk --track MusicDelta_Country1 \
+  --work-dir /tmp/openunmix-mdb --json-out logs/openunmix-mdb.json
+```
+
+The Demucs comparison values are the three matching tracks in
+`research/mdb-drums/output/mdb-baseline.json`; both sides use
+`drum_bench.metrics`, so the definitions are identical. Raw metrics keep the
+dataset's own stem alignment; the aligned drums view is an auxiliary diagnostic
+only.
 
 The `MODEL` environment variable must be set explicitly because some
 environments already export a `MODEL` value.
