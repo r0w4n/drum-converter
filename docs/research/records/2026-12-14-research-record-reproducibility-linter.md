@@ -47,9 +47,12 @@ no development/validation/held-out split to leak.
   its hash and makes it strict; a date alone never exempts a record.
 - Placeholder rule: `TBD`, `TODO`, `FIXME`, `TKTK`, `XXX`, a bare ellipsis and
   angle-bracket template fields fail unless the same line (or table cell) states
-  a reason. A reason is a marker such as `because`, `reason`, `due to`,
-  `blocked`, `pending`, `awaiting`, `unavailable`, `not applicable` or `n/a`, or
-  at least four explanatory words after the token.
+  a reason. `<link>` is a placeholder because it is an unfilled template link;
+  `<date>` is a placeholder because it is an unfilled date;
+  `<command>` is a placeholder because it is an unfilled command, while real
+  HTML tags and `https`/`mailto` autolinks are not. A reason is a marker such as
+  `because`, `reason`, `due to`, `blocked`, `pending`, `awaiting`, `unavailable`,
+  `not applicable` or `n/a`, or at least four explanatory words after the token.
 - Table rule: a table with no data rows, or only empty data cells, fails.
 - Fabrication rule: conservative whole-cell tokens such as obvious filler text
   fail; the linter does not claim to detect every invented number.
@@ -110,7 +113,7 @@ removes legacy status; no new file may be added.
 | Records checked | count of `docs/research/records/*.md` | 16 | 17 | +1 |
 | Errors on the record set | failing findings without `--strict` | n/a | 0 | n/a |
 | Warnings on the record set | legacy findings without `--strict` | n/a | 35 | n/a |
-| Unit tests passing | stdlib `unittest` cases | n/a | 12 | n/a |
+| Unit tests passing | stdlib `unittest` cases | n/a | 14 | n/a |
 
 ## Regressions
 
@@ -120,7 +123,7 @@ are migrated.
 
 ## Results
 
-The linter is implemented and the 12 unit tests pass. On the unchanged record
+The linter is implemented and the 14 unit tests pass. On the unchanged record
 set it reports 0 errors and 35 warnings, all attached to allowlisted legacy
 records. The 17th record is this one, which passes strict linting.
 
@@ -137,7 +140,7 @@ checked 17 record(s): 0 error(s), 35 warning(s) (strict)
 exit status 1
 
 $ python3 -m unittest discover -s scripts/tests -v
-Ran 12 tests
+Ran 14 tests
 OK
 ```
 

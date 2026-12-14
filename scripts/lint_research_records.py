@@ -295,9 +295,11 @@ def is_angle_placeholder(value: str) -> bool:
     inner = match.group(1).strip()
     if inner.startswith(("http://", "https://", "mailto:")) or "://" in inner:
         return False
-    # HTML-ish tags without whitespace are not template placeholders.
+    # HTML-ish tags without whitespace are normally real tags, not template
+    # placeholders.  The template's own single-word tokens (``<link>``,
+    # ``<date>``, ``<command>``, ...) are the exception and must be flagged.
     if re.fullmatch(r"/?[a-zA-Z][a-zA-Z0-9-]*", inner):
-        return inner.lower() not in {
+        return inner.lower() in {
             "link",
             "title",
             "name",

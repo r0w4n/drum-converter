@@ -118,6 +118,26 @@ class LintResearchRecordsTests(unittest.TestCase):
         )
         self.assertNotIn("placeholder", codes(linter.lint_text(record)))
 
+    def test_angle_template_placeholders_fail(self):
+        link = GOOD_RECORD.replace("- **Owner / issue:** #55", "- **Owner / issue:** <link>")
+        self.assertIn("placeholder", codes(linter.lint_text(link)))
+        date = GOOD_RECORD.replace("- **Date:** 2026-12-14", "- **Date:** <date>")
+        self.assertIn("placeholder", codes(linter.lint_text(date)))
+        command = GOOD_RECORD.replace(
+            "- Exact command(s): `python3 scripts/example.py --seed 0`",
+            "- Exact command(s): <command>",
+        )
+        found = codes(linter.lint_text(command))
+        self.assertIn("placeholder", found)
+        self.assertIn("missing-exact-commands", found)
+
+    def test_https_autolink_is_not_a_placeholder(self):
+        record = GOOD_RECORD.replace(
+            "- **Owner / issue:** #55",
+            "- **Owner / issue:** <https://github.com/r0w4n/drum-converter/issues/55>",
+        )
+        self.assertNotIn("placeholder", codes(linter.lint_text(record)))
+
     def test_legacy_record_only_warns(self):
         findings = linter.lint_text(LEGACY_RECORD, legacy=True)
         self.assertTrue(findings)
