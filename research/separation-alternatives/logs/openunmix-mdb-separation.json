@@ -1,0 +1,76 @@
+{
+  "model": "umxhq",
+  "device": "cpu",
+  "threads": 4,
+  "sample_rate": 44100,
+  "load_seconds": 108.326,
+  "tracks": {
+    "MusicDelta_Hendrix": {
+      "per_stem_si_sdr": {
+        "drums": -20.006612823170066,
+        "drumless": -2.3878240160040236
+      },
+      "per_stem_sdr": {
+        "drums": -1.2815387955536308,
+        "drumless": 1.9777310547276106
+      },
+      "drums_si_sdr": -20.006612823170066,
+      "drumless_si_sdr": -2.3878240160040236,
+      "residual_drums_db": -24.24232501117497,
+      "non_drum_damage_si_sdr": -2.3878240160040236,
+      "non_drum_damage_lsd_db": 5.820682406731793,
+      "duration_seconds": 19.844,
+      "separation_wall_seconds": 2.425,
+      "alignment_lag_samples": -468,
+      "drums_si_sdr_aligned": -7.325574208358634
+    },
+    "MusicDelta_Punk": {
+      "per_stem_si_sdr": {
+        "drums": -9.199938217945672,
+        "drumless": 3.7863260259744114
+      },
+      "per_stem_sdr": {
+        "drums": -5.894417588328185,
+        "drumless": 5.2669756836976775
+      },
+      "drums_si_sdr": -9.199938217945672,
+      "drumless_si_sdr": 3.7863260259744114,
+      "residual_drums_db": -11.820872999608147,
+      "non_drum_damage_si_sdr": 3.7863260259744114,
+      "non_drum_damage_lsd_db": 19.575959697881018,
+      "duration_seconds": 28.763,
+      "separation_wall_seconds": 3.303,
+      "alignment_lag_samples": -454,
+      "drums_si_sdr_aligned": -6.8093720064911
+    },
+    "MusicDelta_Country1": {
+      "per_stem_si_sdr": {
+        "drums": -7.448696830796457,
+        "drumless": 6.559872383076165
+      },
+      "per_stem_sdr": {
+        "drums": -15.760155867923212,
+        "drumless": 7.4104365677909385
+      },
+      "drums_si_sdr": -7.448696830796457,
+      "drumless_si_sdr": 6.559872383076165,
+      "residual_drums_db": -3.739947305118545,
+      "non_drum_damage_si_sdr": 6.559872383076165,
+      "non_drum_damage_lsd_db": 3.7846077168613625,
+      "duration_seconds": 34.743,
+      "separation_wall_seconds": 4.077,
+      "alignment_lag_samples": 81,
+      "drums_si_sdr_aligned": -3.9080258175781895
+    }
+  },
+  "aggregate": {
+    "drums_si_sdr": -12.218415957304066,
+    "drumless_si_sdr": 2.652791464348851,
+    "residual_drums_db": -13.267715105300555,
+    "non_drum_damage_lsd_db": 9.727083273824723,
+    "drums_si_sdr_aligned": -6.0143240108093075
+  },
+  "peak_rss_mib": 1563.7265625,
+  "torch_version": "2.15.0+cpu",
+  "openunmix_version": "unknown"
+}

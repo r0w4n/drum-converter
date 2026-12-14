@@ -24,6 +24,7 @@ clip is worse than Demucs (drums SI-SDR 12.06 dB vs 19.08 dB).
 | `separate_openunmix.py` | Run `umxhq`, write stems, record wall time / peak RSS / params |
 | `analyze_separation.py` | Same SI-SDR / residual-drum metrics as the Demucs record |
 | `export_onnx.py` | Export the drums core model to ONNX, measure CPU parity/time/size, write browser fixtures |
+| `evaluate_openunmix_mdb.py` | Score Open-Unmix on the three MDB Drums tracks with the merged benchmark's separation metrics |
 | `browser/` | `onnxruntime-web` WASM probe (page, runner, pinned `package.json`) |
 
 Logs in `logs/` are the measured JSON outputs. Weights, ONNX models, audio and
@@ -43,6 +44,11 @@ venv/bin/python analyze_separation.py --signal-dir /tmp/openunmix-signal \
   --stems-dir /tmp/openunmix-run --json-out logs/openunmix-separation-metrics.json
 venv/bin/python export_onnx.py --signal-dir /tmp/openunmix-signal \
   --work-dir /tmp/openunmix-onnx --json-out logs/openunmix-onnx.json
+
+# real-acoustic comparison on the MDB Drums subset (audio outside the checkout)
+venv/bin/python evaluate_openunmix_mdb.py --mdb-root "$RUNNER_TEMP/mdb/extracted/MDBDrums-b29e2d6" \
+  --manifest ../mdb-drums/output/mdb-manifest.json \
+  --work-dir /tmp/openunmix-mdb --json-out logs/openunmix-mdb-separation.json
 
 # browser probe (outside the checkout)
 cp -r browser /tmp/openunmix-browser && cd /tmp/openunmix-browser
