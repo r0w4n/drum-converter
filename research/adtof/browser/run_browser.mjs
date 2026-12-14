@@ -74,7 +74,8 @@ function serveFile(root, relative, response, extraHeaders) {
 }
 
 function startServer({ onnxPath, fixturesDir, nodeModules, config, coopCoep }) {
-  const ortDist = path.join(nodeModules, "onnxruntime-web", "dist");  const isolationHeaders = coopCoep
+  const ortDist = path.join(nodeModules, "onnxruntime-web", "dist");
+  const isolationHeaders = coopCoep
     ? {
         "Cross-Origin-Opener-Policy": "same-origin",
         "Cross-Origin-Embedder-Policy": "require-corp",
