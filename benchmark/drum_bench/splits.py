@@ -10,8 +10,11 @@ from .datasets import Manifest, SPLITS, sha256_file
 
 # Datasets that share recordings, source material or ancestry. If members of a
 # group appear in different splits, a warning is emitted for review.
+#
+# MDB Drums is a 23-track MedleyDB subset, and MUSDB18/DSD100 are derived from
+# MedleyDB material, so all four belong to the same ancestry group.
 SHARED_ANCESTRY: tuple[tuple[str, ...], ...] = (
-    ("MedleyDB", "MUSDB18", "DSD100"),
+    ("MedleyDB", "MDB Drums", "MUSDB18", "DSD100"),
     ("Groove MIDI", "E-GMD"),
 )
 
