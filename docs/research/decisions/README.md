@@ -91,4 +91,4 @@ Distinguish measured evidence from expectations.>
 
 | ID | Title | Status | Date |
 | --- | --- | --- | --- |
-| _None yet_ | | | |
+| [ADR-0001](ADR-0001-noncommercial-distribution-policy.md) | Non-commercial distribution policy for Drum Converter | accepted | 2026-12-14 |
