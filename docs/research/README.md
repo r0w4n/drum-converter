@@ -66,17 +66,90 @@ These are candidates for investigation, not decisions. See
 ## Research records and index
 
 Records use a dated, descriptive name (for example
-`records/2026-01-01-musdb18-licence-review.md`) once a record exists. Until then, this
-index lists only the process documents:
+`records/2026-01-01-musdb18-licence-review.md`). Every record and decision record
+on the default branch is indexed below, grouped by research phase, with its date,
+status and a one-line conclusion. A one-line conclusion is a pointer, not a
+substitute for the record, and being indexed does not upgrade a result.
+
+Programme status - demonstrated capability, plausible but unverified capability,
+negative results, licensing uncertainty versus confirmed restriction, and open
+questions with a recommended next experiment - is summarised in
+[`STATUS.md`](STATUS.md).
+
+### Process documents
 
 | Document | Purpose | Status |
 | --- | --- | --- |
 | [`benchmark-methodology.md`](benchmark-methodology.md) | Initial evaluation protocol | Provisional |
 | [`experiment-template.md`](experiment-template.md) | Template for individual experiments | Provisional |
 | [`decisions/README.md`](decisions/README.md) | Decision process and record template | Active process |
+| [`STATUS.md`](STATUS.md) | Programme status and open questions | Living summary |
 
-No benchmark, feasibility study or experiment record has been completed yet. The
-absence of records is not evidence of success.
+### Decision records
+
+| ID | Date | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| [ADR-0001](decisions/ADR-0001-noncommercial-distribution-policy.md) | 2026-12-14 | accepted | Sets a free, non-commercial distribution policy under which CC BY-NC material may be used conditionally; it adopts no model or dataset. |
+| [ADR-0002](decisions/ADR-0002-dataset-roles-and-split-policy.md) | 2026-12-14 | proposed | Proposes dataset roles and a recording-level split policy; no dataset is adopted and owner approval is pending. |
+| [ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) | 2026-12-14 | proposed | Proposes a browser runtime and delivery architecture with performance budgets; no model is adopted, WebGPU stays experimental and owner approval is pending. |
+
+### Feasibility and licensing
+
+| Date | Record | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| 2026-12-13 | [ADTOF transcription and ONNX/browser-local inference](records/2026-12-13-adtof-transcription-onnx-feasibility.md) | complete | ADTOF exports to ONNX and runs in browser WASM with float32 parity, but its code and weights are CC BY-NC-SA 4.0 and its training data is unlicensed, so distribution is blocked. |
+| 2026-12-13 | [Demucs separation and ONNX/browser-local inference](records/2026-12-13-demucs-onnx-browser-feasibility.md) | complete (ONNX negative; browser runtime unverified) | Demucs separates on CPU, but both ONNX exporters failed and its weight and training-data terms are unresolved. |
+| 2026-12-14 | [Permissively licensed transcription alternative (Omnizart)](records/2026-12-14-permissive-drum-transcription-alternative-omnizart.md) | complete | Omnizart's MIT code reaches ADTOF-comparable average F1 with a complementary error profile, but it emits only three classes, no velocity, and its weight and training-data terms remain unresolved, so it does not reduce licence risk. |
+
+### Datasets and ground truth
+
+| Date | Record | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| 2026-12-13 | [Drum dataset survey](records/2026-12-13-drum-dataset-survey.md) | complete (metadata-only) | No legally clean dataset combines a real acoustic mixture, per-hit instrument truth and velocity; the acoustic-truth sets are non-commercial or gated. |
+| 2026-12-14 | [Ground-truth taxonomy](records/2026-12-14-ground-truth-taxonomy.md) | complete (metadata-only) | Velocity truth exists only as MIDI-derived data and no verified source has acoustic velocity truth; a 15-class taxonomy and leakage audit plan are proposed. |
+| 2026-12-14 | [Benchmark manifests and split policy](records/2026-12-14-benchmark-manifests-and-split-policy.md) | complete | BabySlakh, Groove MIDI and the MDB Drums MIREX test split are pinned with checksums and recording-level splits; no dataset is adopted. |
+
+### Separation
+
+| Date | Record | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| 2026-12-14 | [Separation alternatives browser viability](records/2026-12-14-separation-alternatives-browser-viability.md) | complete | Open-Unmix is far cheaper in the browser than Demucs (35.6 MB, 88 ms, 134 MB) but scores worse on drums, so no substitution is made. |
+| 2026-12-14 | [MDB Drums separation + transcription baseline](records/2026-12-14-mdb-drums-separation-transcription-baseline.md) | complete | On the first real-acoustic three-track baseline, drums SI-SDR is negative (-10.58 dB) and stem transcription beats mixture transcription, reversing BabySlakh. |
+| 2026-12-14 | [MDB Drums full test split, alignment and production](records/2026-12-14-mdb-drums-full-test-split-alignment-production.md) | complete with erratum | Across all 11 test tracks, alignment explains much but not all of the negative drums SI-SDR, production differences are real, and aligned auxiliary values are withdrawn pending regeneration. |
+
+### Transcription
+
+| Date | Record | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| 2026-12-14 | [BabySlakh separation + transcription baseline](records/2026-12-14-babyslakh-separation-transcription-baseline.md) | complete | The first real-model baseline finds macro F1 slightly lower on the Demucs stem than on the mixture, with near-zero hi-hat recall on both. |
+| 2026-12-14 | [Mixture-vs-stem transcription diagnosis](records/2026-12-14-mixture-vs-stem-transcription-diagnosis.md) | complete | The drop is primarily an input-level artefact (the stem is 6.8 dB quieter), with residual class-specific separation damage; it is not a taxonomy effect. |
+| 2026-12-14 | [Normalised transcription and cymbal-loss isolation](records/2026-12-14-normalized-transcription-and-cymbal-loss-isolation.md) | complete | Fixed RMS normalisation removes the mixture/stem ordering, the crash loss is not caused by the 16 kHz/44.1 kHz round trip, and a regression baseline is deliberately deferred. |
+
+### Benchmark and QA
+
+| Date | Record | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| 2026-12-13 | [Reproducible drum benchmark framework](records/2026-12-13-drum-benchmark-framework.md) | complete | The manifest-driven harness, metrics, regression comparator and browser self-test work; the bundled reference models are plumbing, not accuracy evidence. |
+| 2026-12-14 | [MDB Drums regression baseline](records/2026-12-14-mdb-drums-regression-baseline.md) | complete | The first real-data baseline for the comparator passes unchanged metrics and rejects a 0.02 macro-F1 drop; CI wiring is left to the owner. |
+| 2026-12-14 | [QA protocol guard and artifact checker](records/2026-12-14-qa-protocol-guard-and-artifact-checker.md) | complete | A SHA-pinned approval guard blocks unapproved baseline, metric, tolerance and schema changes, and an artifact checker validates committed JSON; neither is wired into CI. |
+| 2026-12-14 | [Research-record reproducibility linter](records/2026-12-14-research-record-reproducibility-linter.md) | complete | A standard-library linter enforces experiment-template fields, treating 16 legacy records as warn-only by pinned hash; 14 unit tests pass. |
+
+### Browser and runtime
+
+| Date | Record | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| 2026-12-13 | [Resolving the htdemucs ONNX/browser export blocker](records/2026-12-13-demucs-onnx-export-rewrite.md) | complete | A bounded real-valued STFT rewrite lets htdemucs export and run in browser WASM at 58.24 dB SNR, but the graph is 171 MB, takes 24 s for a 3 s clip and its licences are still blocking. |
+| 2026-12-14 | [Reducing the browser cost of htdemucs](records/2026-12-14-demucs-browser-cost-reduction.md) | complete | Threaded WASM is the only measured win (~1.9x), while fp16 loses parity, int8 does not load and WebGPU never completes a session. |
+| 2026-12-14 | [ADTOF browser latency and WASM memory](records/2026-12-14-adtof-browser-latency-memory.md) | complete | With a real clock, ADTOF scales predictably (~1.4 s/min single-threaded, ~22 KiB/frame memory); 4 threads help 1.3-1.8x only with COOP/COEP, and WebGPU remains unvalidated. |
+
+### Velocity
+
+No dedicated velocity record exists.
+[Ground-truth taxonomy](records/2026-12-14-ground-truth-taxonomy.md) establishes
+that velocity truth is MIDI-derived only and that no verified source has acoustic
+velocity truth, and the baseline records report no velocity error because neither
+ADTOF nor Omnizart predicts velocity. This is a gap, not a demonstrated
+capability.
 
 ## Conducting authorised research
 
