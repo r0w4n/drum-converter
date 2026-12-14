@@ -1,5 +1,6 @@
 {
   "alignment_protocol": "Raw values are primary. Aligned values are auxiliary and use one fixed rule for every track: cross-correlation lag, positive meaning the first signal is delayed relative to the second.",
+  "erratum": "Withdrawn: these aligned auxiliary values were computed with an inverted slice pairing (mixture[:n-lag] against drums[lag:], a 2*lag offset). The code is fixed and covered by a synthetic regression test, but the values have not been regenerated because the MDB audio and model environments are not available in this revision environment. Raw values and aligned drums SI-SDR (from _aligned_si_sdr) are unaffected.",
   "generated_at": "2026-12-14T11:28:28+00:00",
   "git_sha": "0298a2d7d4bb163cbbeefc5231bac61ef623ccf1",
   "kind": "mdb-drums-alignment-production-diagnostics",
@@ -30,17 +31,7 @@
         "MusicDelta_Hendrix_STEM_03.wav (distorted electric guitar)",
         "MusicDelta_Hendrix_STEM_04.wav (male singer)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -14.690162653393983,
-        "drum_stem_rms_db": -15.664355711508692,
-        "drum_stem_vs_multitrack_sum_lsd_db": 19.282771986529408,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -14.280412172553415,
-        "drum_to_mixture_rms_db": -1.3946045011887271,
-        "mixture_rms_db": -14.269751210319965,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -18.447778602295507,
-        "reference_drumless_residual_drums_db": -1.1405510862475445
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -14.676021225317735,
         "drum_stem_rms_db": -15.666637575453171,
@@ -77,17 +68,7 @@
         "MusicDelta_Punk_STEM_03.wav (distorted electric guitar)",
         "MusicDelta_Punk_STEM_04.wav (male singer)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -19.46175018157891,
-        "drum_stem_rms_db": -27.288861845514532,
-        "drum_stem_vs_multitrack_sum_lsd_db": 11.115894267453434,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -48.27403269607437,
-        "drum_to_mixture_rms_db": -11.43854234375042,
-        "mixture_rms_db": -15.850319501764112,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -20.259389860390662,
-        "reference_drumless_residual_drums_db": -0.031142893451210907
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -21.06107228741606,
         "drum_stem_rms_db": -27.290412940148514,
@@ -127,17 +108,7 @@
         "MusicDelta_Country1_STEM_04.wav (acoustic guitar)",
         "MusicDelta_Country1_STEM_05.wav (male singer)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -24.186313205583364,
-        "drum_stem_rms_db": -41.006724461317454,
-        "drum_stem_vs_multitrack_sum_lsd_db": 16.75676076560219,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -28.442868957761505,
-        "drum_to_mixture_rms_db": -23.281030847540553,
-        "mixture_rms_db": -17.7256936137769,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -24.325429039888313,
-        "reference_drumless_residual_drums_db": 2.233888777987697
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -24.859377860716062,
         "drum_stem_rms_db": -41.00694543235497,
@@ -173,17 +144,7 @@
         "MusicDelta_SpeedMetal_STEM_03.wav (distorted electric guitar)",
         "MusicDelta_SpeedMetal_STEM_04.wav (distorted electric guitar)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -22.202234526236598,
-        "drum_stem_rms_db": -23.46023874355702,
-        "drum_stem_vs_multitrack_sum_lsd_db": 5.935422434324078,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -2.4876539259958013,
-        "drum_to_mixture_rms_db": -6.1024711631187785,
-        "mixture_rms_db": -17.357767580438242,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -20.322593742012742,
-        "reference_drumless_residual_drums_db": -16.829137574611398
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -22.202234526236598,
         "drum_stem_rms_db": -23.46023874355702,
@@ -225,17 +186,7 @@
         "MusicDelta_Beatles_STEM_07.wav (male singer)",
         "MusicDelta_Beatles_STEM_08.wav (female singer)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -18.962851266417204,
-        "drum_stem_rms_db": -27.039458094276082,
-        "drum_stem_vs_multitrack_sum_lsd_db": 14.75377819645852,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -0.7786966835660745,
-        "drum_to_mixture_rms_db": -14.814746481493282,
-        "mixture_rms_db": -12.2247116127828,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -17.21491770968676,
-        "reference_drumless_residual_drums_db": 0.6183403270011506
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -18.962851266417204,
         "drum_stem_rms_db": -27.039458094276082,
@@ -273,17 +224,7 @@
         "MusicDelta_Grunge_STEM_04.wav (distorted electric guitar)",
         "MusicDelta_Grunge_STEM_05.wav (male singer)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -17.45230326279148,
-        "drum_stem_rms_db": -28.003263554732072,
-        "drum_stem_vs_multitrack_sum_lsd_db": 15.394584184424682,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -54.25724625488523,
-        "drum_to_mixture_rms_db": -12.652298420102806,
-        "mixture_rms_db": -15.350965134629266,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -17.847532522768997,
-        "reference_drumless_residual_drums_db": -0.09225232458296298
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -17.384857782790114,
         "drum_stem_rms_db": -28.000809932385415,
@@ -323,17 +264,7 @@
         "MusicDelta_LatinJazz_STEM_04.wav (flute)",
         "MusicDelta_LatinJazz_STEM_05.wav (trumpet)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -23.65575074685786,
-        "drum_stem_rms_db": -21.79781933117626,
-        "drum_stem_vs_multitrack_sum_lsd_db": 18.465038738273634,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": 4.034431751347206,
-        "drum_to_mixture_rms_db": 2.317863012730161,
-        "mixture_rms_db": -24.11568234390642,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -34.21582070197895,
-        "reference_drumless_residual_drums_db": -1.9890769467469507
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -23.65575074685786,
         "drum_stem_rms_db": -21.79781933117626,
@@ -375,17 +306,7 @@
         "MusicDelta_Gospel_STEM_05.wav (claps)",
         "MusicDelta_Gospel_STEM_06.wav (female singer)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -19.03233080318781,
-        "drum_stem_rms_db": -24.872092643199075,
-        "drum_stem_vs_multitrack_sum_lsd_db": 8.795118644367857,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -3.947201699799647,
-        "drum_to_mixture_rms_db": -12.416760729991896,
-        "mixture_rms_db": -12.455331913207178,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -17.624523503327655,
-        "reference_drumless_residual_drums_db": -13.111607770269018
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -19.03233080318781,
         "drum_stem_rms_db": -24.872092643199075,
@@ -423,17 +344,7 @@
         "MusicDelta_SwingJazz_STEM_03.wav (piano)",
         "MusicDelta_SwingJazz_STEM_04.wav (clarinet)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -30.487568416552673,
-        "drum_stem_rms_db": -36.161740019814246,
-        "drum_stem_vs_multitrack_sum_lsd_db": 9.877418503648615,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -6.539102333255053,
-        "drum_to_mixture_rms_db": -12.482738522814117,
-        "mixture_rms_db": -23.67900149700013,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -34.08955035130867,
-        "reference_drumless_residual_drums_db": -32.019472691526516
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -30.592323136899537,
         "drum_stem_rms_db": -36.161751020876345,
@@ -473,17 +384,7 @@
         "MusicDelta_ModalJazz_STEM_04.wav (tenor saxophone)",
         "MusicDelta_ModalJazz_STEM_05.wav (trumpet)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -43.35863605722375,
-        "drum_stem_rms_db": -32.80718732075473,
-        "drum_stem_vs_multitrack_sum_lsd_db": 2.2473860782062935,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": 10.159158883981373,
-        "drum_to_mixture_rms_db": -11.18628963417482,
-        "mixture_rms_db": -21.62089768657991,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -33.096173190717664,
-        "reference_drumless_residual_drums_db": -22.47909922807707
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -43.35863605722375,
         "drum_stem_rms_db": -32.80718732075473,
@@ -521,17 +422,7 @@
         "MusicDelta_FreeJazz_STEM_02.wav (double bass)",
         "MusicDelta_FreeJazz_STEM_03.wav (bass clarinet)"
       ],
-      "production_aligned_aux": {
-        "drum_stem_minus_multitrack_sum_rms_db": -25.914262597602228,
-        "drum_stem_rms_db": -30.387006178210676,
-        "drum_stem_vs_multitrack_sum_lsd_db": 8.482989234331994,
-        "drum_stem_vs_multitrack_sum_si_sdr_db": -8.28092614615671,
-        "drum_to_mixture_rms_db": -15.815460250810727,
-        "mixture_rms_db": -14.57154592739995,
-        "multitrack_stems_available": true,
-        "multitrack_sum_rms_db": -30.133366083618363,
-        "reference_drumless_residual_drums_db": 2.777158481065179
-      },
+      "production_aligned_aux": null,
       "production_raw": {
         "drum_stem_minus_multitrack_sum_rms_db": -27.390759772312947,
         "drum_stem_rms_db": -30.38717987663231,

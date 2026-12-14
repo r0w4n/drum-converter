@@ -1,7 +1,8 @@
 {
   "alignment_protocol": {
+    "erratum": "Withdrawn: these aligned auxiliary values were computed with an inverted slice pairing (mixture[:n-lag] against drums[lag:], a 2*lag offset). The code is fixed and covered by a synthetic regression test, but the values have not been regenerated because the MDB audio and model environments are not available in this revision environment. Raw values and aligned drums SI-SDR (from _aligned_si_sdr) are unaffected.",
     "max_abs_mixture_vs_reference_drums_lag_ms": 14.354,
-    "mean_aligned_drumless_si_sdr_db": 5.397434292951697,
+    "mean_aligned_drumless_si_sdr_db": null,
     "mean_aligned_drums_si_sdr_db": -1.1867317455766158,
     "mean_mixture_vs_reference_drums_lag_ms": 2.632454545454545,
     "mean_raw_drums_si_sdr_db": -7.395491934841323,
@@ -759,7 +760,7 @@
           "residual_drums_db": -13.783821799220096
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 5.206960035024646,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": -2.003803591996389,
           "estimate_vs_reference_drums_lag_samples": 0,
           "mixture_vs_reference_drums_lag_ms": 0.0,
@@ -1217,7 +1218,7 @@
           "residual_drums_db": -11.168722125703582
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 5.575023105729255,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": -3.337300725499952,
           "estimate_vs_reference_drums_lag_samples": 81,
           "mixture_vs_reference_drums_lag_ms": -1.769,
@@ -1666,7 +1667,7 @@
           "residual_drums_db": -45.714575641734584
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 11.889982684250377,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": 5.461346661015644,
           "estimate_vs_reference_drums_lag_samples": 184,
           "mixture_vs_reference_drums_lag_ms": -4.172,
@@ -2197,7 +2198,7 @@
           "residual_drums_db": -21.97115350471565
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 4.934702884987885,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": -4.730745845402188,
           "estimate_vs_reference_drums_lag_samples": 0,
           "mixture_vs_reference_drums_lag_ms": 0.0,
@@ -2708,7 +2709,7 @@
           "residual_drums_db": -19.595951412246894
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": -1.2006817004907642,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": -3.3627949064715428,
           "estimate_vs_reference_drums_lag_samples": -656,
           "mixture_vs_reference_drums_lag_ms": 14.354,
@@ -3209,7 +3210,7 @@
           "residual_drums_db": -31.763529050856306
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": -1.4169974635994553,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": -7.138154825971235,
           "estimate_vs_reference_drums_lag_samples": -468,
           "mixture_vs_reference_drums_lag_ms": 10.476,
@@ -3636,7 +3637,7 @@
           "residual_drums_db": -29.218125858062777
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": -1.7725413902754352,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": 1.6877559484356692,
           "estimate_vs_reference_drums_lag_samples": 0,
           "mixture_vs_reference_drums_lag_ms": 0.0,
@@ -4170,7 +4171,7 @@
           "residual_drums_db": -17.181826532972927
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 17.716803001945845,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": 5.899933043755542,
           "estimate_vs_reference_drums_lag_samples": 0,
           "mixture_vs_reference_drums_lag_ms": 0.0,
@@ -4658,7 +4659,7 @@
           "residual_drums_db": -14.09025334572837
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 2.1897735213359972,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": -6.850486987993084,
           "estimate_vs_reference_drums_lag_samples": -454,
           "mixture_vs_reference_drums_lag_ms": 10.295,
@@ -5164,7 +5165,7 @@
           "residual_drums_db": -22.83441848494798
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 1.7302414881250923,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": -3.273577317294433,
           "estimate_vs_reference_drums_lag_samples": 0,
           "mixture_vs_reference_drums_lag_ms": 0.0,
@@ -5653,7 +5654,7 @@
           "residual_drums_db": -24.64819776916704
         },
         "separation_alignment_aux": {
-          "aligned_drumless_si_sdr": 14.518511055435228,
+          "aligned_drumless_si_sdr": null,
           "aligned_drums_si_sdr": 4.593779346079193,
           "estimate_vs_reference_drums_lag_samples": 10,
           "mixture_vs_reference_drums_lag_ms": -0.227,

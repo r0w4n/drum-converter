@@ -74,11 +74,27 @@ def _alignment_slices(reference_size: int, estimate_size: int, lag: int) -> tupl
     return slice(0, n), slice(0, n)
 
 
+def _aligned_views(
+    reference: np.ndarray, estimate: np.ndarray
+) -> tuple[int, slice, slice]:
+    """Lag and same-sample slices for ``reference`` paired with ``estimate``.
+
+    ``lag`` comes from :func:`_best_lag`, whose positive direction means the
+    reference is delayed. The slices are derived with the reference as the first
+    signal so callers cannot pair the two views on opposite sides of the lag.
+    """
+
+    lag = _best_lag(reference, estimate)
+    reference_slice, estimate_slice = _alignment_slices(
+        reference.size, estimate.size, lag
+    )
+    return lag, reference_slice, estimate_slice
+
+
 def _aligned_si_sdr(reference: np.ndarray, estimate: np.ndarray) -> tuple[int, float | None]:
     from drum_bench.metrics import si_sdr
 
-    lag = _best_lag(reference, estimate)
-    reference_slice, estimate_slice = _alignment_slices(reference.size, estimate.size, lag)
+    lag, reference_slice, estimate_slice = _aligned_views(reference, estimate)
     return lag, si_sdr(reference[reference_slice], estimate[estimate_slice])
 
 
@@ -217,6 +233,10 @@ def _markdown(result: dict) -> str:
     for key, value in separation.items():
         lines.append(f"| {key} | {value} |")
     alignment = result["alignment_protocol"]
+    aligned_drumless = alignment["mean_aligned_drumless_si_sdr_db"]
+    aligned_drumless_text = (
+        f"{aligned_drumless} dB" if isinstance(aligned_drumless, (int, float)) else "n/a"
+    )
     lines += [
         "",
         "## Alignment protocol",
@@ -227,7 +247,7 @@ def _markdown(result: dict) -> str:
         f"{alignment['tracks_with_abs_lag_at_least_5ms']} tracks at or above 5 ms).",
         f"- Mean drums SI-SDR: raw {alignment['mean_raw_drums_si_sdr_db']} dB, "
         f"aligned {alignment['mean_aligned_drums_si_sdr_db']} dB; "
-        f"mean aligned drumless SI-SDR {alignment['mean_aligned_drumless_si_sdr_db']} dB.",
+        f"mean aligned drumless SI-SDR {aligned_drumless_text}.",
         "",
         "## Per track",
         "",
@@ -407,9 +427,8 @@ def main() -> int:
         # above are primary. The corrected views below are auxiliary, use one
         # fixed rule on every track, and never replace the raw values. Positive
         # lag means the first signal is delayed relative to the second.
-        mixture_vs_drum_lag = _best_lag(mixture_mono, reference_drums_mono)
-        drum_slice, mix_slice = _alignment_slices(
-            reference_drums_mono.size, mixture_mono.size, mixture_vs_drum_lag
+        mixture_vs_drum_lag, mix_slice, drum_slice = _aligned_views(
+            mixture_mono, reference_drums_mono
         )
         aligned_reference_drumless = mixture_mono[mix_slice] - reference_drums_mono[drum_slice]
         aligned_estimated_drumless = estimated["drumless"][mix_slice]

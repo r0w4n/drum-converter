@@ -117,5 +117,5 @@ PY
 | `run_mdb_baseline.py` | Demucs + ADTOF orchestration and `drum_bench` scoring |
 | `diagnose_alignment.py` | Model-free stem alignment and production diagnostics |
 | `merge_results.py` | Merge chunked runs and recompute aggregate/pooled metrics |
-| `tests/` | Synthetic annotation-mapping unit tests |
+| `tests/` | Synthetic annotation-mapping and alignment unit tests |
 | `output/` | Small manifest and JSON/Markdown results only |

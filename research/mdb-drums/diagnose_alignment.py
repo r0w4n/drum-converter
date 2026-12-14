@@ -53,8 +53,7 @@ def main() -> int:
         loaded = adapter.load_track(track)
         mixture = loaded.mixture.as_mono_array()
         drums = loaded.stems["drums"].as_mono_array()
-        lag = helpers._best_lag(mixture, drums)
-        drum_slice, mix_slice = helpers._alignment_slices(drums.size, mixture.size, lag)
+        lag, mix_slice, drum_slice = helpers._aligned_views(mixture, drums)
         multitrack_sum, selected, available = helpers._load_multitrack_drum_sum(
             multitrack_root, track.track_id
         )

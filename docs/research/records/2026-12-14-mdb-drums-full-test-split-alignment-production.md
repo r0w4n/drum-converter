@@ -1,6 +1,6 @@
 # Experiment: MDB Drums full MIREX test split with alignment and stem-production diagnosis
 
-- **Status:** complete (all 11 MIREX test tracks; real Demucs + ADTOF; alignment and production diagnosed)
+- **Status:** complete with erratum (all 11 MIREX test tracks; real Demucs + ADTOF; alignment and production diagnosed, aligned auxiliary values withdrawn pending regeneration)
 - **Owner / issue:** r0w4n/drum-converter issue #35
 - **Date:** 2026-12-14
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md)
@@ -31,6 +31,32 @@ ADTOF's merged CY+RD class costs about 0.24 macro F1 in the native taxonomy
 (0.5116→0.7486 mixture; 0.5193→0.7555 stem when ride is collapsed onto crash).
 The mixture-versus-stem transcription direction is only weakly "stem better" on
 aggregate and reverses on three tracks.
+
+## Correction (revision)
+
+The alignment-corrected **auxiliary** values in this record and in the committed
+JSON/Markdown were computed with an inverted slice pairing. The lag came from
+`_best_lag(mixture, drums)` (positive means the mixture is delayed), but
+`_alignment_slices` was called with the drum stem as the first ("delayed")
+signal. For non-zero lag that paired `mixture[:n-lag]` with `drums[lag:]`, an
+offset of `2*lag`, instead of `mixture[lag:]` with `drums[:n-lag]`.
+
+- **Withdrawn:** the aligned drumless SI-SDR (previously mean 5.40 dB), the
+  `production_aligned_aux` residual-drums and aligned stem-vs-sum values, and the
+  claim that Punk's apparent cancellation was mostly misalignment (previously
+  -23.16 to -0.03 dB). The affected per-track and aggregate JSON fields are set
+  to `null` and marked in the Markdown outputs.
+- **Not affected:** all raw metrics, the transcription and ride-coverage
+  results, the lag estimates, and the aligned drums SI-SDR produced by
+  `_aligned_si_sdr` (mean -1.19 dB).
+- **Fix:** `_aligned_views` in `run_mdb_baseline.py` now derives the slices from
+  the same signal order as the lag; both call sites use it. A synthetic
+  delayed-signal regression test covers both lag directions
+  (`research/mdb-drums/tests/test_alignment.py`).
+- **Outstanding:** the affected values have not been regenerated. The MDB audio,
+  Demucs/ADTOF environments and model weights are not available in this
+  revision environment, so the real-data numbers must be regenerated where the
+  pinned environment exists.
 
 ## Baseline
 
@@ -196,9 +222,10 @@ separation metrics remain primary; the aligned columns are auxiliary.
 
 The largest offsets are Grunge 14.354 ms, Hendrix 10.476 ms and Punk 10.295 ms;
 three tracks are at or above 5 ms. Alignment raises the mean drums SI-SDR by
-6.21 dB and the mean drumless SI-SDR is 5.40 dB aligned versus 5.64 dB raw.
-Aligned drums SI-SDR is still negative on five tracks, so alignment is a large
-but not complete explanation.
+6.21 dB. The aligned drumless SI-SDR (previously reported as 5.40 dB aligned
+versus 5.64 dB raw) is withdrawn - see the correction note. Aligned drums SI-SDR
+is still negative on five tracks, so alignment is a large but not complete
+explanation.
 
 ### Production diagnosis
 
@@ -208,25 +235,27 @@ metadata-labelled drum STEMS (negative means they differ substantially).
 
 | Track | Drum/mix RMS (dB) | Residual drums raw (dB) | Residual drums aligned (dB) | Stem vs sum RMS diff (dB) | Stem vs sum LSD (dB) | Stem vs sum SI-SDR (dB) |
 | --- | --- | --- | --- | --- | --- | --- |
-| MusicDelta_Beatles | -14.81 | 0.62 | 0.62 | -18.96 | 14.75 | -0.78 |
-| MusicDelta_Country1 | -23.28 | 6.74 | 2.23 | -24.86 | 16.62 | -5.52 |
-| MusicDelta_FreeJazz | -15.82 | -0.42 | 2.78 | -27.39 | 6.90 | -29.81 |
-| MusicDelta_Gospel | -12.42 | -13.11 | -13.11 | -19.03 | 8.80 | -3.95 |
-| MusicDelta_Grunge | -12.65 | 0.63 | -0.09 | -17.38 | 11.97 | -31.66 |
-| MusicDelta_Hendrix | -1.39 | -1.21 | -1.14 | -14.68 | 17.34 | -14.44 |
-| MusicDelta_LatinJazz | 2.32 | -1.99 | -1.99 | -23.66 | 18.47 | 4.03 |
-| MusicDelta_ModalJazz | -11.19 | -22.48 | -22.48 | -43.36 | 2.25 | 10.16 |
-| MusicDelta_Punk | -11.44 | -23.16 | -0.03 | -21.06 | 7.67 | -6.91 |
-| MusicDelta_SpeedMetal | -6.10 | -16.83 | -16.83 | -22.20 | 5.94 | -2.49 |
-| MusicDelta_SwingJazz | -12.48 | -28.74 | -32.02 | -30.59 | 9.92 | -7.42 |
+| MusicDelta_Beatles | -14.81 | 0.62 | withdrawn | -18.96 | 14.75 | -0.78 |
+| MusicDelta_Country1 | -23.28 | 6.74 | withdrawn | -24.86 | 16.62 | -5.52 |
+| MusicDelta_FreeJazz | -15.82 | -0.42 | withdrawn | -27.39 | 6.90 | -29.81 |
+| MusicDelta_Gospel | -12.42 | -13.11 | withdrawn | -19.03 | 8.80 | -3.95 |
+| MusicDelta_Grunge | -12.65 | 0.63 | withdrawn | -17.38 | 11.97 | -31.66 |
+| MusicDelta_Hendrix | -1.39 | -1.21 | withdrawn | -14.68 | 17.34 | -14.44 |
+| MusicDelta_LatinJazz | 2.32 | -1.99 | withdrawn | -23.66 | 18.47 | 4.03 |
+| MusicDelta_ModalJazz | -11.19 | -22.48 | withdrawn | -43.36 | 2.25 | 10.16 |
+| MusicDelta_Punk | -11.44 | -23.16 | withdrawn | -21.06 | 7.67 | -6.91 |
+| MusicDelta_SpeedMetal | -6.10 | -16.83 | withdrawn | -22.20 | 5.94 | -2.49 |
+| MusicDelta_SwingJazz | -12.48 | -28.74 | withdrawn | -30.59 | 9.92 | -7.42 |
 
 The residual is positive on three tracks (Beatles, Country1, Grunge), meaning
 `mixture - drum stem` still contains at least as much drum-like energy as the
-drum stem itself. After alignment, Punk moves from -23.16 to -0.03 dB: the
-apparent cancellation was mostly misalignment. Stem-vs-sum SI-SDR has a median
-of -5.52 dB and ranges from -31.66 to +10.16 dB. The drum-only stem is therefore
-not the drum component of the mix in most tracks; separation SI-SDR is partly a
-production/close-miking measurement.
+drum stem itself. The aligned residual column is withdrawn (see the correction
+note): the earlier statement that Punk moved from -23.16 to -0.03 dB after
+alignment is withdrawn with it, so whether Punk's apparent cancellation is
+mostly misalignment is currently unmeasured. Stem-vs-sum SI-SDR (raw) has a
+median of -5.52 dB and ranges from -31.66 to +10.16 dB. The drum-only stem is
+therefore not the drum component of the mix in most tracks; separation SI-SDR is
+partly a production/close-miking measurement.
 
 ### Separation and transcription, per track
 
@@ -328,9 +357,10 @@ yet. The drift-versus-BabySlakh comparison is directional, not a regression.
 - The manifest has 11 tracks and validates (`valid: true`, `gated: true`,
   `files_verified: true`). Per-file checksums for the three tracks overlapping
   the previous manifest match it exactly.
-- Per-track alignment lags, raw and aligned drums SI-SDR, raw and aligned
+- Per-track alignment lags, raw drums SI-SDR, aligned drums SI-SDR, raw
   production residuals, and drum-stem-vs-multitrack-sum RMS/LSD/SI-SDR are
-  recorded for all 11 tracks.
+  recorded for all 11 tracks. The aligned production residuals and aligned
+  drumless SI-SDR are withdrawn (see the correction note).
 - Ride coverage is 641 events in 4 of 11 tracks; native versus collapsed ADTOF
   results are recorded.
 - Aggregate separation: drums SI-SDR -7.40 dB (aligned -1.19 dB), drumless
@@ -360,6 +390,11 @@ yet. The drift-versus-BabySlakh comparison is directional, not a regression.
   is not isolated.
 - The reference drumless signal inherits that production difference because it
   is `mixture - drum stem`.
+- The alignment-corrected auxiliary values (aligned drumless SI-SDR and aligned
+  production/stem-vs-sum diagnostics) are withdrawn and not yet regenerated:
+  the inverted slice pairing was fixed in code but the dataset and model
+  environments are unavailable here. Only raw values and `_aligned_si_sdr`
+  aligned drums SI-SDR are current.
 - Alignment lag is estimated by full-signal cross-correlation; the zero-lag
   tracks may be genuinely aligned or may have a lag below the resolution of
   that estimator. The protocol is fixed but the estimator is one choice.

@@ -26,7 +26,8 @@
 
 - Raw separation metrics are primary. Alignment-corrected values are auxiliary, use one fixed rule for every track (cross-correlation lag; positive means the first signal is delayed), and are never substituted for the raw values.
 - Mean mixture-vs-reference-drums lag: 2.632454545454545 ms (max |lag| 14.354 ms; 3 tracks at or above 5 ms).
-- Mean drums SI-SDR: raw -7.395491934841323 dB, aligned -1.1867317455766158 dB; mean aligned drumless SI-SDR 5.397434292951697 dB.
+- Mean drums SI-SDR: raw -7.395491934841323 dB, aligned -1.1867317455766158 dB; mean aligned drumless SI-SDR n/a (withdrawn).
+- **Erratum:** per-track `aligned_drumless_si_sdr` and the aggregate mean aligned drumless SI-SDR are **withdrawn**. They were computed with an inverted slice pairing (`mixture[:n-lag]` against `drums[lag:]`, a `2*lag` offset). The code is fixed and covered by a synthetic regression test, but the values have not been regenerated because the MDB audio and model environments are not available in this revision environment. Raw metrics and aligned drums SI-SDR (from `_aligned_si_sdr`) are unaffected.
 
 ## Per track
 
