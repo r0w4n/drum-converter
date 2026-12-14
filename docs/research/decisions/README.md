@@ -92,3 +92,4 @@ Distinguish measured evidence from expectations.>
 | ID | Title | Status | Date |
 | --- | --- | --- | --- |
 | [ADR-0001](ADR-0001-noncommercial-distribution-policy.md) | Non-commercial distribution policy for Drum Converter | accepted | 2026-12-14 |
+| [ADR-0002](ADR-0002-dataset-roles-and-split-policy.md) | Dataset roles and split policy for benchmark evaluation | proposed | 2026-12-14 |
