@@ -1,0 +1,187 @@
+{
+  "kind": "openunmix-mdb-separation",
+  "generated_at": "2026-12-14T14:15:21+00:00",
+  "model": "umxhq",
+  "dataset": {
+    "name": "MDB Drums",
+    "version": "github-b29e2d6",
+    "licence": "CC BY-NC-SA 4.0",
+    "manifest": "mdb-manifest.json",
+    "tracks": [
+      "MusicDelta_Hendrix",
+      "MusicDelta_Punk",
+      "MusicDelta_Country1"
+    ]
+  },
+  "parameters_per_target": {
+    "vocals": 8893348,
+    "drums": 8893348,
+    "bass": 8893348,
+    "other": 8893348
+  },
+  "parameters_total": 35577488,
+  "openunmix": {
+    "tracks": [
+      {
+        "track_id": "MusicDelta_Hendrix",
+        "duration_seconds": 19.844,
+        "sample_rate": 44100,
+        "separation": {
+          "per_stem_si_sdr": {
+            "drums": -20.0067893588052,
+            "drumless": -2.3878497957638105
+          },
+          "per_stem_sdr": {
+            "drums": -1.2815483917834398,
+            "drumless": 1.9777214585459404
+          },
+          "drums_si_sdr": -20.0067893588052,
+          "drumless_si_sdr": -2.3878497957638105,
+          "residual_drums_db": -24.24213082017086,
+          "non_drum_damage_si_sdr": -2.3878497957638105,
+          "non_drum_damage_lsd_db": 5.820457154152376
+        },
+        "alignment_aux": {
+          "mixture_vs_reference_drums_lag_samples": 462,
+          "mixture_vs_reference_drums_lag_ms": 10.476,
+          "estimate_vs_reference_drums_lag_samples": -468,
+          "aligned_drums_si_sdr": -7.325510680211717
+        },
+        "timings_seconds": {
+          "audio_load": 0.004,
+          "separation": 3.213
+        }
+      },
+      {
+        "track_id": "MusicDelta_Punk",
+        "duration_seconds": 28.763,
+        "sample_rate": 44100,
+        "separation": {
+          "per_stem_si_sdr": {
+            "drums": -9.199937000105376,
+            "drumless": 3.7863280195460987
+          },
+          "per_stem_sdr": {
+            "drums": -5.894416261471418,
+            "drumless": 5.266977010428462
+          },
+          "drums_si_sdr": -9.199937000105376,
+          "drumless_si_sdr": 3.7863280195460987,
+          "residual_drums_db": -11.820872589517396,
+          "non_drum_damage_si_sdr": 3.7863280195460987,
+          "non_drum_damage_lsd_db": 19.575958481689906
+        },
+        "alignment_aux": {
+          "mixture_vs_reference_drums_lag_samples": 454,
+          "mixture_vs_reference_drums_lag_ms": 10.295,
+          "estimate_vs_reference_drums_lag_samples": -454,
+          "aligned_drums_si_sdr": -6.809371569537447
+        },
+        "timings_seconds": {
+          "audio_load": 0.004,
+          "separation": 4.194
+        }
+      },
+      {
+        "track_id": "MusicDelta_Country1",
+        "duration_seconds": 34.743,
+        "sample_rate": 44100,
+        "separation": {
+          "per_stem_si_sdr": {
+            "drums": -7.448913098811549,
+            "drumless": 6.559163568735019
+          },
+          "per_stem_sdr": {
+            "drums": -15.760718900772847,
+            "drumless": 7.409873534639022
+          },
+          "drums_si_sdr": -7.448913098811549,
+          "drumless_si_sdr": 6.559163568735019,
+          "residual_drums_db": -3.7412900979547823,
+          "non_drum_damage_si_sdr": 6.559163568735019,
+          "non_drum_damage_lsd_db": 3.78460584985517
+        },
+        "alignment_aux": {
+          "mixture_vs_reference_drums_lag_samples": -78,
+          "mixture_vs_reference_drums_lag_ms": -1.769,
+          "estimate_vs_reference_drums_lag_samples": 81,
+          "aligned_drums_si_sdr": -3.9079300607098477
+        },
+        "timings_seconds": {
+          "audio_load": 0.006,
+          "separation": 5.238
+        }
+      }
+    ],
+    "mean": {
+      "drums_si_sdr": -12.218546485907375,
+      "drumless_si_sdr": 2.6525472641724357,
+      "residual_drums_db": -13.268097835881013,
+      "non_drum_damage_lsd_db": 9.72700716189915,
+      "aligned_drums_si_sdr": -6.014270770153004
+    }
+  },
+  "demucs_reference": {
+    "source": "research/mdb-drums/output/mdb-baseline.json",
+    "model": "demucs-htdemucs",
+    "tracks": [
+      {
+        "track_id": "MusicDelta_Hendrix",
+        "separation": {
+          "drums_si_sdr": -16.55409822190026,
+          "drumless_si_sdr": -1.9768824196741508,
+          "residual_drums_db": -31.763529050856306,
+          "non_drum_damage_lsd_db": 8.454050130056197
+        },
+        "aligned_drums_si_sdr": -7.138154825971235
+      },
+      {
+        "track_id": "MusicDelta_Punk",
+        "separation": {
+          "drums_si_sdr": -8.800886120040106,
+          "drumless_si_sdr": 3.338527650325591,
+          "residual_drums_db": -14.09025334572837,
+          "non_drum_damage_lsd_db": 16.30955096445988
+        },
+        "aligned_drums_si_sdr": -6.850486987993084
+      },
+      {
+        "track_id": "MusicDelta_Country1",
+        "separation": {
+          "drums_si_sdr": -6.391325763751094,
+          "drumless_si_sdr": 6.203515788704089,
+          "residual_drums_db": -11.168722125703582,
+          "non_drum_damage_lsd_db": 3.3157197124172817
+        },
+        "aligned_drums_si_sdr": -3.337300725499952
+      }
+    ],
+    "mean": {
+      "drums_si_sdr": -10.58210336856382,
+      "drumless_si_sdr": 2.5217203397851766,
+      "residual_drums_db": -19.00750150742942,
+      "non_drum_damage_lsd_db": 9.359773602311119,
+      "aligned_drums_si_sdr": -5.7753141798214225
+    }
+  },
+  "timings_seconds": {
+    "model_load": 0.206,
+    "separation_total": 12.645,
+    "total_wall": 14.446
+  },
+  "peak_rss_mib": 1548.6,
+  "environment": {
+    "python": "3.14.4",
+    "packages": {
+      "openunmix": "1.3.0",
+      "torch": "2.15.0+cpu",
+      "numpy": "2.5.5"
+    }
+  },
+  "limitations": [
+    "Only the three MDB Drums tracks already used for the Demucs baseline were run; this is a bounded, directional subset, not a population estimate.",
+    "Demucs values are read from the recorded mdb-baseline.json run, not re-run here; both models are scored with the same drum_bench metric functions on the same tracks and references.",
+    "The MDB drum-only stem is a close-miked mono track and is not sample-aligned with the mix on some tracks; raw metrics are primary and aligned drums SI-SDR is auxiliary.",
+    "Open-Unmix runs on the stereo mixture while the reference drum stem is mono; the estimate is averaged to mono for scoring, matching the Demucs baseline's mono scoring."
+  ]
+}
