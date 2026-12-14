@@ -68,6 +68,13 @@ BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no
 session leaks across splits.
 
+The runner also produces a secondary view: the same estimators are scored on
+onsets detected by the benchmark's `reference-spectral-flux` transcriber,
+matched one-to-one per instrument to MIDI truth within 50 ms. That transcriber
+emits no velocity, so velocity is estimated from the detected onset's features.
+The result JSON also records a concrete ADTOF load probe (checkpoint presence and
+importable modules); ADTOF is not loaded by default.
+
 ## Tests
 
 ```bash
