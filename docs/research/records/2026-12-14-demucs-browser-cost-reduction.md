@@ -21,7 +21,10 @@ Re-measured, not trusted from the old record. The unchanged rewritten graph
 
 - load 3.20 s, inference 19.01 s (real clock) for the 3 s clip;
 - overall SNR 58.24 dB vs PyTorch, max abs error 3.00e-3;
-- per-stem SNR: drums 62.06, bass 56.75, other 44.30, vocals 33.42 dB.
+- per-stem SNR: drums 62.06, bass 56.75, other 44.30, vocals 33.42 dB;
+- overall SI-SDR 58.35 dB, per-stem SI-SDR: drums 62.07, bass 57.78,
+  other 44.30, vocals 33.42 dB (SI-SDR measured in the 2026-12-14 rerun, see
+  [Metrics](#metrics)).
 
 These reproduce the issue #19 record (58.24 dB overall and the same per-stem
 values), so the old numbers are confirmed on this runner. The first baseline run
@@ -79,13 +82,15 @@ no recording-leakage risk. All ONNX models, audio and `node_modules` stay in
 ## Reproducibility
 
 - Seeds: 1234 for the signal; `torch.manual_seed(0)` before model loading.
-- Runs: one browser run per variant; timings are single measurements (no repeats),
-  so run-to-run variance is **not** characterised. Parity values are deterministic
-  and reproduce exactly across runs.
+- Runs: the original sweep used one browser run per variant. The 2026-12-14 rerun
+  used three browser runs per loading variant (`fp32` 1 thread, `fp32` 4 threads,
+  `fp16b` 1 thread), so timing uncertainty is reported as mean ± sample standard
+  deviation over three runs. Parity values are deterministic and reproduce exactly
+  across runs and repeats.
 - Raw artifacts: `research/demucs/logs/2026-12-14-cost-reduction-summary.json`
-  (measured fields only). Models, audio and `node_modules` remain in `RUNNER_TEMP`;
-  they were discarded after the runs, so the recorded numbers cannot be re-derived
-  without repeating the experiment.
+  (measured fields only, including the repeat runs). Models, audio and
+  `node_modules` remain in `RUNNER_TEMP` and are not committed; the repeat runs can
+  be reproduced with the commands in `research/demucs/README.md`.
 - Known nondeterminism: WASM/CPU wall times vary per runner; WASM float32 rounding
   differs from CPU PyTorch kernels.
 
@@ -93,30 +98,47 @@ no recording-leakage risk. All ONNX models, audio and `node_modules` stay in
 
 Browser, real clock, 3 s input. "WASM mem" is `WebAssembly.Memory.buffer.byteLength`,
 captured by observing `WebAssembly.Memory` construction and `WebAssembly.instantiate*`
-imports/exports. Parity is reported as SNR (scale-sensitive) and maximum absolute
-error; per-stem SI-SDR was not captured for these runs (see Limitations).
+imports/exports. Parity is reported as SNR (scale-sensitive), SI-SDR (scale-invariant
+SDR after projecting the estimate onto the reference) and maximum absolute error.
+SI-SDR is measured for every browser-loading variant in the 2026-12-14 rerun with the
+updated harness (`page_demucs.html` emits `si_sdr_db`/`overall_si_sdr_db`);
+`fp16` and `int8` never create a session, so they have no output to score.
 
-| Variant | Loads | Load | Inference | Overall SNR | Max abs err | WASM mem after run |
-| --- | --- | --- | --- | --- | --- | --- |
-| fp32, 1 thread | yes | 3.20 s | 19.01 s | 58.24 dB | 3.00e-3 | 2.71 GB (memory re-measure) |
-| fp32, 4 threads | yes | 3.14 s | **10.06 s** | 58.24 dB | 3.00e-3 | 2.70 GB |
-| fp16, 1 thread | **no** | - | - | - | - | - |
-| fp16b, 1 thread | yes | 2.25 s | 22.32 s | **3.35 dB** | 0.569 | 3.24 GB |
-| int8, 1 thread | **no** | - | - | - | - | - |
-| int4 | not built | - | - | - | - | - |
-| folded | byte-identical graph, not re-run | - | - | - | - | - |
+| Variant | Loads | Load | Inference | Overall SNR | Overall SI-SDR | Max abs err | WASM mem after run |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fp32, 1 thread | yes | 3.20 s | 19.01 s | 58.24 dB | 58.35 dB | 3.00e-3 | 2.71 GB (memory re-measure) |
+| fp32, 4 threads | yes | 3.14 s | **10.06 s** | 58.24 dB | 58.35 dB | 3.00e-3 | 2.70 GB |
+| fp16, 1 thread | **no** | - | - | - | - | - | - |
+| fp16b, 1 thread | yes | 2.25 s | 22.32 s | **3.35 dB** | **3.11 dB** | 0.569 | 3.24 GB |
+| int8, 1 thread | **no** | - | - | - | - | - | - |
+| int4 | not built | - | - | - | - | - | - |
+| folded | byte-identical graph, not re-run | - | - | - | - | - | - |
+
+Repeated timings (three headless-Chromium runs per loading variant, same runner and
+input; parity identical in every repeat; mean ± sample standard deviation, range in
+brackets):
+
+| Variant | Load (s) | Inference (s) | Overall SI-SDR |
+| --- | --- | --- | --- |
+| fp32, 1 thread | 3.02 ± 0.16 [2.87-3.19] | 19.41 ± 0.83 [18.80-20.36] | 58.35 dB |
+| fp32, 4 threads | 3.11 ± 0.01 [3.09-3.12] | **9.98 ± 0.07 [9.93-10.06]** | 58.35 dB |
+| fp16b, 1 thread | 2.29 ± 0.02 [2.28-2.31] | 22.06 ± 0.02 [22.04-22.08] | 3.11 dB |
+
+The 1.9x threading speedup is larger than the observed spread (9.98 s vs 19.41 s
+mean; the single-thread range 18.80-20.36 s does not overlap the threaded range).
 
 CPU pre-check (onnxruntime CPUExecutionProvider, same input/reference):
 
-| Variant | Loads | Overall SNR | Max abs err | Note |
-| --- | --- | --- | --- | --- |
-| fp32 | yes | 75.29 dB | 4.59e-4 | - |
-| fp16 | **no** | - | - | child process SIGSEGV on MLFloat16 `ScatterND` |
-| fp16b | yes | 3.36 dB | 0.569 | parity lost |
-| int8 | yes | **0.32 dB** | 0.553 | parity lost |
-| int4 | not built | - | - | quantizer rejects 4-bit Conv packing |
+| Variant | Loads | Overall SNR | Overall SI-SDR | Max abs err | Note |
+| --- | --- | --- | --- | --- | --- |
+| fp32 | yes | 75.29 dB | 75.30 dB | 4.59e-4 | - |
+| fp16 | **no** | - | - | - | child process SIGSEGV on MLFloat16 `ScatterND` |
+| fp16b | yes | 3.36 dB | 3.11 dB | 0.569 | parity lost |
+| int8 | yes | **0.32 dB** | -2.71 dB | 0.553 | parity lost |
+| int4 | not built | - | - | - | quantizer rejects 4-bit Conv packing |
 
-Per-stem browser SNR for fp16b: drums 2.76, bass 25.32, other -8.14, vocals -9.88 dB.
+Per-stem browser SI-SDR for fp16b: drums 2.52, bass 25.64, other -11.79,
+vocals -11.42 dB (per-stem SNR: drums 2.76, bass 25.32, other -8.14, vocals -9.88 dB).
 
 ## Regressions
 
@@ -176,8 +198,9 @@ unvalidated on this CPU-only runner.
 ## Limitations
 
 - One 3 s synthetic clip; only parity is measured, not separation quality.
-- Single timing per variant; no repeats or confidence intervals. The 1.9x threading
-  speedup is large relative to the observed spread but is one measurement.
+- The original sweep had a single timing per variant; the rerun adds three repeats
+  per loading variant (mean ± sd above). Three repeats give a spread estimate, not a
+  confidence interval, and the runner is a shared CI machine.
 - WASM peak memory is captured at coarse checkpoints (after load/run), not a true peak.
   The baseline figure comes from a re-run whose page also observes
   `WebAssembly.Memory` construction, because single-thread ORT does not expose its
@@ -186,13 +209,13 @@ unvalidated on this CPU-only runner.
   mixed-precision recipe was not explored.
 - int8 used default dynamic quantisation only; QDQ/static calibration was not tried.
 - WebGPU could not be validated on this CPU-only runner.
-- The recorded parity metric is SNR, not per-stem SI-SDR. The raw variant models,
-  input and reference tensors were discarded after the runs, so SI-SDR cannot be
-  recomputed from the saved aggregates; `prepare_variants.py` and the browser page
-  now also emit `si_sdr_db` (scale-invariant SDR after projecting the estimate onto
-  the reference) for the next rerun. The formula was checked numerically against a
-  pure-Python reference on synthetic arrays, but no SI-SDR value has been measured
-  for these variants.
+- The original runs recorded SNR only, because the raw models and tensors were
+  discarded before SI-SDR could be computed. The 2026-12-14 rerun rebuilt the pinned
+  environment, re-exported the graph and repeated every browser-loading variant with
+  the updated harness, so per-stem and overall SI-SDR are now measured (above and in
+  the summary JSON). `fp16` and `int8` never load and therefore have no SI-SDR; their
+  CPU pre-check values are from the CPU session that did load (`int8`) or are absent
+  (`fp16`).
 - Weight redistribution and commercial training-data terms (issue #19) remain
   unresolved and gate any adoption.
 
