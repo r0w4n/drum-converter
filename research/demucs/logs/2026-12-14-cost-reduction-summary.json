@@ -258,6 +258,6 @@
       "error": "Error: Can't create a session. ERROR_CODE: 9, ERROR_MESSAGE: Could not find an implementation for ConvInteger(10) node with name 'node_conv1d_2_quant'\n    at Y (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:6:26232)\n    at Pt (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:2789:21140)\n    at async bn.loadModel (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:2789:33573)\n    at async _n.createInferenceSessionHandler (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:2789:35297)\n    at async e.create (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:6:19912)\n    at async http://127.0.0.1:42243/:106:27"
     }
   },
-  "webgpu_attempt": "timed out after 280 s under SwiftShader flags; no adapter-backed session completed",
+  "webgpu_attempt": "timed out after 280 s under SwiftShader flags; no adapter-backed session completed. Rerun once on the final harness with the same command: identical protocol timeout (exit 124), not retried.",
   "constant_folding": "do_constant_folding=True produced a byte-identical ONNX graph (SHA-256 3b2d61d1...) to the baseline"
 }

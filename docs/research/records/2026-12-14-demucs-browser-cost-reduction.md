@@ -159,14 +159,16 @@ does not fold. A smaller STFT basis is not parity-preserving (see Changes).
 
 ### 5. WebGPU (unvalidated)
 
-`navigator.gpu` is present, but an attempt to run the model on the WebGPU backend
-under headless Chromium with SwiftShader/Vulkan flags never returned a result:
-the probe was still waiting for the page when the harness/protocol timeout fired,
-and the run was then killed by the shell timeout. **No adapter-backed session
-actually ran**, so WebGPU remains unvalidated. GPU support is not inferred from
-`navigator.gpu` presence. This is the one unresolved diagnostic; it is not
-re-run because it cannot complete on this CPU-only runner and the specification
-explicitly allows WebGPU to remain unvalidated.
+`navigator.gpu` is present, but running the model on the WebGPU backend under
+headless Chromium with SwiftShader/Vulkan flags never returns a result: the probe
+is still waiting for the page when the harness/protocol timeout fires
+(`Runtime.callFunctionOn timed out`), and the run is killed at 280 s (exit 124).
+This was rerun once on the final harness with the exact same command
+(`MODEL=model-fp32.onnx BACKEND=webgpu node run_demucs.mjs`) and reproduced
+identically, so it is not retried again. **No adapter-backed session actually
+ran**, so WebGPU remains unvalidated. GPU support is not inferred from
+`navigator.gpu` presence. The specification explicitly allows WebGPU to remain
+unvalidated on this CPU-only runner.
 
 ## Limitations
 
