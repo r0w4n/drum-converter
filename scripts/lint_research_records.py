@@ -27,6 +27,16 @@ Usage
 ``python3 scripts/lint_research_records.py --cutoff-ref origin/main``
     Additionally treat allowlisted records that differ from the given git ref
     as strict (used by CI wiring to catch modified legacy records).
+
+CI wiring (owner)
+-----------------
+The owner-wired job should run from the repository root with the pull request
+base ref::
+
+    python3 scripts/lint_research_records.py --cutoff-ref origin/main
+
+Expected exit code is ``0`` on success, ``1`` for a record error (including a
+modified allowlisted record) and ``2`` for a usage or configuration error.
 """
 
 from __future__ import annotations
@@ -43,33 +53,104 @@ from typing import Iterable, Sequence
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_RECORDS_DIR = REPO_ROOT / "docs" / "research" / "records"
 
-# Enforcement cut-off.  Records dated before this and listed in LEGACY_RECORDS
-# are warn-only; everything else is strict (fail closed).
+# Enforcement cut-off.  Only records dated before this can ever be legacy;
+# everything else is strict (fail closed).  The date check is a second gate on
+# top of the allowlist so the allowlist cannot silently absorb a future record.
 CUTOFF_DATE = "2026-12-15"
 
+# Filenames start with an ISO date, which is the only date the cut-off trusts.
+RECORD_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
+
+
+@dataclass(frozen=True)
+class LegacyRecord:
+    """A frozen historical record: pinned content plus why it is exempt."""
+
+    sha256: str
+    reason: str
+
+
 # Explicit allowlist of records that predate the linter, pinned by exact file
-# name and SHA-256 of their historical content.  Do not add new files here: an
-# allowlist entry is a promise that the record is historical evidence, not a way
-# to silence a new record.  Editing a listed record changes its hash and makes it
-# strict, which is the intended fail-closed behaviour.  --cutoff-ref additionally
-# catches modified legacy records from git history when a ref is supplied.
+# name, SHA-256 of their historical content and a written reason.  Do not add
+# new files here: an allowlist entry is a promise that the record is historical
+# evidence, not a way to silence a new record.  Editing a listed record changes
+# its hash and makes it strict, which is the intended fail-closed behaviour.
+# A record dated on or after CUTOFF_DATE is never legacy, even if listed.
+# --cutoff-ref additionally catches modified legacy records from git history
+# when a ref is supplied.
 LEGACY_RECORDS = {
-    "2026-12-13-adtof-transcription-onnx-feasibility.md": "2608da57807574277959e21e5a5c963429005d0b5414d1477f54ac947150d689",
-    "2026-12-13-demucs-onnx-browser-feasibility.md": "2e35dfa99e592278ec690d5b0ef5787807a37d036af11fd7d87a1a4e9a40cdee",
-    "2026-12-13-demucs-onnx-export-rewrite.md": "e43d47460014cbdfea560b5bed8706b212980a0af29fda94dd9454e283fa93c3",
-    "2026-12-13-drum-benchmark-framework.md": "3ecb3e638dc8aceb0ff8333b3e27a779409f8553a886488715250628099bc06e",
-    "2026-12-13-drum-dataset-survey.md": "1c120d58de97ca23d37660c11a4076825f09bc6c3b973fd9b1b0ffaf216aebb7",
-    "2026-12-14-adtof-browser-latency-memory.md": "66c163fab19915e505cf372a135f729e5aac5bbd8a749348b768ba8a95c42524",
-    "2026-12-14-babyslakh-separation-transcription-baseline.md": "12a98ec963c697ea2e04710899819c91b3af2c8cc76044ad5378f89d92f474e0",
-    "2026-12-14-benchmark-manifests-and-split-policy.md": "868ae9e883d1f45973a99936f07fb0bc155772634f72ead7afec6646fdd6e72b",
-    "2026-12-14-demucs-browser-cost-reduction.md": "7f4e203bb20092df93b7fb3740f6abb0370237fcf8ed82a4b351cffdb3165f84",
-    "2026-12-14-ground-truth-taxonomy.md": "c86c0747e6451716b865df0746e0db7a2404db8cee250b561be13596f6099a09",
-    "2026-12-14-mdb-drums-full-test-split-alignment-production.md": "b66846b8dadf381b016518f1501e0f8f5b2cdf34005872e77381461f78dd1618",
-    "2026-12-14-mdb-drums-separation-transcription-baseline.md": "74b9ec42ea77acc49b83e96c750576442b83aa871bffc87c3bb00167bbbe990a",
-    "2026-12-14-mixture-vs-stem-transcription-diagnosis.md": "4e4fe1beb574dc46e4e0ea00a50f4ad847d7559cf998ca5e485a63b4331b2902",
-    "2026-12-14-normalized-transcription-and-cymbal-loss-isolation.md": "0ee9079e1502989610eef89302ed33475f8f5c81cba8629ecf4b80efc97a4ad7",
-    "2026-12-14-permissive-drum-transcription-alternative-omnizart.md": "0b68fd6eb6e88b28b203c3fbb7564bbf9f3522b837e0610e9b2a549994d03d0c",
-    "2026-12-14-separation-alternatives-browser-viability.md": "6d20a9cd08bc8d656e255212754d7d808034e7213e99acd1b4b527d5c1433e48",
+    "2026-12-13-adtof-transcription-onnx-feasibility.md": LegacyRecord(
+        "2608da57807574277959e21e5a5c963429005d0b5414d1477f54ac947150d689",
+        "Pre-linter ADTOF feasibility evidence (#55); kept verbatim.",
+    ),
+    "2026-12-13-demucs-onnx-browser-feasibility.md": LegacyRecord(
+        "2e35dfa99e592278ec690d5b0ef5787807a37d036af11fd7d87a1a4e9a40cdee",
+        "Pre-linter Demucs feasibility evidence (#55); kept verbatim.",
+    ),
+    "2026-12-13-demucs-onnx-export-rewrite.md": LegacyRecord(
+        "e43d47460014cbdfea560b5bed8706b212980a0af29fda94dd9454e283fa93c3",
+        "Pre-linter ONNX export evidence (#55); kept verbatim.",
+    ),
+    "2026-12-13-drum-benchmark-framework.md": LegacyRecord(
+        "3ecb3e638dc8aceb0ff8333b3e27a779409f8553a886488715250628099bc06e",
+        "Pre-linter benchmark framework design (#55); kept verbatim.",
+    ),
+    "2026-12-13-drum-dataset-survey.md": LegacyRecord(
+        "1c120d58de97ca23d37660c11a4076825f09bc6c3b973fd9b1b0ffaf216aebb7",
+        "Pre-linter dataset survey (#55); kept verbatim.",
+    ),
+    "2026-12-14-adtof-browser-latency-memory.md": LegacyRecord(
+        "66c163fab19915e505cf372a135f729e5aac5bbd8a749348b768ba8a95c42524",
+        "Pre-linter browser latency and memory evidence (#55); kept verbatim.",
+    ),
+    "2026-12-14-babyslakh-separation-transcription-baseline.md": LegacyRecord(
+        "12a98ec963c697ea2e04710899819c91b3af2c8cc76044ad5378f89d92f474e0",
+        "Pre-linter BabySlakh baseline evidence (#55); kept verbatim.",
+    ),
+    "2026-12-14-benchmark-manifests-and-split-policy.md": LegacyRecord(
+        "868ae9e883d1f45973a99936f07fb0bc155772634f72ead7afec6646fdd6e72b",
+        "Pre-linter manifest and split policy evidence (#55); kept verbatim.",
+    ),
+    "2026-12-14-demucs-browser-cost-reduction.md": LegacyRecord(
+        "7f4e203bb20092df93b7fb3740f6abb0370237fcf8ed82a4b351cffdb3165f84",
+        "Pre-linter browser cost evidence (#55); kept verbatim.",
+    ),
+    "2026-12-14-ground-truth-taxonomy.md": LegacyRecord(
+        "c86c0747e6451716b865df0746e0db7a2404db8cee250b561be13596f6099a09",
+        "Pre-linter ground-truth taxonomy (#55); kept verbatim.",
+    ),
+    "2026-12-14-mdb-drums-full-test-split-alignment-production.md": LegacyRecord(
+        "b66846b8dadf381b016518f1501e0f8f5b2cdf34005872e77381461f78dd1618",
+        "Pre-linter MDB Drums evidence with a published erratum (#55); kept verbatim.",
+    ),
+    "2026-12-14-mdb-drums-regression-baseline.md": LegacyRecord(
+        "62931f6d98fddd4bf0111445398f00c5c0d0585c86d3916f6e2400ab93c7eabe",
+        "Merged after the #55 allowlist was pinned; MDB regression evidence is kept verbatim rather than rewritten.",
+    ),
+    "2026-12-14-mdb-drums-separation-transcription-baseline.md": LegacyRecord(
+        "74b9ec42ea77acc49b83e96c750576442b83aa871bffc87c3bb00167bbbe990a",
+        "Pre-linter MDB Drums baseline evidence (#55); kept verbatim.",
+    ),
+    "2026-12-14-mixture-vs-stem-transcription-diagnosis.md": LegacyRecord(
+        "4e4fe1beb574dc46e4e0ea00a50f4ad847d7559cf998ca5e485a63b4331b2902",
+        "Pre-linter mixture versus stem diagnosis (#55); kept verbatim.",
+    ),
+    "2026-12-14-normalized-transcription-and-cymbal-loss-isolation.md": LegacyRecord(
+        "0ee9079e1502989610eef89302ed33475f8f5c81cba8629ecf4b80efc97a4ad7",
+        "Pre-linter normalization and cymbal-loss isolation study (#55); kept verbatim.",
+    ),
+    "2026-12-14-permissive-drum-transcription-alternative-omnizart.md": LegacyRecord(
+        "0b68fd6eb6e88b28b203c3fbb7564bbf9f3522b837e0610e9b2a549994d03d0c",
+        "Pre-linter Omnizart alternative survey (#55); kept verbatim.",
+    ),
+    "2026-12-14-qa-protocol-guard-and-artifact-checker.md": LegacyRecord(
+        "0630c44055dd4494f3f8a694feebabef8f4e73680baf221499152837f92445ab",
+        "Merged after the #55 allowlist was pinned; QA guard and artifact-checker evidence is kept verbatim rather than rewritten.",
+    ),
+    "2026-12-14-separation-alternatives-browser-viability.md": LegacyRecord(
+        "6d20a9cd08bc8d656e255212754d7d808034e7213e99acd1b4b527d5c1433e48",
+        "Pre-linter separation alternatives survey (#55); kept verbatim.",
+    ),
 }
 
 # Required metadata fields.  Each entry is (canonical name, accepted aliases).
@@ -499,12 +580,23 @@ def lint_text(text: str, *, legacy: bool = False) -> list[Finding]:
     return apply_legacy(lint_record(parse_record(text)), legacy)
 
 
+def record_date(name: str) -> str | None:
+    """Return the ISO date prefix of a record filename, or None."""
+    match = RECORD_DATE_RE.match(name)
+    return match.group(1) if match else None
+
+
 def is_legacy_record(name: str, text: str) -> bool:
-    expected = LEGACY_RECORDS.get(name)
-    if expected is None:
+    entry = LEGACY_RECORDS.get(name)
+    if entry is None:
+        return False
+    date = record_date(name)
+    # Hard cut-off: even an accidental allowlist entry cannot exempt a record
+    # dated on or after CUTOFF_DATE.  ISO dates compare correctly as strings.
+    if date is None or date >= CUTOFF_DATE:
         return False
     actual = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    return actual == expected
+    return actual == entry.sha256
 
 
 def lint_file(path: Path, *, legacy: bool | None = None) -> list[Finding]:
