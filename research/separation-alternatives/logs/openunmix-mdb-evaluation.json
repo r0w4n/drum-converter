@@ -1,0 +1,103 @@
+{
+  "model": "umxhq",
+  "device": "cpu",
+  "threads": 4,
+  "dataset": "MDB Drums (CC BY-NC-SA 4.0), MIREX 2017 test split",
+  "tracks": [
+    "MusicDelta_Hendrix",
+    "MusicDelta_Punk",
+    "MusicDelta_Country1"
+  ],
+  "metric_source": "benchmark/drum_bench/metrics.py evaluate_separation",
+  "reference_protocol": "reference drums = mono MDB drum-only stem; reference drumless = mono mixture - mono drum stem (same as the Demucs MDB baseline)",
+  "model_load_seconds": 0.217,
+  "peak_rss_mib": 1557.9,
+  "aggregate": {
+    "drums_si_sdr": -12.21841595730415,
+    "drumless_si_sdr": 2.652791464248715,
+    "residual_drums_db": -13.267715105984857,
+    "non_drum_damage_lsd_db": 9.727075763297238,
+    "aligned_drums_si_sdr": -6.014324010809372,
+    "separation_wall_seconds": 1.7706666666666668
+  },
+  "per_track": [
+    {
+      "track_id": "MusicDelta_Hendrix",
+      "sample_rate": 44100,
+      "duration_seconds": 19.844,
+      "separation_wall_seconds": 1.303,
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -20.006612823170062,
+          "drumless": -2.3878240158886284
+        },
+        "per_stem_sdr": {
+          "drums": -1.2815387955536106,
+          "drumless": 1.977731054775769
+        },
+        "drums_si_sdr": -20.006612823170062,
+        "drumless_si_sdr": -2.3878240158886284,
+        "residual_drums_db": -24.242325012111017,
+        "non_drum_damage_si_sdr": -2.3878240158886284,
+        "non_drum_damage_lsd_db": 5.820673404943773
+      },
+      "alignment_aux": {
+        "estimate_vs_reference_drums_lag_samples": -468,
+        "estimate_vs_reference_drums_lag_ms": -10.612,
+        "aligned_drums_si_sdr": -7.3255742083586455
+      }
+    },
+    {
+      "track_id": "MusicDelta_Punk",
+      "sample_rate": 44100,
+      "duration_seconds": 28.763,
+      "separation_wall_seconds": 1.828,
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -9.199938217945615,
+          "drumless": 3.7863260257796636
+        },
+        "per_stem_sdr": {
+          "drums": -5.894417588328111,
+          "drumless": 5.2669756835717685
+        },
+        "drums_si_sdr": -9.199938217945615,
+        "drumless_si_sdr": 3.7863260257796636,
+        "residual_drums_db": -11.820872997876924,
+        "non_drum_damage_si_sdr": 3.7863260257796636,
+        "non_drum_damage_lsd_db": 19.575958256841744
+      },
+      "alignment_aux": {
+        "estimate_vs_reference_drums_lag_samples": -454,
+        "estimate_vs_reference_drums_lag_ms": -10.295,
+        "aligned_drums_si_sdr": -6.809372006491117
+      }
+    },
+    {
+      "track_id": "MusicDelta_Country1",
+      "sample_rate": 44100,
+      "duration_seconds": 34.743,
+      "separation_wall_seconds": 2.181,
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -7.448696830796777,
+          "drumless": 6.559872382855111
+        },
+        "per_stem_sdr": {
+          "drums": -15.760155867923213,
+          "drumless": 7.410436567488656
+        },
+        "drums_si_sdr": -7.448696830796777,
+        "drumless_si_sdr": 6.559872382855111,
+        "residual_drums_db": -3.73994730796663,
+        "non_drum_damage_si_sdr": 6.559872382855111,
+        "non_drum_damage_lsd_db": 3.7845956281061954
+      },
+      "alignment_aux": {
+        "estimate_vs_reference_drums_lag_samples": 81,
+        "estimate_vs_reference_drums_lag_ms": 1.837,
+        "aligned_drums_si_sdr": -3.9080258175783555
+      }
+    }
+  ]
+}

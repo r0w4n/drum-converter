@@ -13,8 +13,9 @@ No model is adopted by this work, and Demucs remains the reference candidate.
 Open-Unmix (`umxhq`) is the only shortlisted candidate with a verified,
 permissive weight licence and a working ONNX/WASM path: its drums model is
 35.6 MB, loads in ~0.9 s, runs in ~88 ms (single-thread WASM) and needs
-~134 MB WASM memory, but its measured drum separation on the shared synthetic
-clip is worse than Demucs (drums SI-SDR 12.06 dB vs 19.08 dB).
+~134 MB WASM memory, but its measured drum separation is worse than Demucs on
+the shared synthetic clip (drums SI-SDR 12.06 dB vs 19.08 dB) and slightly worse
+on the three MDB Drums real-acoustic tracks (-12.22 dB vs -10.58 dB).
 
 ## Scripts
 
@@ -23,6 +24,7 @@ clip is worse than Demucs (drums SI-SDR 12.06 dB vs 19.08 dB).
 | `make_test_signal.py` | Mirror of `research/demucs/make_test_signal.py` (same 3 s clip, seed 1234) |
 | `separate_openunmix.py` | Run `umxhq`, write stems, record wall time / peak RSS / params |
 | `analyze_separation.py` | Same SI-SDR / residual-drum metrics as the Demucs record |
+| `evaluate_mdb_openunmix.py` | Run `umxhq` on the MDB Drums subset and score with `drum_bench.metrics` (same protocol as the Demucs MDB baseline) |
 | `export_onnx.py` | Export the drums core model to ONNX, measure CPU parity/time/size, write browser fixtures |
 | `browser/` | `onnxruntime-web` WASM probe (page, runner, pinned `package.json`) |
 
@@ -43,6 +45,13 @@ venv/bin/python analyze_separation.py --signal-dir /tmp/openunmix-signal \
   --stems-dir /tmp/openunmix-run --json-out logs/openunmix-separation-metrics.json
 venv/bin/python export_onnx.py --signal-dir /tmp/openunmix-signal \
   --work-dir /tmp/openunmix-onnx --json-out logs/openunmix-onnx.json
+
+# MDB Drums real-acoustic evaluation (archive/audio outside the checkout)
+venv/bin/python evaluate_mdb_openunmix.py \
+  --root "$RUNNER_TEMP/mdb/data/extracted/MDBDrums-b29e2d63c3a023506f4bf353c5b2e8a558eed135" \
+  --manifest ../mdb-drums/output/mdb-manifest.json \
+  --tracks MusicDelta_Hendrix MusicDelta_Punk MusicDelta_Country1 \
+  --json-out logs/openunmix-mdb-evaluation.json
 
 # browser probe (outside the checkout)
 cp -r browser /tmp/openunmix-browser && cd /tmp/openunmix-browser
