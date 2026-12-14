@@ -25,7 +25,7 @@ export async function loadModel(
   if (!response.ok) {
     throw new ModelUnavailableError(
       `The ADTOF ONNX model was not found at ${modelUrl} (HTTP ${response.status}). ` +
-        "Export it locally with demo/adtof-browser/tools/export_model.sh and place adtof.onnx in demo/adtof-browser/model/.",
+        "Export it locally with demo/adtof-browser/tools/export_model.py and place adtof.onnx in demo/adtof-browser/model/.",
       { modelUrl },
     );
   }
