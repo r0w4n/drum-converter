@@ -98,7 +98,7 @@ BASE=$RUNNER_TEMP/baseline   # outside the checkout
 ## Reproducibility
 
 - Random seeds: none. Demucs runs with `shifts=0`; ADTOF inference is deterministic.
-- Runs and aggregation: one full run over three tracks, then a cached re-run to regenerate the JSON/Markdown after a sweep-summary fix. Native and collapsed macro F1 are means of per-track macro F1; the per-class default table pools counts across tracks; sweep F1 is the mean of per-track F1.
+- Runs and aggregation: one full run over three tracks, then a cached re-run to regenerate the JSON/Markdown after a sweep-summary fix. The committed JSON's `timings_seconds.total_wall` and per-track `track_total` therefore reflect the cached re-aggregation, while the separation and transcription stage timings come from the cached full run. Native and collapsed macro F1 are means of per-track macro F1; the per-class default table pools counts across tracks; sweep F1 is the mean of per-track F1.
 - Raw artifacts: audio, stems, weights and activation dumps stay under `$BASE` outside the checkout. Only the small JSON/Markdown results are committed.
 - Known nondeterminism: CPU timings; floating-point reductions may differ slightly across hardware.
 
