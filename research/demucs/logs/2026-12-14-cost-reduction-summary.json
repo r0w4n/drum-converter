@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-14",
+  "signal": "synthetic 3.0 s stereo 44.1 kHz mixture (make_test_signal.py, seed 1234)",
+  "browser": "headless Chromium 158.0.8127.0, onnxruntime-web 1.23.2, WASM",
+  "cpu_variants": {
+    "fp32": {
+      "onnx_bytes": 171377772,
+      "built": true,
+      "cpu_check": {
+        "loads": true,
+        "overall_snr_db": 75.28927612304688,
+        "max_abs_error": 0.00045940279960632324,
+        "per_stem": [
+          {
+            "snr_db": 75.28927190624506,
+            "max_abs_error": 0.00045940279960632324,
+            "ref_rms": 0.028012703084661958
+          }
+        ],
+        "onnx_bytes": 171377772
+      },
+      "error": null
+    },
+    "fp16": {
+      "onnx_bytes": 87180758,
+      "built": true,
+      "cpu_check": {
+        "loads": false,
+        "error": "ONNX Runtime child process crashed with signal 11"
+      },
+      "error": null
+    },
+    "int8": {
+      "onnx_bytes": 59867296,
+      "built": true,
+      "cpu_check": {
+        "loads": true,
+        "overall_snr_db": 0.32089078426361084,
+        "max_abs_error": 0.5531495213508606,
+        "per_stem": [
+          {
+            "snr_db": 0.320891135609529,
+            "max_abs_error": 0.55314951390028,
+            "ref_rms": 0.028012703084661958
+          }
+        ],
+        "onnx_bytes": 59867296
+      },
+      "error": null
+    },
+    "int4": {
+      "onnx_bytes": null,
+      "built": false,
+      "cpu_check": null,
+      "error": "Traceback (most recent call last):\n  File \"/home/runner/work/drum-converter/drum-converter/research/demucs/browser/prepare_variants.py\", line 161, in main\n    quantize_dynamic(load_base(), path, weight_type=qtype,\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     per_channel=False, reduce_range=False,\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     use_external_data_format=False)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/venv/lib/python3.14/site-packages/onnxruntime/quantization/quantize.py\", line 1015, in quantize_dynamic\n    quantizer.quantize_model()\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/_temp/venv/lib/python3.14/site-packages/onnxruntime/quantization/onnx_quantizer.py\", line 228, in quantize_model\n    op_quantizer.quantize()\n    ~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/_temp/venv/lib/python3.14/site-packages/onnxruntime/quantization/operators/conv.py\", line 74, in quantize\n    ) = self.quantizer.quantize_weight(node, [1], reduce_range=self.quantizer.reduce_range)\n        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: Quantized weights for model.tencoder.0.conv.weight_quantized must be 8-bit before packing as 4-bit values.\n"
+    },
+    "fp16b": {
+      "onnx_bytes": 87183414,
+      "built": true,
+      "cpu_check": {
+        "loads": true,
+        "overall_snr_db": 3.355039119720459,
+        "max_abs_error": 0.5694872140884399,
+        "per_stem": [
+          {
+            "snr_db": 3.3550390422633907,
+            "max_abs_error": 0.5694872140884399,
+            "ref_rms": 0.028012703084661958
+          }
+        ],
+        "onnx_bytes": 87183414
+      },
+      "error": null
+    }
+  },
+  "browser_runs": {
+    "fp32_1_thread": {
+      "label": "fp32 wasm 1 thread",
+      "model": "model-fp32.onnx",
+      "num_threads_requested": 1,
+      "cross_origin_isolated": false,
+      "shared_array_buffer_present": false,
+      "load": true,
+      "load_ms": 3204,
+      "run_ms": 19007.79999999999,
+      "overall_snr_db": 58.2363803119932,
+      "max_abs_error": 0.0030043423175811768,
+      "per_stem": [
+        {
+          "source": "drums",
+          "max_abs_error": 0.001765817403793335,
+          "snr_db": 62.06042766014633
+        },
+        {
+          "source": "bass",
+          "max_abs_error": 0.0011515673249959946,
+          "snr_db": 56.75206920513658
+        },
+        {
+          "source": "other",
+          "max_abs_error": 0.0030043423175811768,
+          "snr_db": 44.29633890288283
+        },
+        {
+          "source": "vocals",
+          "max_abs_error": 0.002070778515189886,
+          "snr_db": 33.41702984089701
+        }
+      ],
+      "wasm_memory_after_load_bytes": null,
+      "wasm_memory_after_run_bytes": null,
+      "memory_after_run": {
+        "js_heap_used_bytes": 12695610,
+        "js_heap_total_bytes": 16615926
+      },
+      "matches_reference": true
+    },
+    "fp32_4_threads_coop_coep": {
+      "label": "fp32 wasm 4 threads (COOP/COEP)",
+      "model": "model-fp32.onnx",
+      "num_threads_requested": 4,
+      "cross_origin_isolated": true,
+      "shared_array_buffer_present": true,
+      "load": true,
+      "load_ms": 3139,
+      "run_ms": 10064.860000000044,
+      "overall_snr_db": 58.236380312668956,
+      "max_abs_error": 0.0030043423175811768,
+      "per_stem": [
+        {
+          "source": "drums",
+          "max_abs_error": 0.001765817403793335,
+          "snr_db": 62.06042766014964
+        },
+        {
+          "source": "bass",
+          "max_abs_error": 0.0011515673249959946,
+          "snr_db": 56.75206920661027
+        },
+        {
+          "source": "other",
+          "max_abs_error": 0.0030043423175811768,
+          "snr_db": 44.29633890334634
+        },
+        {
+          "source": "vocals",
+          "max_abs_error": 0.002070778515189886,
+          "snr_db": 33.41702984106428
+        }
+      ],
+      "wasm_memory_after_load_bytes": 1162805248,
+      "wasm_memory_after_run_bytes": 2704474112,
+      "memory_after_run": {
+        "js_heap_used_bytes": 12706583,
+        "js_heap_total_bytes": 15428727
+      },
+      "matches_reference": true
+    },
+    "fp16_1_thread": {
+      "label": "fp16 wasm 1 thread",
+      "model": "model-fp16.onnx",
+      "num_threads_requested": 1,
+      "cross_origin_isolated": false,
+      "shared_array_buffer_present": false,
+      "load": false,
+      "error": "186442728"
+    },
+    "fp16b_1_thread": {
+      "label": "fp16b (ScatterND fp32) wasm 1 thread",
+      "model": "model-fp16b.onnx",
+      "num_threads_requested": 1,
+      "cross_origin_isolated": false,
+      "shared_array_buffer_present": false,
+      "load": true,
+      "load_ms": 2250.7000000000116,
+      "run_ms": 22321.50000000006,
+      "overall_snr_db": 3.354935929739339,
+      "max_abs_error": 0.5694872140884399,
+      "per_stem": [
+        {
+          "source": "drums",
+          "max_abs_error": 0.5694872140884399,
+          "snr_db": 2.759158795046506
+        },
+        {
+          "source": "bass",
+          "max_abs_error": 0.025795795023441315,
+          "snr_db": 25.317464689375253
+        },
+        {
+          "source": "other",
+          "max_abs_error": 0.2376948595046997,
+          "snr_db": -8.137851288576806
+        },
+        {
+          "source": "vocals",
+          "max_abs_error": 0.019469777354970574,
+          "snr_db": -9.88064364864069
+        }
+      ],
+      "wasm_memory_after_load_bytes": 498597888,
+      "wasm_memory_after_run_bytes": 3238264832,
+      "memory_after_run": {
+        "js_heap_used_bytes": 12766815,
+        "js_heap_total_bytes": 14380135
+      },
+      "matches_reference": false
+    },
+    "int8_1_thread": {
+      "label": "int8 wasm 1 thread",
+      "model": "model-int8.onnx",
+      "num_threads_requested": 1,
+      "cross_origin_isolated": false,
+      "shared_array_buffer_present": false,
+      "load": false,
+      "error": "Error: Can't create a session. ERROR_CODE: 9, ERROR_MESSAGE: Could not find an implementation for ConvInteger(10) node with name 'node_conv1d_2_quant'\n    at Y (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:6:26232)\n    at Pt (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:2789:21140)\n    at async bn.loadModel (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:2789:33573)\n    at async _n.createInferenceSessionHandler (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:2789:35297)\n    at async e.create (http://127.0.0.1:42243/node_modules/onnxruntime-web/dist/ort.min.js:6:19912)\n    at async http://127.0.0.1:42243/:106:27"
+    }
+  },
+  "webgpu_attempt": "timed out after 280 s under SwiftShader flags; no adapter-backed session completed",
+  "constant_folding": "do_constant_folding=True produced a byte-identical ONNX graph (SHA-256 3b2d61d1...) to the baseline"
+}

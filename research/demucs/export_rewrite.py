@@ -201,6 +201,9 @@ def main():
     parser.add_argument("--input", help="mixture wav for parity (default: deterministic noise)")
     parser.add_argument("--seconds", type=float, default=3.0)
     parser.add_argument("--parity", action="store_true")
+    parser.add_argument("--constant-folding", action="store_true",
+                        help="let the exporter fold constant subgraphs (embeds the "
+                             "DFT bases as constants; trades graph size for runtime work)")
     parser.add_argument("--metrics-out")
     args = parser.parse_args()
 
@@ -232,6 +235,7 @@ def main():
     print(f"mode={args.mode} opset={args.opset} dynamo={args.dynamo} "
           f"input={tuple(mix.shape)} out={args.out}")
     result = {"mode": args.mode, "opset": args.opset, "dynamo": args.dynamo,
+              "constant_folding": args.constant_folding,
               "input_shape": list(mix.shape)}
     start = time.perf_counter()
     try:
@@ -240,7 +244,7 @@ def main():
                 wrapper, mix, args.out,
                 opset_version=args.opset,
                 input_names=["mix"], output_names=["stems"],
-                do_constant_folding=False,
+                do_constant_folding=args.constant_folding,
                 dynamo=args.dynamo,
             )
     except Exception:
