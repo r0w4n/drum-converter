@@ -63,6 +63,11 @@ def main() -> int:
     parser.add_argument("--model", default="htdemucs")
     parser.add_argument("--threads", type=int, default=int(os.environ.get("DEMUCS_THREADS", "4")))
     parser.add_argument("--overlap", type=float, default=0.25)
+    parser.add_argument(
+        "--keep-model-rate",
+        action="store_true",
+        help="also write drums-model-rate.wav at the separator's native rate (cymbal round-trip test)",
+    )
     args = parser.parse_args()
 
     output = Path(args.output_dir)
@@ -99,7 +104,10 @@ def main() -> int:
     resample_start = time.perf_counter()
     target_frames = mixture.shape[1]
     stems: dict[str, np.ndarray] = {}
+    drums_model_rate: np.ndarray | None = None
     for name, source in zip(model.sources, sources):
+        if name == "drums" and args.keep_model_rate:
+            drums_model_rate = source.numpy().astype(np.float32)
         if sample_rate != model.samplerate:
             source = torchaudio.functional.resample(source, model.samplerate, sample_rate)
         array = source.numpy()
@@ -114,6 +122,13 @@ def main() -> int:
 
     sf.write(output / "drums.wav", drums.T, sample_rate, subtype="FLOAT")
     sf.write(output / "drumless.wav", drumless.T, sample_rate, subtype="FLOAT")
+    if drums_model_rate is not None:
+        sf.write(
+            output / "drums-model-rate.wav",
+            drums_model_rate.T,
+            model.samplerate,
+            subtype="FLOAT",
+        )
 
     stats = {
         "model": args.model,
@@ -127,6 +142,7 @@ def main() -> int:
         "separation_seconds": round(separation_seconds, 3),
         "overlap": args.overlap,
         "shifts": 0,
+        "model_rate_stem": "drums-model-rate.wav" if drums_model_rate is not None else None,
         "peak_rss_mib": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
         "weights": _checkpoint_info(args.model),
         "versions": {
