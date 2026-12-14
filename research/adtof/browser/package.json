@@ -1,0 +1,11 @@
+{
+  "name": "adtof-onnx-browser-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Real-clock onnxruntime-web latency and WebAssembly memory harness for ADTOF",
+  "dependencies": {
+    "onnxruntime-web": "1.31.1",
+    "puppeteer-core": "24.34.0"
+  }
+}
