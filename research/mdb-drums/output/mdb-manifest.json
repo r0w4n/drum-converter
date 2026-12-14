@@ -13,7 +13,7 @@
     "official_split_available": true,
     "policy": "MIREX 2017 test split only; tracks with mix, drum stem and both annotation levels; sorted by full-mix duration ascending then name; first N",
     "test_tracks_available": 11,
-    "tracks": 3
+    "tracks": 11
   },
   "tracks": [
     {
@@ -71,6 +71,158 @@
       "id": "MusicDelta_Country1",
       "mirex_2017_split": "test",
       "recording": "MusicDelta_Country1",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:ce69aac0c6d28d6dfb5745310ee9536999bdd2ac71d88f573f84f4b915434891",
+        "drums": "sha256:17c24c43b9ef16aa0ca9c1a047d0dfa60ea15c1c9c85c17d0940e83fe12a1917",
+        "mixture": "sha256:f06822eb6ff3be072ddb208f8a5d176919fd0c9d040be73489789a29cceb776c",
+        "subclass_annotations": "sha256:401efc99f1d17f77ce7e00a88621baeee5d8e5e5043bd35435390198a1308a58"
+      },
+      "duration_seconds": 36.008,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_SpeedMetal_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_SpeedMetal_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_SpeedMetal_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_SpeedMetal_subclass.txt"
+      },
+      "id": "MusicDelta_SpeedMetal",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_SpeedMetal",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:228aa364e124421875d8a23c9136e9a0342cd26196c0626e94d73eb8636e8ffb",
+        "drums": "sha256:397230a78da321ad499df6aef31f09cfb58eb6048c85ecec0f2468b4a55da597",
+        "mixture": "sha256:067361cc522ba15e19544d56357a06cec2cd1001ea823a27b0f25b3cf8d6d9cb",
+        "subclass_annotations": "sha256:97028b8d78dd4622fe3925ea84b6ffb3d39f244666c06bf33f9c0ae105ecddf6"
+      },
+      "duration_seconds": 36.374,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_Beatles_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_Beatles_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_Beatles_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_Beatles_subclass.txt"
+      },
+      "id": "MusicDelta_Beatles",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_Beatles",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:8bd82d43ceed0118a87c79b6d570b5608670fb64189cbe04e79e5cdf65aafeeb",
+        "drums": "sha256:b2be3cb850ac52f405d705c54f567d85a2a0eb6c488437277615579ff36d4f48",
+        "mixture": "sha256:04525544158c988648067badc830485b8cf159cf4f72e9cc0b48b1654176fc91",
+        "subclass_annotations": "sha256:d33bdba2b79b9e214ddb4e3a15c3ea9fd022aaf4a84c9a7eca8133b6b1677b58"
+      },
+      "duration_seconds": 41.854,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_Grunge_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_Grunge_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_Grunge_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_Grunge_subclass.txt"
+      },
+      "id": "MusicDelta_Grunge",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_Grunge",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:65cb632d57a448dedff43429ebcd05af9feb3abc5fa2693bd52526dba694372d",
+        "drums": "sha256:576102ab921432a9f1e2ad56e0ee99805c8c5ee7981ba5dfd005709ea3cffab0",
+        "mixture": "sha256:a641411b727cd5776f65a99d6cbf0dd53992bc942e683b76c112915fcb1e324d",
+        "subclass_annotations": "sha256:1b45155eba92275bb719d2b232dabc33892916cb433cf365f218dd70ca38ef53"
+      },
+      "duration_seconds": 66.966,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_LatinJazz_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_LatinJazz_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_LatinJazz_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_LatinJazz_subclass.txt"
+      },
+      "id": "MusicDelta_LatinJazz",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_LatinJazz",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:a26434b87bebaea45661c333f622c7e16091368a8293940b65a973a0e765f973",
+        "drums": "sha256:e804b8ce3aa919979f508df387c5d569170b9456cbaa68cd8e42974dc2b35e97",
+        "mixture": "sha256:6ef416529e04da940f63588d4fa50d3ad51bf7164d349ab27e4ae29bfe1b26b0",
+        "subclass_annotations": "sha256:866aeca813686e26d3550bcb013fc7e98c505710665def3d34e5cb9705a16aad"
+      },
+      "duration_seconds": 75.737,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_Gospel_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_Gospel_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_Gospel_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_Gospel_subclass.txt"
+      },
+      "id": "MusicDelta_Gospel",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_Gospel",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:3a5a1d32d30a41ae885d09b1d489f8c4e64c10bc513f30bbf0c1df593575c293",
+        "drums": "sha256:7519caa3a5f32ac9de5b2e49724c57f16eefed9529dd92c70e965227b70c162a",
+        "mixture": "sha256:2ee44312d1b417460bd81b646ab750a6b29317f07673e996bd42bb2f424bb163",
+        "subclass_annotations": "sha256:998cfffa65809688f0e6d88b66e271829d2ca711f758f346d8590f6fcea650d8"
+      },
+      "duration_seconds": 89.513,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_SwingJazz_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_SwingJazz_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_SwingJazz_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_SwingJazz_subclass.txt"
+      },
+      "id": "MusicDelta_SwingJazz",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_SwingJazz",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:e8011ee681320c822305daa5c668c02403c6f770a731dbca4104e88eec2eb842",
+        "drums": "sha256:58cd77928638db57f2a0857a700d4471f8c9ecc55b60c4f9dd770c2205cca173",
+        "mixture": "sha256:d46f38558ecac334245eae8fdccac222df09713937301942d566b56f9cff2c73",
+        "subclass_annotations": "sha256:693f5be70d5abac4cd7200a657c57a9fb27d158e61afff2236ce75ac9a296a2b"
+      },
+      "duration_seconds": 103.779,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_ModalJazz_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_ModalJazz_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_ModalJazz_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_ModalJazz_subclass.txt"
+      },
+      "id": "MusicDelta_ModalJazz",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_ModalJazz",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:cc7a1b10240284c15b1e2618737bf08f4ef5c57f8c74045cf4fc0ed4d94fde1b",
+        "drums": "sha256:8fc40df387baa6b937c52c67e60c8a0156d671a27b16b27c57d45d9f73858477",
+        "mixture": "sha256:e4634f2e4f1a6ebeee9a5a41773a4ba3f0770c49d678f26b40f2646d798f611e",
+        "subclass_annotations": "sha256:851e76c2caf3fda988de8e7b7971e10d944e4be6668f3ee97b5be2fce8c16322"
+      },
+      "duration_seconds": 104.322,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_FreeJazz_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_FreeJazz_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_FreeJazz_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_FreeJazz_subclass.txt"
+      },
+      "id": "MusicDelta_FreeJazz",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_FreeJazz",
       "split": "validation"
     }
   ]
