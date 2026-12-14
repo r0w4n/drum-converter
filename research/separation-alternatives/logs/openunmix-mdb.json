@@ -1,0 +1,73 @@
+{
+  "model": "umxhq",
+  "device": "cpu",
+  "threads": 4,
+  "parameters_total": 35577488,
+  "model_load_seconds": 0.216,
+  "peak_rss_mib": 1560.0,
+  "torch_version": "2.15.0+cpu",
+  "tracks": [
+    {
+      "track_id": "MusicDelta_Hendrix",
+      "duration_seconds": 19.844,
+      "separation_seconds": 1.172,
+      "drums_si_sdr": -20.006612823170062,
+      "drumless_si_sdr": -2.3878240160040334,
+      "non_drum_damage_si_sdr": -2.3878240160040334,
+      "residual_drums_db": -24.242325011174998,
+      "non_drum_damage_lsd_db": 5.820682406731793,
+      "alignment_aux": {
+        "mixture_vs_drum_stem_lag_samples": 462,
+        "drum_stem_lag_samples": -468,
+        "aligned_drums_si_sdr": -7.3255742083586455,
+        "aligned_drumless_si_sdr": -0.3146114403727634
+      }
+    },
+    {
+      "track_id": "MusicDelta_Punk",
+      "duration_seconds": 28.763,
+      "separation_seconds": 1.803,
+      "drums_si_sdr": -9.199938217945615,
+      "drumless_si_sdr": 3.7863260259744185,
+      "non_drum_damage_si_sdr": 3.7863260259744185,
+      "residual_drums_db": -11.82087299960816,
+      "non_drum_damage_lsd_db": 19.575959697881018,
+      "alignment_aux": {
+        "mixture_vs_drum_stem_lag_samples": 454,
+        "drum_stem_lag_samples": -454,
+        "aligned_drums_si_sdr": -6.809372006491117,
+        "aligned_drumless_si_sdr": 4.4003814022647925
+      }
+    },
+    {
+      "track_id": "MusicDelta_Country1",
+      "duration_seconds": 34.743,
+      "separation_seconds": 2.19,
+      "drums_si_sdr": -7.448696830796777,
+      "drumless_si_sdr": 6.5598723830761605,
+      "non_drum_damage_si_sdr": 6.5598723830761605,
+      "residual_drums_db": -3.7399473051181276,
+      "non_drum_damage_lsd_db": 3.784607716861363,
+      "alignment_aux": {
+        "mixture_vs_drum_stem_lag_samples": -78,
+        "drum_stem_lag_samples": 81,
+        "aligned_drums_si_sdr": -3.9080258175783555,
+        "aligned_drumless_si_sdr": 6.797119288932723
+      }
+    }
+  ],
+  "aggregate": {
+    "drums_si_sdr": -12.22,
+    "drumless_si_sdr": 2.65,
+    "non_drum_damage_si_sdr": 2.65,
+    "residual_drums_db": -13.27,
+    "non_drum_damage_lsd_db": 9.73
+  },
+  "demucs_reference_recorded": {
+    "drums_si_sdr": -10.58,
+    "drumless_si_sdr": 2.52,
+    "residual_drums_db": -19.01,
+    "non_drum_damage_lsd_db": 9.36,
+    "source": "docs/research/records/2026-12-14-mdb-drums-separation-transcription-baseline.md"
+  }
+}
