@@ -68,6 +68,13 @@ BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no
 session leaks across splits.
 
+The run also scores the three estimators on onsets detected by the
+`reference-spectral-flux` transcriber and matched to the MIDI reference
+(50 ms tolerance, one-to-one per instrument). The transcriber does not emit
+velocity; the matched reference event supplies the truth. Pass
+`--skip-matched-onsets` to omit this secondary view, or
+`--matched-onset-model <name>` to use another registered transcriber.
+
 ## Tests
 
 ```bash
