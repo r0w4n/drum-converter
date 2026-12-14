@@ -44,10 +44,10 @@ statistics and a per-class threshold sweep were recorded for every input.
 
 | Item | Name | Version / checksum | Licence | Split |
 | --- | --- | --- | --- | --- |
-| Dataset | BabySlakh 16 kHz | Zenodo 4603870; archive SHA-256 `6490dc83…a9b0` (verified, 882,818,115 B) | CC BY 4.0 | development |
-| Tracks | `Track00001`–`Track00003` | per-file SHA-256 in the manifest | CC BY 4.0 | development |
-| Separation model | Demucs `htdemucs` 4.0.1 | weights `955717e8-8726e21a.th`, 84,141,911 B, SHA-256 `8726e21a…a8b4` | Code MIT; weights terms unstated | — |
-| Transcription model | ADTOF `Frame_RNN` / `adtofAll` / fold 0 | commit `b3968fb3…55db`; data SHA-256 `ff611129…4779`; index SHA-256 `3fe35e42…069f` | CC BY-NC-SA 4.0 | — |
+| Dataset | BabySlakh 16 kHz | Zenodo 4603870; archive SHA-256 `6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0` (verified, 882,818,115 B) | CC BY 4.0 | development |
+| Tracks | `Track00001`–`Track00003` | per-file SHA-256 in [`research/baseline/output/babyslakh-manifest.json`](../../../research/baseline/output/babyslakh-manifest.json) | CC BY 4.0 | development |
+| Separation model | Demucs `htdemucs` 4.0.1 | weights `955717e8-8726e21a.th`, 84,141,911 B, SHA-256 `8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4` | Code MIT; weights terms unstated | — |
+| Transcription model | ADTOF `Frame_RNN` / `adtofAll` / fold 0 | commit `b3968fb332f69b65ee07c089fc62f436503755db`; data SHA-256 `ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779`; index SHA-256 `3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f` | CC BY-NC-SA 4.0 | — |
 
 The subset is the same deterministic, single-drum-source selection as #25. No
 validation or held-out tracks exist in the 20-track release, so nothing here is
