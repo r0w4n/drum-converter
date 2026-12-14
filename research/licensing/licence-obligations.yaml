@@ -1,0 +1,369 @@
+schema_version: 1
+generated: 2026-12-14
+issue: 24
+decision_record: docs/research/decisions/ADR-0001-noncommercial-distribution-policy.md
+companion_document: research/licensing/licence-obligations.md
+scope: >-
+  Desk-research licence-obligations matrix for the datasets and models named in
+  issue 24. No audio, weights or archives were downloaded, and no model or
+  dataset is adopted. Unknown terms are recorded as unknown; permission is never
+  inferred from silence.
+disclaimer: >-
+  This is a technical reading of published terms, not legal advice. A licence
+  label on a repository does not establish that weights, outputs or training
+  data are licensed.
+
+# Value vocabulary used below:
+#   attribution/share_alike/no_derivatives: required | required_if_shared |
+#     not_required | unknown | not_applicable
+#   non_commercial: true | false | partial | unknown
+#   access_gating: none | request | signed_agreement | conflict | unknown
+#   redistribution.*: yes | yes_with_attribution | conditional | no | unknown |
+#     not_applicable
+
+entries:
+  - id: adtof-code
+    candidate: ADTOF
+    component: code
+    kind: model-code
+    licence: CC-BY-NC-SA-4.0
+    attribution: required
+    share_alike: required_if_shared
+    non_commercial: true
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: not_applicable
+      audio: not_applicable
+    primary_source: https://github.com/MZehren/ADTOF/blob/master/LICENSE
+    terms_status: verified
+    notes: >-
+      The README licenses "the content of this repository" under CC BY-NC-SA
+      4.0. setup.py carries a GPLv3 classifier that conflicts with the LICENSE
+      file; the LICENSE file is treated as authoritative but the conflict is a
+      known inconsistency.
+
+  - id: adtof-weights
+    candidate: ADTOF
+    component: pretrained weights (Frame_RNN / adtofAll fold 0)
+    kind: model-weights
+    licence: CC-BY-NC-SA-4.0-claimed-by-repository
+    attribution: required
+    share_alike: required_if_shared
+    non_commercial: true
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: conditional
+      derived_midi: unknown
+      audio: not_applicable
+    primary_source: https://github.com/MZehren/ADTOF
+    terms_status: unresolved
+    notes: >-
+      Weights are checked into the repository and the README applies CC BY-NC-SA
+      4.0 to repository content. There is no separate model card. Whether
+      copyright (and therefore the CC licence) subsists in binary weights is not
+      established, and whether an ONNX conversion is an adaptation or a
+      technical modification under section 2(a)(4) needs counsel.
+
+  - id: adtof-training-data
+    candidate: ADTOF
+    component: training data
+    kind: training-data
+    licence: none-stated
+    attribution: unknown
+    share_alike: unknown
+    non_commercial: unknown
+    no_derivatives: unknown
+    access_gating: request
+    redistribution:
+      weights: not_applicable
+      derived_midi: unknown
+      audio: no
+    primary_source: https://doi.org/10.5281/zenodo.10084511
+    terms_status: unresolved
+    notes: >-
+      Zenodo records the data as restricted with no licence stated. The README
+      says it was built from rhythm-game charts, whose copyright is not owned by
+      the ADTOF authors. Restricted access is not a licence grant.
+
+  - id: demucs-code
+    candidate: Demucs
+    component: code
+    kind: model-code
+    licence: MIT
+    attribution: required
+    share_alike: not_required
+    non_commercial: false
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: not_applicable
+      audio: not_applicable
+    primary_source: https://github.com/facebookresearch/demucs/blob/main/LICENSE
+    terms_status: verified
+    notes: >-
+      MIT requires the copyright and permission notice to be retained in
+      distributions.
+
+  - id: demucs-weights
+    candidate: Demucs
+    component: htdemucs pretrained weights
+    kind: model-weights
+    licence: unstated
+    attribution: unknown
+    share_alike: unknown
+    non_commercial: unknown
+    no_derivatives: unknown
+    access_gating: none
+    redistribution:
+      weights: unknown
+      derived_midi: unknown
+      audio: not_applicable
+    primary_source: https://github.com/facebookresearch/demucs
+    terms_status: unresolved
+    notes: >-
+      The README says "Demucs is released under the MIT license", but no
+      separate weight licence or model card was found. Weights download from
+      dl.fbaipublicfiles.com. MIT is not assumed to cover the binary weights.
+      The exported ONNX graph inherits this uncertainty.
+
+  - id: demucs-training-data
+    candidate: Demucs
+    component: htdemucs training data
+    kind: training-data
+    licence: mixed-musdb-noncommercial-plus-undocumented
+    attribution: unknown
+    share_alike: partial
+    non_commercial: partial
+    no_derivatives: unknown
+    access_gating: request
+    redistribution:
+      weights: not_applicable
+      derived_midi: not_applicable
+      audio: no
+    primary_source: https://zenodo.org/records/3338373
+    terms_status: unresolved
+    notes: >-
+      The Demucs README states MUSDB HQ plus an extra 800 songs. MUSDB18-HQ is
+      non-commercial/educational and includes CC BY-NC-SA components (MedleyDB,
+      The Easton Ellises). The provenance and terms of the 800 extra songs are
+      not documented. A model trained on this data is not automatically
+      licensed by the code licence.
+
+  - id: musdb18
+    candidate: MUSDB18
+    component: dataset
+    kind: dataset
+    licence: custom-noncommercial-educational
+    attribution: required-for-cc-components
+    share_alike: required-for-cc-components
+    non_commercial: true
+    no_derivatives: false
+    access_gating: conflict
+    redistribution:
+      weights: not_applicable
+      derived_midi: not_applicable
+      audio: no
+    primary_source: https://zenodo.org/records/1117372
+    terms_status: verified-with-conflict
+    notes: >-
+      Zenodo metadata license id "other-nc" and notes say the material "should
+      not be used for any commercial purpose without the express permission of
+      the copyright holders". Components include MedleyDB (CC BY-NC-SA 4.0) and
+      The Easton Ellises (CC BY-NC-SA 3.0). The SigSep page describes a manual
+      access request while Zenodo shows open download; treat access as
+      restricted until clarified. No drum transcription annotations are
+      provided.
+
+  - id: musdb18-hq
+    candidate: MUSDB18-HQ
+    component: dataset
+    kind: dataset
+    licence: custom-noncommercial-educational
+    attribution: required-for-cc-components
+    share_alike: required-for-cc-components
+    non_commercial: true
+    no_derivatives: false
+    access_gating: conflict
+    redistribution:
+      weights: not_applicable
+      derived_midi: not_applicable
+      audio: no
+    primary_source: https://zenodo.org/records/3338373
+    terms_status: verified-with-conflict
+    notes: >-
+      Uncompressed WAV release of MUSDB18 with the same terms and the same
+      access conflict.
+
+  - id: mdb-drums
+    candidate: MDB Drums
+    component: dataset
+    kind: dataset
+    licence: CC-BY-NC-SA-4.0
+    attribution: required
+    share_alike: required_if_shared
+    non_commercial: true
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: conditional
+      audio: conditional
+    primary_source: https://github.com/CarlSouthall/MDBDrums
+    terms_status: verified
+    notes: >-
+      README publishes the audio and annotations under CC BY-NC-SA 4.0.
+      Redistribution of audio or derived MIDI is permitted only for
+      non-commercial purposes, with attribution, and adaptations under the same
+      licence. 23 MedleyDB tracks with 7994 onsets, no velocity.
+
+  - id: enst-drums
+    candidate: ENST-Drums
+    component: dataset
+    kind: dataset
+    licence: research-only-noncommercial-contract
+    attribution: required
+    share_alike: unknown
+    non_commercial: true
+    no_derivatives: unknown
+    access_gating: signed_agreement
+    redistribution:
+      weights: not_applicable
+      derived_midi: unknown
+      audio: no
+    primary_source: https://perso.telecom-paristech.fr/grichard/ENST-Drums/
+    terms_status: partially-verified
+    notes: >-
+      The official page says use is limited to research with no commercial use,
+      requires a signed contract, and requires citation of ENST-Drums and the
+      ISMIR 2006 paper. The full contract text was not reviewed, so
+      share-alike, no-derivatives and redistribution terms are unknown. A
+      third-party mirror is unauthorised and must not be used.
+
+  - id: idmt-smt-drums
+    candidate: IDMT-SMT-Drums
+    component: dataset
+    kind: dataset
+    licence: CC-BY-NC-ND-4.0
+    attribution: required
+    share_alike: not_required
+    non_commercial: true
+    no_derivatives: true
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: no
+      audio: conditional
+    primary_source: https://www.idmt.fraunhofer.de/en/publications/datasets/drums.html
+    terms_status: verified
+    notes: >-
+      Zenodo record 7544164 confirms CC BY-NC-ND 4.0. Verbatim non-commercial
+      sharing with attribution is the only clearly permitted redistribution;
+      converted annotations or resampled audio may be derivatives and are not
+      recommended.
+
+  - id: e-gmd
+    candidate: E-GMD
+    component: dataset
+    kind: dataset
+    licence: CC-BY-4.0
+    attribution: required
+    share_alike: not_required
+    non_commercial: false
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: yes_with_attribution
+      audio: yes_with_attribution
+    primary_source: https://magenta.tensorflow.org/datasets/e-gmd
+    terms_status: verified
+    notes: >-
+      Google LLC publishes the dataset under CC BY 4.0. Drum-only audio and
+      human MIDI with velocity; no musical mixture. The 90 GB audio archive is
+      not CI-feasible, but the 103 MB MIDI-only archive is.
+
+  - id: groove-midi
+    candidate: Groove MIDI
+    component: dataset
+    kind: dataset
+    licence: CC-BY-4.0
+    attribution: required
+    share_alike: not_required
+    non_commercial: false
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: yes_with_attribution
+      audio: yes_with_attribution
+    primary_source: https://magenta.tensorflow.org/datasets/groove
+    terms_status: verified
+    notes: >-
+      Google LLC publishes the dataset under CC BY 4.0. Small, velocity-annotated
+      symbolic set. Shares performances with E-GMD, so splits must not be mixed.
+
+  - id: slakh2100
+    candidate: Slakh2100
+    component: dataset
+    kind: dataset
+    licence: CC-BY-4.0
+    attribution: required
+    share_alike: not_required
+    non_commercial: false
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: yes_with_attribution
+      audio: yes_with_attribution
+    primary_source: https://zenodo.org/records/4599666
+    terms_status: verified
+    notes: >-
+      Zenodo metadata license id cc-by-4.0. Slakh2100-redux moves duplicated
+      MIDI tracks into an "omitted" directory; do not use them for transcription
+      training or evaluation. Synthesized instruments, not acoustic drums.
+
+  - id: babyslakh
+    candidate: BabySlakh
+    component: dataset
+    kind: dataset
+    licence: CC-BY-4.0
+    attribution: required
+    share_alike: not_required
+    non_commercial: false
+    no_derivatives: false
+    access_gating: none
+    redistribution:
+      weights: not_applicable
+      derived_midi: yes_with_attribution
+      audio: yes_with_attribution
+    primary_source: https://zenodo.org/records/4603870
+    terms_status: verified
+    notes: >-
+      883 MB CI-feasible subset of Slakh2100 with the same CC BY 4.0 terms.
+
+  - id: medleydb
+    candidate: MedleyDB
+    component: dataset (parent corpus)
+    kind: dataset
+    licence: reported-CC-BY-NC-SA-4.0
+    attribution: required
+    share_alike: required_if_shared
+    non_commercial: true
+    no_derivatives: false
+    access_gating: request
+    redistribution:
+      weights: not_applicable
+      derived_midi: not_applicable
+      audio: no
+    primary_source: http://medleydb.weebly.com/
+    terms_status: reported-not-fully-verified
+    notes: >-
+      Included because it is the parent of MDB Drums and of 46 MUSDB18 tracks.
+      The exact licence text was not found on the primary site; MUSDB18 and a
+      downstream Zenodo record report CC BY-NC-SA 4.0. Full audio requires a
+      permission request. Cross-dataset leakage must be audited.
