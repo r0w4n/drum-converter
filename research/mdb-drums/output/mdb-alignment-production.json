@@ -1,0 +1,450 @@
+{
+  "alignment_protocol": "Raw values are primary. Aligned values are auxiliary and use one fixed rule for every track: cross-correlation lag, positive meaning the first signal is delayed relative to the second.",
+  "erratum": "Withdrawn: these aligned auxiliary values were computed with an inverted slice pairing (mixture[:n-lag] against drums[lag:], a 2*lag offset). The code is fixed and covered by a synthetic regression test, but the values have not been regenerated because the MDB audio and model environments are not available in this revision environment. Raw values and aligned drums SI-SDR (from _aligned_si_sdr) are unaffected.",
+  "generated_at": "2026-12-14T11:28:28+00:00",
+  "git_sha": "0298a2d7d4bb163cbbeefc5231bac61ef623ccf1",
+  "kind": "mdb-drums-alignment-production-diagnostics",
+  "schema_version": 1,
+  "summary": {
+    "max_abs_lag_ms": 14.354,
+    "mean_abs_lag_ms": 3.75390909090909,
+    "reference_ride_events": 641,
+    "tracks": 11,
+    "tracks_with_abs_lag_at_least_5ms": 3,
+    "tracks_with_multitrack_stems": 11,
+    "tracks_with_ride": 4
+  },
+  "tracks": [
+    {
+      "alignment": {
+        "aligned_samples": 874656,
+        "mixture_vs_reference_drums_lag_ms": 10.476,
+        "mixture_vs_reference_drums_lag_samples": 462
+      },
+      "duration_seconds": 19.844,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_Hendrix_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_Hendrix_STEM_01.wav (drum set)",
+        "MusicDelta_Hendrix_STEM_02.wav (electric bass)",
+        "MusicDelta_Hendrix_STEM_03.wav (distorted electric guitar)",
+        "MusicDelta_Hendrix_STEM_04.wav (male singer)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -14.676021225317735,
+        "drum_stem_rms_db": -15.666637575453171,
+        "drum_stem_vs_multitrack_sum_lsd_db": 17.336662496101592,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -14.436851796280594,
+        "drum_to_mixture_rms_db": -1.3945929941066613,
+        "mixture_rms_db": -14.27204458134651,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -18.450071973247454,
+        "reference_drumless_residual_drums_db": -1.2129188267691668
+      },
+      "reference_events": 128,
+      "reference_instrument_counts": {
+        "hihat": 64,
+        "kick": 32,
+        "snare": 32
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_Hendrix"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 1267974,
+        "mixture_vs_reference_drums_lag_ms": 10.295,
+        "mixture_vs_reference_drums_lag_samples": 454
+      },
+      "duration_seconds": 28.763,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_Punk_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_Punk_STEM_01.wav (drum set)",
+        "MusicDelta_Punk_STEM_02.wav (electric bass)",
+        "MusicDelta_Punk_STEM_03.wav (distorted electric guitar)",
+        "MusicDelta_Punk_STEM_04.wav (male singer)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -21.06107228741606,
+        "drum_stem_rms_db": -27.290412940148514,
+        "drum_stem_vs_multitrack_sum_lsd_db": 7.668128448374819,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -6.905100384093434,
+        "drum_to_mixture_rms_db": -11.438539311689372,
+        "mixture_rms_db": -15.851873628459142,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -20.260944111768673,
+        "reference_drumless_residual_drums_db": -23.15925509792813
+      },
+      "reference_events": 206,
+      "reference_instrument_counts": {
+        "crash": 33,
+        "hihat": 50,
+        "kick": 73,
+        "snare": 42,
+        "tom": 8
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_Punk"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 1532082,
+        "mixture_vs_reference_drums_lag_ms": -1.769,
+        "mixture_vs_reference_drums_lag_samples": -78
+      },
+      "duration_seconds": 34.743,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_Country1_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_Country1_STEM_01.wav (drum set)",
+        "MusicDelta_Country1_STEM_02.wav (electric bass)",
+        "MusicDelta_Country1_STEM_03.wav (acoustic guitar)",
+        "MusicDelta_Country1_STEM_04.wav (acoustic guitar)",
+        "MusicDelta_Country1_STEM_05.wav (male singer)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -24.859377860716062,
+        "drum_stem_rms_db": -41.00694543235497,
+        "drum_stem_vs_multitrack_sum_lsd_db": 16.62205793324608,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -5.524632983046893,
+        "drum_to_mixture_rms_db": -23.281030720061135,
+        "mixture_rms_db": -17.725914712293832,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -24.32565013838365,
+        "reference_drumless_residual_drums_db": 6.73871571748154
+      },
+      "reference_events": 69,
+      "reference_instrument_counts": {
+        "hihat": 37,
+        "kick": 32
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_Country1"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 1587968,
+        "mixture_vs_reference_drums_lag_ms": 0.0,
+        "mixture_vs_reference_drums_lag_samples": 0
+      },
+      "duration_seconds": 36.008,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_SpeedMetal_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_SpeedMetal_STEM_01.wav (drum set)",
+        "MusicDelta_SpeedMetal_STEM_02.wav (electric bass)",
+        "MusicDelta_SpeedMetal_STEM_03.wav (distorted electric guitar)",
+        "MusicDelta_SpeedMetal_STEM_04.wav (distorted electric guitar)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -22.202234526236598,
+        "drum_stem_rms_db": -23.46023874355702,
+        "drum_stem_vs_multitrack_sum_lsd_db": 5.935422434324078,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -2.4876539259958013,
+        "drum_to_mixture_rms_db": -6.1024711631187785,
+        "mixture_rms_db": -17.357767580438242,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -20.322593742012742,
+        "reference_drumless_residual_drums_db": -16.829137574611398
+      },
+      "reference_events": 290,
+      "reference_instrument_counts": {
+        "crash": 4,
+        "hihat": 105,
+        "kick": 114,
+        "snare": 67
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_SpeedMetal"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 1604072,
+        "mixture_vs_reference_drums_lag_ms": 0.0,
+        "mixture_vs_reference_drums_lag_samples": 0
+      },
+      "duration_seconds": 36.374,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_Beatles_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_Beatles_STEM_01.wav (drum set)",
+        "MusicDelta_Beatles_STEM_02.wav (electric bass)",
+        "MusicDelta_Beatles_STEM_03.wav (clean electric guitar)",
+        "MusicDelta_Beatles_STEM_04.wav (clean electric guitar)",
+        "MusicDelta_Beatles_STEM_05.wav (acoustic guitar)",
+        "MusicDelta_Beatles_STEM_06.wav (clean electric guitar)",
+        "MusicDelta_Beatles_STEM_07.wav (male singer)",
+        "MusicDelta_Beatles_STEM_08.wav (female singer)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -18.962851266417204,
+        "drum_stem_rms_db": -27.039458094276082,
+        "drum_stem_vs_multitrack_sum_lsd_db": 14.75377819645852,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -0.7786966835660745,
+        "drum_to_mixture_rms_db": -14.814746481493282,
+        "mixture_rms_db": -12.2247116127828,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -17.21491770968676,
+        "reference_drumless_residual_drums_db": 0.6183403270011506
+      },
+      "reference_events": 122,
+      "reference_instrument_counts": {
+        "kick": 47,
+        "snare": 45,
+        "tom": 30
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_Beatles"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 1845135,
+        "mixture_vs_reference_drums_lag_ms": 14.354,
+        "mixture_vs_reference_drums_lag_samples": 633
+      },
+      "duration_seconds": 41.854,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_Grunge_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_Grunge_STEM_01.wav (drum set)",
+        "MusicDelta_Grunge_STEM_02.wav (electric bass)",
+        "MusicDelta_Grunge_STEM_03.wav (distorted electric guitar)",
+        "MusicDelta_Grunge_STEM_04.wav (distorted electric guitar)",
+        "MusicDelta_Grunge_STEM_05.wav (male singer)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -17.384857782790114,
+        "drum_stem_rms_db": -28.000809932385415,
+        "drum_stem_vs_multitrack_sum_lsd_db": 11.966248890089275,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -31.657907492061153,
+        "drum_to_mixture_rms_db": -12.6483551438165,
+        "mixture_rms_db": -15.352454788568915,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -17.849022176708644,
+        "reference_drumless_residual_drums_db": 0.626524793210823
+      },
+      "reference_events": 280,
+      "reference_instrument_counts": {
+        "crash": 2,
+        "hihat": 120,
+        "kick": 88,
+        "snare": 58,
+        "tom": 12
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_Grunge"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 2953192,
+        "mixture_vs_reference_drums_lag_ms": 0.0,
+        "mixture_vs_reference_drums_lag_samples": 0
+      },
+      "duration_seconds": 66.966,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_LatinJazz_STEM_02.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_LatinJazz_STEM_01.wav (electric bass)",
+        "MusicDelta_LatinJazz_STEM_02.wav (drum set)",
+        "MusicDelta_LatinJazz_STEM_03.wav (electric piano)",
+        "MusicDelta_LatinJazz_STEM_04.wav (flute)",
+        "MusicDelta_LatinJazz_STEM_05.wav (trumpet)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -23.65575074685786,
+        "drum_stem_rms_db": -21.79781933117626,
+        "drum_stem_vs_multitrack_sum_lsd_db": 18.465038738273634,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": 4.034431751347206,
+        "drum_to_mixture_rms_db": 2.317863012730161,
+        "mixture_rms_db": -24.11568234390642,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -34.21582070197895,
+        "reference_drumless_residual_drums_db": -1.9890769467469507
+      },
+      "reference_events": 593,
+      "reference_instrument_counts": {
+        "crash": 4,
+        "hihat": 179,
+        "kick": 114,
+        "ride": 95,
+        "snare": 199,
+        "tom": 2
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_LatinJazz"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 3340015,
+        "mixture_vs_reference_drums_lag_ms": 0.0,
+        "mixture_vs_reference_drums_lag_samples": 0
+      },
+      "duration_seconds": 75.737,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_Gospel_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_Gospel_STEM_01.wav (drum set)",
+        "MusicDelta_Gospel_STEM_02.wav (electric bass)",
+        "MusicDelta_Gospel_STEM_03.wav (clean electric guitar)",
+        "MusicDelta_Gospel_STEM_04.wav (clean electric guitar)",
+        "MusicDelta_Gospel_STEM_05.wav (claps)",
+        "MusicDelta_Gospel_STEM_06.wav (female singer)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -19.03233080318781,
+        "drum_stem_rms_db": -24.872092643199075,
+        "drum_stem_vs_multitrack_sum_lsd_db": 8.795118644367857,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -3.947201699799647,
+        "drum_to_mixture_rms_db": -12.416760729991896,
+        "mixture_rms_db": -12.455331913207178,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -17.624523503327655,
+        "reference_drumless_residual_drums_db": -13.111607770269018
+      },
+      "reference_events": 500,
+      "reference_instrument_counts": {
+        "crash": 11,
+        "hihat": 212,
+        "kick": 140,
+        "snare": 137
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_Gospel"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 3947510,
+        "mixture_vs_reference_drums_lag_ms": -0.227,
+        "mixture_vs_reference_drums_lag_samples": -10
+      },
+      "duration_seconds": 89.513,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_SwingJazz_STEM_02.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_SwingJazz_STEM_01.wav (double bass)",
+        "MusicDelta_SwingJazz_STEM_02.wav (drum set)",
+        "MusicDelta_SwingJazz_STEM_03.wav (piano)",
+        "MusicDelta_SwingJazz_STEM_04.wav (clarinet)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -30.592323136899537,
+        "drum_stem_rms_db": -36.161751020876345,
+        "drum_stem_vs_multitrack_sum_lsd_db": 9.924495159941637,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -7.423956547426415,
+        "drum_to_mixture_rms_db": -12.482738522161753,
+        "mixture_rms_db": -23.67901249871459,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -34.08956135299285,
+        "reference_drumless_residual_drums_db": -28.74128954298502
+      },
+      "reference_events": 371,
+      "reference_instrument_counts": {
+        "crash": 1,
+        "hihat": 85,
+        "kick": 82,
+        "ride": 3,
+        "snare": 200
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_SwingJazz"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 4576639,
+        "mixture_vs_reference_drums_lag_ms": 0.0,
+        "mixture_vs_reference_drums_lag_samples": 0
+      },
+      "duration_seconds": 103.779,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_ModalJazz_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_ModalJazz_STEM_01.wav (drum set)",
+        "MusicDelta_ModalJazz_STEM_02.wav (double bass)",
+        "MusicDelta_ModalJazz_STEM_03.wav (piano)",
+        "MusicDelta_ModalJazz_STEM_04.wav (tenor saxophone)",
+        "MusicDelta_ModalJazz_STEM_05.wav (trumpet)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -43.35863605722375,
+        "drum_stem_rms_db": -32.80718732075473,
+        "drum_stem_vs_multitrack_sum_lsd_db": 2.2473860782062935,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": 10.159158883981373,
+        "drum_to_mixture_rms_db": -11.18628963417482,
+        "mixture_rms_db": -21.62089768657991,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -33.096173190717664,
+        "reference_drumless_residual_drums_db": -22.47909922807707
+      },
+      "reference_events": 816,
+      "reference_instrument_counts": {
+        "crash": 12,
+        "hihat": 177,
+        "kick": 27,
+        "ride": 359,
+        "snare": 241
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_ModalJazz"
+    },
+    {
+      "alignment": {
+        "aligned_samples": 4600421,
+        "mixture_vs_reference_drums_lag_ms": -4.172,
+        "mixture_vs_reference_drums_lag_samples": -184
+      },
+      "duration_seconds": 104.322,
+      "multitrack_drum_stems_selected": [
+        "MusicDelta_FreeJazz_STEM_01.wav (drum set)"
+      ],
+      "multitrack_stems_in_metadata": [
+        "MusicDelta_FreeJazz_STEM_01.wav (drum set)",
+        "MusicDelta_FreeJazz_STEM_02.wav (double bass)",
+        "MusicDelta_FreeJazz_STEM_03.wav (bass clarinet)"
+      ],
+      "production_aligned_aux": null,
+      "production_raw": {
+        "drum_stem_minus_multitrack_sum_rms_db": -27.390759772312947,
+        "drum_stem_rms_db": -30.38717987663231,
+        "drum_stem_vs_multitrack_sum_lsd_db": 6.899243454123236,
+        "drum_stem_vs_multitrack_sum_si_sdr_db": -29.810186659400067,
+        "drum_to_mixture_rms_db": -15.815460250881404,
+        "mixture_rms_db": -14.571719625750905,
+        "multitrack_stems_available": true,
+        "multitrack_sum_rms_db": -30.13353978044979,
+        "reference_drumless_residual_drums_db": -0.4166475305142692
+      },
+      "reference_events": 699,
+      "reference_instrument_counts": {
+        "crash": 27,
+        "hihat": 7,
+        "kick": 129,
+        "ride": 184,
+        "snare": 329,
+        "tom": 23
+      },
+      "sample_rate": 44100,
+      "track_id": "MusicDelta_FreeJazz"
+    }
+  ]
+}
