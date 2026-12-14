@@ -115,6 +115,48 @@
       },
       "matches_reference": true
     },
+    "fp32_1_thread_memory_rerun": {
+      "label": "fp32 wasm 1 thread (memory re-measure)",
+      "model": "model-fp32.onnx",
+      "num_threads_requested": 1,
+      "cross_origin_isolated": false,
+      "shared_array_buffer_present": false,
+      "load": true,
+      "load_ms": 2981.399999999907,
+      "run_ms": 18790.40000000014,
+      "overall_snr_db": 58.2363803119932,
+      "max_abs_error": 0.0030043423175811768,
+      "per_stem": [
+        {
+          "source": "drums",
+          "max_abs_error": 0.001765817403793335,
+          "snr_db": 62.06042766014633
+        },
+        {
+          "source": "bass",
+          "max_abs_error": 0.0011515673249959946,
+          "snr_db": 56.75206920513658
+        },
+        {
+          "source": "other",
+          "max_abs_error": 0.0030043423175811768,
+          "snr_db": 44.29633890288283
+        },
+        {
+          "source": "vocals",
+          "max_abs_error": 0.002070778515189886,
+          "snr_db": 33.41702984089701
+        }
+      ],
+      "wasm_memory_after_load_bytes": 1186136064,
+      "wasm_memory_after_run_bytes": 2712535040,
+      "memory_after_run": {
+        "js_heap_used_bytes": 12697895,
+        "js_heap_total_bytes": 16469559
+      },
+      "matches_reference": true,
+      "note": "Rerun on the final instrumented page (WebAssembly.Memory constructor also observed) to capture the baseline memory that the first run did not expose; parity is identical to the baseline run."
+    },
     "fp32_4_threads_coop_coep": {
       "label": "fp32 wasm 4 threads (COOP/COEP)",
       "model": "model-fp32.onnx",

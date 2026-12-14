@@ -11,6 +11,16 @@
       // page can report WebAssembly.Memory.buffer.byteLength if it is reachable.
       (() => {
         window.__wasmMemories = [];
+        // Single-thread ORT may allocate its linear memory directly instead of
+        // importing it, so also observe every WebAssembly.Memory constructed.
+        const OrigMemory = WebAssembly.Memory;
+        function WrappedMemory(...args) {
+          const m = new OrigMemory(...args);
+          window.__wasmMemories.push(m);
+          return m;
+        }
+        WrappedMemory.prototype = OrigMemory.prototype;
+        WebAssembly.Memory = WrappedMemory;
         const capture = (res) => {
           try {
             const inst = res && res.instance ? res.instance : res;

@@ -24,7 +24,11 @@ Re-measured, not trusted from the old record. The unchanged rewritten graph
 - per-stem SNR: drums 62.06, bass 56.75, other 44.30, vocals 33.42 dB.
 
 These reproduce the issue #19 record (58.24 dB overall and the same per-stem
-values), so the old numbers are confirmed on this runner.
+values), so the old numbers are confirmed on this runner. The first baseline run
+did not expose WASM memory, so it was re-run on the final instrumented page
+(which also observes `WebAssembly.Memory` construction): 2.98 s load, 18.79 s
+inference, identical 58.24 dB parity, and WASM memory 1.19 GB after load /
+2.71 GB after run. Timing moved within run-to-run variance; parity did not change.
 
 ## Changes (one variable at a time)
 
@@ -85,12 +89,13 @@ no recording-leakage risk. All ONNX models, audio and `node_modules` stay in
 
 ## Metrics
 
-Browser, real clock, 3 s input. "WASM mem" is `WebAssembly.Memory.buffer.byteLength`
-captured by wrapping `WebAssembly.instantiate*` (the memory is imported by ORT).
+Browser, real clock, 3 s input. "WASM mem" is `WebAssembly.Memory.buffer.byteLength`,
+captured by observing `WebAssembly.Memory` construction and `WebAssembly.instantiate*`
+imports/exports.
 
 | Variant | Loads | Load | Inference | Overall SNR | Max abs err | WASM mem after run |
 | --- | --- | --- | --- | --- | --- | --- |
-| fp32, 1 thread | yes | 3.20 s | 19.01 s | 58.24 dB | 3.00e-3 | not captured in that run |
+| fp32, 1 thread | yes | 3.20 s | 19.01 s | 58.24 dB | 3.00e-3 | 2.71 GB (memory re-measure) |
 | fp32, 4 threads | yes | 3.14 s | **10.06 s** | 58.24 dB | 3.00e-3 | 2.70 GB |
 | fp16, 1 thread | **no** | - | - | - | - | - |
 | fp16b, 1 thread | yes | 2.25 s | 22.32 s | **3.35 dB** | 0.569 | 3.24 GB |
@@ -155,9 +160,13 @@ does not fold. A smaller STFT basis is not parity-preserving (see Changes).
 ### 5. WebGPU (unvalidated)
 
 `navigator.gpu` is present, but an attempt to run the model on the WebGPU backend
-under headless Chromium with SwiftShader/Vulkan flags did not complete within
-280 s. **No adapter-backed session actually ran**, so WebGPU remains unvalidated.
-GPU support is not inferred from `navigator.gpu` presence.
+under headless Chromium with SwiftShader/Vulkan flags never returned a result:
+the probe was still waiting for the page when the harness/protocol timeout fired,
+and the run was then killed by the shell timeout. **No adapter-backed session
+actually ran**, so WebGPU remains unvalidated. GPU support is not inferred from
+`navigator.gpu` presence. This is the one unresolved diagnostic; it is not
+re-run because it cannot complete on this CPU-only runner and the specification
+explicitly allows WebGPU to remain unvalidated.
 
 ## Limitations
 
@@ -165,6 +174,9 @@ GPU support is not inferred from `navigator.gpu` presence.
 - Single timing per variant; no repeats or confidence intervals. The 1.9x threading
   speedup is large relative to the observed spread but is one measurement.
 - WASM peak memory is captured at coarse checkpoints (after load/run), not a true peak.
+  The baseline figure comes from a re-run whose page also observes
+  `WebAssembly.Memory` construction, because single-thread ORT does not expose its
+  memory through the instantiate imports/exports instrumented in the first run.
 - fp16 was only tried as a whole-graph cast plus one blocked-op variant; a careful
   mixed-precision recipe was not explored.
 - int8 used default dynamic quantisation only; QDQ/static calibration was not tried.

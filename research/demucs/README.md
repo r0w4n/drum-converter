@@ -91,7 +91,7 @@ crashing the build. `run_demucs.mjs` is configuration-driven:
 ```bash
 "$RUNNER_TEMP/venv/bin/python" research/demucs/browser/prepare_variants.py \
   --onnx "$RUNNER_TEMP/rewrite.onnx" --input "$RUNNER_TEMP/signal/mixture.wav" \
-  --out-dir "$RUNNER_TEMP/variants"
+  --variants fp32,fp16,fp16b,int8,int4 --out-dir "$RUNNER_TEMP/variants"
 cp "$RUNNER_TEMP/variants"/model-*.onnx "$RUNNER_TEMP/variants"/*.bin \
   "$RUNNER_TEMP/browser-demucs/"   # plus meta.json from variants.json base_meta
 cd "$RUNNER_TEMP/browser-demucs"
