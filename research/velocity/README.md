@@ -68,6 +68,14 @@ BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no
 session leaks across splits.
 
+By default the runner also produces the matched-onset secondary view: held-out
+onsets are detected with the benchmark's `reference-spectral-flux` transcriber
+and matched one-to-one to MIDI events within 50 ms, then the already-fitted
+estimators are scored on those onsets. Pass `--matched-transcriber none` to
+disable it, or another registered benchmark transcriber name (for example
+`adtof`, which needs its optional package, inference callable and weights).
+Matching logic lives in `onset_matching.py`.
+
 ## Tests
 
 ```bash

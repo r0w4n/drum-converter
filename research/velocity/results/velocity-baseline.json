@@ -416,6 +416,416 @@
         "selected": "ridge",
         "validation_mae": 19.10605498785084
       },
+      "matched_onsets": {
+        "constant": {
+          "per_instrument": {
+            "crash": {
+              "bias": 32.75675675675676,
+              "histogram": {
+                "-5..0": 4,
+                "10..20": 8,
+                "20..30": 103,
+                "30..40": 32,
+                "5..10": 13
+              },
+              "mae": 32.88648648648649,
+              "pearson": null,
+              "rmse": 42.05710403724916,
+              "support": 185
+            },
+            "hihat": {
+              "bias": 28.65625,
+              "histogram": {
+                "-20..-10": 37,
+                "-30..-20": 6,
+                "-5..0": 29,
+                "0..5": 24,
+                "10..20": 359,
+                "20..30": 557,
+                "30..40": 618,
+                "40..60": 185,
+                "5..10": 150
+              },
+              "mae": 29.34469696969697,
+              "pearson": null,
+              "rmse": 33.724372986511305,
+              "support": 2112
+            },
+            "kick": {
+              "bias": 8.373188405797102,
+              "histogram": {
+                "-10..-5": 32,
+                "-20..-10": 5,
+                "-30..-20": 1,
+                "-5..0": 92,
+                "0..5": 23,
+                "10..20": 54,
+                "20..30": 15,
+                "40..60": 36,
+                "5..10": 16
+              },
+              "mae": 13.721014492753623,
+              "pearson": null,
+              "rmse": 20.840578450343635,
+              "support": 276
+            },
+            "ride": {
+              "bias": 46.30275229357798,
+              "histogram": {
+                "-5..0": 1,
+                "20..30": 14,
+                "30..40": 3,
+                "40..60": 87,
+                "5..10": 2
+              },
+              "mae": 46.357798165137616,
+              "pearson": null,
+              "rmse": 48.29430038359894,
+              "support": 109
+            },
+            "snare": {
+              "bias": 10.346153846153847,
+              "histogram": {
+                "-10..-5": 9,
+                "-20..-10": 93,
+                "-5..0": 5,
+                "0..5": 2,
+                "10..20": 1,
+                "20..30": 8,
+                "40..60": 11
+              },
+              "mae": 28.705128205128204,
+              "pearson": null,
+              "rmse": 39.48417404479927,
+              "support": 156
+            },
+            "tom": {
+              "bias": 30.574468085106382,
+              "histogram": {
+                "-10..-5": 1,
+                "-30..-20": 1,
+                "-5..0": 3,
+                "0..5": 3,
+                "10..20": 11,
+                "20..30": 7,
+                "30..40": 6,
+                "40..60": 7,
+                "5..10": 1
+              },
+              "mae": 32.659574468085104,
+              "pearson": null,
+              "rmse": 40.63092837267605,
+              "support": 47
+            }
+          },
+          "summary": {
+            "macro_pearson": null,
+            "mae": 28.73934142114385,
+            "rmse": 34.451236479609896,
+            "support": 2885
+          }
+        },
+        "heuristic": {
+          "per_instrument": {
+            "crash": {
+              "bias": -9.109703099811192,
+              "histogram": {
+                "-10..-5": 27,
+                "-20..-10": 89,
+                "-30..-20": 27,
+                "-40..-30": 13,
+                "-60..-40": 4,
+                "20..30": 2,
+                "40..60": 23
+              },
+              "mae": 22.59250756043922,
+              "pearson": 0.7505276022743235,
+              "rmse": 26.209151707101103,
+              "support": 185
+            },
+            "hihat": {
+              "bias": 1.052560819298596,
+              "histogram": {
+                "-10..-5": 201,
+                "-20..-10": 305,
+                "-30..-20": 112,
+                "-40..-30": 46,
+                "-5..0": 435,
+                "-60..-40": 25,
+                "0..5": 193,
+                "10..20": 219,
+                "20..30": 26,
+                "30..40": 68,
+                "40..60": 98,
+                "5..10": 381
+              },
+              "mae": 12.1351959928525,
+              "pearson": 0.43990169819811675,
+              "rmse": 17.159771614153836,
+              "support": 2112
+            },
+            "kick": {
+              "bias": 8.023584504079754,
+              "histogram": {
+                "-10..-5": 36,
+                "-20..-10": 28,
+                "-30..-20": 1,
+                "-5..0": 83,
+                "0..5": 5,
+                "10..20": 55,
+                "20..30": 13,
+                "30..40": 1,
+                "40..60": 36,
+                "5..10": 16
+              },
+              "mae": 13.824897815919451,
+              "pearson": 0.2875681200100468,
+              "rmse": 20.198571941555876,
+              "support": 276
+            },
+            "ride": {
+              "bias": 17.709912060099303,
+              "histogram": {
+                "-10..-5": 10,
+                "-20..-10": 1,
+                "-30..-20": 1,
+                "-40..-30": 1,
+                "-5..0": 4,
+                "0..5": 1,
+                "10..20": 12,
+                "20..30": 75,
+                "30..40": 1,
+                "40..60": 1,
+                "5..10": 2
+              },
+              "mae": 20.52168420969802,
+              "pearson": 0.5879274022314752,
+              "rmse": 22.09522208989548,
+              "support": 109
+            },
+            "snare": {
+              "bias": 8.045175020842866,
+              "histogram": {
+                "-10..-5": 8,
+                "-20..-10": 99,
+                "-5..0": 1,
+                "0..5": 1,
+                "10..20": 2,
+                "20..30": 7,
+                "40..60": 11
+              },
+              "mae": 27.039842337243215,
+              "pearson": 0.9684111907392999,
+              "rmse": 35.91910193320216,
+              "support": 156
+            },
+            "tom": {
+              "bias": 9.079778693158463,
+              "histogram": {
+                "-10..-5": 10,
+                "-20..-10": 1,
+                "-30..-20": 6,
+                "-40..-30": 1,
+                "-5..0": 1,
+                "-60..-40": 1,
+                "0..5": 5,
+                "10..20": 6,
+                "30..40": 7,
+                "40..60": 7,
+                "5..10": 2
+              },
+              "mae": 22.106283497448203,
+              "pearson": 0.21707012502476877,
+              "rmse": 28.244273834619218,
+              "support": 47
+            }
+          },
+          "summary": {
+            "macro_pearson": 0.5419010230796718,
+            "mae": 14.252649546144402,
+            "rmse": 19.99613327306757,
+            "support": 2885
+          }
+        },
+        "instrument_source": "ground truth (transcriber label is diagnostic only)",
+        "learned": {
+          "per_instrument": {
+            "crash": {
+              "bias": -15.671388778112213,
+              "histogram": {
+                "-10..-5": 4,
+                "-20..-10": 42,
+                "-30..-20": 89,
+                "-40..-30": 7,
+                "-5..0": 6,
+                "-60..-40": 10,
+                "10..20": 2,
+                "30..40": 18,
+                "40..60": 5
+              },
+              "mae": 25.387844371487784,
+              "pearson": 0.5486913075887739,
+              "rmse": 27.786835995490737,
+              "support": 185
+            },
+            "hihat": {
+              "bias": -4.27957379483903,
+              "histogram": {
+                "-10..-5": 242,
+                "-20..-10": 454,
+                "-30..-20": 175,
+                "-40..-30": 73,
+                "-5..0": 332,
+                "-60..-40": 77,
+                "0..5": 228,
+                "10..20": 183,
+                "20..30": 127,
+                "30..40": 45,
+                "40..60": 23,
+                "5..10": 150
+              },
+              "mae": 13.8390228963398,
+              "pearson": 0.28498661845773976,
+              "rmse": 18.208239953172896,
+              "support": 2112
+            },
+            "kick": {
+              "bias": 1.9580977507564805,
+              "histogram": {
+                "-10..-5": 40,
+                "-20..-10": 67,
+                "-30..-20": 12,
+                "-40..-30": 2,
+                "-5..0": 42,
+                "0..5": 27,
+                "10..20": 20,
+                "20..30": 5,
+                "30..40": 20,
+                "40..60": 17,
+                "5..10": 22
+              },
+              "mae": 14.465814857355136,
+              "pearson": 0.12162428041319055,
+              "rmse": 19.49831413822767,
+              "support": 276
+            },
+            "ride": {
+              "bias": 3.259257408427172,
+              "histogram": {
+                "-10..-5": 3,
+                "-20..-10": 4,
+                "-30..-20": 5,
+                "-5..0": 12,
+                "0..5": 58,
+                "10..20": 7,
+                "20..30": 5,
+                "30..40": 1,
+                "40..60": 2,
+                "5..10": 12
+              },
+              "mae": 7.573599331744227,
+              "pearson": 0.5829595253212685,
+              "rmse": 11.706502623889582,
+              "support": 109
+            },
+            "snare": {
+              "bias": -3.2005043293187785,
+              "histogram": {
+                "-10..-5": 13,
+                "-20..-10": 37,
+                "-30..-20": 20,
+                "-40..-30": 20,
+                "-60..-40": 18,
+                "0..5": 1,
+                "10..20": 3,
+                "20..30": 5,
+                "30..40": 3,
+                "40..60": 25,
+                "5..10": 1
+              },
+              "mae": 31.353814235479195,
+              "pearson": 0.3550163796187862,
+              "rmse": 35.78767656134372,
+              "support": 156
+            },
+            "tom": {
+              "bias": 4.682154924746162,
+              "histogram": {
+                "-10..-5": 7,
+                "-20..-10": 7,
+                "-30..-20": 6,
+                "-40..-30": 2,
+                "-5..0": 2,
+                "-60..-40": 1,
+                "10..20": 7,
+                "30..40": 7,
+                "40..60": 7,
+                "5..10": 1
+              },
+              "mae": 23.636041266966995,
+              "pearson": -0.02698449971123894,
+              "rmse": 27.81341299195422,
+              "support": 47
+            }
+          },
+          "summary": {
+            "macro_pearson": 0.31104893528141997,
+            "mae": 15.5095125663318,
+            "rmse": 20.386879605191698,
+            "support": 2885
+          }
+        },
+        "onsets": 2885,
+        "recordings": [
+          {
+            "dataset": "BabySlakh",
+            "detected_onsets": 915,
+            "instrument_agreement": 0.15770171149144255,
+            "matched_onsets": 818,
+            "recording": "Track00005",
+            "scored_onsets": 818,
+            "truth_onsets": 2455,
+            "unmatched_detected": 97,
+            "unmatched_truth": 1637
+          },
+          {
+            "dataset": "BabySlakh",
+            "detected_onsets": 635,
+            "instrument_agreement": 0.03281519861830743,
+            "matched_onsets": 579,
+            "recording": "Track00010",
+            "scored_onsets": 579,
+            "truth_onsets": 1435,
+            "unmatched_detected": 56,
+            "unmatched_truth": 856
+          },
+          {
+            "dataset": "BabySlakh",
+            "detected_onsets": 980,
+            "instrument_agreement": 0.4971209213051823,
+            "matched_onsets": 521,
+            "recording": "Track00015",
+            "scored_onsets": 521,
+            "truth_onsets": 985,
+            "unmatched_detected": 459,
+            "unmatched_truth": 464
+          },
+          {
+            "dataset": "BabySlakh",
+            "detected_onsets": 1158,
+            "instrument_agreement": 0.13547052740434332,
+            "matched_onsets": 967,
+            "recording": "Track00020",
+            "scored_onsets": 967,
+            "truth_onsets": 1407,
+            "unmatched_detected": 191,
+            "unmatched_truth": 440
+          }
+        ],
+        "split": "held-out",
+        "tolerance_s": 0.05,
+        "transcriber": "reference-spectral-flux"
+      },
       "onsets": 34260,
       "recordings": [
         "Track00001",
@@ -731,6 +1141,274 @@
         "selected": "ridge",
         "validation_mae": 30.14738300485434
       },
+      "matched_onsets": {
+        "constant": {
+          "per_instrument": {
+            "hihat": {
+              "bias": 54.65,
+              "histogram": {
+                "30..40": 1,
+                "40..60": 14
+              },
+              "mae": 54.65,
+              "pearson": null,
+              "rmse": 55.62778082936618,
+              "support": 20
+            },
+            "kick": {
+              "bias": 45.13333333333333,
+              "histogram": {
+                "0..5": 1,
+                "20..30": 1,
+                "30..40": 5,
+                "40..60": 5
+              },
+              "mae": 45.13333333333333,
+              "pearson": null,
+              "rmse": 50.47573674548991,
+              "support": 15
+            },
+            "snare": {
+              "bias": -9.411764705882353,
+              "histogram": {
+                "-10..-5": 1,
+                "-20..-10": 2,
+                "-30..-20": 10,
+                "10..20": 1,
+                "20..30": 1,
+                "40..60": 1
+              },
+              "mae": 27.41176470588235,
+              "pearson": null,
+              "rmse": 30.29657328710916,
+              "support": 17
+            },
+            "tom": {
+              "bias": -6.444444444444445,
+              "histogram": {
+                "-10..-5": 1,
+                "-20..-10": 1,
+                "-30..-20": 9,
+                "0..5": 1,
+                "10..20": 2,
+                "20..30": 1,
+                "30..40": 1,
+                "40..60": 1,
+                "5..10": 1
+              },
+              "mae": 23.555555555555557,
+              "pearson": null,
+              "rmse": 25.696951829610715,
+              "support": 18
+            }
+          },
+          "summary": {
+            "macro_pearson": null,
+            "mae": 38.0,
+            "rmse": 42.694261909535335,
+            "support": 70
+          }
+        },
+        "heuristic": {
+          "per_instrument": {
+            "hihat": {
+              "bias": 20.6260784174902,
+              "histogram": {
+                "0..5": 1,
+                "10..20": 5,
+                "20..30": 6,
+                "30..40": 5,
+                "5..10": 3
+              },
+              "mae": 20.6260784174902,
+              "pearson": 0.09009713299213241,
+              "rmse": 23.08793193552173,
+              "support": 20
+            },
+            "kick": {
+              "bias": 12.362089398558103,
+              "histogram": {
+                "-20..-10": 1,
+                "-30..-20": 1,
+                "-5..0": 3,
+                "0..5": 2,
+                "10..20": 1,
+                "20..30": 1,
+                "40..60": 2,
+                "5..10": 3
+              },
+              "mae": 17.414018096090043,
+              "pearson": 0.019019363176060473,
+              "rmse": 26.452650690660338,
+              "support": 15
+            },
+            "snare": {
+              "bias": -32.823187695557955,
+              "histogram": {
+                "-20..-10": 1,
+                "-30..-20": 2,
+                "-40..-30": 2,
+                "-60..-40": 10,
+                "10..20": 1,
+                "40..60": 1
+              },
+              "mae": 40.77506963748985,
+              "pearson": 0.3260265388830358,
+              "rmse": 42.7048944260939,
+              "support": 17
+            },
+            "tom": {
+              "bias": -15.62010164519929,
+              "histogram": {
+                "-20..-10": 2,
+                "-30..-20": 1,
+                "-40..-30": 9,
+                "-5..0": 1,
+                "0..5": 2,
+                "20..30": 2,
+                "40..60": 1
+              },
+              "mae": 26.364057804420135,
+              "pearson": -0.0236434635539489,
+              "rmse": 29.775578661050307,
+              "support": 18
+            }
+          },
+          "summary": {
+            "macro_pearson": 0.10287489287431993,
+            "mae": 26.30658663011492,
+            "rmse": 31.194953943470964,
+            "support": 70
+          }
+        },
+        "instrument_source": "ground truth (transcriber label is diagnostic only)",
+        "learned": {
+          "per_instrument": {
+            "hihat": {
+              "bias": 2.698902671937478,
+              "histogram": {
+                "-10..-5": 3,
+                "-20..-10": 2,
+                "-5..0": 3,
+                "0..5": 5,
+                "10..20": 2,
+                "20..30": 3,
+                "5..10": 2
+              },
+              "mae": 9.751287932410833,
+              "pearson": 0.15177143708872382,
+              "rmse": 12.512213688530604,
+              "support": 20
+            },
+            "kick": {
+              "bias": 10.559456284470825,
+              "histogram": {
+                "-10..-5": 1,
+                "-20..-10": 1,
+                "-5..0": 1,
+                "-60..-40": 1,
+                "0..5": 2,
+                "10..20": 2,
+                "20..30": 1,
+                "30..40": 1,
+                "40..60": 1,
+                "5..10": 3
+              },
+              "mae": 19.87913356619527,
+              "pearson": -0.013005373165956523,
+              "rmse": 27.45674540918084,
+              "support": 15
+            },
+            "snare": {
+              "bias": -33.33266007173354,
+              "histogram": {
+                "-20..-10": 1,
+                "-30..-20": 2,
+                "-40..-30": 6,
+                "-60..-40": 2,
+                "10..20": 1,
+                "40..60": 1
+              },
+              "mae": 41.12603136831576,
+              "pearson": 0.2230664681120892,
+              "rmse": 44.18584474034233,
+              "support": 17
+            },
+            "tom": {
+              "bias": -18.725430000522387,
+              "histogram": {
+                "-20..-10": 2,
+                "-30..-20": 1,
+                "-40..-30": 5,
+                "-5..0": 3,
+                "-60..-40": 4,
+                "20..30": 2,
+                "30..40": 1
+              },
+              "mae": 28.88188646893319,
+              "pearson": 0.012366072483145535,
+              "rmse": 33.18424829925708,
+              "support": 18
+            }
+          },
+          "summary": {
+            "macro_pearson": 0.0935496511295005,
+            "mae": 24.46041788347587,
+            "rmse": 31.04174879328504,
+            "support": 70
+          }
+        },
+        "onsets": 70,
+        "recordings": [
+          {
+            "dataset": "Groove MIDI",
+            "detected_onsets": 12,
+            "instrument_agreement": 0.16666666666666666,
+            "matched_onsets": 12,
+            "recording": "drummer3/session1/42",
+            "scored_onsets": 12,
+            "truth_onsets": 16,
+            "unmatched_detected": 0,
+            "unmatched_truth": 4
+          },
+          {
+            "dataset": "Groove MIDI",
+            "detected_onsets": 17,
+            "instrument_agreement": 0.36363636363636365,
+            "matched_onsets": 11,
+            "recording": "drummer7/session2/130",
+            "scored_onsets": 11,
+            "truth_onsets": 22,
+            "unmatched_detected": 6,
+            "unmatched_truth": 11
+          },
+          {
+            "dataset": "Groove MIDI",
+            "detected_onsets": 15,
+            "instrument_agreement": 0.25,
+            "matched_onsets": 4,
+            "recording": "drummer7/session2/51",
+            "scored_onsets": 4,
+            "truth_onsets": 30,
+            "unmatched_detected": 11,
+            "unmatched_truth": 26
+          },
+          {
+            "dataset": "Groove MIDI",
+            "detected_onsets": 54,
+            "instrument_agreement": 0.5581395348837209,
+            "matched_onsets": 43,
+            "recording": "drummer7/session2/92",
+            "scored_onsets": 43,
+            "truth_onsets": 86,
+            "unmatched_detected": 11,
+            "unmatched_truth": 43
+          }
+        ],
+        "split": "held-out",
+        "tolerance_s": 0.05,
+        "transcriber": "reference-spectral-flux"
+      },
       "onsets": 9276,
       "recordings": [
         "drummer1/eval_session/1",
@@ -799,7 +1477,8 @@
     "BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.",
     "Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.",
     "Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.",
-    "No transcription model was available, so velocity on matched onsets was not scored."
+    "Matched-onset view: onsets from reference-spectral-flux matched to MIDI events within 50 ms; the matched ground-truth instrument is used for the velocity features, so instrument-classification error is not measured here.",
+    "The only benchmark transcriber available without optional weights is the non-production reference-spectral-flux model; the ADTOF adapter needs the optional adtof package, an inference callable and weights."
   ],
   "schema_version": 1,
   "seed": 0,
