@@ -89,14 +89,37 @@ matches the practical subset used by the benchmark-framework record.
 Use `--track Track00001` to run one track at a time; each track can take minutes
 on CPU, so a bounded single-track invocation is the intended CI-friendly unit.
 
+## Transcription diagnosis
+
+`diagnose_transcription.py` reuses the same models to explain the
+mixture-versus-Demucs-stem F1 drop: it transcribes the mixture, the Demucs stem,
+the RMS- and peak-normalised inputs and the ground-truth drum stem, dumps the
+full activation matrices and sweeps one published per-class threshold at a time.
+It runs in the ADTOF environment and writes only small JSON/Markdown results.
+
+```bash
+"$BASE/venv-adtof/bin/python" research/baseline/diagnose_transcription.py \
+  --manifest "$BASE/babyslakh-manifest.json" \
+  --root "$BASE/data/extracted/babyslakh_16k" \
+  --demucs-python "$BASE/venv-demucs/bin/python" \
+  --adtof-python "$BASE/venv-adtof/bin/python" \
+  --adtof-root "$BASE/ADTOF" --work-dir "$BASE/work-diag" --overlap 0.1 \
+  --output research/baseline/output/babyslakh-transcription-diagnosis.json \
+  --markdown research/baseline/output/babyslakh-transcription-diagnosis.md
+```
+
+Pass `--reuse-cache` to re-aggregate an existing work directory without
+re-running Demucs or ADTOF inference.
+
 ## Files
 
 | Path | Purpose |
 | --- | --- |
 | `build_manifest.py` | Deterministic bounded BabySlakh manifest with checksums |
 | `separate_demucs.py` | htdemucs separation with 16 kHz ↔ 44.1 kHz resampling and timing/RSS |
-| `transcribe_adtof.py` | Pinned ADTOF inference, peak picking and GM→benchmark mapping |
+| `transcribe_adtof.py` | Pinned ADTOF inference, peak picking, GM→benchmark mapping and optional activation dump |
 | `run_baseline.py` | Orchestrates both models and scores with `drum_bench` metrics |
+| `diagnose_transcription.py` | Level, oracle-stem, activation and threshold-sweep diagnosis |
 | `output/` | Small JSON/Markdown results only |
 
 ## Mapping and metric notes
