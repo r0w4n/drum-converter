@@ -1,0 +1,158 @@
+{
+  "model": "umxhq",
+  "device": "cpu",
+  "threads": 4,
+  "input_seconds_total": 83.35,
+  "openunmix_load_seconds": 0.259,
+  "parameters_total": 35577488,
+  "parameters_per_target": {
+    "vocals": 8893348,
+    "drums": 8893348,
+    "bass": 8893348,
+    "other": 8893348
+  },
+  "weights": {
+    "bass-8d85a5bd": {
+      "file": "bass-8d85a5bd.pth",
+      "bytes": 35637796,
+      "sha256": "8d85a5bd3f996a8867fca0e8442e077e5a3f5ec747a6112742452a8f347b39c8"
+    },
+    "drums-9619578f": {
+      "file": "drums-9619578f.pth",
+      "bytes": 35637796,
+      "sha256": "9619578f885c54737cb0234f9f9a4a679ee4f31438fd77fd1dbe02bb16c2da0a"
+    },
+    "other-b52fbbf7": {
+      "file": "other-b52fbbf7.pth",
+      "bytes": 35637796,
+      "sha256": "b52fbbf76479e752bd72e02304c602ac7802aa5bfbfb9cd12054b2695d5093ab"
+    },
+    "vocals-b62c91ce": {
+      "file": "vocals-b62c91ce.pth",
+      "bytes": 35637796,
+      "sha256": "b62c91cedbc7a066f1778ead5b5cecb377aa3a46a31af1cce7c5c8769339d083"
+    }
+  },
+  "tracks": [
+    {
+      "track_id": "MusicDelta_Hendrix",
+      "duration_seconds": 19.844,
+      "separation_seconds": 1.2578,
+      "inputs": {
+        "mixture": {
+          "sha256": "05b96f1d332e2a5becc50a71318de22bcf64b4754de0e58cd1fd6bcedf455f1e",
+          "bytes": 3500516
+        },
+        "drums": {
+          "sha256": "20c8e78f6c1477ed1e12d0278dca64287e3c502a7f04060ac942da7fca2ec3b4",
+          "bytes": 1750280
+        }
+      },
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -20.006612823170062,
+          "drumless": -2.3878240158886284
+        },
+        "per_stem_sdr": {
+          "drums": -1.2815387955536106,
+          "drumless": 1.977731054775769
+        },
+        "drums_si_sdr": -20.006612823170062,
+        "drumless_si_sdr": -2.3878240158886284,
+        "residual_drums_db": -24.242325012111017,
+        "non_drum_damage_si_sdr": -2.3878240158886284,
+        "non_drum_damage_lsd_db": 5.820673404943773
+      },
+      "separation_alignment_aux": {
+        "mixture_vs_reference_drums_lag_ms": 10.476190476190476,
+        "aligned_drums_si_sdr": -7.3255742083586455,
+        "aligned_drumless_si_sdr": -0.314611439299489,
+        "note": "Auxiliary only. Raw metrics are primary. Positive lag means the first signal is delayed relative to the second."
+      }
+    },
+    {
+      "track_id": "MusicDelta_Punk",
+      "duration_seconds": 28.763,
+      "separation_seconds": 1.8466,
+      "inputs": {
+        "mixture": {
+          "sha256": "532adaa1e09a44d4f8cb63d1e2c6d70e3870b73cca60984e3fce0565b6844360",
+          "bytes": 5073756
+        },
+        "drums": {
+          "sha256": "a52333071a02f36f917f634f1099740d164df49b0082b39c9dccc558234f0e92",
+          "bytes": 2536900
+        }
+      },
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -9.199938217945615,
+          "drumless": 3.7863260257796636
+        },
+        "per_stem_sdr": {
+          "drums": -5.894417588328111,
+          "drumless": 5.2669756835717685
+        },
+        "drums_si_sdr": -9.199938217945615,
+        "drumless_si_sdr": 3.7863260257796636,
+        "residual_drums_db": -11.820872997876924,
+        "non_drum_damage_si_sdr": 3.7863260257796636,
+        "non_drum_damage_lsd_db": 19.575958256841744
+      },
+      "separation_alignment_aux": {
+        "mixture_vs_reference_drums_lag_ms": 10.294784580498867,
+        "aligned_drums_si_sdr": -6.809372006491117,
+        "aligned_drumless_si_sdr": 4.4003814020439656,
+        "note": "Auxiliary only. Raw metrics are primary. Positive lag means the first signal is delayed relative to the second."
+      }
+    },
+    {
+      "track_id": "MusicDelta_Country1",
+      "duration_seconds": 34.743,
+      "separation_seconds": 2.2396,
+      "inputs": {
+        "mixture": {
+          "sha256": "18c3503e51991093b335a87caaddb6946173160cd4cfc930d6ce3fa7204c0675",
+          "bytes": 6128684
+        },
+        "drums": {
+          "sha256": "53c08889cb84012db48e75c3c92c7323d6a4998f08c57560723fe5f53721a450",
+          "bytes": 3064364
+        }
+      },
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -7.448696830796777,
+          "drumless": 6.559872382855111
+        },
+        "per_stem_sdr": {
+          "drums": -15.760155867923213,
+          "drumless": 7.410436567488656
+        },
+        "drums_si_sdr": -7.448696830796777,
+        "drumless_si_sdr": 6.559872382855111,
+        "residual_drums_db": -3.73994730796663,
+        "non_drum_damage_si_sdr": 6.559872382855111,
+        "non_drum_damage_lsd_db": 3.7845956281061954
+      },
+      "separation_alignment_aux": {
+        "mixture_vs_reference_drums_lag_ms": -1.7687074829931972,
+        "aligned_drums_si_sdr": -3.9080258175783555,
+        "aligned_drumless_si_sdr": 6.7971192887449305,
+        "note": "Auxiliary only. Raw metrics are primary. Positive lag means the first signal is delayed relative to the second."
+      }
+    }
+  ],
+  "aggregate": {
+    "drums_si_sdr": -12.21841595730415,
+    "drumless_si_sdr": 2.652791464248715,
+    "residual_drums_db": -13.267715105984857,
+    "non_drum_damage_lsd_db": 9.727075763297238,
+    "aligned_drums_si_sdr_db": -6.014324010809372,
+    "aligned_drumless_si_sdr_db": 3.627629750496469
+  },
+  "peak_rss_mib": 1625.9,
+  "torch_version": "2.15.0+cpu",
+  "openunmix_version": "1.3.0",
+  "drum_bench_metrics": "/home/runner/work/drum-converter/drum-converter/benchmark/drum_bench/metrics.py"
+}
