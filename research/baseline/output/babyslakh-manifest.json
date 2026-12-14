@@ -1,0 +1,73 @@
+{
+  "dataset": {
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+    "name": "BabySlakh",
+    "source_url": "https://zenodo.org/records/4603870",
+    "version": "16k-zenodo-4603870"
+  },
+  "download": {
+    "filename": "babyslakh_16k.tar.gz",
+    "sha256": "6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0",
+    "url": "https://zenodo.org/api/records/4603870/files/babyslakh_16k.tar.gz/content"
+  },
+  "schema_version": 1,
+  "selection": {
+    "official_split_available": false,
+    "policy": "numeric track order, single-drum-source tracks only, first N",
+    "tracks": 3
+  },
+  "tracks": [
+    {
+      "checksums": {
+        "drums": "sha256:7fa2a4720f0a2cff5d424fefe821ca06fed2c8936e61fa3d0e4386cf2f8aff7f",
+        "midi": "sha256:1fd7413b8f01be812d8b45ab9c7926fa849bdcfd6f6b1fe8763d59a53019bcfb",
+        "mixture": "sha256:e6590a50b9c4d6aa84d67e03368b42e0d79d56ba4b1244c26c5b9d6ecab89f34"
+      },
+      "drum_source_id": "S01",
+      "files": {
+        "drums": "Track00001/stems/S01.wav",
+        "midi": "Track00001/MIDI/S01.mid",
+        "mixture": "Track00001/mix.wav"
+      },
+      "id": "Track00001",
+      "recording": "Track00001",
+      "split": "development",
+      "subset": null
+    },
+    {
+      "checksums": {
+        "drums": "sha256:c75622dc1f64368a572f30b4a74839fb04aa7de1b62192c31f1222f72cf0309e",
+        "midi": "sha256:3b768324c8be07d3ccad7a557b0028abb5cb712e5d472bc5a1c07fdd5d5aa1e8",
+        "mixture": "sha256:06de7810c57fab9be8ace4e2fe05e24c267696993e0bddad5c1985df1ccde6a4"
+      },
+      "drum_source_id": "S09",
+      "files": {
+        "drums": "Track00002/stems/S09.wav",
+        "midi": "Track00002/MIDI/S09.mid",
+        "mixture": "Track00002/mix.wav"
+      },
+      "id": "Track00002",
+      "recording": "Track00002",
+      "split": "development",
+      "subset": null
+    },
+    {
+      "checksums": {
+        "drums": "sha256:e197ceab1d89a43c6d6e7b43b8bfad3eaa2f6464216693aa29d90e09df7947cb",
+        "midi": "sha256:bb4ed2d2c1c702b34bc1f3585e829d57e344311052bbd5d7cbf8b0f707054f70",
+        "mixture": "sha256:c628dbf30b818417c30941fccd2fa6ee8a5ad941a45fc8eb85f2d758a1922def"
+      },
+      "drum_source_id": "S06",
+      "files": {
+        "drums": "Track00003/stems/S06.wav",
+        "midi": "Track00003/MIDI/S06.mid",
+        "mixture": "Track00003/mix.wav"
+      },
+      "id": "Track00003",
+      "recording": "Track00003",
+      "split": "development",
+      "subset": null
+    }
+  ]
+}
