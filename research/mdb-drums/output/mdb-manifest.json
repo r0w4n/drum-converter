@@ -1,0 +1,77 @@
+{
+  "dataset": {
+    "licence": "CC BY-NC-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "name": "MDB Drums",
+    "source_url": "https://github.com/CarlSouthall/MDBDrums",
+    "version": "github-b29e2d6"
+  },
+  "dataset_commit": "b29e2d63c3a023506f4bf353c5b2e8a558eed135",
+  "schema_version": 1,
+  "selection": {
+    "mirex_2017_split": "test",
+    "official_split_available": true,
+    "policy": "MIREX 2017 test split only; tracks with mix, drum stem and both annotation levels; sorted by full-mix duration ascending then name; first N",
+    "test_tracks_available": 11,
+    "tracks": 3
+  },
+  "tracks": [
+    {
+      "checksums": {
+        "class_annotations": "sha256:2293bb59abab5fdc02612601ea022b2b4d26dc843921ed9ed8c0e989b8383e38",
+        "drums": "sha256:20c8e78f6c1477ed1e12d0278dca64287e3c502a7f04060ac942da7fca2ec3b4",
+        "mixture": "sha256:05b96f1d332e2a5becc50a71318de22bcf64b4754de0e58cd1fd6bcedf455f1e",
+        "subclass_annotations": "sha256:c68de9774ce19d786aaefb4c55021a26a65d1e000c1be713a69d2ed30645c665"
+      },
+      "duration_seconds": 19.844,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_Hendrix_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_Hendrix_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_Hendrix_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_Hendrix_subclass.txt"
+      },
+      "id": "MusicDelta_Hendrix",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_Hendrix",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:feffd4e7e5d1ed74b37bc3a6587a471b2d1adcd9316643665bd3581ad75fcc0a",
+        "drums": "sha256:a52333071a02f36f917f634f1099740d164df49b0082b39c9dccc558234f0e92",
+        "mixture": "sha256:532adaa1e09a44d4f8cb63d1e2c6d70e3870b73cca60984e3fce0565b6844360",
+        "subclass_annotations": "sha256:31e23556d63810d75ca772b0371d8fc2054905ba987d50e156666585823c45a0"
+      },
+      "duration_seconds": 28.763,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_Punk_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_Punk_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_Punk_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_Punk_subclass.txt"
+      },
+      "id": "MusicDelta_Punk",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_Punk",
+      "split": "validation"
+    },
+    {
+      "checksums": {
+        "class_annotations": "sha256:63f864a960220c648871ffe961ec67f9913768a1e44732bab8eb8c9f45b9a87e",
+        "drums": "sha256:53c08889cb84012db48e75c3c92c7323d6a4998f08c57560723fe5f53721a450",
+        "mixture": "sha256:18c3503e51991093b335a87caaddb6946173160cd4cfc930d6ce3fa7204c0675",
+        "subclass_annotations": "sha256:a6b19caa2e06610a5fe031018fa0cea2b8a7b67cfd46057154195a88ccb5a144"
+      },
+      "duration_seconds": 34.743,
+      "files": {
+        "class_annotations": "MDB Drums/annotations/class/MusicDelta_Country1_class.txt",
+        "drums": "MDB Drums/audio/drum_only/MusicDelta_Country1_Drum.wav",
+        "mixture": "MDB Drums/audio/full_mix/MusicDelta_Country1_MIX.wav",
+        "subclass_annotations": "MDB Drums/annotations/subclass/MusicDelta_Country1_subclass.txt"
+      },
+      "id": "MusicDelta_Country1",
+      "mirex_2017_split": "test",
+      "recording": "MusicDelta_Country1",
+      "split": "validation"
+    }
+  ]
+}
