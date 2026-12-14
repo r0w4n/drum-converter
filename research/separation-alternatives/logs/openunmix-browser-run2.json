@@ -1,0 +1,51 @@
+{
+  "label": "openunmix-drums fp32 wasm 1 thread run 2",
+  "model": "openunmix-drums.onnx",
+  "backend_requested": "wasm",
+  "num_threads_requested": 1,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "cross_origin_isolated": false,
+  "shared_array_buffer_present": false,
+  "hardware_concurrency": 4,
+  "webgpu_navigator_gpu_present": true,
+  "load": true,
+  "run": true,
+  "wasm_memory_before_bytes": null,
+  "load_ms": 919.8999999999651,
+  "wasm_memory_after_load_bytes": 134479872,
+  "run_ms_repeats": [
+    91.20000000001164,
+    93.70000000001164,
+    88,
+    88.09999999997672,
+    86.60000000003492
+  ],
+  "run_ms_median": 88.09999999997672,
+  "wasm_memory_after_run_bytes": 134479872,
+  "output_shape": [
+    1,
+    2,
+    2049,
+    130
+  ],
+  "max_abs_error": 0.0000705718994140625,
+  "overall_snr_db": 129.36004055112093,
+  "overall_si_sdr_db": 126.17491795647453,
+  "parity_gate": "overall_snr_db >= 40",
+  "matches_reference": true,
+  "cdp_metrics": {
+    "Timestamp": 434.92364,
+    "Documents": 1,
+    "Frames": 1,
+    "JSEventListeners": 0,
+    "Nodes": 24,
+    "LayoutCount": 2,
+    "RecalcStyleCount": 2,
+    "LayoutDuration": 0.003517,
+    "RecalcStyleDuration": 0.000306,
+    "ScriptDuration": 0.008096,
+    "TaskDuration": 1.530743,
+    "JSHeapUsedSize": 3094876,
+    "JSHeapTotalSize": 6537216
+  }
+}

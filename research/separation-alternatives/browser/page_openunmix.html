@@ -1,0 +1,142 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Open-Unmix drums - onnxruntime-web WASM probe</title>
+  </head>
+  <body>
+    <p>Open-Unmix umxhq drums spectrogram model under onnxruntime-web</p>
+    <script>
+      // Capture every WebAssembly.Memory instance so the page can report the
+      // observable WASM linear memory, as in research/demucs/browser.
+      (() => {
+        window.__wasmMemories = [];
+        const OrigMemory = WebAssembly.Memory;
+        function WrappedMemory(...args) {
+          const m = new OrigMemory(...args);
+          window.__wasmMemories.push(m);
+          return m;
+        }
+        WrappedMemory.prototype = OrigMemory.prototype;
+        WebAssembly.Memory = WrappedMemory;
+        const capture = (res) => {
+          try {
+            const inst = res && res.instance ? res.instance : res;
+            if (inst && inst.exports && inst.exports.memory instanceof WebAssembly.Memory) {
+              window.__wasmMemories.push(inst.exports.memory);
+            }
+          } catch (e) {}
+          return res;
+        };
+        for (const name of ["instantiate", "instantiateStreaming"]) {
+          const orig = WebAssembly[name];
+          if (!orig) continue;
+          WebAssembly[name] = async function (...args) {
+            const res = await orig.apply(this, args);
+            capture(res);
+            try {
+              const seen = new Set();
+              const walk = (o) => {
+                if (!o || typeof o !== "object" || seen.has(o)) return;
+                seen.add(o);
+                for (const k of Object.keys(o)) {
+                  const v = o[k];
+                  if (v instanceof WebAssembly.Memory) window.__wasmMemories.push(v);
+                  else walk(v);
+                }
+              };
+              if (args[1]) walk(args[1]);
+            } catch (e) {}
+            return res;
+          };
+        }
+      })();
+    </script>
+    <script src="/node_modules/onnxruntime-web/dist/ort.min.js"></script>
+    <script>
+      (async () => {
+        const cfg = await (await fetch("/config.json")).json();
+        const wasmMemoryBytes = () => {
+          let max = 0;
+          for (const m of window.__wasmMemories || []) {
+            try { max = Math.max(max, m.buffer.byteLength); } catch (e) {}
+          }
+          return max || null;
+        };
+        const out = {
+          label: cfg.label,
+          model: cfg.model,
+          backend_requested: cfg.backend,
+          num_threads_requested: cfg.num_threads,
+          userAgent: navigator.userAgent,
+          cross_origin_isolated: self.crossOriginIsolated === true,
+          shared_array_buffer_present: typeof SharedArrayBuffer !== "undefined",
+          hardware_concurrency: navigator.hardwareConcurrency,
+          webgpu_navigator_gpu_present: !!navigator.gpu,
+          load: false,
+          run: false,
+        };
+        try {
+          ort.env.wasm.wasmPaths = "/node_modules/onnxruntime-web/dist/";
+          ort.env.wasm.numThreads = cfg.num_threads;
+          const meta = await (await fetch("/meta.json")).json();
+          const inputBuf = await (await fetch("/input.bin")).arrayBuffer();
+          const refBuf = await (await fetch("/reference.bin")).arrayBuffer();
+          const reference = new Float32Array(refBuf);
+
+          out.wasm_memory_before_bytes = wasmMemoryBytes();
+          const t0 = performance.now();
+          const session = await ort.InferenceSession.create(`/${cfg.model}`, {
+            executionProviders: ["wasm"],
+          });
+          out.load = true;
+          out.load_ms = performance.now() - t0;
+          out.wasm_memory_after_load_bytes = wasmMemoryBytes();
+
+          const input = new ort.Tensor("float32", new Float32Array(inputBuf), meta.input_shape);
+          const feed = { [meta.input_name]: input };
+          await session.run(feed); // warm-up
+          const times = [];
+          let result;
+          for (let i = 0; i < 5; i++) {
+            const t1 = performance.now();
+            result = await session.run(feed);
+            times.push(performance.now() - t1);
+          }
+          out.run = true;
+          out.run_ms_repeats = times;
+          out.run_ms_median = times.slice().sort((a, b) => a - b)[2];
+          out.wasm_memory_after_run_bytes = wasmMemoryBytes();
+
+          const output = result[meta.output_name].data;
+          out.output_shape = result[meta.output_name].dims;
+          let maxAbs = 0;
+          let errSq = 0;
+          let refSq = 0;
+          let dotSq = 0;
+          let estSq = 0;
+          for (let i = 0; i < output.length; i++) {
+            const d = output[i] - reference[i];
+            const e = Math.abs(d);
+            if (e > maxAbs) maxAbs = e;
+            errSq += d * d;
+            refSq += reference[i] * reference[i];
+            dotSq += output[i] * reference[i];
+            estSq += output[i] * output[i];
+          }
+          const alpha = dotSq / (refSq + 1e-12);
+          const targetAll = alpha * alpha * refSq;
+          const noiseAll = estSq - 2 * alpha * dotSq + alpha * alpha * refSq;
+          out.max_abs_error = maxAbs;
+          out.overall_snr_db = 10 * Math.log10(refSq / (errSq + 1e-12));
+          out.overall_si_sdr_db = 10 * Math.log10(targetAll / (noiseAll + 1e-12) + 1e-12);
+          out.parity_gate = "overall_snr_db >= 40";
+          out.matches_reference = out.overall_snr_db >= 40;
+        } catch (e) {
+          out.error = String((e && e.stack) || e);
+        }
+        window.__result = out;
+      })();
+    </script>
+  </body>
+</html>

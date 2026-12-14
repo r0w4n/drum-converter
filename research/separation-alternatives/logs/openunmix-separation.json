@@ -1,0 +1,18 @@
+{
+  "model": "umxhq",
+  "device": "cpu",
+  "threads": 4,
+  "input_seconds": 3.0,
+  "sample_rate": 44100,
+  "parameters_total": 35577488,
+  "parameters_per_target": {
+    "vocals": 8893348,
+    "drums": 8893348,
+    "bass": 8893348,
+    "other": 8893348
+  },
+  "load_seconds": 0.275,
+  "separation_wall_seconds": 0.831,
+  "peak_rss_mib": 551.3203125,
+  "torch_version": "2.15.0+cpu"
+}
