@@ -62,18 +62,36 @@ python export_onnx.py /tmp/adtof_frame_rnn.onnx 17
 # 3. parity + CPU latency/memory
 python benchmark_onnx.py /tmp/adtof_frame_rnn.onnx 400
 
-# 4. browser WASM smoke test
-python browser/prepare_fixture.py /tmp/adtof_frame_rnn.onnx /tmp/browser-test 400
-cd /tmp/browser-test
-npm install onnxruntime-web@1.31.1
-cp /path/to/repo/research/adtof/browser/index.html .
-python3 -m http.server 8765 --bind 127.0.0.1 &
-chromium --headless=new --no-sandbox --disable-gpu --virtual-time-budget=30000 \
-  --dump-dom http://127.0.0.1:8765/index.html
+# 4. browser fixtures + Python ONNX Runtime reference (4 s, 30 s, 3 min, 5 min)
+python browser/prepare_fixture.py /tmp/adtof_frame_rnn.onnx /tmp/adtof-fixtures \
+  --frames 400 3000 18000 30000
+
+# 5. browser dependencies, kept outside the checkout
+mkdir -p /tmp/adtof-browser-deps && cd /tmp/adtof-browser-deps
+npm install onnxruntime-web@1.31.1 puppeteer-core@24.34.0
+
+# 6. real-clock browser runs (no --virtual-time-budget)
+cd /path/to/repo/research/adtof/browser
+node run_browser.mjs \
+  --model /tmp/adtof_frame_rnn.onnx \
+  --fixtures /tmp/adtof-fixtures \
+  --node-modules /tmp/adtof-browser-deps/node_modules \
+  --threads 1 --backend wasm > /tmp/browser-wasm-1.json
+# threaded WASM needs COOP/COEP, which --coop-coep serves
+node run_browser.mjs \
+  --model /tmp/adtof_frame_rnn.onnx \
+  --fixtures /tmp/adtof-fixtures \
+  --node-modules /tmp/adtof-browser-deps/node_modules \
+  --threads 4 --backend wasm --coop-coep > /tmp/browser-wasm-4.json
+
+# 7. browser vs Python table
+python summarize.py /tmp/adtof-fixtures /tmp/browser-wasm-1.json /tmp/browser-wasm-4.json
 ```
 
-The browser page expects `input.json`, `expected.json`, `adtof_frame_rnn.onnx`
-and `node_modules/onnxruntime-web/` next to `index.html`.
+`--backend webgpu` is supported, but WebGPU is only reported as validated when an
+adapter-backed session actually runs. On a CPU-only runner it stays unvalidated.
+`run_browser.mjs` locates Chromium via `--chrome`, `CHROME_PATH` or the usual
+`/usr/bin` paths, and accepts `--lengths 400,3000,18000` to override the lengths.
 
 ## Files
 
@@ -83,8 +101,11 @@ and `node_modules/onnxruntime-web/` next to `index.html`.
 | `run_inference.py` | ADTOF inference, peak picking, GM MIDI mapping, text summary |
 | `export_onnx.py` | TensorFlow/Keras to ONNX export |
 | `benchmark_onnx.py` | TensorFlow/ONNX parity, ONNX Runtime CPU latency and RSS |
-| `browser/prepare_fixture.py` | Deterministic browser fixture and reference output |
-| `browser/index.html` | onnxruntime-web WASM smoke test page |
+| `browser/prepare_fixture.py` | Deterministic `.bin` fixtures, Python ONNX Runtime reference output and latency |
+| `browser/index.html` | Real-clock onnxruntime-web page with `WebAssembly.Memory` instrumentation |
+| `browser/run_browser.mjs` | Headless Chromium driver (threads, COOP/COEP, WebGPU attempt) |
+| `browser/summarize.py` | Browser vs Python comparison table |
+| `browser/package.json` | Pinned browser dependencies (installed outside the checkout) |
 | `requirements.txt` | Direct pinned dependencies |
 | `requirements.lock.txt` | Full resolved environment |
 | `logs/` | Captured text output from each step |

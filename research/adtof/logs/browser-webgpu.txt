@@ -1,0 +1,8 @@
+WebGPU: unvalidated.
+
+Chromium 158.0.8127.0, CPU-only CI runner. navigator.gpu is present, but no
+adapter-backed WebGPU session completed. Attempts with
+--enable-unsafe-webgpu --enable-features=Vulkan --use-angle=swiftshader did not
+reach a page result within bounded timeouts (the first exceeded the 60 s command
+guard; later attempts used an 8 s adapter timeout and a 15 s session timeout and
+still did not produce window.__result). No WebGPU inference is claimed.
