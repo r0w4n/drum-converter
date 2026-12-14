@@ -94,6 +94,24 @@ The run used a clean work directory, so every timing below comes from the same
 invocation. `--overlap 0.1` is lower than Demucs' default 0.25 to fit the CPU
 budget; that is a documented parameter choice, not a hidden change.
 
+## Reproducibility
+
+- Random seeds: none. htdemucs runs in eval mode with `shifts=0` (no random
+  shift augmentation), and ADTOF inference is deterministic given its weights.
+- Runs and aggregation: one clean `run_baseline.py` invocation over three tracks
+  (`--reuse-cache` was not passed). Aggregate separation and macro F1 are means
+  over tracks; the pooled transcription table sums per-instrument counts and
+  pools matched onset errors.
+- Raw artifacts and logs: audio, separated stems, ADTOF outputs and model
+  weights stay under `$BASE` outside the checkout and are not committed. Only the
+  small JSON/Markdown files in `research/baseline/output/` are kept.
+- Reproduction steps: create the two environments from
+  [`research/baseline/README.md`](../../../research/baseline/README.md), then run
+  the commands above. The result JSON records the checkout SHA at run time.
+- Known nondeterminism: CPU timings and peak RSS vary with the runner, and
+  floating-point reductions may differ slightly across hardware. No metric
+  tolerance was applied to the recorded numbers.
+
 ## Metrics
 
 ### Separation (Demucs htdemucs, per track)
