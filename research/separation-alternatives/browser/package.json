@@ -1,0 +1,10 @@
+{
+  "name": "openunmix-browser-probe",
+  "private": true,
+  "type": "module",
+  "description": "Headless-Chromium WASM probe for the exported Open-Unmix drums model",
+  "dependencies": {
+    "onnxruntime-web": "1.23.2",
+    "puppeteer-core": "24.34.0"
+  }
+}
