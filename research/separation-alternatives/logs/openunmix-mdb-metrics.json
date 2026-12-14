@@ -1,0 +1,82 @@
+{
+  "model": "umxhq",
+  "device": "cpu",
+  "threads": 4,
+  "dataset": "MDB Drums (MIREX 2017 test subset; see manifest)",
+  "material": "real acoustic",
+  "tracks": [
+    {
+      "track_id": "MusicDelta_Hendrix",
+      "duration_seconds": 19.844,
+      "sample_rate": 44100,
+      "separation_seconds": 1.028,
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -20.006612823170062,
+          "drumless": -2.3875692640219977
+        },
+        "per_stem_sdr": {
+          "drums": -1.2815387955536106,
+          "drumless": 1.9778369041569683
+        },
+        "drums_si_sdr": -20.006612823170062,
+        "drumless_si_sdr": -2.3875692640219977,
+        "residual_drums_db": -24.253412337917815,
+        "non_drum_damage_si_sdr": -2.3875692640219977,
+        "non_drum_damage_lsd_db": 43.97473741931834
+      }
+    },
+    {
+      "track_id": "MusicDelta_Punk",
+      "duration_seconds": 28.763,
+      "sample_rate": 44100,
+      "separation_seconds": 1.481,
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -9.199938217945615,
+          "drumless": 3.784754278698119
+        },
+        "per_stem_sdr": {
+          "drums": -5.894417588328111,
+          "drumless": 5.26589778919952
+        },
+        "drums_si_sdr": -9.199938217945615,
+        "drumless_si_sdr": 3.784754278698119,
+        "residual_drums_db": -11.835571605288864,
+        "non_drum_damage_si_sdr": 3.784754278698119,
+        "non_drum_damage_lsd_db": 25.572059151090606
+      }
+    },
+    {
+      "track_id": "MusicDelta_Country1",
+      "duration_seconds": 34.743,
+      "sample_rate": 44100,
+      "separation_seconds": 1.731,
+      "separation": {
+        "per_stem_si_sdr": {
+          "drums": -7.448696830796777,
+          "drumless": 6.556307748579908
+        },
+        "per_stem_sdr": {
+          "drums": -15.760155867923213,
+          "drumless": 7.407436087427652
+        },
+        "drums_si_sdr": -7.448696830796777,
+        "drumless_si_sdr": 6.556307748579908,
+        "residual_drums_db": -3.7647606937317852,
+        "non_drum_damage_si_sdr": 6.556307748579908,
+        "non_drum_damage_lsd_db": 33.85557216638349
+      }
+    }
+  ],
+  "aggregate": {
+    "drums_si_sdr": -12.21841595730415,
+    "drumless_si_sdr": 2.6511642544186764,
+    "residual_drums_db": -13.284581545646155,
+    "non_drum_damage_lsd_db": 34.467456245597475
+  },
+  "model_load_seconds": 0.194,
+  "total_separation_seconds": 4.24,
+  "peak_rss_mib": 1466.9765625,
+  "torch_version": "2.15.0+cpu"
+}
