@@ -133,6 +133,7 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-14 | [MDB Drums regression baseline](records/2026-12-14-mdb-drums-regression-baseline.md) | complete | The first real-data baseline for the comparator passes unchanged metrics and rejects a 0.02 macro-F1 drop; CI wiring is left to the owner. |
 | 2026-12-14 | [QA protocol guard and artifact checker](records/2026-12-14-qa-protocol-guard-and-artifact-checker.md) | complete | A SHA-pinned approval guard blocks unapproved baseline, metric, tolerance and schema changes, and an artifact checker validates committed JSON; neither is wired into CI. |
 | 2026-12-14 | [Research-record reproducibility linter](records/2026-12-14-research-record-reproducibility-linter.md) | complete | A standard-library linter enforces experiment-template fields, treating 16 legacy records as warn-only by pinned hash; 14 unit tests pass. |
+| 2026-12-15 | [Research-record lint before submission](records/2026-12-15-research-record-lint-pre-submission.md) | complete | The current set lints with 0 errors and the pre-submission lint command is documented; owner CI wiring remains. |
 
 ### Browser and runtime
 
@@ -158,3 +159,17 @@ research or QA in their workflow environment. The local R&D lead commissions and
 reviews but does not implement. Every experiment should fill in
 [`experiment-template.md`](experiment-template.md), link its raw artifacts, and state
 its limitations honestly.
+
+Before opening a pull request that adds or edits a research record, lint it:
+
+```bash
+python3 scripts/lint_research_records.py
+python3 scripts/lint_research_records.py --strict docs/research/records/<record>.md
+```
+
+Both commands must exit 0. The first lints the whole record set and fails closed for
+new or modified records; the second also rejects legacy warnings on the touched record.
+`--strict` over the whole set still exits 1 because allowlisted historical records keep
+their warn-only status. The owner CI command for the future gate is
+`python3 scripts/lint_research_records.py --cutoff-ref origin/main` (exit 0 clean,
+1 record error, 2 usage or configuration error); no workflow is wired yet.
