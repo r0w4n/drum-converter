@@ -3,14 +3,20 @@
 
 This script keeps the MDB protocol of ``openunmix_mdb_quality.py`` (same
 manifest, same reference definition, same ``drum_bench`` metrics and the same
-alignment auxiliary rule) and changes exactly one separation variable per
-variant:
+alignment auxiliary rule) and changes one hypothesis factor per variant, with
+the joint EM/residual variant kept only as a combined check:
 
 - ``baseline``: the recorded protocol (stereo mixture), drums-only ``niter=0``,
   magnitude estimate with mixture phase.
 - ``mono_downmix``: the same algorithm after averaging the mixture to mono.
-- ``wiener_niter1_residual``: two STFT targets (drums + residual) and one EM
-  (Wiener) iteration. The drumless estimate is the residual target.
+- ``wiener_niter1``: one EM (Wiener) iteration on the single drums target,
+  keeping ``mixture - drums`` as the drumless estimate (isolates H1).
+- ``wiener_residual``: the residual target is formed from the mixture with no
+  EM iteration, and the drumless estimate is that residual target (isolates
+  H3). Because ``filtering.wiener`` is linear here, this is an identity check
+  for the residual-target formation alone.
+- ``wiener_niter1_residual``: one EM iteration together with the residual
+  target (a joint H1+H3 check, not a one-variable test).
 - ``ratio_mask_p1``: replace the magnitude-with-mixture-phase reconstruction
   by the ratio mask ``|drums_hat| / |mixture|`` applied to the mixture STFT.
 - ``ratio_mask_p2``: the same ratio mask raised to the power two
@@ -45,6 +51,8 @@ EPS = 1e-10
 VARIANTS = (
     "baseline",
     "mono_downmix",
+    "wiener_niter1",
+    "wiener_residual",
     "wiener_niter1_residual",
     "ratio_mask_p1",
     "ratio_mask_p2",
@@ -120,10 +128,17 @@ def _waveform(separator, audio: torch.Tensor, variant: str) -> tuple[np.ndarray,
         drums = _channel_mean(_istft(separator, stft.unsqueeze(0), length))
         mixture_mono = _mono_waveform(audio)
         return drums, mixture_mono - drums
-    if variant == "wiener_niter1_residual":
-        stft = filtering.wiener(specs_batch, mix_batch, 1, softmask=False, residual=True)
+    if variant in {"wiener_niter1", "wiener_residual", "wiener_niter1_residual"}:
+        iterations = 0 if variant == "wiener_residual" else 1
+        residual = variant != "wiener_niter1"
+        stft = filtering.wiener(
+            specs_batch, mix_batch, iterations, softmask=False, residual=residual
+        )
         drums = _channel_mean(_istft(separator, stft[..., 0:1].unsqueeze(0), length))
-        drumless = _channel_mean(_istft(separator, stft[..., 1:2].unsqueeze(0), length))
+        if residual:
+            drumless = _channel_mean(_istft(separator, stft[..., 1:2].unsqueeze(0), length))
+        else:
+            drumless = _mono_waveform(audio) - drums
         return drums, drumless
     if variant in {"ratio_mask_p1", "ratio_mask_p2"}:
         power = 1.0 if variant == "ratio_mask_p1" else 2.0
@@ -187,10 +202,15 @@ def main() -> int:
         if name not in VARIANTS:
             raise SystemExit(f"unknown variant {name}; choose from {VARIANTS}")
 
-    # The separator is stateless across tracks; reuse two instances so the
-    # baseline and the EM variant both follow openunmix's own forward path.
+    # The separator is stateless across tracks. One instance per hypothesis
+    # configuration is loaded so each variant is named next to the Open-Unmix
+    # settings it represents; _waveform then calls openunmix.filtering directly
+    # with the same settings (the instances share the same weights and only
+    # supply stft/istft, complexnorm and the target model).
     separators = {
         "baseline": _load_separator(0, False),
+        "wiener_niter1": _load_separator(1, False),
+        "wiener_residual": _load_separator(0, True),
         "wiener_niter1_residual": _load_separator(1, True),
     }
 

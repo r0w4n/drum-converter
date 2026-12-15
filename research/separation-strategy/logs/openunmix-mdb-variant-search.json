@@ -1,149 +1,220 @@
 {
-  "schema_version": 1,
-  "kind": "openunmix-mdb-variant-search-summary",
-  "date": "2026-12-15",
-  "issue": "r0w4n/drum-converter#92",
-  "dataset": {
-    "name": "MDB Drums",
-    "commit": "b29e2d63c3a023506f4bf353c5b2e8a558eed135",
-    "split": "MIREX 2017 test",
-    "tracks": 11,
-    "audio_seconds": 637.903,
-    "files_checksum_verified": 44
+  "adtof_best_variant": {
+    "baseline_stem_macro_f1_mean_recorded": 0.6243,
+    "macro_f1_mean": 0.6237,
+    "mixture_macro_f1_mean": 0.6078,
+    "per_track": {
+      "MusicDelta_Beatles": {
+        "baseline_stem": 0.5953,
+        "gain12_stem": 0.5953,
+        "mixture": 0.5979
+      },
+      "MusicDelta_Country1": {
+        "baseline_stem": 0.5619,
+        "gain12_stem": 0.5619,
+        "mixture": 0.4022
+      },
+      "MusicDelta_FreeJazz": {
+        "baseline_stem": 0.2731,
+        "gain12_stem": 0.2858,
+        "mixture": 0.2922
+      },
+      "MusicDelta_Gospel": {
+        "baseline_stem": 0.6854,
+        "gain12_stem": 0.6869,
+        "mixture": 0.7201
+      },
+      "MusicDelta_Grunge": {
+        "baseline_stem": 0.8959,
+        "gain12_stem": 0.8834,
+        "mixture": 0.848
+      },
+      "MusicDelta_Hendrix": {
+        "baseline_stem": 0.9697,
+        "gain12_stem": 0.9724,
+        "mixture": 0.944
+      },
+      "MusicDelta_LatinJazz": {
+        "baseline_stem": 0.4339,
+        "gain12_stem": 0.4376,
+        "mixture": 0.4301
+      },
+      "MusicDelta_ModalJazz": {
+        "baseline_stem": 0.226,
+        "gain12_stem": 0.2259,
+        "mixture": 0.2225
+      },
+      "MusicDelta_Punk": {
+        "baseline_stem": 0.8639,
+        "gain12_stem": 0.8628,
+        "mixture": 0.8198
+      },
+      "MusicDelta_SpeedMetal": {
+        "baseline_stem": 0.9009,
+        "gain12_stem": 0.8833,
+        "mixture": 0.9267
+      },
+      "MusicDelta_SwingJazz": {
+        "baseline_stem": 0.4608,
+        "gain12_stem": 0.4657,
+        "mixture": 0.4818
+      }
+    },
+    "pooled_collapsed_macro_f1": 0.746,
+    "pooled_collapsed_macro_f1_baseline_recorded": 0.7464,
+    "pooled_native_macro_f1": 0.5109,
+    "pooled_native_macro_f1_baseline_recorded": 0.5118,
+    "variant": "drums_gain_1_2"
   },
+  "baseline_reproduction": {
+    "aligned_drums_si_sdr_db_aux": -3.1549,
+    "drumless_si_sdr_db": 5.0055,
+    "drums_si_sdr_db": -8.5147,
+    "non_drum_damage_lsd_db": 10.3683,
+    "recorded_85": {
+      "drumless_si_sdr_db": 5.01,
+      "drums_si_sdr_db": -8.51,
+      "non_drum_damage_lsd_db": 10.37,
+      "residual_drums_db": -16.52
+    },
+    "residual_drums_db": -16.5197,
+    "separation_seconds": 15.8
+  },
+  "browser_cost": {
+    "browser_rerun": false,
+    "impact_class": {
+      "baseline": "none",
+      "drums_gain_1_1": "negligible",
+      "drums_gain_1_2": "negligible",
+      "mono_downmix": "negligible",
+      "ratio_mask_p1": "negligible (identity reconstruction)",
+      "ratio_mask_p2": "negligible",
+      "wiener_niter1": "one EM iteration on one target; 1.6x separation time (25.4 vs 15.8 s); extrapolated ~10.7 s/min, still under 30 s/min but unmeasured",
+      "wiener_niter1_residual": "one EM iteration on two targets; 2.4x separation time (38.4 vs 15.8 s); extrapolated ~16.2 s/min, still under 30 s/min but unmeasured",
+      "wiener_residual": "no EM iteration; one extra target ISTFT (20.1 vs 15.8 s Python proxy, runner variance); negligible-to-small, unmeasured in browser"
+    },
+    "prior_baseline_drums_only": {
+      "model_mb": 35.6,
+      "seconds_per_minute": 6.65,
+      "source_record": "2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md",
+      "wasm_mib": 184.8
+    }
+  },
+  "dataset": {
+    "audio_seconds": 637.903,
+    "commit": "b29e2d63c3a023506f4bf353c5b2e8a558eed135",
+    "files_checksum_verified": 44,
+    "name": "MDB Drums",
+    "split": "MIREX 2017 test",
+    "tracks": 11
+  },
+  "date": "2026-12-15",
+  "demucs_reference_recorded": {
+    "adtof_stem_macro_f1": 0.6281,
+    "drumless_si_sdr_db": 5.64,
+    "drums_si_sdr_db": -7.4,
+    "non_drum_damage_lsd_db": 12.99,
+    "residual_drums_db": -22.91
+  },
+  "issue": "r0w4n/drum-converter#92",
+  "kind": "openunmix-mdb-variant-search-summary",
   "model": {
     "separation": "Open-Unmix umxhq 1.3.0, filterbank torch, CPU",
     "transcription": "ADTOF Frame_RNN/adtofAll/fold 0, commit b3968fb332f69b65ee07c089fc62f436503755db"
   },
-  "baseline_reproduction": {
-    "drums_si_sdr_db": -8.5147,
-    "aligned_drums_si_sdr_db_aux": -3.1549,
-    "drumless_si_sdr_db": 5.0055,
-    "residual_drums_db": -16.5197,
-    "non_drum_damage_lsd_db": 10.3683,
-    "separation_seconds": 30.2,
-    "recorded_85": {
-      "drums_si_sdr_db": -8.51,
-      "drumless_si_sdr_db": 5.01,
-      "residual_drums_db": -16.52,
-      "non_drum_damage_lsd_db": 10.37
-    }
-  },
-  "variants": {
-    "baseline": {
-      "drums_si_sdr_db": -8.515,
-      "drumless_si_sdr_db": 5.005,
-      "residual_drums_db": -16.520,
-      "non_drum_damage_lsd_db": 10.368,
-      "separation_seconds": 30.2
-    },
-    "mono_downmix": {
-      "drums_si_sdr_db": -8.518,
-      "drumless_si_sdr_db": 5.008,
-      "residual_drums_db": -16.691,
-      "non_drum_damage_lsd_db": 10.406,
-      "separation_seconds": 30.0
-    },
-    "wiener_niter1_residual": {
-      "drums_si_sdr_db": -8.197,
-      "drumless_si_sdr_db": 5.076,
-      "residual_drums_db": -17.065,
-      "non_drum_damage_lsd_db": 26.148,
-      "separation_seconds": 79.0
-    },
-    "ratio_mask_p1_identity": {
-      "drums_si_sdr_db": -8.515,
-      "drumless_si_sdr_db": 5.005,
-      "residual_drums_db": -16.520,
-      "non_drum_damage_lsd_db": 10.368,
-      "separation_seconds": 33.1
-    },
-    "ratio_mask_p2": {
-      "drums_si_sdr_db": -8.587,
-      "drumless_si_sdr_db": 5.097,
-      "residual_drums_db": -14.055,
-      "non_drum_damage_lsd_db": 8.214,
-      "separation_seconds": 32.6
-    },
-    "drums_gain_1_1": {
-      "drums_si_sdr_db": -8.515,
-      "drumless_si_sdr_db": 4.082,
-      "residual_drums_db": -20.340,
-      "non_drum_damage_lsd_db": 11.232,
-      "separation_seconds": 30.1
-    },
-    "drums_gain_1_2": {
-      "drums_si_sdr_db": -8.515,
-      "drumless_si_sdr_db": 3.112,
-      "residual_drums_db": -22.151,
-      "non_drum_damage_lsd_db": 11.696,
-      "separation_seconds": 36.3
-    }
-  },
-  "demucs_reference_recorded": {
-    "drums_si_sdr_db": -7.40,
-    "drumless_si_sdr_db": 5.64,
-    "residual_drums_db": -22.91,
-    "non_drum_damage_lsd_db": 12.99,
-    "adtof_stem_macro_f1": 0.6281
-  },
+  "per_track_log": "openunmix-mdb-variant-search-per-track.json",
   "reference_drumless_projection": {
+    "max_residual_db": 6.74,
     "mean_residual_db": -9.087,
     "min_residual_db": -28.74,
-    "max_residual_db": 6.74,
     "per_track": {
-      "MusicDelta_Hendrix": -1.21,
-      "MusicDelta_Punk": -23.16,
-      "MusicDelta_Country1": 6.74,
-      "MusicDelta_SpeedMetal": -16.83,
       "MusicDelta_Beatles": 0.62,
-      "MusicDelta_Grunge": 0.63,
-      "MusicDelta_LatinJazz": -1.99,
+      "MusicDelta_Country1": 6.74,
+      "MusicDelta_FreeJazz": -0.42,
       "MusicDelta_Gospel": -13.11,
-      "MusicDelta_SwingJazz": -28.74,
+      "MusicDelta_Grunge": 0.63,
+      "MusicDelta_Hendrix": -1.21,
+      "MusicDelta_LatinJazz": -1.99,
       "MusicDelta_ModalJazz": -22.48,
-      "MusicDelta_FreeJazz": -0.42
+      "MusicDelta_Punk": -23.16,
+      "MusicDelta_SpeedMetal": -16.83,
+      "MusicDelta_SwingJazz": -28.74
     }
   },
-  "adtof_best_variant": {
-    "variant": "drums_gain_1_2",
-    "macro_f1_mean": 0.6237,
-    "baseline_stem_macro_f1_mean_recorded": 0.6243,
-    "mixture_macro_f1_mean": 0.6078,
-    "pooled_native_macro_f1": 0.5109,
-    "pooled_native_macro_f1_baseline_recorded": 0.5118,
-    "pooled_collapsed_macro_f1": 0.7460,
-    "pooled_collapsed_macro_f1_baseline_recorded": 0.7464,
-    "per_track": {
-      "MusicDelta_Hendrix": {"mixture": 0.9440, "baseline_stem": 0.9697, "gain12_stem": 0.9724},
-      "MusicDelta_Punk": {"mixture": 0.8198, "baseline_stem": 0.8639, "gain12_stem": 0.8628},
-      "MusicDelta_Country1": {"mixture": 0.4022, "baseline_stem": 0.5619, "gain12_stem": 0.5619},
-      "MusicDelta_SpeedMetal": {"mixture": 0.9267, "baseline_stem": 0.9009, "gain12_stem": 0.8833},
-      "MusicDelta_Beatles": {"mixture": 0.5979, "baseline_stem": 0.5953, "gain12_stem": 0.5953},
-      "MusicDelta_Grunge": {"mixture": 0.8480, "baseline_stem": 0.8959, "gain12_stem": 0.8834},
-      "MusicDelta_LatinJazz": {"mixture": 0.4301, "baseline_stem": 0.4339, "gain12_stem": 0.4376},
-      "MusicDelta_Gospel": {"mixture": 0.7201, "baseline_stem": 0.6854, "gain12_stem": 0.6869},
-      "MusicDelta_SwingJazz": {"mixture": 0.4818, "baseline_stem": 0.4608, "gain12_stem": 0.4657},
-      "MusicDelta_ModalJazz": {"mixture": 0.2225, "baseline_stem": 0.2260, "gain12_stem": 0.2259},
-      "MusicDelta_FreeJazz": {"mixture": 0.2922, "baseline_stem": 0.2731, "gain12_stem": 0.2858}
-    }
-  },
-  "browser_cost": {
-    "browser_rerun": false,
-    "prior_baseline_drums_only": {
-      "seconds_per_minute": 6.65,
-      "wasm_mib": 184.8,
-      "model_mb": 35.6,
-      "source_record": "2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md"
+  "rerun": {
+    "date": "2026-12-15",
+    "environment": "same pinned CPU environment; MDB files refetched and SHA-256 verified; umxhq drums weights re-downloaded and SHA-256 verified",
+    "group_wall_seconds": {
+      "a": 126.4,
+      "b": 105.5,
+      "c": 100.1
     },
-    "impact_class": {
-      "baseline": "none",
-      "mono_downmix": "negligible",
-      "ratio_mask_p1": "negligible (identity reconstruction)",
-      "wiener_niter1_residual": "2.6x separation time in Python; extrapolated ~17 s/min, unmeasured in browser",
-      "ratio_mask_p2": "negligible",
-      "drums_gain_1_1": "negligible",
-      "drums_gain_1_2": "negligible"
+    "note": "Fresh 11-track rerun that reproduced every previously recorded aggregate exactly except the joint EM/residual LSD (26.109 vs 26.148 dB, a 0.04 dB floating-point/threading difference). Absolute separation seconds are lower than the earlier run because runner load differs; use ratios, not seconds."
+  },
+  "schema_version": 1,
+  "variants": {
+    "baseline": {
+      "drumless_si_sdr_db": 5.005,
+      "drums_si_sdr_db": -8.515,
+      "non_drum_damage_lsd_db": 10.368,
+      "residual_drums_db": -16.52,
+      "separation_seconds": 15.8
+    },
+    "drums_gain_1_1": {
+      "drumless_si_sdr_db": 4.082,
+      "drums_si_sdr_db": -8.515,
+      "non_drum_damage_lsd_db": 11.232,
+      "residual_drums_db": -20.34,
+      "separation_seconds": 15.7
+    },
+    "drums_gain_1_2": {
+      "drumless_si_sdr_db": 3.112,
+      "drums_si_sdr_db": -8.515,
+      "non_drum_damage_lsd_db": 11.696,
+      "residual_drums_db": -22.151,
+      "separation_seconds": 16.3
+    },
+    "mono_downmix": {
+      "drumless_si_sdr_db": 5.008,
+      "drums_si_sdr_db": -8.518,
+      "non_drum_damage_lsd_db": 10.406,
+      "residual_drums_db": -16.691,
+      "separation_seconds": 15.7
+    },
+    "ratio_mask_p1": {
+      "drumless_si_sdr_db": 5.005,
+      "drums_si_sdr_db": -8.515,
+      "non_drum_damage_lsd_db": 10.368,
+      "residual_drums_db": -16.52,
+      "separation_seconds": 12.7
+    },
+    "ratio_mask_p2": {
+      "drumless_si_sdr_db": 5.097,
+      "drums_si_sdr_db": -8.587,
+      "non_drum_damage_lsd_db": 8.214,
+      "residual_drums_db": -14.055,
+      "separation_seconds": 12.6
+    },
+    "wiener_niter1": {
+      "drumless_si_sdr_db": -0.76,
+      "drums_si_sdr_db": -12.867,
+      "non_drum_damage_lsd_db": 19.861,
+      "residual_drums_db": -44.328,
+      "separation_seconds": 25.4
+    },
+    "wiener_niter1_residual": {
+      "drumless_si_sdr_db": 5.076,
+      "drums_si_sdr_db": -8.197,
+      "non_drum_damage_lsd_db": 26.109,
+      "residual_drums_db": -17.065,
+      "separation_seconds": 38.4
+    },
+    "wiener_residual": {
+      "drumless_si_sdr_db": 5.005,
+      "drums_si_sdr_db": -8.515,
+      "non_drum_damage_lsd_db": 10.368,
+      "residual_drums_db": -16.52,
+      "separation_seconds": 20.1
     }
   }
 }
