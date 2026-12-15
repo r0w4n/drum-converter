@@ -71,6 +71,11 @@ then browser product delivery.
 - Measure browser latency, peak memory, model size, compatibility, and GPU/CPU
   performance.
 - Compare transcription from original audio with transcription from separated stems.
+- Lint every new or modified research record before opening a pull request. Run
+  `python3 scripts/lint_research_records.py` for the whole set and
+  `python3 scripts/lint_research_records.py --strict <record>` for each touched
+  record; both must exit 0. Legacy warnings are only acceptable for allowlisted
+  pre-cut-off records, and `--strict` over the whole set still exits 1 for them.
 - Record negative results and limitations.
 - Do not fabricate results, silently change metrics, make unsupported claims or weaken
   quality gates.

@@ -227,6 +227,15 @@ class LintResearchRecordsTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(linter.exit_code(findings), 0)
 
+    def test_cli_current_record_set_exits_zero(self):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = linter.main([])
+        output = stdout.getvalue() + stderr.getvalue()
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("ERROR ", output)
+
     def test_modified_legacy_record_is_strict(self):
         name = "2026-12-13-drum-dataset-survey.md"
         text = (linter.DEFAULT_RECORDS_DIR / name).read_text(encoding="utf-8")
