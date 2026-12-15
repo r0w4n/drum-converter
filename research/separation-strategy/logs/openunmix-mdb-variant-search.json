@@ -15,6 +15,12 @@
     "separation": "Open-Unmix umxhq 1.3.0, filterbank torch, CPU",
     "transcription": "ADTOF Frame_RNN/adtofAll/fold 0, commit b3968fb332f69b65ee07c089fc62f436503755db"
   },
+  "checksums": {
+    "umxhq_drums_checkpoint_sha256": "9619578f885c54737cb0234f9f9a4a679ee4f31438fd77fd1dbe02bb16c2da0a",
+    "adtof_checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+    "adtof_checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+    "mdb_files_sha256_verified": 44
+  },
   "baseline_reproduction": {
     "drums_si_sdr_db": -8.5147,
     "aligned_drums_si_sdr_db_aux": -3.1549,
@@ -22,6 +28,8 @@
     "residual_drums_db": -16.5197,
     "non_drum_damage_lsd_db": 10.3683,
     "separation_seconds": 30.2,
+    "recovery_rerun_separation_seconds": 15.47,
+    "recovery_rerun_note": "same metrics on this runner; timings are runner-dependent",
     "recorded_85": {
       "drums_si_sdr_db": -8.51,
       "drumless_si_sdr_db": 5.01,
@@ -35,51 +43,71 @@
       "drumless_si_sdr_db": 5.005,
       "residual_drums_db": -16.520,
       "non_drum_damage_lsd_db": 10.368,
-      "separation_seconds": 30.2
+      "separation_seconds": 15.47
     },
     "mono_downmix": {
       "drums_si_sdr_db": -8.518,
       "drumless_si_sdr_db": 5.008,
       "residual_drums_db": -16.691,
       "non_drum_damage_lsd_db": 10.406,
-      "separation_seconds": 30.0
+      "separation_seconds": 15.21
+    },
+    "wiener_niter1": {
+      "hypothesis": "H1 isolated: one EM iteration, drums target, drumless = mixture - drums",
+      "drums_si_sdr_db": -12.867,
+      "drumless_si_sdr_db": -0.760,
+      "residual_drums_db": -44.328,
+      "non_drum_damage_lsd_db": 19.861,
+      "separation_seconds": 24.74
+    },
+    "wiener_niter0_residual": {
+      "hypothesis": "H3 isolated: residual target at niter=0; algebraically identical to baseline",
+      "drums_si_sdr_db": -8.515,
+      "drumless_si_sdr_db": 5.005,
+      "residual_drums_db": -16.520,
+      "non_drum_damage_lsd_db": 10.368,
+      "separation_seconds": 19.83
     },
     "wiener_niter1_residual": {
+      "hypothesis": "H1+H3 interaction, not one variable",
       "drums_si_sdr_db": -8.197,
       "drumless_si_sdr_db": 5.076,
       "residual_drums_db": -17.065,
-      "non_drum_damage_lsd_db": 26.148,
-      "separation_seconds": 79.0
+      "non_drum_damage_lsd_db": 26.109,
+      "separation_seconds": 38.32
     },
     "ratio_mask_p1_identity": {
       "drums_si_sdr_db": -8.515,
       "drumless_si_sdr_db": 5.005,
       "residual_drums_db": -16.520,
       "non_drum_damage_lsd_db": 10.368,
-      "separation_seconds": 33.1
+      "separation_seconds": 12.64
     },
     "ratio_mask_p2": {
       "drums_si_sdr_db": -8.587,
       "drumless_si_sdr_db": 5.097,
       "residual_drums_db": -14.055,
       "non_drum_damage_lsd_db": 8.214,
-      "separation_seconds": 32.6
+      "separation_seconds": 12.42
     },
     "drums_gain_1_1": {
       "drums_si_sdr_db": -8.515,
       "drumless_si_sdr_db": 4.082,
       "residual_drums_db": -20.340,
       "non_drum_damage_lsd_db": 11.232,
-      "separation_seconds": 30.1
+      "separation_seconds": 15.34
     },
     "drums_gain_1_2": {
       "drums_si_sdr_db": -8.515,
       "drumless_si_sdr_db": 3.112,
       "residual_drums_db": -22.151,
       "non_drum_damage_lsd_db": 11.696,
-      "separation_seconds": 36.3
+      "separation_seconds": 15.84
     }
   },
+  "separation_run_wall_seconds": {"group_a": 107.93, "group_b": 93.42, "group_c": 125.73},
+  "separation_per_track_log": "openunmix-mdb-variant-search-per-track.json",
+  "adtof_runtime_note": "ADTOF prediction timings were written only to scratch harness output and are not retained",
   "demucs_reference_recorded": {
     "drums_si_sdr_db": -7.40,
     "drumless_si_sdr_db": 5.64,
@@ -140,7 +168,9 @@
       "baseline": "none",
       "mono_downmix": "negligible",
       "ratio_mask_p1": "negligible (identity reconstruction)",
-      "wiener_niter1_residual": "2.6x separation time in Python; extrapolated ~17 s/min, unmeasured in browser",
+      "wiener_niter1": "1.6x separation time in Python; extrapolated ~10.6 s/min, unmeasured in browser",
+      "wiener_niter0_residual": "1.3x separation time in Python; extrapolated ~8.5 s/min, unmeasured in browser; waveform equals baseline",
+      "wiener_niter1_residual": "2.5x separation time in Python; extrapolated ~16.5 s/min, unmeasured in browser",
       "ratio_mask_p2": "negligible",
       "drums_gain_1_1": "negligible",
       "drums_gain_1_2": "negligible"

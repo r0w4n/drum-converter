@@ -24,12 +24,16 @@ metrics or browser cost.
 
 Five falsifiable hypotheses were stated before running the variants:
 
-- **H1 - Wiener/EM iterations.** One EM iteration on two STFT targets (drums
-  plus residual) reduces residual drums.
+- **H1 - Wiener/EM iterations.** One EM iteration on the drums target alone
+  (`wiener_niter1`, drumless still `mixture - drums`) reduces residual drums.
 - **H2 - mask type/sharpening.** Replacing the magnitude-with-mixture-phase
   reconstruction by a sharpened ratio mask changes the residual.
 - **H3 - drumless stem subtraction.** Forming drumless from the separator's
-  residual target instead of `mixture - drums` changes the result.
+  residual target instead of `mixture - drums` changes the result. At zero EM
+  iterations this is algebraically the same signal (`residual = mixture -
+  drums`), so H3 is only observable through its interaction with EM; the
+  isolating run `wiener_niter0_residual` checks that identity and
+  `wiener_niter1_residual` measures the joint H1+H3 effect.
 - **H4 - post-filter residual suppression.** The drumless estimate is
   under-subtracted, so a fixed gain above one on the drums estimate reduces
   residual.
@@ -59,24 +63,29 @@ This run **reproduced the recorded baseline exactly**:
 | Non-drum LSD (dB) | 10.37 | **10.368** | 12.99 |
 | ADTOF stem macro F1 | 0.6243 | not rerun for baseline | 0.6281 |
 
-The separation run took 30.2 s for 637.9 s of audio on this runner.
+The original separation run took 30.2 s for 637.9 s of audio; the recovery
+rerun on this runner took 15.47 s (same metrics, faster CPU). Timings are
+runner-dependent and are reported per track in the committed per-track log.
 
 ## Change
 
-One separation variable changes at a time; the dataset, manifest, reference
-definition, metric code and alignment auxiliary rule are unchanged. The new
-script is
+Every variant changes one separation variable except `wiener_niter1_residual`,
+which is an explicit H1+H3 interaction and is labelled as such; the dataset,
+manifest, reference definition, metric code and alignment auxiliary rule are
+unchanged. The new script is
 [`openunmix_variant_search.py`](../../../research/separation-strategy/openunmix_variant_search.py).
 
-| Variant | Single changed variable |
-| --- | --- |
-| `baseline` | none; recorded stereo protocol |
-| `mono_downmix` | mixture averaged to mono before separation |
-| `wiener_niter1_residual` | two STFT targets (drums + residual) and one EM/Wiener iteration; drumless is the residual target (H1/H3) |
-| `ratio_mask_p1` | ratio mask `abs(drums_hat)/abs(mixture)` instead of magnitude with mixture phase; mathematically an identity for one target (H2 sanity check) |
-| `ratio_mask_p2` | the same ratio mask squared, i.e. mask sharpening (H2) |
-| `drums_gain_1_1` | baseline drums estimate multiplied by 1.1 before `mixture - drums` (H4) |
-| `drums_gain_1_2` | baseline drums estimate multiplied by 1.2 before `mixture - drums` (H4) |
+| Variant | Changed variable | Hypothesis |
+| --- | --- | --- |
+| `baseline` | none; recorded stereo protocol | reference |
+| `mono_downmix` | mixture averaged to mono before separation | H5 |
+| `wiener_niter1` | one EM/Wiener iteration, drums target only; drumless is `mixture - drums` | H1 |
+| `wiener_niter0_residual` | residual target with zero EM iterations; drumless is the residual | H3 identity check |
+| `wiener_niter1_residual` | one EM/Wiener iteration **and** residual-target drumless | H1+H3 interaction (not one variable) |
+| `ratio_mask_p1` | ratio mask `abs(drums_hat)/abs(mixture)` instead of magnitude with mixture phase; mathematically an identity for one target | H2 sanity check |
+| `ratio_mask_p2` | the same ratio mask squared, i.e. mask sharpening | H2 |
+| `drums_gain_1_1` | baseline drums estimate multiplied by 1.1 before `mixture - drums` | H4 |
+| `drums_gain_1_2` | baseline drums estimate multiplied by 1.2 before `mixture - drums` | H4 |
 
 `mono_downmix` and the reference-drumless projection also probe H5. No
 training, fine-tuning, product UI or model adoption is involved.
@@ -86,8 +95,8 @@ training, fine-tuning, product UI or model adoption is involved.
 | Item | Name | Version / checksum | Licence | Split |
 | --- | --- | --- | --- | --- |
 | Dataset | MDB Drums (MedleyDB subset) | pinned commit `b29e2d63c3a023506f4bf353c5b2e8a558eed135`; 44 files fetched and SHA-256 verified against the committed manifest this run | CC BY-NC-SA 4.0 | MIREX 2017 **test**, 11 tracks, 637.903 s |
-| Separation model | Open-Unmix `umxhq` (`openunmix==1.3.0`) | weights downloaded to scratch `TORCH_HOME`; checksums were recorded in #85 and were not recomputed in this run | Code MIT; `umxhq` weights MIT (Zenodo 3370489); trained on MUSDB18-HQ (non-commercial terms) | Pretrained, not retrained |
-| Transcription model | ADTOF `Frame_RNN`/`adtofAll`/fold 0, commit `b3968fb332f69b65ee07c089fc62f436503755db` | checkpoint shipped in the pinned ADTOF checkout | CC BY-NC-SA 4.0 | none |
+| Separation model | Open-Unmix `umxhq` (`openunmix==1.3.0`) | drums checkpoint `drums-9619578f.pth`, SHA-256 `9619578f885c54737cb0234f9f9a4a679ee4f31438fd77fd1dbe02bb16c2da0a`, downloaded from Zenodo 3370489 | Code MIT; `umxhq` weights MIT (Zenodo 3370489); trained on MUSDB18-HQ (non-commercial terms) | Pretrained, not retrained |
+| Transcription model | ADTOF `Frame_RNN`/`adtofAll`/fold 0, commit `b3968fb332f69b65ee07c089fc62f436503755db` | `Frame_RNN_adtofAll_0.data-00000-of-00001` SHA-256 `ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779`; `.index` SHA-256 `3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f` | CC BY-NC-SA 4.0 | none |
 
 MDB audio, Open-Unmix weights and ADTOF checkpoints stay outside the
 checkout. No audio or weight is committed.
@@ -105,7 +114,9 @@ weights occurs.
 - Open-Unmix: `umxhq`, 44,100 Hz, `n_fft=4096`, `n_hop=1024`, periodic Hann,
   `center=True`, `pad_mode="reflect"`, eval mode, CPU, `filterbank="torch"`.
 - Baseline and gain variants: `targets=["drums"]`, `niter=0`.
-- EM variant: `targets=["drums"]`, `niter=1`, `residual=True`,
+- H1 isolate: `targets=["drums"]`, `niter=1`, `residual=False`.
+- H3 isolate: `targets=["drums"]`, `niter=0`, `residual=True`.
+- H1+H3 interaction: `targets=["drums"]`, `niter=1`, `residual=True`,
   `wiener_win_len=300`.
 - Ratio-mask variants: `targets=["drums"]`, `niter=0`, mask power 1 or 2,
   applied per channel to the complex mixture STFT.
@@ -132,7 +143,8 @@ weights occurs.
 ## Commands
 
 `$BASE` is scratch space outside the checkout
-(`/home/runner/work/_temp/os92` in this run).
+(`/home/runner/work/_temp/os92` for the original run;
+`/home/runner/work/_temp/os92-recovery` for the recovery rerun in this revision).
 
 ```bash
 # Environment (separation)
@@ -154,26 +166,34 @@ TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" \
   --output "$BASE/baseline.json" --work-dir "$BASE/work-baseline" \
   --targets drums --niter 0
 
-# Variants (split into bounded groups to respect the CI shell time cap)
+# Variants (split into bounded groups to respect the CI shell time cap).
+# Recovery rerun groups, executed for this revision:
 TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" \
   research/separation-strategy/openunmix_variant_search.py \
   --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
   --output "$BASE/variants-a.json" \
-  --variants baseline,mono_downmix,drums_gain_1_1
+  --variants baseline,mono_downmix,wiener_niter1
 TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" \
   research/separation-strategy/openunmix_variant_search.py \
   --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
   --output "$BASE/variants-b.json" \
-  --variants ratio_mask_p1,ratio_mask_p2,drums_gain_1_2
+  --variants wiener_niter0_residual,wiener_niter1_residual
 TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" \
   research/separation-strategy/openunmix_variant_search.py \
   --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
   --output "$BASE/variants-c.json" \
-  --variants wiener_niter1_residual
+  --variants ratio_mask_p1,ratio_mask_p2,drums_gain_1_1,drums_gain_1_2
+
+# umxhq weights are downloaded on first use, then checksummed:
+TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" -c \
+  'from openunmix import utils; utils.load_separator("umxhq", targets=["drums"])'
+sha256sum "$BASE/torch-home/hub/checkpoints/drums-9619578f.pth"
 
 # ADTOF environment (pinned)
 git clone https://github.com/MZehren/ADTOF.git "$BASE/ADTOF"
 git -C "$BASE/ADTOF" checkout b3968fb332f69b65ee07c089fc62f436503755db
+sha256sum "$BASE/ADTOF/adtof/models/Frame_RNN_adtofAll_0.data-00000-of-00001" \
+  "$BASE/ADTOF/adtof/models/Frame_RNN_adtofAll_0.index"
 python3 -m venv "$BASE/venv-adtof"
 "$BASE/venv-adtof/bin/pip" install tensorflow==2.22.0 tf_keras==2.22.0 \
   librosa==1.0.1 numpy==2.5.5 pandas==3.1.2 scikit-learn==1.10.0 \
@@ -185,8 +205,24 @@ python3 -m venv "$BASE/venv-adtof"
   "madmom @ git+https://github.com/CPJKU/madmom@27f032e8947204902c675e5e341a3faf5dc86dae"
 "$BASE/venv-adtof/bin/pip" install -e benchmark
 
-# Best-variant stem (gain 1.2) is the cached baseline stem multiplied by 1.2,
-# then ADTOF-scored in bounded track batches with the existing harness:
+# Best-variant stem (gain 1.2): the cached baseline stem scaled by 1.2.
+# The original one-liner was not retained; this equivalent command produces
+# the same <track>/openunmix-drums.npy inputs consumed by the harness:
+"$BASE/venv/bin/python" - <<'PY'
+from pathlib import Path
+import numpy as np
+src = Path("$BASE/work-baseline")
+dst = Path("$BASE/stems-gain12")
+for path in src.glob("*/openunmix-drums.npy"):
+    out = dst / path.parent.name / path.name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.save(out, np.load(path) * 1.2)
+PY
+
+# ADTOF-scored in bounded track batches with the existing harness. The first
+# batch's track list was retained; the split of the remaining seven tracks
+# between the other two batches was not, so this is the equivalent continuation
+# (the harness caches each completed track, so the split does not change scores):
 PYTHONPATH="$BASE/ADTOF" TF_USE_LEGACY_KERAS=1 "$BASE/venv-adtof/bin/python" \
   research/separation-strategy/transcribe_mdb_views.py \
   --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
@@ -195,7 +231,24 @@ PYTHONPATH="$BASE/ADTOF" TF_USE_LEGACY_KERAS=1 "$BASE/venv-adtof/bin/python" \
   --output "$BASE/adtof-gain12.json" --work-dir "$BASE/adtof-work-gain12" \
   --track MusicDelta_Hendrix --track MusicDelta_Punk \
   --track MusicDelta_Country1 --track MusicDelta_SpeedMetal
-# ... two further batches for the remaining seven tracks.
+# Retained first batch above; the two further batches covered these seven
+# tracks (exact split not retained):
+#   MusicDelta_Beatles MusicDelta_Grunge MusicDelta_LatinJazz
+#   MusicDelta_Gospel MusicDelta_SwingJazz MusicDelta_ModalJazz
+#   MusicDelta_FreeJazz
+
+# Combine step: the harness itself writes per-track rows plus aggregate and
+# pooled native/collapsed F1 to each output JSON. Across batches, concatenate
+# the per-track rows and recompute the pooled counts (the record values came
+# from this harness output; the exact ad-hoc combine command was not retained):
+"$BASE/venv/bin/python" - <<'PY'
+import json
+from pathlib import Path
+rows = []
+for path in sorted(Path("$BASE").glob("adtof-gain12*.json")):
+    rows.extend(json.loads(path.read_text())["tracks"])
+print(json.dumps({"tracks": len(rows), "rows": rows}, indent=2)[:2000])
+PY
 ```
 
 The `--track` filter added to `transcribe_mdb_views.py` only limits which
@@ -205,16 +258,21 @@ manifest tracks are processed; it does not change scoring.
 
 - Seeds: none; Open-Unmix eval-mode inference and ADTOF inference are
   deterministic given the weights.
-- Runs: one 11-track pass per variant, one baseline pass, and ADTOF on the
-  gain-1.2 stem in three track batches. The ADTOF work directory cached each
-  completed track.
+- Runs: one 11-track pass per variant (recovery rerun groups: 107.9 s,
+  93.4 s and 125.7 s wall including model load), one baseline pass, and ADTOF
+  on the gain-1.2 stem in three track batches. The ADTOF work directory cached
+  each completed track. Separation time per variant and track is in the
+  per-track log; ADTOF prediction timings were written only to scratch
+  harness output and are not retained.
 - Aggregation: per-track metrics, then an arithmetic mean across tracks.
   ADTOF macro F1 is the per-track mean; pooled values sum per-instrument
   true positives, false positives and misses across tracks and then average
   per-instrument F1 (the audited baseline helper convention).
 - Raw artefacts (audio, stems, JSON runs, weights, venvs) stay under `$BASE`
   outside the checkout. The compact aggregate and ADTOF table are kept in
-  [`research/separation-strategy/logs/openunmix-mdb-variant-search.json`](../../../research/separation-strategy/logs/openunmix-mdb-variant-search.json).
+  [`research/separation-strategy/logs/openunmix-mdb-variant-search.json`](../../../research/separation-strategy/logs/openunmix-mdb-variant-search.json);
+  every separation variant's per-track metrics and timings are kept in
+  [`research/separation-strategy/logs/openunmix-mdb-variant-search-per-track.json`](../../../research/separation-strategy/logs/openunmix-mdb-variant-search-per-track.json).
 - Known nondeterminism: CPU timings vary with the runner; floating-point
   reductions may differ slightly across hardware.
 
@@ -232,21 +290,34 @@ counts. No metric definition, threshold or gate was changed.
 
 | Variant | Drums SI-SDR (dB) | Drumless SI-SDR (dB) | Residual drums (dB) | Non-drum LSD (dB) | Separation (s) |
 | --- | --- | --- | --- | --- | --- |
-| `baseline` | -8.515 | 5.005 | -16.520 | 10.368 | 30.2 |
-| `mono_downmix` | -8.518 | 5.008 | -16.691 | 10.406 | 30.0 |
-| `wiener_niter1_residual` | -8.197 | 5.076 | -17.065 | **26.148** | 79.0 |
-| `ratio_mask_p1` | -8.515 | 5.005 | -16.520 | 10.368 | 33.1 |
-| `ratio_mask_p2` | -8.587 | 5.097 | -14.055 | **8.214** | 32.6 |
-| `drums_gain_1_1` | -8.515 | 4.082 | -20.340 | 11.232 | 30.1 |
-| `drums_gain_1_2` | -8.515 | 3.112 | **-22.151** | 11.696 | 36.3 |
+| `baseline` | -8.515 | 5.005 | -16.520 | 10.368 | 15.5 |
+| `mono_downmix` | -8.518 | 5.008 | -16.691 | 10.406 | 15.2 |
+| `wiener_niter1` (H1) | **-12.867** | **-0.760** | **-44.328** | **19.861** | 24.7 |
+| `wiener_niter0_residual` (H3) | -8.515 | 5.005 | -16.520 | 10.368 | 19.8 |
+| `wiener_niter1_residual` (H1+H3) | -8.197 | 5.076 | -17.065 | **26.109** | 38.3 |
+| `ratio_mask_p1` | -8.515 | 5.005 | -16.520 | 10.368 | 12.6 |
+| `ratio_mask_p2` | -8.587 | 5.097 | -14.055 | **8.214** | 12.4 |
+| `drums_gain_1_1` | -8.515 | 4.082 | -20.340 | 11.232 | 15.3 |
+| `drums_gain_1_2` | -8.515 | 3.112 | **-22.151** | 11.696 | 15.8 |
 | Demucs `htdemucs` (recorded) | -7.40 | 5.64 | -22.91 | 12.99 | browser baseline |
 
 - `ratio_mask_p1` is numerically identical to `baseline`, confirming that the
   mask implementation is the same reconstruction for one target; it is not a
   distinct hypothesis result.
-- H1/H3: one EM iteration improved residual by 0.55 dB and drums SI-SDR by
-  0.32 dB, but raised non-drum LSD from 10.37 to 26.15 dB. **Rejected**: the
-  non-drum damage is material.
+- H1 (isolated, `wiener_niter1`): one EM iteration on the drums target reduced
+  residual by 27.81 dB (to -44.33 dB) but cost 4.35 dB drums SI-SDR, 5.77 dB
+  drumless SI-SDR and 9.49 dB LSD. **Rejected**: the residual gain is
+  over-subtraction with material damage to every other metric.
+- H3 (isolated, `wiener_niter0_residual`): at zero EM iterations the residual
+  target is algebraically `mixture - drums`, so the row is numerically
+  identical to `baseline`. H3 therefore cannot be falsified independently at
+  `niter=0`; it is only meaningful as an interaction with EM.
+- H1+H3 interaction (`wiener_niter1_residual`): the joint variant raised LSD
+  to 26.11 dB and only improved residual by 0.55 dB, while H1 alone reached
+  -44.33 dB. The LSD damage is dominated by H1 (19.86 dB); the joint value is
+  worse still, and the residual result changes sign of interpretation because
+  the residual target changes what EM converges to. **Rejected** as a
+  one-variable result: it cannot attribute the change to H1 or H3 separately.
 - H2: mask sharpening (power 2) improved LSD by 2.15 dB but worsened residual
   by 2.46 dB. **Rejected** as a residual fix; it is a damage/LSD trade.
 - H4: fixed gains reduce residual monotonically (3.82 dB at 1.1, 5.63 dB at
@@ -299,11 +370,13 @@ the operation change and the Python timing proxy:
 | Variant | Added work | Cost impact | B3b implication |
 | --- | --- | --- | --- |
 | `baseline` | none (recorded protocol) | none | unchanged |
-| `mono_downmix` | O(n) channel mean; model still receives two channels after preprocessing | negligible | unchanged |
-| `wiener_niter1_residual` | one EM/Wiener iteration over all frames plus one extra source | 2.6x separation time (79.0 vs 30.2 s) | extrapolated ~17 s/min, still under 30 s/min but **unmeasured** |
-| `ratio_mask_p1` | per-bin divide and multiply (identity for one target) | negligible (33.1 vs 30.2 s, within noise) | unchanged |
-| `ratio_mask_p2` | per-bin divide, square and multiply | negligible (32.6 vs 30.2 s, within noise) | unchanged |
-| `drums_gain_1_1` / `_1_2` | one scalar multiply over the drum waveform | negligible | unchanged |
+| `mono_downmix` | O(n) channel mean; model still receives two channels after preprocessing | negligible (15.2 vs 15.5 s) | unchanged |
+| `wiener_niter1` | one EM/Wiener iteration over all frames | 1.6x separation time (24.7 vs 15.5 s) | extrapolated ~10.6 s/min, still under 30 s/min but **unmeasured** |
+| `wiener_niter0_residual` | residual target only, no EM iteration | 1.3x separation time (19.8 vs 15.5 s) | extrapolated ~8.5 s/min, **unmeasured**; waveform equals baseline |
+| `wiener_niter1_residual` | one EM/Wiener iteration over all frames plus one extra source | 2.5x separation time (38.3 vs 15.5 s) | extrapolated ~16.5 s/min, still under 30 s/min but **unmeasured** |
+| `ratio_mask_p1` | per-bin divide and multiply (identity for one target) | negligible (12.6 vs 15.5 s, within noise) | unchanged |
+| `ratio_mask_p2` | per-bin divide, square and multiply | negligible (12.4 vs 15.5 s, within noise) | unchanged |
+| `drums_gain_1_1` / `_1_2` | one scalar multiply over the drum waveform | negligible (15.3 / 15.8 vs 15.5 s) | unchanged |
 
 ## Regressions
 
@@ -312,8 +385,14 @@ the operation change and the Python timing proxy:
 - The baseline aggregate reproduces #85 exactly, and the ADTOF mixture mean
   reproduces 0.6078, so the comparison is not confounded by an environment
   change.
-- `wiener_niter1_residual` is a measured regression on non-drum LSD
-  (+15.78 dB), despite small gains on residual and drums SI-SDR.
+- `wiener_niter1` (H1 alone) is the largest measured regression: -27.81 dB
+  residual but +4.35 dB drums SI-SDR, +5.77 dB drumless SI-SDR and +9.49 dB LSD
+  damage. It confirms that residual drums alone rewards over-subtraction.
+- `wiener_niter1_residual` (H1+H3) is a measured regression on non-drum LSD
+  (+15.74 dB versus baseline), despite a small residual gain.
+- `wiener_niter0_residual` (H3 alone) is not a regression or an improvement:
+  it reproduces `baseline` because the residual target equals
+  `mixture - drums` without EM iterations.
 - `ratio_mask_p2` is a measured regression on residual drums (+2.46 dB)
   despite its LSD improvement.
 - The gain variants are measured regressions on drumless SI-SDR and LSD; they
@@ -327,10 +406,14 @@ the operation change and the Python timing proxy:
 
 - Baseline reproduced exactly: drums SI-SDR -8.515 dB, drumless 5.005 dB,
   residual drums -16.520 dB, non-drum LSD 10.368 dB.
-- Seven separation variants (including the identity check) on all 11 tracks,
-  one variable at a time, each with drums/drumless SI-SDR, residual drums, LSD
-  and a cost classification.
-- EM/Wiener improves residual by 0.55 dB but destroys LSD (26.15 dB).
+- Nine separation variants (including the identity check) on all 11 tracks,
+  with per-track metrics committed; eight change one variable and the joint
+  H1+H3 variant is labelled as a two-variable interaction.
+- H1 alone: residual improves by 27.81 dB but LSD, drums and drumless SI-SDR
+  all regress materially.
+- H3 alone: identical to baseline at zero EM iterations, so it is not
+  separately falsifiable without EM.
+- H1+H3: residual improves by 0.55 dB but LSD rises to 26.11 dB.
 - Mask sharpening improves LSD by 2.15 dB but worsens residual by 2.46 dB.
 - Fixed drums gains of 1.1 and 1.2 reduce residual by 3.82 and 5.63 dB with
   unchanged drums SI-SDR, at 0.92/1.89 dB drumless SI-SDR and 0.86/1.33 dB LSD
@@ -340,18 +423,16 @@ the operation change and the Python timing proxy:
   0.5109 (0.5118), collapsed 0.7460 (0.7464).
 - The reference drumless itself projects at -9.09 dB mean onto the true drums,
   showing that the residual metric is not a clean "drum-free" oracle.
+- umxhq weights, the ADTOF checkpoint and all 44 MDB files have recorded
+  SHA-256 checksums; separation runtimes are in the per-track log.
 
 **Negative / not measured:**
 
-- No browser rerun; B2/B3b statements for the EM variant are extrapolations,
+- No browser rerun; B2/B3b statements for the EM variants are extrapolations,
   not measurements.
-- ADTOF was run only for the gain-1.2 variant, not for every variant.
+- ADTOF was run only for the gain-1.2 variant, not for every variant, and its
+  prediction timings were not retained.
 - No velocity error: MDB has no velocity truth and ADTOF predicts none.
-- Per-track variant metrics were written by the script to the scratch JSON
-  runs, but only the aggregate table is retained in the committed summary, so
-  the per-track spread of each variant is not available for re-inspection.
-- Open-Unmix weight checksums were not recomputed in this run (they were
-  recorded in #85); MDB file checksums were verified.
 - Whether MDB overlaps Open-Unmix's MUSDB18 training material remains
   unverified.
 
@@ -366,6 +447,9 @@ the operation change and the Python timing proxy:
 - The residual metric rewards over-subtraction: a gain can lower it by making
   the drumless estimate anti-correlated with the true drums, which is a form of
   drum damage that drumless SI-SDR and LSD partly, but not fully, expose.
+- H3 cannot be tested alone at zero EM iterations because the residual target
+  is exactly `mixture - drums`; only the H1+H3 interaction is observable, so
+  the two effects cannot be fully separated.
 - The gain values were chosen and evaluated on the same 11 tracks; they are not
   a tuned or cross-validated result.
 - Demucs stems were not regenerated; its numbers are the recorded baseline.
@@ -377,13 +461,16 @@ the operation change and the Python timing proxy:
 
 **Keep Option D. Do not adopt a model or a variant.**
 
-No tested variant is a clean improvement. The EM/residual variant and mask
-sharpening each trade one metric for a worse one. A fixed drums gain is the only
-change that substantially reduces the largest gap, and gain 1.2 reaches
--22.15 dB residual (within 0.76 dB of Demucs) with unchanged drums SI-SDR and
-flat ADTOF F1, but it costs 1.89 dB drumless SI-SDR and 1.33 dB LSD and is not a
-free win. Because the residual metric rewards over-subtraction, it should not
-be optimised alone.
+No tested variant is a clean improvement. The isolated H1 result shows that
+EM/Wiener iterations alone can drive residual drums far below Demucs (-44.33 dB)
+only by over-subtracting and materially damaging drums/drumless SI-SDR and LSD;
+H3 alone is a no-op, and the joint H1+H3 variant is worse on LSD than H1 alone.
+Mask sharpening trades LSD for a worse residual. A fixed drums gain is the only
+change that substantially reduces the largest gap while leaving drums SI-SDR
+unchanged, and gain 1.2 reaches -22.15 dB residual (within 0.76 dB of Demucs)
+with flat ADTOF F1, but it costs 1.89 dB drumless SI-SDR and 1.33 dB LSD and is
+not a free win. Because the residual metric rewards over-subtraction, it should
+not be optimised alone.
 
 Continue with a named follow-up rather than adopting a gain: a bounded sweep
 that selects the post-filter from a held-out criterion combining residual

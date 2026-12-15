@@ -9,8 +9,13 @@ variant:
 - ``baseline``: the recorded protocol (stereo mixture), drums-only ``niter=0``,
   magnitude estimate with mixture phase.
 - ``mono_downmix``: the same algorithm after averaging the mixture to mono.
+- ``wiener_niter1``: one EM (Wiener) iteration on the drums target only, with
+  drumless still formed as ``mixture - drums`` (isolates H1).
+- ``wiener_niter0_residual``: two STFT targets (drums + residual) without an EM
+  iteration; the drumless estimate is the residual target (isolates H3).
 - ``wiener_niter1_residual``: two STFT targets (drums + residual) and one EM
-  (Wiener) iteration. The drumless estimate is the residual target.
+  (Wiener) iteration. The drumless estimate is the residual target (H1 and H3
+  together, not one variable).
 - ``ratio_mask_p1``: replace the magnitude-with-mixture-phase reconstruction
   by the ratio mask ``|drums_hat| / |mixture|`` applied to the mixture STFT.
 - ``ratio_mask_p2``: the same ratio mask raised to the power two
@@ -45,6 +50,8 @@ EPS = 1e-10
 VARIANTS = (
     "baseline",
     "mono_downmix",
+    "wiener_niter1",
+    "wiener_niter0_residual",
     "wiener_niter1_residual",
     "ratio_mask_p1",
     "ratio_mask_p2",
@@ -120,6 +127,16 @@ def _waveform(separator, audio: torch.Tensor, variant: str) -> tuple[np.ndarray,
         drums = _channel_mean(_istft(separator, stft.unsqueeze(0), length))
         mixture_mono = _mono_waveform(audio)
         return drums, mixture_mono - drums
+    if variant == "wiener_niter1":
+        stft = filtering.wiener(specs_batch, mix_batch, 1, softmask=False, residual=False)
+        drums = _channel_mean(_istft(separator, stft.unsqueeze(0), length))
+        mixture_mono = _mono_waveform(audio)
+        return drums, mixture_mono - drums
+    if variant == "wiener_niter0_residual":
+        stft = filtering.wiener(specs_batch, mix_batch, 0, softmask=False, residual=True)
+        drums = _channel_mean(_istft(separator, stft[..., 0:1].unsqueeze(0), length))
+        drumless = _channel_mean(_istft(separator, stft[..., 1:2].unsqueeze(0), length))
+        return drums, drumless
     if variant == "wiener_niter1_residual":
         stft = filtering.wiener(specs_batch, mix_batch, 1, softmask=False, residual=True)
         drums = _channel_mean(_istft(separator, stft[..., 0:1].unsqueeze(0), length))
