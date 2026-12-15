@@ -351,9 +351,18 @@ def design_matrix(table: dict, mask: np.ndarray, instruments: list[str], mean=No
 
 
 def fit_heuristic(table, instruments):
-    """Per-instrument linear calibration of peak level, fitted on development."""
+    """Per-instrument linear calibration of peak level, fitted on development.
+
+    Onset-time-jittered rows are excluded from the calibration: jitter is a
+    learned-model training aid, and letting it refit the heuristic comparator
+    would silently change the baseline it is compared against. Jittered rows are
+    still scored (they never occur in validation or held-out data).
+    """
 
     dev = table["split"] == "development"
+    jitter_ms = table.get("jitter_ms")
+    if jitter_ms is not None:
+        dev = dev & (jitter_ms == 0)
     peak_index = FEATURE_NAMES.index("peak_db")
     calibration = {}
     global_mean = float(table["y"][dev].mean()) if dev.any() else CONSTANT_VELOCITY
@@ -426,13 +435,17 @@ def fit_learned(
     """Fit the shared learned model, and optionally per-instrument models.
 
     A per-instrument model is trained only when that instrument has at least
-    ``min_development`` development and ``min_validation`` validation onsets.
+    ``min_development`` unjittered development and ``min_validation`` validation
+    onsets. Jittered development rows are used for training but do not count
+    towards the support threshold, because they duplicate an existing onset.
     Otherwise it falls back to the shared model and the fallback, with both
     supports, is recorded. Selection is always on validation data.
     """
 
     dev = table["split"] == "development"
     val = table["split"] == "validation"
+    jitter_ms = table.get("jitter_ms")
+    support = dev if jitter_ms is None else dev & (jitter_ms == 0)
     X_dev, mean, std = design_matrix(table, dev, instruments)
     y_dev = table["y"][dev].astype(np.float64)
     X_val, _, _ = design_matrix(table, val, instruments, mean, std)
@@ -445,11 +458,13 @@ def fit_learned(
         for name in instruments:
             dev_mask = dev & (table["instrument"] == name)
             val_mask = val & (table["instrument"] == name)
+            dev_support = int((support & (table["instrument"] == name)).sum())
             entry: dict[str, object] = {
-                "development_support": int(dev_mask.sum()),
+                "development_support": dev_support,
+                "development_rows_including_jitter": int(dev_mask.sum()),
                 "validation_support": int(val_mask.sum()),
             }
-            if dev_mask.sum() < min_development or val_mask.sum() < min_validation:
+            if dev_support < min_development or val_mask.sum() < min_validation:
                 entry.update(
                     {
                         "status": "shared-fallback",
@@ -898,9 +913,15 @@ def evaluate_matched_onsets(
     if transcriber_events:
         transcriber_id = transcriber_events["meta"]["id"]
         non_production = transcriber_events["meta"]["non_production"]
+        pinned = bool(transcriber_events["meta"].get("pinned")) and not non_production
         production = {
             "id": transcriber_id,
-            "status": "wired via pinned event output",
+            "status": (
+                "wired via pinned ADTOF event output"
+                if pinned
+                else "wired via non-production event output"
+            ),
+            "pinned": pinned,
             "source": transcriber_events["meta"]["source"],
             "provenance": transcriber_events["meta"]["provenance"],
         }
@@ -1126,6 +1147,17 @@ def main() -> int:
             line += f" per-instrument mean={per_mae['mean']:.3f} std={per_mae['std']:.3f}"
         print(line, flush=True)
 
+    if transcriber_events is None:
+        transcriber_limitation = PRODUCTION_TRANSCRIBER["blocker"]
+    else:
+        meta = transcriber_events["meta"]
+        pinned = bool(meta.get("pinned")) and not meta["non_production"]
+        transcriber_limitation = (
+            f"Matched onsets use event output from {meta['id']} "
+            f"({'pinned production ADTOF' if pinned else 'declared non-production'}); "
+            "the ground-truth instrument of the matched event still supplies the "
+            "velocity feature context and per-instrument grouping."
+        )
     result = {
         "schema_version": 3,
         "target": "per-onset MIDI velocity 1-127, per instrument",
@@ -1152,7 +1184,7 @@ def main() -> int:
             "matching tolerance, and the matched subset is biased towards onsets the detector finds. "
             "When --transcriber-events is not supplied it uses the non-production "
             "reference-spectral-flux detector.",
-            PRODUCTION_TRANSCRIBER["blocker"],
+            transcriber_limitation,
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -1246,6 +1278,31 @@ def render_markdown(result: dict) -> str:
                     f"| {name} | {_fmt(summary['mae'])} | {_fmt(summary['rmse'])} | "
                     f"{_fmt(summary['macro_pearson'])} |"
                 )
+            attribution = matched.get("onset_attribution") or {}
+            error = attribution.get("onset_error_ms") or {}
+            labelled = (attribution.get("instrument") or {})
+            lines += [
+                "",
+                f"Onset attribution: {attribution.get('matched', 0)} matched pairs, "
+                f"bias {_fmt(error.get('bias'))} ms, mean |error| {_fmt(error.get('mean_abs'))} ms, "
+                f"P90 {_fmt(error.get('p90_abs'))} ms, max {_fmt(error.get('max_abs'))} ms; "
+                f"detector instrument agreement "
+                f"{_fmt(labelled.get('agreement'))} over {labelled.get('labelled', 0)} labelled pairs.",
+            ]
+            for name in ("constant", "heuristic", "learned"):
+                per_instrument = matched["estimators"][name]["per_instrument"]
+                lines += [
+                    "",
+                    f"Matched per-instrument metrics, {name}:",
+                    "",
+                    "| Instrument | Support | MAE | RMSE | Pearson r |",
+                    "| --- | --- | --- | --- | --- |",
+                ]
+                for instrument, metrics in sorted(per_instrument.items()):
+                    lines.append(
+                        f"| {instrument} | {metrics['support']} | {_fmt(metrics['mae'])} | "
+                        f"{_fmt(metrics['rmse'])} | {_fmt(metrics['pearson'])} |"
+                    )
         lines.append("")
     lines += ["## Limitations", ""] + [f"- {item}" for item in result["limitations"]] + [""]
     return "\n".join(lines)

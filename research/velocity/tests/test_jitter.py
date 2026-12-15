@@ -214,3 +214,107 @@ def test_jitter_offsets_are_only_passed_for_development(monkeypatch):
     assert seen["dev"] == [10]
     assert seen["val"] is None
     assert seen["held"] is None
+
+
+def _heuristic_table(extra_jitter_rows: int = 0):
+    import run_baseline as rb
+
+    count = 10
+    X = np.zeros((count, len(rb.FEATURE_NAMES)))
+    peak = rb.FEATURE_NAMES.index("peak_db")
+    X[:, peak] = np.linspace(-24.0, -6.0, count)
+    y = np.linspace(60, 110, count).astype(np.int64)
+    table = {
+        "X": X,
+        "y": y,
+        "instrument": np.array(["kick"] * count),
+        "split": np.array(["development"] * count),
+        "jitter_ms": np.zeros(count, dtype=np.int64),
+    }
+    if extra_jitter_rows:
+        X_j = np.zeros((extra_jitter_rows, len(rb.FEATURE_NAMES)))
+        X_j[:, peak] = np.linspace(40.0, 90.0, extra_jitter_rows)
+        table["X"] = np.vstack([table["X"], X_j])
+        table["y"] = np.concatenate([table["y"], np.full(extra_jitter_rows, 5, dtype=np.int64)])
+        table["instrument"] = np.concatenate(
+            [table["instrument"], np.array(["kick"] * extra_jitter_rows)]
+        )
+        table["split"] = np.concatenate(
+            [table["split"], np.array(["development"] * extra_jitter_rows)]
+        )
+        table["jitter_ms"] = np.concatenate(
+            [table["jitter_ms"], np.full(extra_jitter_rows, 20, dtype=np.int64)]
+        )
+    return table
+
+
+def test_heuristic_calibration_ignores_jittered_rows():
+    import run_baseline as rb
+
+    plain, _ = rb.fit_heuristic(_heuristic_table(), ["kick"])
+    jittered, _ = rb.fit_heuristic(_heuristic_table(extra_jitter_rows=20), ["kick"])
+    assert jittered == plain
+
+
+def test_evaluate_matched_onsets_with_transcriber_events(monkeypatch):
+    import run_baseline as rb
+    from types import SimpleNamespace
+
+    class Feature:
+        values = np.zeros(len(rb.FEATURE_NAMES))
+
+    events = [
+        SimpleNamespace(onset=0.5, instrument="kick", velocity=100),
+        SimpleNamespace(onset=1.0, instrument="snare", velocity=80),
+    ]
+    monkeypatch.setattr(rb, "load_audio", lambda path: (np.zeros(10), 16000))
+    monkeypatch.setattr(
+        rb, "load_drum_midi", lambda path, velocity=True: SimpleNamespace(events=events)
+    )
+    monkeypatch.setattr(rb, "build_recording_context", lambda *args, **kwargs: None)
+    monkeypatch.setattr(rb, "extract_onset_features", lambda *args, **kwargs: Feature())
+    learned = {"scope": "shared", "predict": lambda table, mask: np.full(len(table["y"]), 100.0)}
+    item = {
+        "id": "rec-1",
+        "recording": "rec-1",
+        "audio_path": "/tmp/rec-1.wav",
+        "midi_path": "/tmp/rec-1.mid",
+        "split": "held-out",
+        "dataset": "Groove MIDI",
+    }
+    transcriber_events = {
+        "meta": {
+            "id": "adtof-Frame_RNN-adtofAll-fold0",
+            "non_production": False,
+            "pinned": True,
+            "source": "events.json",
+            "provenance": ADTOF_PINNED_PROVENANCE,
+        },
+        "recordings": {
+            "rec-1": [
+                {"onset": 0.51, "instrument": "kick"},
+                {"onset": 1.0, "instrument": "snare"},
+            ]
+        },
+    }
+    result = rb.evaluate_matched_onsets(
+        [item], "held-out", ["kick", "snare"], {"kick": (0.0, 100.0), "snare": (0.0, 100.0)}, learned,
+        transcriber_events=transcriber_events,
+    )
+    assert result["truth_onsets"] == 2
+    assert result["detected_onsets"] == 2
+    assert result["matched_onsets"] == 2
+    assert result["feature_onsets"] == 2
+    assert result["detection_precision"] == pytest.approx(1.0)
+    assert result["detection_recall"] == pytest.approx(1.0)
+    assert result["onset_attribution"]["matched"] == 2
+    assert result["onset_attribution"]["instrument"]["agreement"] == pytest.approx(1.0)
+    assert result["estimators"]["learned"]["summary"]["support"] == 2
+    assert result["production_transcriber"]["pinned"] is True
+    assert result["production_transcriber"]["status"] == "wired via pinned ADTOF event output"
+
+    transcriber_events["recordings"] = {"other": [{"onset": 0.5}]}
+    with pytest.raises(SystemExit, match="no transcriber events for recording 'rec-1'"):
+        rb.evaluate_matched_onsets(
+            [item], "held-out", ["kick"], {}, learned, transcriber_events=transcriber_events
+        )

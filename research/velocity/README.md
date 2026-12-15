@@ -146,7 +146,10 @@ symmetric grid `±{magnitudes}` (`--jitter-replicates` per onset, `--jitter-seed
 and only development recordings are jittered: validation and held-out onsets stay
 unchanged. The jitter configuration and a per-row `jitter_ms` value are stored in
 the feature cache; reusing a cache with a different configuration fails with an
-explicit rebuild message.
+explicit rebuild message. Jittered rows train the learned model only: the heuristic
+calibration is fitted on unjittered development rows, and per-instrument support
+thresholds count unjittered development onsets, so enabling jitter cannot silently
+refit or re-threshold the heuristic comparator.
 
 The matched-onset result also contains `onset_attribution`: onset-error bias,
 mean/median/P90/max absolute error in milliseconds, and detector-vs-ground-truth
@@ -170,9 +173,13 @@ BASE=$RUNNER_TEMP/velocity
 
 The production onsets are produced outside the pinned velocity environment with
 `research/baseline/transcribe_adtof.py` in the ADTOF environment (see
-[`research/baseline/README.md`](../baseline/README.md)). When the ADTOF checkout,
-checkpoint or TensorFlow is unavailable the run is blocked; the exact blocker is
-recorded rather than substituting the reference detector silently.
+[`research/baseline/README.md`](../baseline/README.md)). The environment is
+reproducible with `research/adtof/bootstrap_env.sh`; the pinned assets come from
+`research/assets/assets.py`. The measured matched-onset results (ADTOF, with and
+without jittered training) are committed as
+`research/velocity/results/velocity-matched-nojitter.{json,md}` and
+`research/velocity/results/velocity-matched-jitter.{json,md}` and are summarised in
+[`docs/research/records/2026-12-15-velocity-production-onset-and-jitter.md`](../../docs/research/records/2026-12-15-velocity-production-onset-and-jitter.md).
 
 ## Tests
 
