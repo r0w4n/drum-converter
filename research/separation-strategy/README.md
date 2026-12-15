@@ -11,12 +11,13 @@ The dated record is
 ## Status
 
 Measured: JavaScript DSP parity against the pinned Python Open-Unmix on the
-shared 3 s clip for the complete four-target pipeline, and the full pipeline
-under `onnxruntime-web` WASM single-thread in headless Chromium for a 3 s
-four-target input. Every parity stage clears the ADR-0003 B5 gate (worst
-63.3 dB SI-SDR). The committed 30 s drums-only cost predates a Wiener windowing
-fix (it processed 694 of 1292 frames) and is **not** a valid complete-pipeline
-measurement; it must be rerun.
+shared 3 s clip for the complete four-target pipeline (`niter=1`) and for the
+drums-only `niter=0` configuration, and the full pipeline under
+`onnxruntime-web` WASM single-thread in headless Chromium for a 3 s four-target
+input and a 30 s drums-only input. Every parity stage clears the ADR-0003 B5
+gate (worst 63.3 dB SI-SDR for four targets, 135.5 dB for drums-only). The 30 s
+browser log was rerun after the Wiener windowing fix and now processes all 1292
+frames.
 
 Not measured in this run: 11-track MDB quality and ADTOF transcription. See the
 record's Limitations.
@@ -58,10 +59,20 @@ The ONNX export rewrites the trace-time `Reshape` frame constants that
 `torch.onnx.export` leaves behind despite `dynamic_axes`, so one core graph runs
 at every frame count (verified at 130, 431, 862 and 1292 frames).
 
+Drums-only `niter=0` reference (used by the 30 s cost configuration):
+
+```bash
+TORCH_HOME=/tmp/os72/torch-home venv/bin/python reference_pipeline.py \
+  --signal-dir /tmp/os72/signal --work-dir /tmp/os72/fixtures-drums0 \
+  --targets drums --niter 0 --export-onnx \
+  --json-out logs/reference-drums0-3s.json
+```
+
 JavaScript DSP parity (Node 24):
 
 ```bash
 cd js && node node_parity.mjs /tmp/os72/fixtures-4t --json /tmp/os72/parity.json
+cd js && node node_parity.mjs /tmp/os72/fixtures-drums0 --json /tmp/os72/parity-drums0.json
 ```
 
 Focused DSP tests (no weights or fixtures needed):
@@ -88,10 +99,10 @@ the mixture is not the reference clip:
 ```bash
 venv/bin/python make_test_signal.py --duration 30 --out-dir /tmp/os72/signal30
 venv/bin/python -c "import soundfile as sf, numpy as np; x,_=sf.read('/tmp/os72/signal30/mixture.wav',always_2d=True,dtype='float32'); np.ascontiguousarray(x.T,dtype='<f4').tofile('/tmp/os72/mixture30.bin')"
-node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
+node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-drums0 \
   --mixture-bin /tmp/os72/mixture30.bin --targets drums --niter 0 --repeats 3 \
   --json-out logs/browser-drums-30s.json
 ```
 
-The committed `logs/browser-drums-30s.json` predates the Wiener windowing fix,
-so rerun this command before using its timing or B3b figures.
+The committed `logs/browser-drums-30s.json` is the post-fix rerun (all 1292
+Wiener frames); the earlier pre-fix log was superseded.

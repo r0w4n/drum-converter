@@ -1,6 +1,6 @@
 # Experiment: Open-Unmix full browser pipeline parity and MDB drum quality
 
-- **Status:** partial (full-pipeline JavaScript DSP parity and the 3 s browser cost measured; the committed 30 s drums-only cost is invalidated by a Wiener windowing fix and must be rerun; 11-track MDB quality and ADTOF transcription not run in this bounded run)
+- **Status:** partial (full-pipeline JavaScript DSP parity for four-target `niter=1` and drums-only `niter=0`, plus the 3 s four-target and post-fix 30 s drums-only browser costs, measured; 11-track MDB quality and ADTOF transcription not run in this bounded run)
 - **Owner / issue:** [r0w4n/drum-converter#72](https://github.com/r0w4n/drum-converter/issues/72)
 - **Date:** 2026-12-15
 - **Related decision:** [`ADR-0004-separation-model-strategy.md`](../decisions/ADR-0004-separation-model-strategy.md)
@@ -70,8 +70,8 @@ and [`js/dsp.test.mjs`](../../../research/separation-strategy/js/dsp.test.mjs)
 checks multi-window completeness for `niter=0` and `niter=1` against independent
 per-window references, plus the `niter=0` mix-phase mask identity. The 130-frame
 3 s parity clip is a single window, so its parity numbers are unaffected. The
-committed 30 s browser log predates the fix and is no longer a valid
-measurement of the complete pipeline.
+30 s browser log was rerun after the fix, processing all 1292 frames, and its
+replacement is the measurement used below.
 
 ## Dataset and model versions
 
@@ -116,19 +116,20 @@ expose `__version__`, so the checked-in reference log records
 ## Reproducibility
 
 - Seeds: 1234 for the signal; Open-Unmix inference is deterministic in eval mode.
-- Runs: one Python reference run (3 s, four targets, with ONNX export), one Node
-  parity run, one 3 s four-target browser run (one warm-up plus three timed
-  repeats), one 30 s drums-only browser run (same repeat policy; pre-fix, so its
-  Wiener stage processed 694 of 1292 frames and it is retained as raw evidence
-  only). Quality runs: zero.
+- Runs: one Python reference run (3 s, four targets, with ONNX export), one
+  Python drums-only `niter=0` reference run (3 s, with ONNX export), two Node
+  parity runs (four-target `niter=1` and drums-only `niter=0`), one 3 s
+  four-target browser run and one 30 s drums-only browser run (each one warm-up
+  plus three timed repeats; the 30 s log was rerun after the Wiener fix and
+  processes all 1292 frames). Quality runs: zero.
 - Aggregation: parity is reported per stage; browser timings are the median of
   three repeats. There is one parity run per stage, so no spread is claimed.
 - Raw artifacts: [`research/separation-strategy/logs/`](../../../research/separation-strategy/logs/)
-  (small JSON). The browser logs are machine-written; the Node parity log was
-  transcribed from printed output (SI-SDR/SNR rounded to two decimals), and the
-  machine-written browser log reproduces the same worst stage at full precision.
-  Weights, ONNX models, audio and `node_modules` stay outside the checkout or are
-  gitignored.
+  (small JSON). The browser logs and the drums-only Node parity log are
+  machine-written; the four-target Node parity log was transcribed from printed
+  output (SI-SDR/SNR rounded to two decimals), and the machine-written browser
+  log reproduces the same worst stage at full precision. Weights, ONNX models,
+  audio and `node_modules` stay outside the checkout or are gitignored.
 - Known nondeterminism: the Python reference is float32 while the JS DSP is
   float64; WASM float32 rounding differs from CPU PyTorch kernels; wall times
   vary per runner.
@@ -150,7 +151,8 @@ so a waveform error is attributed to the transform rather than the EM.
 | Wiener parity | JS EM vs `filtering.wiener` | not measured | 63.28-81.93 dB SI-SDR | new measurement |
 | iSTFT parity | JS iSTFT vs `torch.istft` | not measured | 120.75-138.67 dB SI-SDR | new measurement |
 | Stem parity | JS stems vs Python stems | not measured | 66.65-87.02 dB SI-SDR | new measurement |
-| Browser load / inference / WASM memory | ADR-0003 B2/B3b/B4 | core only: 914 ms / 88 ms / 134.5 MB | 3 s four-target: 2418.7 ms / 1106.3 ms / 279,052,288 B; 30 s drums-only: 1093.6 ms / 2615.1 ms / 193,724,416 B (pre-fix, incomplete Wiener; not a valid full-pipeline cost) | 3 s measured; 30 s invalidated |
+| Drums-only `niter=0` parity | JS vs Python drums-only reference | not measured | 135.47 dB worst stage (Wiener); stem 136.36 dB | new measurement |
+| Browser load / inference / WASM memory | ADR-0003 B2/B3b/B4 | core only: 914 ms / 88 ms / 134.5 MB | 3 s four-target: 2418.7 ms / 1106.3 ms / 279,052,288 B; 30 s drums-only post-fix: 1298.0 ms / 3326.9 ms / 193,724,416 B | both measured |
 | MDB drums/drumless/residual/LSD | `drum_bench.metrics` | Demucs 11-track row exists | not measured | not run |
 | ADTOF macro F1 (mixture vs stem) | transcription comparison | Demucs rows exist | not measured | not run |
 
@@ -192,12 +194,25 @@ The residual difference is dominated by the float32 Python reference, not by the
 JS DSP: the isolated iSTFT of the reference spectrogram already reproduces the
 reference stem at 120-139 dB.
 
-Drums-only `niter=0` parity is **not** separately measured against Python here:
-the committed Python fixture is four-target `niter=1`, while the 30 s cost run
-used drums-only `niter=0`. The `niter=0` path is the mix-phase mask without EM;
-`js/dsp.test.mjs` checks it against the analytic mask identity and checks
-multi-window completeness, but a Python drums-only `niter=0` reference remains a
-bounded follow-up rather than measured evidence.
+### Drums-only `niter=0` parity (measured)
+
+The 30 s cost configuration is drums-only with `niter=0` (one source, so EM is
+skipped). It was measured separately on the same 3 s clip against the pinned
+Python reference (`--targets drums --niter 0`), using the drums core model output
+as the stub ONNX runner. Machine-written log:
+[`logs/node-parity-drums0-3s.json`](../../../research/separation-strategy/logs/node-parity-drums0-3s.json).
+
+| Stage | SI-SDR (dB) | Max abs error | Gate |
+| --- | --- | --- | --- |
+| stft | 135.59 | 1.19e-05 | pass |
+| magnitude | 138.23 | 1.43e-05 | pass |
+| wiener_drums | 135.47 | 8.37e-06 | pass |
+| istft_drums | 137.91 | 1.11e-07 | pass |
+| stem_drums | 136.36 | 1.13e-07 | pass |
+
+Every stage clears the 40 dB gate; the worst is `wiener_drums` at 135.47 dB. The
+`niter=0` path is the mix-phase mask without EM, and `js/dsp.test.mjs` still
+covers its analytic mask identity and multi-window completeness independently.
 
 ## Browser cost results (measured)
 
@@ -208,34 +223,32 @@ observable linear-memory buffer, not an instrumented true peak.
 | Run | Load (session create) | Inference median | Per minute | RTF | WASM memory |
 | --- | --- | --- | --- | --- | --- |
 | 3 s, four targets, `niter=1` | 2418.7 ms | 1106.3 ms | 22.13 s/min | 0.369 | 279,052,288 B (266.1 MiB) |
-| 30 s, drums only, `niter=0` (pre-fix, invalid) | 1093.6 ms | 2615.1 ms | not valid | not valid | 134,479,872 B after load, 193,724,416 B after run (184.8 MiB) |
+| 30 s, drums only, `niter=0` (post-fix) | 1298.0 ms | 3326.9 ms | 6.65 s/min | 0.111 | 134,479,872 B after load, 193,724,416 B after run (184.8 MiB) |
 
-The 30 s row is retained as raw evidence only. The committed log was produced
-with the pre-fix Wiener loop (694 of 1292 frames processed), so its 2615.1 ms,
-5.23 s/min and RTF 0.087 understate a complete run and must not be used for
-B3b. A post-fix 30 s rerun was not possible in this bounded checkout: the ONNX
-core models, reference fixtures, `node_modules` and model weights are not
-present. The 3 s four-target run is 130 frames (one window) and is unaffected.
+The 30 s row is the post-fix rerun: all 1292 frames were processed by the Wiener
+loop. It is slower than the superseded pre-fix log (2615.1 ms, 5.23 s/min,
+RTF 0.087), as expected from processing 598 more frames, and the pre-fix figures
+are no longer used. The 3 s four-target run is 130 frames (one window) and is
+unaffected by the fix.
 
 Stage breakdown (median):
 
 | Run | STFT | Core models | Wiener/EM | iSTFT |
 | --- | --- | --- | --- | --- |
 | 3 s, four targets | 67.0 ms | 421.2 ms (105.3 ms each) | 419.1 ms | 182.6 ms |
-| 30 s, drums only (pre-fix, invalid) | 624.0 ms | 1019.6 ms | 505.8 ms | 475.6 ms |
+| 30 s, drums only (post-fix) | 649.3 ms | 1049.8 ms | 960.4 ms | 583.0 ms |
 
-The 30 s input is 1292 frames (the pre-fix Wiener loop processed 694); the 3 s
-run is 130 frames. The JS DSP, not the model, dominates: at 3 s the four core
-models together are 38% of the total.
+The 30 s input is 1292 frames; the 3 s run is 130 frames. The JS DSP, not the
+model, dominates: at 3 s the four core models together are 38% of the total.
 
 ### ADR-0003 budget comparison
 
 | Budget | Target | Measured here | Status |
 | --- | --- | --- | --- |
 | B1 download | <= 50 MB for a first result | Drums core 35.6 MB (met); four targets 4 x 35.6 = 142.6 MB (gap, inferred from file sizes; download not timed) | Mixed |
-| B2 WASM memory | <= 1 GiB desktop, <= 512 MiB mobile | 266.1 MiB (3 s, four targets), 184.8 MiB (30 s, drums, pre-fix incomplete run) | Met on desktop for 3 s; 30 s memory is from the incomplete run; true peak not instrumented; mobile unvalidated |
-| B3b separation time | <= 30 s/min (RTF <= 0.5) | 22.13 s/min (3 s, four targets); the 30 s figure is invalidated by the Wiener fix | Met for the 3 s four-target run; 30 s unverified pending a post-fix rerun |
-| B4a cold load | <= 5 s desktop | 2.42 s (four targets), 1.09 s (drums) | Met; excludes network download |
+| B2 WASM memory | <= 1 GiB desktop, <= 512 MiB mobile | 266.1 MiB (3 s, four targets), 184.8 MiB (30 s, drums, post-fix) | Met on desktop; true peak not instrumented; mobile unvalidated |
+| B3b separation time | <= 30 s/min (RTF <= 0.5) | 22.13 s/min (3 s, four targets), 6.65 s/min (30 s, drums, post-fix) | Met for both measured runs |
+| B4a cold load | <= 5 s desktop | 2.42 s (four targets), 1.30 s (drums, post-fix) | Met; excludes network download |
 | B5 parity | >= 40 dB overall | 63.28 dB worst stage | Met on Chromium |
 | B6 mobile | B2 mobile and <= 2x B3 desktop | none | Unvalidated |
 
@@ -252,6 +265,9 @@ models together are 38% of the total.
   silently left frames unwritten. `js/dsp.test.mjs` now fails on the pre-fix
   loop and passes after the fix; the 3 s parity is unaffected because it is a
   single window.
+- The post-fix 30 s run is slower than the superseded pre-fix log (3326.9 ms vs
+  2615.1 ms) because it processes all frames; the pre-fix figure was not a valid
+  complete-pipeline cost.
 - Quality regressions against Demucs are **unknown**: the quality run did not
   execute.
 
@@ -265,12 +281,14 @@ models together are 38% of the total.
   63.3-81.9 dB, iSTFT 120.8-138.7 dB, stems 66.7-87.0 dB SI-SDR.
 - The same pipeline runs under ORT Web WASM single-thread in headless Chromium
   for the 3 s four-target input: 1106.3 ms (22.13 s/min, RTF 0.369, 266.1 MiB).
-  The committed 30 s drums-only figure (2615.1 ms) is not a complete-pipeline
-  measurement after the Wiener fix and is not reported as a result.
+  The post-fix 30 s drums-only run completes all 1292 frames: 3326.9 ms
+  (6.65 s/min, RTF 0.111, 184.8 MiB after run).
+- Drums-only `niter=0` matches the pinned Python reference at every stage, worst
+  135.47 dB (`wiener_drums`) and 136.36 dB for the stem.
 - Four core ONNX graphs exported at 35.64 MB each, with the trace-time frame
   constants rewritten so one graph runs at every frame count.
-- Python reference on the 3 s clip (4 threads): load 0.298 s, STFT 0.003 s,
-  Wiener/EM 0.145 s, iSTFT 0.019 s; 130 frames, 2049 bins, 4 sources.
+- Python reference on the 3 s clip (4 threads): load 0.3038 s, STFT 0.0029 s,
+  Wiener/EM 0.1661 s, iSTFT 0.0217 s; 130 frames, 2049 bins, 4 sources.
 
 **Negative / not measured:**
 
@@ -278,18 +296,14 @@ models together are 38% of the total.
   ADTOF mixture-vs-Open-Unmix-vs-Demucs transcription comparison were **not
   run**. The Demucs 11-track SI-SDR baseline is already recorded (ADR-0004:
   drums -7.40 dB), so it does not need to be rerun for the SI-SDR comparison.
-  Two separate blockers remain: (a) MDB audio and the pinned Python Open-Unmix
-  runtime/weights are not present in this bounded CPU-only run (the prior MDB
-  record fetched pinned-commit individual files rather than the 1.5 GB
-  archive, so the fetch itself is bounded); (b) the ADTOF transcription
-  comparison needs per-track Demucs stems, which are not recorded (only the
-  aggregate SI-SDR row is), so Demucs inference would have to be rerun to
-  produce them.
-- A valid 30 s browser run is outstanding: the committed one is drums-only
-  `niter=0` **and** predates the Wiener windowing fix, and a 30 s four-target
-  run was never made.
-- Python parity for the drums-only `niter=0` configuration was not measured;
-  only the JS analytic mask and multi-window tests cover that path.
+  Two separate blockers remain: (a) MDB audio is not present in this bounded
+  CPU-only run (the prior MDB record fetched pinned-commit individual files
+  rather than the 1.5 GB archive, so the fetch itself is bounded); (b) the
+  ADTOF transcription comparison needs per-track Demucs stems, which are not
+  recorded (only the aggregate SI-SDR row is), so Demucs inference would have
+  to be rerun to produce them.
+- A 30 s four-target browser run was not made; the 30 s measurement is
+  drums-only `niter=0`.
 - True peak memory was not instrumented; only the observable WASM linear memory
   is reported.
 - Demucs chunked long-song memory was not measured.
@@ -305,10 +319,9 @@ models together are 38% of the total.
   three repeats reduce but do not remove that.
 - WASM memory is the linear-memory size at sample points, not a peak; the true
   peak may be higher.
-- The 30 s run is drums-only `niter=0` and predates the Wiener windowing fix;
-  its cost is not a valid complete-pipeline measurement, and the four-target
-  Wiener cost at 30 s is not measured. The 3 s parity clip is a single window,
-  so it does not exercise the fixed loop.
+- The 30 s run is drums-only `niter=0`, so the four-target Wiener cost at 30 s
+  is not measured. The 3 s parity clip is a single window, so it does not
+  exercise the fixed multi-window loop; `js/dsp.test.mjs` does.
 - 11-track quality, the transcription comparison and Demucs long-song memory
   remain open.
 - Whether MDB overlaps Open-Unmix's MUSDB18 training material is still not
@@ -322,19 +335,16 @@ the four-target 3 s clip and for the browser cost of the 3 s four-target input,
 which removes two named unknowns from ADR-0004 ("STFT/Wiener/iSTFT must be
 implemented in JS" and "the browser cost of the full pipeline"). It does **not**
 satisfy ADR-0004's quality gate, because the 11-track quality and the
-transcription comparison are unmeasured, and the 30 s cost is not yet valid. No
-budget is claimed met beyond the rows in the table above.
+transcription comparison are unmeasured. No budget is claimed met beyond the
+rows in the table above.
 
 Bounded follow-up, in order:
 
-1. Rerun the 30 s drums-only browser measurement after the Wiener fix, and add a
-   Python drums-only `niter=0` parity reference (or drop that configuration from
-   the cost claim).
-2. 11-track MDB separation quality with the pinned Python Open-Unmix, using the
+1. 11-track MDB separation quality with the pinned Python Open-Unmix, using the
    fixed protocol from the MDB record, and compare to the recorded Demucs
    11-track baseline.
-3. ADTOF transcription comparison on mixture, Open-Unmix stem and regenerated
+2. ADTOF transcription comparison on mixture, Open-Unmix stem and regenerated
    Demucs stem.
-4. A 30 s four-target browser run and a true-peak memory instrumentation.
-5. Only then apply the ADR-0004 gates. Any material model choice still needs
+3. A 30 s four-target browser run and a true-peak memory instrumentation.
+4. Only then apply the ADR-0004 gates. Any material model choice still needs
    human approval.
