@@ -1,0 +1,29 @@
+{
+  "note": "Summary of the pinned Python Open-Unmix reference run (`reference_pipeline.py --targets drums bass other vocals --niter 1 --export-onnx`) on the shared 3 s synthetic clip. Stage timings are wall time on the CI runner, 4 CPU threads.",
+  "model": "umxhq",
+  "targets": ["drums", "bass", "other", "vocals"],
+  "residual": false,
+  "niter": 1,
+  "wiener_win_len": 300,
+  "n_fft": 4096,
+  "n_hop": 1024,
+  "sample_rate": 44100,
+  "input_seconds": 3.0,
+  "channels": 2,
+  "samples": 132300,
+  "bins": 2049,
+  "frames": 130,
+  "sources": 4,
+  "torch_version": "2.15.0+cpu",
+  "openunmix_version": "1.3.0",
+  "load_seconds": 0.2981,
+  "stft_seconds": 0.003,
+  "wiener_seconds": 0.1454,
+  "istft_seconds": 0.0188,
+  "onnx_exports": {
+    "drums-core.onnx": {"size_bytes": 35637624, "opset": 17, "dynamic_axis": "frames"},
+    "bass-core.onnx": {"size_bytes": 35637622, "opset": 17, "dynamic_axis": "frames"},
+    "other-core.onnx": {"size_bytes": 35637624, "opset": 17, "dynamic_axis": "frames"},
+    "vocals-core.onnx": {"size_bytes": 35637626, "opset": 17, "dynamic_axis": "frames"}
+  }
+}

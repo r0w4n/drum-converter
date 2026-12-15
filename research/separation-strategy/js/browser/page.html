@@ -1,0 +1,220 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Open-Unmix full pipeline - onnxruntime-web WASM probe</title>
+  </head>
+  <body>
+    <p>Open-Unmix full pipeline (STFT + core models + Wiener/EM + iSTFT) under onnxruntime-web WASM</p>
+    <script>
+      // Capture every WebAssembly.Memory instance so the page can report the
+      // observable WASM linear memory, exactly as research/demucs/browser does.
+      (() => {
+        window.__wasmMemories = [];
+        const OrigMemory = WebAssembly.Memory;
+        function WrappedMemory(...args) {
+          const m = new OrigMemory(...args);
+          window.__wasmMemories.push(m);
+          return m;
+        }
+        WrappedMemory.prototype = OrigMemory.prototype;
+        WebAssembly.Memory = WrappedMemory;
+        const capture = (res) => {
+          try {
+            const inst = res && res.instance ? res.instance : res;
+            if (inst && inst.exports && inst.exports.memory instanceof WebAssembly.Memory) {
+              window.__wasmMemories.push(inst.exports.memory);
+            }
+          } catch (e) {}
+          return res;
+        };
+        for (const name of ["instantiate", "instantiateStreaming"]) {
+          const orig = WebAssembly[name];
+          if (!orig) continue;
+          WebAssembly[name] = async function (...args) {
+            const res = await orig.apply(this, args);
+            capture(res);
+            try {
+              const seen = new Set();
+              const walk = (o) => {
+                if (!o || typeof o !== "object" || seen.has(o)) return;
+                seen.add(o);
+                for (const k of Object.keys(o)) {
+                  const v = o[k];
+                  if (v instanceof WebAssembly.Memory) window.__wasmMemories.push(v);
+                  else walk(v);
+                }
+              };
+              if (args[1]) walk(args[1]);
+            } catch (e) {}
+            return res;
+          };
+        }
+      })();
+    </script>
+    <script src="/node_modules/onnxruntime-web/dist/ort.min.js"></script>
+    <script type="module">
+      import { parity, separate } from "/dsp.mjs";
+
+      const wasmMemoryBytes = () => {
+        let max = 0;
+        for (const m of window.__wasmMemories || []) {
+          try {
+            max = Math.max(max, m.buffer.byteLength);
+          } catch (e) {}
+        }
+        return max || null;
+      };
+      const median = (xs) => {
+        const s = [...xs].sort((a, b) => a - b);
+        const m = s.length >> 1;
+        return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+      };
+      const fetchF32 = async (url) => new Float32Array(await (await fetch(url)).arrayBuffer());
+      const fetchF64 = async (url) => {
+        const f32 = await fetchF32(url);
+        return Float64Array.from(f32);
+      };
+
+      const out = {
+        label: null,
+        backend_requested: "wasm",
+        num_threads_requested: 1,
+        userAgent: navigator.userAgent,
+        cross_origin_isolated: self.crossOriginIsolated === true,
+        shared_array_buffer_present: typeof SharedArrayBuffer !== "undefined",
+        hardware_concurrency: navigator.hardwareConcurrency,
+        webgpu_navigator_gpu_present: !!navigator.gpu,
+        load: false,
+        run: false,
+        reference: false,
+      };
+
+      (async () => {
+        try {
+          const cfg = await (await fetch("/config.json")).json();
+          out.label = cfg.label;
+          out.num_threads_requested = cfg.threads;
+          out.config = {
+            targets: cfg.targets,
+            niter: cfg.niter,
+            residual: cfg.residual,
+            wiener_win_len: cfg.wiener_win_len,
+            n_fft: cfg.n_fft,
+            n_hop: cfg.n_hop,
+            repeats: cfg.repeats,
+          };
+
+          ort.env.wasm.wasmPaths = "/node_modules/onnxruntime-web/dist/";
+          ort.env.wasm.numThreads = cfg.threads;
+
+          const mixture = await fetchF64("/mixture.bin");
+          const channels = cfg.channels;
+          const nSamples = mixture.length / channels;
+          out.input_seconds = nSamples / cfg.sample_rate;
+
+          out.wasm_memory_before_bytes = wasmMemoryBytes();
+          const sessions = [];
+          const loadMs = [];
+          let tLoad = performance.now();
+          for (let i = 0; i < cfg.models.length; i++) {
+            const t = performance.now();
+            const session = await ort.InferenceSession.create(cfg.models[i].url, {
+              executionProviders: ["wasm"],
+            });
+            loadMs.push(performance.now() - t);
+            sessions.push(session);
+          }
+          out.load = true;
+          out.load_ms_total = performance.now() - tLoad;
+          out.load_ms_per_model = loadMs;
+          out.wasm_memory_after_load_bytes = wasmMemoryBytes();
+
+          const runModel = async (sourceIndex, magnitudeF64) => {
+            const session = sessions[sourceIndex];
+            const input = new ort.Tensor("float32", Float32Array.from(magnitudeF64), [
+              1,
+              channels,
+              cfg.bins,
+              cfg.frames,
+            ]);
+            const result = await session.run({ spectrogram: input });
+            const value = result[Object.keys(result)[0]];
+            return value.data;
+          };
+
+          // One untimed warm-up, then timed repeats.
+          await separate({
+            samples: mixture,
+            channels,
+            nSamples,
+            targetNames: cfg.targets,
+            runModel,
+            niter: cfg.niter,
+            residual: cfg.residual,
+            wienerWinLen: cfg.wiener_win_len,
+            nFft: cfg.n_fft,
+            hop: cfg.n_hop,
+          });
+
+          const runs = [];
+          let last = null;
+          for (let r = 0; r < cfg.repeats; r++) {
+            const t = performance.now();
+            last = await separate({
+              samples: mixture,
+              channels,
+              nSamples,
+              targetNames: cfg.targets,
+              runModel,
+              niter: cfg.niter,
+              residual: cfg.residual,
+              wienerWinLen: cfg.wiener_win_len,
+              nFft: cfg.n_fft,
+              hop: cfg.n_hop,
+            });
+            runs.push({ wall_ms: performance.now() - t, ...last.timings });
+          }
+          out.run = true;
+          out.frames = last.frames;
+          out.bins = last.bins;
+          out.runs = runs;
+          out.timings_median = {};
+          for (const key of ["total_ms", "dsp_ms", "stft_ms", "model_total_ms", "wiener_ms", "istft_ms"]) {
+            out.timings_median[key] = median(runs.map((r) => r[key]));
+          }
+          out.timings_median.model_ms = median(runs.map((r) => r.model_total_ms / cfg.targets.length));
+          out.seconds_per_minute = (out.timings_median.total_ms / 1000) * (60 / out.input_seconds);
+          out.real_time_factor = out.timings_median.total_ms / 1000 / out.input_seconds;
+          out.wasm_memory_after_run_bytes = wasmMemoryBytes();
+
+          if (cfg.reference) {
+            out.reference = true;
+            const meta = await (await fetch("/ref/meta.json")).json();
+            const stages = {};
+            stages.stft = parity(last.stft, await fetchF64("/ref/stft.bin"));
+            stages.magnitude = parity(last.magnitude, await fetchF64("/ref/magnitude.bin"));
+            const perSource = channels * meta.bins * meta.frames * 2;
+            const stemNames = [...meta.targets, ...(meta.residual ? ["residual"] : [])];
+            for (let s = 0; s < stemNames.length; s++) {
+              const name = stemNames[s];
+              const w = last.wiener.subarray(s * perSource, (s + 1) * perSource);
+              stages[`wiener_${name}`] = parity(w, await fetchF64(`/ref/wiener_${name}.bin`));
+              stages[`stem_${name}`] = parity(last.stems[name], await fetchF64(`/ref/stem_${name}.bin`));
+            }
+            out.parity = stages;
+            out.parity_gate = "si_sdr_db >= 40";
+            out.parity_worst = Object.entries(stages).reduce(
+              (acc, [k, v]) => (v.si_sdr_db < acc.si_sdr_db ? { stage: k, ...v } : acc),
+              { stage: null, si_sdr_db: Infinity },
+            );
+            out.matches_reference = out.parity_worst.si_sdr_db >= 40;
+          }
+        } catch (e) {
+          out.error = String((e && e.stack) || e);
+        }
+        window.__result = out;
+      })();
+    </script>
+  </body>
+</html>
