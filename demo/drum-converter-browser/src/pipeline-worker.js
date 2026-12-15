@@ -67,7 +67,7 @@ async function runJob(id, payload) {
   mark = performance.now();
 
   const separated = await separateDrumsChunked({
-    ort, 
+    ort,
     session: separation.session,
     samples,
     channels,

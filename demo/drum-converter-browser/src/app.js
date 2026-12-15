@@ -334,4 +334,3 @@ elements.cancelButton.addEventListener("click", () => {
 
 setBusy(false);
 probeModels();
-
