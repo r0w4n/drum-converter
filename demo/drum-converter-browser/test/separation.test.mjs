@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { BINS, separateDrums } from "../src/separation.js";
+import { BINS, separateDrums, separateDrumsChunked } from "../src/separation.js";
 
 class FakeTensor {
   constructor(type, data, dims) {
@@ -66,6 +66,35 @@ test("separateDrums passes the expected tensor and subtracts the stem", async ()
   assert.ok(result.timings.total_ms >= 0);
 });
 
+test("separateDrumsChunked stitches chunks and matches the unchunked stem", async () => {
+  const nSamples = 44100;
+  const samples = makeInput(nSamples);
+  const seen = [];
+  const session = makeSession(seen);
+  const full = await separateDrums({
+    ort: { Tensor: FakeTensor }, session, samples, channels: 2, nSamples,
+  });
+  const chunked = await separateDrumsChunked({
+    ort: { Tensor: FakeTensor },
+    session: makeSession(seen),
+    samples,
+    channels: 2,
+    nSamples,
+    chunkSamples: 22050,
+    overlapSamples: 8192,
+  });
+
+  assert.ok(chunked.chunking.chunks > 1);
+  assert.equal(chunked.frames, full.frames);
+  assert.equal(chunked.drums.length, samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    assert.ok(Math.abs(chunked.drums[i] - full.drums[i]) < 1e-6, `sample ${i}`);
+    assert.equal(chunked.drumless[i], samples[i] - chunked.drums[i]);
+  }
+  assert.ok(seen.length > 1, "the model ran once per chunk");
+  assert.ok(chunked.timings.total_ms >= 0);
+});
+
 test("separateDrums honours an aborted signal", async () => {
   const controller = new AbortController();
   controller.abort();
@@ -80,4 +109,33 @@ test("separateDrums honours an aborted signal", async () => {
     }),
     (error) => error.name === "AbortError",
   );
+});
+
+test("separateDrumsChunked reports chunk progress and stops when aborted", async () => {
+  const nSamples = 44100 * 2;
+  const samples = makeInput(nSamples);
+  const progress = [];
+  const controller = new AbortController();
+
+  await assert.rejects(
+    separateDrumsChunked({
+      ort: { Tensor: FakeTensor },
+      session: makeSession([]),
+      samples,
+      channels: 2,
+      nSamples,
+      chunkSamples: 8192,
+      overlapSamples: 4096,
+      signal: controller.signal,
+      onProgress: (done, total) => {
+        progress.push([done, total]);
+        if (done === 1) controller.abort();
+      },
+    }),
+    (error) => error.name === "AbortError",
+  );
+
+  assert.equal(progress.length, 1, "no progress is reported after the abort");
+  assert.equal(progress[0][0], 1);
+  assert.ok(progress[0][1] > 1, "the signal is split into several chunks");
 });

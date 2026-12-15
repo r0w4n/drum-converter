@@ -18,12 +18,16 @@ No upload, backend or remote inference. The page is static; both ONNX models and
 
 The demo integrates already-merged components; it does not adopt a model.
 Measured evidence for this demo is in
-[`docs/research/records/2026-12-15-drum-converter-browser-end-to-end-demo.md`](../../docs/research/records/2026-12-15-drum-converter-browser-end-to-end-demo.md).
-Headline results from that record:
+[`docs/research/records/2026-12-15-drum-converter-browser-end-to-end-demo.md`](../../docs/research/records/2026-12-15-drum-converter-browser-end-to-end-demo.md)
+and, for the chunked worker pipeline,
+[`docs/research/records/2026-12-15-browser-chunking-worker-memory.md`](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
+Headline results from those records:
 
-- Unit tests: 27 pass, covering DSP (Wiener multi-window), ADTOF feature parity,
-  MIDI structure, WAV structure, audio helpers, separation shape/subtraction and
-  source identity.
+- Unit tests: 48 pass, covering DSP (Wiener multi-window), ADTOF feature parity,
+  MIDI structure, WAV structure, audio helpers, separation shape/subtraction,
+  chunk planning/overlap-add, 30 s chunked-vs-unchunked parity, chunked ADTOF
+  inference, the worker protocol, the app worker lifecycle (progress, cancel,
+  error) and source identity.
 - Full page in headless Chromium with both exported ONNX models on a 30 s
   synthetic, licence-free WAV: 5.69 s end to end (decode 0.12 s, model load
   0.79 s, separation 2.19 s, drumless WAV 0.05 s, ADTOF 2.53 s for both passes,
@@ -32,9 +36,23 @@ Headline results from that record:
 - Headless Chromium DSP probe on a 30 s stereo synthetic signal: 2330.5 ms
   median for STFT + mask + iSTFT (1292 frames, 2049 bins), 449.4 MiB JS heap
   after the run. This uses a stub magnitude model, not ONNX.
+- Real-model probe with the exported Open-Unmix drums core (`tools/model_probe.mjs`):
+  30 s parity at 10 s chunks / 2 s overlap is drums SI-SDR 40.20 dB / max abs
+  1.40e-2 and drumless 50.28 dB / 1.40e-2 against the documented 30 dB / 0.02
+  gate. A 180 s run took 23.47 s (DSP 14.71 s, model 7.85 s), with **128.25 MiB
+  WASM memory at both 30 s and 180 s (it plateaus)** and a 603.9 MiB peak JS heap
+  (heap still grows with output length).
+- Full worker pipeline with both exported models on a **licensed** multi-minute
+  clip (BabySlakh `Track00009`, CC BY 4.0, 160.62 s): **33.25 s end to end**
+  (decode 0.20 s, model load 0.93 s, separation 16.49 s, drumless WAV 0.23 s,
+  ADTOF 15.40 s, MIDI 0.00 s), **184.8 MiB WASM memory at both 60 s and 160.62 s
+  (it plateaus)** and 28.8 MiB page JS heap. A 60 s excerpt of the same clip took
+  13.21 s. The drumless WAV and both MIDI downloads passed structural checks.
+  Worker JS heap is not observable in headless Chromium.
 
-The 30 s clip is synthetic, so the run demonstrates the integrated path and
-exports, not musical quality. The smoke test drives the full page when both
+The 30 s synthetic clip demonstrates the integrated path and exports; the
+licensed BabySlakh run demonstrates the worker path and memory scaling. Neither
+claims musical quality. The smoke test drives the full page when both
 models are exported and fails when they are missing unless the model-free mode
 is requested.
 
@@ -43,16 +61,23 @@ is requested.
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `styles.css` | Page, controls, progress/cancel/errors and limitations |
-| `src/app.js` | Stage orchestration, downloads, WASM memory/JS heap reporting |
+| `src/app.js` | UI wiring, decode, downloads, result rendering |
+| `src/job-runner.js` | Page-side worker lifecycle: message dispatch, cancel, termination |
+| `src/pipeline-worker.js` | Web Worker: separation, transcription, WAV/MIDI encoding |
+| `src/worker-protocol.js` | Page/worker message protocol (progress, partial, result, cancel, error) |
+| `src/chunking.js` | Chunk planning, seam weights and overlap-add stitching |
+| `src/wasm-memory.js` | Observable WASM linear-memory capture for the worker |
 | `src/audio.js` | Decode at 44.1 kHz, stereo/mono conversion, drumless subtraction |
-| `src/separation.js` | Local Open-Unmix ONNX session + drums-only separation |
+| `src/separation.js` | Local Open-Unmix ONNX session, unchunked and chunked drums-only separation |
 | `src/dsp.mjs` | Merged Open-Unmix DSP, copied byte-identically (see below) |
 | `src/wav.js` | 16-bit PCM WAV encoder |
-| `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference, peak picking, MIDI |
+| `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
 | `test/dsp-browser.html` | Browser DSP-only timing/heap probe (no ONNX) |
+| `test/model-probe.html` | Browser real-model parity/memory probe |
 | `tools/serve.mjs` | Static server with correct `.mjs`/`.wasm` MIME types |
 | `tools/browser_smoke.mjs` | Headless Chromium smoke test and DSP probe |
+| `tools/model_probe.mjs` | Headless Chromium real-model parity and memory probe |
 | `model/` | Local ONNX models, **gitignored**, never committed |
 
 ## Reuse of merged code
@@ -78,9 +103,62 @@ node tools/serve.mjs   # http://localhost:8080
 Open the page, choose a WAV/MP3, and press **Separate, transcribe and export**.
 Without both models the page explains what is missing and disables the button.
 
-For static hosting, vendor the ONNX Runtime Web bundle: the page loads
-`node_modules/onnxruntime-web/dist/ort.min.js` (and its `.wasm` files) from the
-served tree, and `node_modules/` is not committed.
+For static hosting, vendor the ONNX Runtime Web bundle: the worker imports
+`node_modules/onnxruntime-web/dist/ort.min.mjs` (and the runtime loads its `.wasm`
+files from the same directory) from the served tree, and `node_modules/` is not
+committed.
+
+## Chunking and worker parameters
+
+| Parameter | Default | Where |
+| --- | --- | --- |
+| Separation chunk | 30 s (aligned to the 1024-sample hop) | `DEFAULT_CHUNK_SECONDS` |
+| Separation overlap | 2 s | `DEFAULT_OVERLAP_SECONDS` |
+| Seam crossfade | Inside the overlap, one `n_fft / 2` margin from each chunk edge | `seamWeights(..., {fadePad: N_FFT / 2})` |
+| ADTOF chunk | 3000 frames (30 s at 100 fps) | `DEFAULT_CHUNK_FRAMES` |
+| ADTOF overlap | 100 frames (1 s) | `DEFAULT_OVERLAP_FRAMES` |
+
+The overlap must exceed one STFT window so the crossfade uses only frames with
+valid context. Both defaults do. Chunks are folded into a preallocated weighted
+accumulator (`createOverlapAccumulator`) and released immediately after
+stitching, so retained memory does not grow with the chunk count. The worker is
+created per run and is terminated on cancel, after a result, or after an error;
+`src/job-runner.js` owns that lifecycle on the page side and
+`src/worker-protocol.js` defines the messages (`run`, `cancel`, `progress`,
+`partial`, `result`, `error`, `cancelled`).
+
+## Reproducing the long DSP run
+
+The DSP-only probe can run chunked without any model or weights:
+
+```bash
+cd demo/drum-converter-browser
+# 3 minutes of synthetic stereo audio, 10 s chunks with 2 s overlap.
+CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-models
+# Or open test/dsp-browser.html?seconds=180&chunked=1&chunk=10&overlap=2
+```
+
+The measured heap at 60 s and 180 s, and why it still grows, are in the
+[chunking record](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
+
+## Reproducing the licensed worker run
+
+With both models exported (see below), fetch a licensed clip, extract one
+mixture and drive it through the real worker:
+
+```bash
+cd demo/drum-converter-browser
+export DRUM_ASSETS_CACHE=/tmp/drum-assets
+python3 ../../research/assets/assets.py fetch babyslakh-16k
+mkdir -p /tmp/dc-clip && tar xzf "$DRUM_ASSETS_CACHE/babyslakh-16k/babyslakh_16k.tar.gz" \
+  -C /tmp/dc-clip --wildcards '*/mix.wav' '*/metadata.yaml'
+# Track00009 is 160.62 s, 16 kHz mono, CC BY 4.0.
+CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
+  --audio /tmp/dc-clip/babyslakh_16k/Track00009/mix.wav --json-out /tmp/dc-smoke.json
+```
+
+The recorded run used the default 30 s separation chunks, 2 s overlap and 3000
+ADTOF frames. `--seconds` is ignored when `--audio` is given.
 
 ## Model setup (not committed)
 
@@ -138,8 +216,17 @@ also needs both exported models):
 # licence-free synthetic WAV length (default 2; use 30 for the recorded run).
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 
+# Same worker path on an existing clip instead of the synthetic WAV. The clip
+# stays outside the repository; use a licensed multi-minute track for the long
+# run (needs both models).
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --audio /path/to/clip.wav
+
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
+
+# Real-model parity and memory (needs model/drums-core.onnx; see Model setup):
+CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode parity
+CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds 180
 ```
 
 The full run selects a WAV file, waits for the page to separate and transcribe,
@@ -159,11 +246,16 @@ Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
   merged Open-Unmix browser record.
 - **Drumless audio:** `mixture - drums`, exported as 16-bit PCM WAV. Samples
   outside `[-1, 1]` are clamped by the encoder.
-- **Cancellation:** checked between stages. A synchronous WASM inference run
-  cannot be interrupted mid-call.
-- **Memory:** the merged DSP is Float64 and keeps the full spectrogram in
-  memory. A 30 s stereo clip used 480.9 MiB JS heap in the browser probe; long
-  songs need chunked processing before this is a product path.
+- **Cancellation:** the page terminates the worker on cancel; the worker also
+  checks an abort flag between chunks. A synchronous WASM inference call cannot
+  be interrupted mid-call. The results area (with the drumless WAV download) is
+  revealed as soon as the partial result arrives, so it stays usable after a
+  later transcription error or cancellation.
+- **Memory:** the merged DSP is Float64. Chunking bounds the spectrogram to one
+  chunk, but the full separated waveform, drumless buffer and input samples are
+  still held, so heap grows with duration (measured in the chunking record).
+  Streaming the WAV export and consuming the drums mono buffer incrementally is
+  the next step to a true plateau.
 - **Threading:** one WASM thread. Threaded WASM requires `SharedArrayBuffer`,
   which needs COOP/COEP cross-origin isolation; plain static hosting is not
   isolated. WebGPU is not used or validated.
