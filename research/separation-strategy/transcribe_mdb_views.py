@@ -44,6 +44,12 @@ def main() -> int:
     parser.add_argument("--output", required=True)
     parser.add_argument("--work-dir", required=True)
     parser.add_argument(
+        "--track",
+        action="append",
+        default=None,
+        help="limit to these track ids (repeatable); useful for bounded runs",
+    )
+    parser.add_argument(
         "--stem-name", default="openunmix-drums.npy", help="cached stem file name per track"
     )
     args = parser.parse_args()
@@ -57,7 +63,10 @@ def main() -> int:
     native = {"mixture": [], "drums": []}
     collapsed = {"mixture": [], "drums": []}
 
+    wanted = set(args.track or [])
     for track in manifest.tracks_for_split("validation"):
+        if wanted and track.track_id not in wanted:
+            continue
         stem_path = Path(args.stems_dir) / track.track_id / args.stem_name
         if not stem_path.is_file():
             raise SystemExit(f"missing cached Open-Unmix stem for {track.track_id}: {stem_path}")
