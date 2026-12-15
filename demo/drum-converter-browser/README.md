@@ -186,6 +186,11 @@ also needs both exported models):
 # licence-free synthetic WAV length (default 2; use 30 for the recorded run).
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 
+# Same worker path on an existing clip instead of the synthetic WAV. The clip
+# stays outside the repository; use a licensed multi-minute track for the long
+# run (needs both models).
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --audio /path/to/clip.wav
+
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
 

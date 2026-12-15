@@ -118,6 +118,8 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 # DSP-only long runs, headless Chromium:
 #   test/dsp-browser.html?seconds=60&chunked=1&chunk=10&overlap=2
 #   test/dsp-browser.html?seconds=180&chunked=1&chunk=10&overlap=2
+# Worker end-to-end on an existing clip (needs both models; the clip is not committed):
+#   CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --audio /path/to/clip.wav
 ```
 
 ## Reproducibility
@@ -221,7 +223,7 @@ still pass.
 | Chunked separation matches unchunked within a documented tolerance on 30 s, per stem | **Met for the Open-Unmix drums core** | Real model, 10 s chunks / 2 s overlap: drums 40.20 dB / 1.40e-2, drumless 50.28 dB / 1.40e-2 against the documented 30 dB / 0.02 gate (`tools/model_probe.mjs`). Stub: 155.81 dB / 8.98e-9 against 120 dB / 1e-6. Single 30 s chunk is identical. |
 | Worker handles progress, cancellation and errors; page stays responsive | **Met at the protocol/lifecycle level** | `test/worker-protocol.test.mjs`, `test/job-runner.test.mjs` (fake worker: progress sequence, cancel posts cancel and terminates, error/`onerror` surfaced) and `test/separation.test.mjs` (fake session: abort between chunks rejects). The page runs the pipeline off the main thread; a synchronous WASM call is not interruptible mid-call. |
 | Drumless WAV and MIDI exports remain valid | **Met** | Existing WAV/MIDI structural tests pass; the chunked drumless WAV test passes; export code is unchanged. |
-| Multi-minute run reports total time, JS heap, WASM memory and whether memory plateaus | **Partially met: real model on synthetic audio; licensed clip missing** | 180 s real-model run: 23.47 s, DSP 14.71 s, model 7.85 s, 603.9 MiB peak heap, 128.25 MiB WASM (plateaus), RTF 0.130. The signal is synthetic, not a licensed clip, and the probe runs on the page thread rather than the app worker. |
+| Multi-minute run reports total time, JS heap, WASM memory and whether memory plateaus | **Partially met: real model on synthetic audio; licensed clip missing** | 180 s real-model run: 23.47 s, DSP 14.71 s, model 7.85 s, 603.9 MiB peak heap, 128.25 MiB WASM (plateaus), RTF 0.130. The signal is synthetic, not a licensed clip, and the probe runs on the page thread rather than the app worker. `browser_smoke.mjs --audio <clip>` can drive an existing clip through the worker once both models are present, but the ADTOF weights and a licensed multi-minute clip are both absent from this environment, so the worker end-to-end licensed run remains **unverified**. |
 | Results compared with the 30 s run and ADR-0003 budgets | **Met for separation; full pipeline unvalidated** | B2 WASM: 128.25 MiB vs ≤ 1 GiB desktop / ≤ 512 MiB mobile, met. B3b: 7.8 s/min vs ≤ 30 s/min, met for separation on this runner. Heap grows ~1.1 MiB/s. ADTOF and worker-thread budgets are not measured. |
 | Tests cover chunking parity, worker protocol and exports | **Met** | Node tests cover the stub parity, worker protocol/lifecycle and exports; `tools/model_probe.mjs` adds a real-model parity gate with a documented tolerance. |
 | No weights or audio committed; only allowed paths change; CI passes | **Met** | No weights/audio added (the exported model stayed in gitignored `model/` and was removed after the probe); changes are under `demo/drum-converter-browser/` and this record. Repository CI validates the checkout only, so the Node test run is recorded from an exact-head local run, not from CI. |
@@ -230,7 +232,11 @@ still pass.
 
 - No licensed multi-minute clip was available, so the long run uses the
   deterministic synthetic stereo signal. The ADTOF weights are also absent, so
-  the full page and the worker thread were not driven through a model run.
+  the full page and the worker thread were not driven through a model run. This
+  revision could not obtain either asset; the requested worker end-to-end run on
+  a licensed clip therefore stays outstanding and is not claimed as measured.
+  `tools/browser_smoke.mjs --audio <clip>` now uploads an existing clip for that
+  run once both models exist.
 - The real-model parity probe runs on the page thread; it uses the same
   single-thread ORT session as the worker but does not measure worker-specific
   memory. WASM memory is an observable high-water mark, not a true peak.

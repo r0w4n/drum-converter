@@ -15,16 +15,19 @@
 // stage timings and WASM memory.
 //
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
-//        [--seconds 30] [--json-out file] [--allow-missing-models]
+//        [--seconds 30] [--audio clip.wav] [--json-out file]
+//        [--allow-missing-models]
 //
 // --seconds sets the length of the deterministic, licence-free synthetic WAV
 // used for the end-to-end run (default 2). Use 30 to reproduce the recorded
-// timing and memory measurement.
+// timing and memory measurement. --audio uploads an existing WAV instead, so a
+// licensed multi-minute clip can be driven through the same worker path; the
+// clip itself stays outside the repository.
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { downloadProblems, expectedOnsetRows, prerequisiteState } from "./smoke-config.mjs";
@@ -66,7 +69,13 @@ const port = Number(option("port", 8099));
 const chrome = option("chrome", process.env.CHROME_PATH || "/usr/bin/chromium");
 const jsonOut = option("json-out", null);
 const seconds = Number(option("seconds", 2));
+const audioOption = option("audio", null);
+const audioPath = audioOption ? resolve(audioOption) : null;
 const allowMissingModels = args.includes("--allow-missing-models");
+if (audioPath && !existsSync(audioPath)) {
+  console.error(`error: --audio file not found: ${audioPath}`);
+  process.exit(1);
+}
 
 const models = [
   { label: "Open-Unmix drums core", path: join(here, "model", "drums-core.onnx") },
@@ -102,6 +111,7 @@ const report = {
     models: missingModels.length ? "missing" : "present",
     mode: prerequisites.mode,
     seconds,
+    audio: audioOption ? "file" : "synthetic",
   },
 };
 let failed = false;
@@ -119,8 +129,11 @@ try {
   );
 
   const directory = mkdtempSync(join(tmpdir(), "drum-converter-demo-"));
-  const wavPath = join(directory, "smoke.wav");
-  writeFileSync(wavPath, makeWav(seconds));
+  let wavPath = audioPath;
+  if (!wavPath) {
+    wavPath = join(directory, "smoke.wav");
+    writeFileSync(wavPath, makeWav(seconds));
+  }
 
   if (missingModels.length) {
     report.initial = await page.evaluate(() => ({
