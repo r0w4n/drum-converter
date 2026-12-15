@@ -11,6 +11,18 @@ Legacy records are warn-only, but only while their pinned content hash still
 matches. New records and edited legacy records fail closed. ``--strict`` turns
 legacy warnings into failures.
 
+Legacy policy
+-------------
+The allowlist is frozen at the enforcement cut-off (``CUTOFF_DATE``). It is a
+finite, explicit list of historical records, each pinned by content hash and a
+written reason. A record dated on or after the cut-off is never legacy, even if
+an entry is added by mistake, so every new record must satisfy the strict
+template. Adding an allowlist entry is a deliberate policy change: update both
+``LEGACY_RECORDS`` and the frozen-set test in
+``scripts/tests/test_lint_research_records.py``. Do not rewrite a historical
+record just to silence a warning; migrate it only when the evidence is
+preserved, otherwise leave it allowlisted with its reason.
+
 Exit-code contract
 ------------------
 0   No errors.  Warnings are allowed unless ``--strict`` is set.
@@ -37,6 +49,13 @@ base ref::
 
 Expected exit code is ``0`` on success, ``1`` for a record error (including a
 modified allowlisted record) and ``2`` for a usage or configuration error.
+
+The focused record-set check, including the frozen-allowlist and
+new-record-still-fails tests, is::
+
+    python3 -m unittest discover -s scripts/tests -p 'test_lint_research_records.py'
+
+Expected exit code is ``0``; any failing test exits ``1``.
 """
 
 from __future__ import annotations
@@ -71,9 +90,10 @@ class LegacyRecord:
 
 
 # Explicit allowlist of records that predate the linter, pinned by exact file
-# name, SHA-256 of their historical content and a written reason.  Do not add
-# new files here: an allowlist entry is a promise that the record is historical
-# evidence, not a way to silence a new record.  Editing a listed record changes
+# name, SHA-256 of their historical content and a written reason.  The list is
+# frozen as of CUTOFF_DATE.  Do not add new files here: an allowlist entry is a
+# promise that the record is historical evidence, not a way to silence a new
+# record.  Editing a listed record changes
 # its hash and makes it strict, which is the intended fail-closed behaviour.
 # A record dated on or after CUTOFF_DATE is never legacy, even if listed.
 # --cutoff-ref additionally catches modified legacy records from git history
