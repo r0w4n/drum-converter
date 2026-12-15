@@ -1,0 +1,6 @@
+# Dependencies, model weights and generated audio never enter the repository.
+node_modules/
+model/
+*.onnx
+*.wav
+*.mid
