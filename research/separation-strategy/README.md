@@ -11,12 +11,13 @@ The dated record is
 ## Status
 
 Measured: JavaScript DSP parity against the pinned Python Open-Unmix on the
-shared 3 s clip for the complete four-target pipeline, and the full pipeline
-under `onnxruntime-web` WASM single-thread in headless Chromium for a 3 s
-four-target input. Every parity stage clears the ADR-0003 B5 gate (worst
-63.3 dB SI-SDR). The committed 30 s drums-only cost predates a Wiener windowing
-fix (it processed 694 of 1292 frames) and is **not** a valid complete-pipeline
-measurement; it must be rerun.
+shared 3 s clip for the complete four-target pipeline (`niter=1`) and the
+drums-only `niter=0` path, and the full pipeline under `onnxruntime-web` WASM
+single-thread in headless Chromium for a 3 s four-target input and a post-fix
+30 s drums-only input. Every parity stage clears the ADR-0003 B5 gate (worst
+63.3 dB SI-SDR for four targets; 135.5 dB for drums-only `niter=0`). The 30 s
+browser cost is 6.57 s/min (RTF 0.109), within B3b; it was rerun after the
+Wiener windowing fix so all 1292 frames are processed.
 
 Not measured in this run: 11-track MDB quality and ADTOF transcription. See the
 record's Limitations.
@@ -93,5 +94,8 @@ node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
   --json-out logs/browser-drums-30s.json
 ```
 
-The committed `logs/browser-drums-30s.json` predates the Wiener windowing fix,
-so rerun this command before using its timing or B3b figures.
+`logs/browser-drums-30s.json` is the post-fix run (all 1292 Wiener frames). For
+the drums-only `niter=0` Python parity reference, run `reference_pipeline.py`
+with `--targets drums --niter 0 --export-onnx` on the 3 s signal and then
+`node node_parity.mjs <fixtures-dir>`; `logs/reference-drums-3s-niter0.json` and
+`logs/node-parity-drums-3s-niter0.json` are the committed outputs.

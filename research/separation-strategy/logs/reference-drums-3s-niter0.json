@@ -1,0 +1,78 @@
+{
+  "model": "umxhq",
+  "targets": [
+    "drums"
+  ],
+  "residual": false,
+  "niter": 0,
+  "wiener_win_len": 300,
+  "sample_rate": 44100,
+  "input_seconds": 3.0,
+  "channels": 2,
+  "samples": 132300,
+  "bins": 2049,
+  "frames": 130,
+  "sources": 1,
+  "torch_version": "2.15.0+cpu",
+  "openunmix_version": "unknown",
+  "load_seconds": 30.6661,
+  "stft_seconds": 0.0044,
+  "wiener_seconds": 0.0111,
+  "istft_seconds": 0.0041,
+  "stages": {
+    "mixture": {
+      "file": "mixture.bin",
+      "shape": [
+        2,
+        132300
+      ],
+      "elements": 264600
+    },
+    "stft": {
+      "file": "stft.bin",
+      "shape": [
+        2,
+        2049,
+        130,
+        2
+      ],
+      "elements": 1065480
+    },
+    "magnitude": {
+      "file": "magnitude.bin",
+      "shape": [
+        2,
+        2049,
+        130
+      ],
+      "elements": 532740
+    },
+    "model_drums": {
+      "file": "model_drums.bin",
+      "shape": [
+        2,
+        2049,
+        130
+      ],
+      "elements": 532740
+    },
+    "wiener_drums": {
+      "file": "wiener_drums.bin",
+      "shape": [
+        2,
+        2049,
+        130,
+        2
+      ],
+      "elements": 1065480
+    },
+    "stem_drums": {
+      "file": "stem_drums.bin",
+      "shape": [
+        2,
+        132300
+      ],
+      "elements": 264600
+    }
+  }
+}
