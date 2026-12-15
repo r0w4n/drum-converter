@@ -111,10 +111,13 @@ committed.
 | ADTOF overlap | 100 frames (1 s) | `DEFAULT_OVERLAP_FRAMES` |
 
 The overlap must exceed one STFT window so the crossfade uses only frames with
-valid context. Both defaults do. The worker is created per run and is terminated
-on cancel, after a result, or after an error; `src/job-runner.js` owns that
-lifecycle on the page side and `src/worker-protocol.js` defines the messages
-(`run`, `cancel`, `progress`, `partial`, `result`, `error`, `cancelled`).
+valid context. Both defaults do. Chunks are folded into a preallocated weighted
+accumulator (`createOverlapAccumulator`) and released immediately after
+stitching, so retained memory does not grow with the chunk count. The worker is
+created per run and is terminated on cancel, after a result, or after an error;
+`src/job-runner.js` owns that lifecycle on the page side and
+`src/worker-protocol.js` defines the messages (`run`, `cancel`, `progress`,
+`partial`, `result`, `error`, `cancelled`).
 
 ## Reproducing the long DSP run
 
@@ -218,7 +221,9 @@ Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
   outside `[-1, 1]` are clamped by the encoder.
 - **Cancellation:** the page terminates the worker on cancel; the worker also
   checks an abort flag between chunks. A synchronous WASM inference call cannot
-  be interrupted mid-call.
+  be interrupted mid-call. The results area (with the drumless WAV download) is
+  revealed as soon as the partial result arrives, so it stays usable after a
+  later transcription error or cancellation.
 - **Memory:** the merged DSP is Float64. Chunking bounds the spectrogram to one
   chunk, but the full separated waveform, drumless buffer and input samples are
   still held, so heap grows with duration (measured in the chunking record).

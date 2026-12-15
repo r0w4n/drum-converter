@@ -91,6 +91,16 @@ function objectUrl(blob) {
   return url;
 }
 
+function clearDownloads() {
+  for (const link of [
+    elements.downloadDrumless,
+    elements.downloadDrumsMidi,
+    elements.downloadMixtureMidi,
+  ]) {
+    link.removeAttribute("href");
+  }
+}
+
 function baseName() {
   return (state.file?.name || "audio").replace(/\.[^.]+$/, "");
 }
@@ -219,6 +229,7 @@ async function run() {
   if (!state.file || state.runner) return;
   clearError();
   revokeUrls();
+  clearDownloads();
   elements.results.hidden = true;
   state.partial = null;
   const controller = new AbortController();
@@ -248,6 +259,10 @@ async function run() {
             new Blob([message.payload.drumlessWav], { type: "audio/wav" }),
           );
           elements.downloadDrumless.download = `${baseName()}-drumless.wav`;
+          // Make the drumless download usable immediately, so it survives a
+          // later transcription error or cancellation. MIDI links stay absent
+          // until the final result fills them in.
+          elements.results.hidden = false;
         }
       },
       onResult: (message) => {

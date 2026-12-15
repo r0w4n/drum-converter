@@ -84,6 +84,69 @@ export function seamWeights(ranges, nSamples, { fadePad = 0 } = {}) {
 }
 
 /**
+ * Incremental overlap-add accumulator.
+ *
+ * The seam weights depend only on the chunk plan, so they are computed once up
+ * front. `add` folds one chunk into the output and keeps no reference to it, so
+ * the caller can release each chunk's samples immediately after stitching
+ * instead of retaining the whole chunks array (and the duplicate full-size
+ * output that bulk overlap-add would need).
+ *
+ * @param {{ranges:Array<{start:number,end:number}>, nSamples:number, channels:number, fadePad?:number}} options
+ */
+export function createOverlapAccumulator({ ranges, nSamples, channels, fadePad = 0 }) {
+  const weights = seamWeights(ranges, nSamples, { fadePad });
+  const samples = new Float64Array(channels * nSamples);
+  const norm = new Float64Array(nSamples);
+  let index = 0;
+
+  return {
+    /** Fold in the next chunk, in plan order. */
+    add({ start, end, samples: chunk }) {
+      const range = ranges[index];
+      if (!range || range.start !== start || range.end !== end) {
+        throw new Error(
+          `chunk ${index} is [${start}, ${end}), expected [${range?.start}, ${range?.end})`,
+        );
+      }
+      const length = end - start;
+      if (chunk.length !== channels * length) {
+        throw new Error(
+          `chunk ${index} returned ${chunk.length} samples, expected ${channels * length}`,
+        );
+      }
+      const weight = weights[index];
+      for (let c = 0; c < channels; c++) {
+        const source = c * length;
+        const destination = c * nSamples + start;
+        for (let i = 0; i < length; i++) {
+          samples[destination + i] += weight[i] * chunk[source + i];
+        }
+      }
+      for (let i = 0; i < length; i++) norm[start + i] += weight[i];
+      index++;
+    },
+    /** Normalise the accumulated output in place and return it. */
+    finish() {
+      if (index !== ranges.length) {
+        throw new Error(`only ${index} of ${ranges.length} chunks were added`);
+      }
+      for (let c = 0; c < channels; c++) {
+        const offset = c * nSamples;
+        for (let i = 0; i < nSamples; i++) {
+          if (norm[i] > 0) samples[offset + i] /= norm[i];
+        }
+      }
+      return samples;
+    },
+    /** Number of chunks folded in so far. */
+    get count() {
+      return index;
+    },
+  };
+}
+
+/**
  * Overlap-add channel-major chunk outputs into one channel-major waveform.
  *
  * @param {{chunks:Array<{start:number,end:number,samples:Float64Array}>, nSamples:number, channels:number, fadePad?:number}} options
@@ -91,31 +154,14 @@ export function seamWeights(ranges, nSamples, { fadePad = 0 } = {}) {
  */
 export function overlapAdd({ chunks, nSamples, channels, fadePad = 0 }) {
   if (chunks.length === 0) return new Float64Array(channels * nSamples);
-  const ranges = chunks.map(({ start, end }) => ({ start, end }));
-  const weights = seamWeights(ranges, nSamples, { fadePad });
-  const out = new Float64Array(channels * nSamples);
-  const norm = new Float64Array(nSamples);
-
-  chunks.forEach((chunk, index) => {
-    const length = chunk.end - chunk.start;
-    const weight = weights[index];
-    for (let c = 0; c < channels; c++) {
-      const source = c * length;
-      const destination = c * nSamples + chunk.start;
-      for (let i = 0; i < length; i++) {
-        out[destination + i] += weight[i] * chunk.samples[source + i];
-      }
-    }
-    for (let i = 0; i < length; i++) norm[chunk.start + i] += weight[i];
+  const accumulator = createOverlapAccumulator({
+    ranges: chunks.map(({ start, end }) => ({ start, end })),
+    nSamples,
+    channels,
+    fadePad,
   });
-
-  for (let c = 0; c < channels; c++) {
-    const offset = c * nSamples;
-    for (let i = 0; i < nSamples; i++) {
-      if (norm[i] > 0) out[offset + i] /= norm[i];
-    }
-  }
-  return out;
+  for (const chunk of chunks) accumulator.add(chunk);
+  return accumulator.finish();
 }
 
 /**
@@ -142,16 +188,14 @@ export async function processChunked({
   onProgress,
 }) {
   const ranges = planChunks(nSamples, { chunkSamples, overlapSamples });
-  const chunks = [];
+  const accumulator = createOverlapAccumulator({ ranges, nSamples, channels, fadePad });
   for (let index = 0; index < ranges.length; index++) {
     const { start, end } = ranges[index];
+    // Only this chunk is resident: the accumulator keeps no reference after
+    // add, so `samples` becomes collectable on the next iteration.
     const samples = await processChunk(start, end);
-    const expected = channels * (end - start);
-    if (samples.length !== expected) {
-      throw new Error(`chunk ${index} returned ${samples.length} samples, expected ${expected}`);
-    }
-    chunks.push({ start, end, samples });
+    accumulator.add({ start, end, samples });
     onProgress?.(index + 1, ranges.length);
   }
-  return { samples: overlapAdd({ chunks, nSamples, channels, fadePad }), ranges };
+  return { samples: accumulator.finish(), ranges };
 }

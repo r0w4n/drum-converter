@@ -4,9 +4,12 @@
   ADTOF inference, the worker protocol and the page-side worker lifecycle are in
   the demo and covered by Node tests. The Open-Unmix drums core was exported
   locally for this revision and the real-model 30 s parity and 30 s/180 s memory
-  scaling are now measured (`tools/model_probe.mjs`). The ADTOF weights and a
-  multi-minute **licensed** clip were **not available**, so the full
-  worker/ADTOF end-to-end run and a licensed long run are not measured here.
+  scaling are now measured (`tools/model_probe.mjs`). Chunked overlap-add now
+  folds each chunk into a preallocated accumulator and releases it, and the
+  page exposes the drumless download as soon as a partial result arrives. The
+  ADTOF weights and a multi-minute **licensed** clip were still **not
+  available** in this environment, so the full worker/ADTOF end-to-end run and
+  a licensed long run remain unmeasured.
 - **Owner / issue:** [r0w4n/drum-converter#94](https://github.com/r0w4n/drum-converter/issues/94)
 - **Date:** 2026-12-15
 - **Related decision:** [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)
@@ -45,7 +48,10 @@ practical browser memory for multi-minute input, which is the motivation.
 
 - `src/chunking.js` adds `planChunks`, `seamWeights`, `overlapAdd` and
   `processChunked`. The last chunk is pinned to the signal end, so its overlap
-  can be larger than requested.
+  can be larger than requested. `createOverlapAccumulator` computes the seam
+  weights from the plan once, folds each chunk into one preallocated output and
+  keeps no reference to the chunk; `processChunked` uses it instead of
+  retaining a chunks array and building a duplicate full-size copy.
 - `src/separation.js` adds `separateDrumsChunked`. Default chunk is 30 s,
   overlap 2 s, aligned to the 1024-sample hop. The seam crossfade is confined to
   `[chunk start + n_fft/2, previous end - n_fft/2]`, so both neighbours have
@@ -62,7 +68,10 @@ practical browser memory for multi-minute input, which is the motivation.
   models, posts a drumless WAV partial after separation, and posts MIDI plus
   onset metadata at the end. `src/app.js` decodes on the page, transfers
   stereo/mono buffers to the worker, renders progress/partials, and delegates
-  worker handling to the job runner.
+  worker handling to the job runner. On a partial result the page reveals the
+  results area and the drumless WAV download immediately (stale download links
+  are cleared at the start of a run), so the partial export remains usable after
+  a later error or cancellation.
 - `test/dsp-browser.html` gained `?chunked=1&chunk=<s>&overlap=<s>` so the DSP
   path can be measured on long synthetic input without models.
 - `test/model-probe.html` and `tools/model_probe.mjs` add a real-model probe:
@@ -139,7 +148,7 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 
 | Metric | Definition | Baseline | Change | Delta |
 | --- | --- | --- | --- | --- |
-| Node unit tests | `node --test test/*.test.mjs` | 27 passed | **47 passed, 0 failed** | +20 |
+| Node unit tests | `node --test test/*.test.mjs` | 27 passed | **48 passed, 0 failed** | +21 |
 | Chunked separation parity, drums, 30 s | Stub frame-local model vs unchunked | n/a | **SI-SDR 155.81 dB**, max abs error **8.98e-9** | n/a |
 | Chunked separation parity, drumless, 30 s | Same | n/a | **SI-SDR 155.81 dB**, max abs error **8.98e-9** | n/a |
 | Chunks in the 30 s parity probe | 10 s / 2 s overlap | n/a | 4 | n/a |
@@ -150,6 +159,8 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 | Worker protocol | Progress/cancel/error/partial message constructors and validation | n/a | Unit tests pass | n/a |
 | Worker lifecycle | Fake worker: progress -> partial -> result, cancel posts cancel and terminates, error/`onerror` surfaced, stale/version-mismatched messages ignored | n/a | **6 integration tests pass** (`test/job-runner.test.mjs`) | n/a |
 | Chunked cancellation | Fake session: per-chunk progress, abort between chunks rejects with `AbortError` and stops further progress | n/a | **Test passes** (`test/separation.test.mjs`) | n/a |
+| Chunk retention | `--expose-gc` child process: 64 chunks of 512 KiB through `processChunked`, WeakRefs plus heap delta | n/a | **≤ 1 of 64 chunks alive; retained heap < 16 MiB** (`test/memory.test.mjs`) | does not grow with chunk count |
+| Partial-result usability | Page reveals results and drumless download on the partial message; MIDI links stay absent until the final result | n/a | Implemented in `src/app.js`; no DOM-level automated test | n/a |
 | Model-present browser smoke | Full page (needs both models) | n/a | **not run (ADTOF weights absent)** | unverified |
 | Model-free browser smoke | Page load, missing-model error, DSP probe | n/a | **passed**, no page errors | n/a |
 | Real-model chunked parity, drums, 30 s | `model_probe.mjs --mode parity`, 10 s chunks / 2 s overlap (4 chunks) | n/a | **SI-SDR 40.20 dB**, max abs error **1.40e-2** | within gate |
@@ -231,12 +242,17 @@ still pass.
 ## Limitations
 
 - No licensed multi-minute clip was available, so the long run uses the
-  deterministic synthetic stereo signal. The ADTOF weights are also absent, so
-  the full page and the worker thread were not driven through a model run. This
-  revision could not obtain either asset; the requested worker end-to-end run on
-  a licensed clip therefore stays outstanding and is not claimed as measured.
-  `tools/browser_smoke.mjs --audio <clip>` now uploads an existing clip for that
-  run once both models exist.
+  deterministic synthetic stereo signal, which is self-generated and is **not**
+  a licensed music substitute. The ADTOF weights are also absent, so the full
+  page and the worker thread were not driven through a model run. This
+  checkout contains no MDB Drums or BabySlakh audio, the runner caches held
+  none, and there is no `model/` directory (both ONNX weights are gitignored and
+  absent). Reproducing the run therefore needs external model and audio
+  downloads that this bounded central environment did not provide; no licensed
+  alternative was available. The requested worker
+  end-to-end run on a licensed clip stays outstanding and is not claimed as
+  measured. `tools/browser_smoke.mjs --audio <clip>` uploads an existing clip
+  for that run once both models exist.
 - The real-model parity probe runs on the page thread; it uses the same
   single-thread ORT session as the worker but does not measure worker-specific
   memory. WASM memory is an observable high-water mark, not a true peak.
