@@ -1,0 +1,145 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.45;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  background: #f6f6f4;
+  color: #1b1b1b;
+}
+
+header,
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.55rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.subtitle {
+  margin: 0 0 1.25rem;
+  color: #555;
+}
+
+.card {
+  margin-bottom: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #d8d8d2;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.row {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #767674;
+  border-radius: 6px;
+  background: #efefec;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+progress {
+  width: 100%;
+  height: 0.8rem;
+}
+
+.muted {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.error {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid #b3261e;
+  background: #fdecea;
+  color: #6d1b15;
+  white-space: pre-wrap;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  border-radius: 6px;
+  background: #f1f1ee;
+  font-size: 0.82rem;
+}
+
+.table-wrap {
+  max-height: 24rem;
+  overflow: auto;
+  border: 1px solid #e2e2dd;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+th,
+td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid #ecece7;
+  text-align: left;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: #f1f1ee;
+}
+
+.limitations li {
+  margin-bottom: 0.4rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #161616;
+    color: #e8e8e4;
+  }
+  .card {
+    background: #202020;
+    border-color: #3a3a38;
+  }
+  button {
+    background: #2c2c2a;
+    color: inherit;
+    border-color: #666;
+  }
+  pre,
+  thead th {
+    background: #2a2a28;
+  }
+  .error {
+    background: #3a1b18;
+    color: #ffb4ab;
+  }
+  .muted,
+  .subtitle {
+    color: #a0a09a;
+  }
+}
