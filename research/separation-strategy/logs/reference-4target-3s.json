@@ -1,0 +1,162 @@
+{
+  "model": "umxhq",
+  "targets": [
+    "drums",
+    "bass",
+    "other",
+    "vocals"
+  ],
+  "residual": false,
+  "niter": 1,
+  "wiener_win_len": 300,
+  "sample_rate": 44100,
+  "input_seconds": 3.0,
+  "channels": 2,
+  "samples": 132300,
+  "bins": 2049,
+  "frames": 130,
+  "sources": 4,
+  "torch_version": "2.15.0+cpu",
+  "openunmix_version": "unknown",
+  "load_seconds": 0.3038,
+  "stft_seconds": 0.0029,
+  "wiener_seconds": 0.1661,
+  "istft_seconds": 0.0217,
+  "stages": {
+    "mixture": {
+      "file": "mixture.bin",
+      "shape": [
+        2,
+        132300
+      ],
+      "elements": 264600
+    },
+    "stft": {
+      "file": "stft.bin",
+      "shape": [
+        2,
+        2049,
+        130,
+        2
+      ],
+      "elements": 1065480
+    },
+    "magnitude": {
+      "file": "magnitude.bin",
+      "shape": [
+        2,
+        2049,
+        130
+      ],
+      "elements": 532740
+    },
+    "model_drums": {
+      "file": "model_drums.bin",
+      "shape": [
+        2,
+        2049,
+        130
+      ],
+      "elements": 532740
+    },
+    "model_bass": {
+      "file": "model_bass.bin",
+      "shape": [
+        2,
+        2049,
+        130
+      ],
+      "elements": 532740
+    },
+    "model_other": {
+      "file": "model_other.bin",
+      "shape": [
+        2,
+        2049,
+        130
+      ],
+      "elements": 532740
+    },
+    "model_vocals": {
+      "file": "model_vocals.bin",
+      "shape": [
+        2,
+        2049,
+        130
+      ],
+      "elements": 532740
+    },
+    "wiener_drums": {
+      "file": "wiener_drums.bin",
+      "shape": [
+        2,
+        2049,
+        130,
+        2
+      ],
+      "elements": 1065480
+    },
+    "wiener_bass": {
+      "file": "wiener_bass.bin",
+      "shape": [
+        2,
+        2049,
+        130,
+        2
+      ],
+      "elements": 1065480
+    },
+    "wiener_other": {
+      "file": "wiener_other.bin",
+      "shape": [
+        2,
+        2049,
+        130,
+        2
+      ],
+      "elements": 1065480
+    },
+    "wiener_vocals": {
+      "file": "wiener_vocals.bin",
+      "shape": [
+        2,
+        2049,
+        130,
+        2
+      ],
+      "elements": 1065480
+    },
+    "stem_drums": {
+      "file": "stem_drums.bin",
+      "shape": [
+        2,
+        132300
+      ],
+      "elements": 264600
+    },
+    "stem_bass": {
+      "file": "stem_bass.bin",
+      "shape": [
+        2,
+        132300
+      ],
+      "elements": 264600
+    },
+    "stem_other": {
+      "file": "stem_other.bin",
+      "shape": [
+        2,
+        132300
+      ],
+      "elements": 264600
+    },
+    "stem_vocals": {
+      "file": "stem_vocals.bin",
+      "shape": [
+        2,
+        132300
+      ],
+      "elements": 264600
+    }
+  }
+}
