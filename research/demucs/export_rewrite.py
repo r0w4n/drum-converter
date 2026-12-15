@@ -204,6 +204,9 @@ def main():
     parser.add_argument("--constant-folding", action="store_true",
                         help="let the exporter fold constant subgraphs (embeds the "
                              "DFT bases as constants; trades graph size for runtime work)")
+    parser.add_argument("--dynamic-time", action="store_true",
+                        help="export a dynamic sample axis so the graph accepts "
+                             "chunks of a different length than the example input")
     parser.add_argument("--metrics-out")
     args = parser.parse_args()
 
@@ -236,15 +239,20 @@ def main():
           f"input={tuple(mix.shape)} out={args.out}")
     result = {"mode": args.mode, "opset": args.opset, "dynamo": args.dynamo,
               "constant_folding": args.constant_folding,
+              "dynamic_time": args.dynamic_time,
               "input_shape": list(mix.shape)}
     start = time.perf_counter()
     try:
+        dynamic_axes = None
+        if args.dynamic_time:
+            dynamic_axes = {"mix": {2: "samples"}, "stems": {3: "samples"}}
         with torch.no_grad():
             torch.onnx.export(
                 wrapper, mix, args.out,
                 opset_version=args.opset,
                 input_names=["mix"], output_names=["stems"],
                 do_constant_folding=args.constant_folding,
+                dynamic_axes=dynamic_axes,
                 dynamo=args.dynamo,
             )
     except Exception:

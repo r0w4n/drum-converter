@@ -25,6 +25,7 @@ const model = process.env.MODEL || "htdemucs-rewrite.onnx";
 const threads = Number(process.env.THREADS || "1");
 const backend = process.env.BACKEND || "wasm";
 const coopCoep = process.env.COOP_COEP === "1";
+const chunkStart = process.env.CHUNK_START ? Number(process.env.CHUNK_START) : null;
 const label = process.env.LABEL || `${model} threads=${threads} backend=${backend}`;
 const timeoutMs = Number(process.env.TIMEOUT_MS || "280000");
 
@@ -48,7 +49,7 @@ const server = http.createServer((req, res) => {
       headers["Cross-Origin-Resource-Policy"] = "cross-origin";
     }
     res.writeHead(200, headers);
-    res.end(JSON.stringify({ model, num_threads: threads, backend, label }));
+    res.end(JSON.stringify({ model, num_threads: threads, backend, label, chunk_start: chunkStart }));
     return;
   }
   const file = path.join(root, urlPath === "/" ? "page_demucs.html" : urlPath);
@@ -99,4 +100,7 @@ try {
 }
 
 console.log(JSON.stringify(result, null, 2));
-process.exit(result && result.run && result.matches_reference ? 0 : 1);
+const ok = result && result.run && (result.chunked
+  ? result.chunks_completed === result.chunks_planned
+  : result.matches_reference);
+process.exit(ok ? 0 : 1);
