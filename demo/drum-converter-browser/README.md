@@ -42,9 +42,17 @@ Headline results from those records:
   gate. A 180 s run took 23.47 s (DSP 14.71 s, model 7.85 s), with **128.25 MiB
   WASM memory at both 30 s and 180 s (it plateaus)** and a 603.9 MiB peak JS heap
   (heap still grows with output length).
+- Full worker pipeline with both exported models on a **licensed** multi-minute
+  clip (BabySlakh `Track00009`, CC BY 4.0, 160.62 s): **33.25 s end to end**
+  (decode 0.20 s, model load 0.93 s, separation 16.49 s, drumless WAV 0.23 s,
+  ADTOF 15.40 s, MIDI 0.00 s), **184.8 MiB WASM memory at both 60 s and 160.62 s
+  (it plateaus)** and 28.8 MiB page JS heap. A 60 s excerpt of the same clip took
+  13.21 s. The drumless WAV and both MIDI downloads passed structural checks.
+  Worker JS heap is not observable in headless Chromium.
 
-The 30 s clip is synthetic, so the run demonstrates the integrated path and
-exports, not musical quality. The smoke test drives the full page when both
+The 30 s synthetic clip demonstrates the integrated path and exports; the
+licensed BabySlakh run demonstrates the worker path and memory scaling. Neither
+claims musical quality. The smoke test drives the full page when both
 models are exported and fails when they are missing unless the model-free mode
 is requested.
 
@@ -132,6 +140,25 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-model
 
 The measured heap at 60 s and 180 s, and why it still grows, are in the
 [chunking record](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
+
+## Reproducing the licensed worker run
+
+With both models exported (see below), fetch a licensed clip, extract one
+mixture and drive it through the real worker:
+
+```bash
+cd demo/drum-converter-browser
+export DRUM_ASSETS_CACHE=/tmp/drum-assets
+python3 ../../research/assets/assets.py fetch babyslakh-16k
+mkdir -p /tmp/dc-clip && tar xzf "$DRUM_ASSETS_CACHE/babyslakh-16k/babyslakh_16k.tar.gz" \
+  -C /tmp/dc-clip --wildcards '*/mix.wav' '*/metadata.yaml'
+# Track00009 is 160.62 s, 16 kHz mono, CC BY 4.0.
+CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
+  --audio /tmp/dc-clip/babyslakh_16k/Track00009/mix.wav --json-out /tmp/dc-smoke.json
+```
+
+The recorded run used the default 30 s separation chunks, 2 s overlap and 3000
+ADTOF frames. `--seconds` is ignored when `--audio` is given.
 
 ## Model setup (not committed)
 

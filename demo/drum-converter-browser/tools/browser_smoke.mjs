@@ -162,9 +162,13 @@ try {
       timeout: 60000,
     });
     await page.click("#run-button");
+    // The results area is revealed as soon as the partial drumless WAV arrives,
+    // so wait for the run itself to finish (the run button is re-enabled by
+    // finishJob) before reading the final timing, MIDI links and memory.
     await page.waitForFunction(
       () =>
-        !document.getElementById("results").hidden || !document.getElementById("error").hidden,
+        !document.getElementById("run-button").disabled &&
+        (!document.getElementById("results").hidden || !document.getElementById("error").hidden),
       { timeout: 300000 },
     );
     report.fullRun = await page.evaluate(async () => {
