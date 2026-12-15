@@ -11,12 +11,13 @@ The dated record is
 ## Status
 
 Measured: JavaScript DSP parity against the pinned Python Open-Unmix on the
-shared 3 s clip for the complete four-target pipeline, and the full pipeline
-under `onnxruntime-web` WASM single-thread in headless Chromium for a 3 s
-four-target input. Every parity stage clears the ADR-0003 B5 gate (worst
-63.3 dB SI-SDR). The committed 30 s drums-only cost predates a Wiener windowing
-fix (it processed 694 of 1292 frames) and is **not** a valid complete-pipeline
-measurement; it must be rerun.
+shared 3 s clip for the complete four-target pipeline and for the drums-only
+`niter=0` configuration, and the full pipeline under `onnxruntime-web` WASM
+single-thread in headless Chromium for a 3 s four-target input and a post-fix
+30 s drums-only input. Every parity stage clears the ADR-0003 B5 gate (worst
+four-target 63.3 dB, drums-only `niter=0` Node 135.5 dB / browser 126.9 dB
+SI-SDR). The 30 s browser log is the post-fix rerun and processes all 1292
+frames.
 
 Not measured in this run: 11-track MDB quality and ADTOF transcription. See the
 record's Limitations.
@@ -93,5 +94,18 @@ node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
   --json-out logs/browser-drums-30s.json
 ```
 
-The committed `logs/browser-drums-30s.json` predates the Wiener windowing fix,
-so rerun this command before using its timing or B3b figures.
+The committed `logs/browser-drums-30s.json` is the post-fix rerun of this
+command (all 1292 Wiener frames). For drums-only `niter=0` parity, generate a
+matching Python reference and run both harnesses on the 3 s clip:
+
+```bash
+TORCH_HOME=/tmp/os72/torch-home venv/bin/python reference_pipeline.py \
+  --signal-dir /tmp/os72/signal --work-dir /tmp/os72/fixtures-drums-n0 \
+  --targets drums --niter 0 --export-onnx \
+  --json-out logs/reference-drums-n0-3s.json
+cd js && node node_parity.mjs /tmp/os72/fixtures-drums-n0 \
+  --json ../logs/node-parity-drums-n0-3s.json
+cd .. && node js/browser/run_pipeline.mjs \
+  --reference-dir /tmp/os72/fixtures-drums-n0 --targets drums --niter 0 \
+  --repeats 3 --json-out logs/browser-drums-n0-3s.json
+```
