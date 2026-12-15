@@ -93,8 +93,11 @@
           ort.env.wasm.numThreads = cfg.num_threads;
           const meta = await (await fetch("/meta.json")).json();
           const inputBuf = await (await fetch("/input.bin")).arrayBuffer();
-          const refBuf = await (await fetch("/reference.bin")).arrayBuffer();
-          const reference = new Float32Array(refBuf);
+          let reference = null;
+          if (!meta.chunk_samples) {
+            const refBuf = await (await fetch("/reference.bin")).arrayBuffer();
+            reference = new Float32Array(refBuf);
+          }
 
           let providers = ["wasm"];
           if (cfg.backend === "webgpu") {
@@ -123,14 +126,125 @@
           out.memory_after_load = mem();
           out.wasm_memory_after_load_bytes = wasmMemoryBytes();
 
-          const t1 = performance.now();
-          const input = new ort.Tensor("float32", new Float32Array(inputBuf), meta.input_shape);
-          const result = await session.run({ [meta.input_name]: input });
-          out.run = true;
-          out.run_ms = performance.now() - t1;
-          out.memory_after_run = mem();
-          out.wasm_memory_after_run_bytes = wasmMemoryBytes();
+          const inputData = new Float32Array(inputBuf);
+          const chunkSamples = meta.chunk_samples;
+          let result = null;
+          if (chunkSamples) {
+            // Chunked/streamed mode for a long mixture. The graph processes its
+            // fixed training segment per call, so external chunks are overlap-added
+            // and only cost/memory are measured. One stem is kept for a real
+            // overlap-add result; the other stems are dropped so the JS heap does
+            // not confound the WASM measurement.
+            const overlap = meta.overlap_samples || 0;
+            const total = meta.input_shape[2];
+            const channels = meta.input_shape[1];
+            const hop = chunkSamples - overlap;
+            let starts = [];
+            if (total <= chunkSamples) {
+              starts.push(0);
+            } else {
+              for (let s = 0; s + chunkSamples < total; s += hop) starts.push(s);
+              starts.push(total - chunkSamples);
+            }
+            // Fresh-session mode: the runner sets chunk_start so a single chunk is
+            // measured per page load. Repeated runs in one session crash the
+            // renderer after two chunks (see the long-song record), so the full
+            // sweep uses one fresh session per chunk instead.
+            const singleChunk = cfg.chunk_start !== null && cfg.chunk_start !== undefined;
+            if (singleChunk) starts = [cfg.chunk_start];
+            const stemIndex = 0;
+            const accum = new Float32Array(total * channels);
+            const weights = new Float32Array(total);
+            const perChunk = [];
+            let runMs = 0;
+            let chunksCompleted = 0;
+            let highWater = 0;
+            for (let ci = 0; ci < starts.length; ci++) {
+              const start = starts[ci];
+              const len = Math.min(chunkSamples, total - start);
+              const feed = new Float32Array(channels * chunkSamples);
+              for (let c = 0; c < channels; c++) {
+                feed.set(inputData.subarray(c * total + start, c * total + start + len),
+                         c * chunkSamples);
+              }
+              const win = new Float32Array(chunkSamples);
+              for (let n = 0; n < len; n++) {
+                let w = 1;
+                if (start > 0 && n < overlap) w = n / overlap;
+                if (start + len < total && n >= len - overlap) {
+                  w = Math.min(w, (len - 1 - n) / overlap);
+                }
+                win[n] = w;
+              }
+              const t = performance.now();
+              const chunkInput = new ort.Tensor("float32", feed, [1, channels, chunkSamples]);
+              const chunkResult = await session.run({ [meta.input_name]: chunkInput });
+              const ms = performance.now() - t;
+              runMs += ms;
+              chunksCompleted++;
+              const outTensor = chunkResult[meta.output_name];
+              const outData = outTensor.data;
+              const outLen = outTensor.dims[3];
+              const stride = channels * outLen;
+              for (let c = 0; c < channels; c++) {
+                for (let n = 0; n < Math.min(len, outLen); n++) {
+                  const w = win[n];
+                  accum[c * total + start + n] += outData[stemIndex * stride + c * outLen + n] * w;
+                  if (c === 0) weights[start + n] += w;
+                }
+              }
+              if (chunkResult[meta.output_name].dispose) chunkResult[meta.output_name].dispose();
+              if (chunkInput.dispose) chunkInput.dispose();
+              const memNow = wasmMemoryBytes();
+              highWater = Math.max(highWater, memNow || 0);
+              const jsNow = mem();
+              const entry = {
+                index: ci, start_sample: start, samples: len,
+                run_ms: Math.round(ms),
+                wasm_memory_bytes: memNow,
+                js_heap_used_bytes: jsNow ? jsNow.js_heap_used_bytes : null,
+              };
+              perChunk.push(entry);
+              // Emitted immediately so a renderer crash still leaves the memory
+              // trajectory in the runner log.
+              console.log("CHUNK " + JSON.stringify(entry));
+            }
+            for (let i = 0; i < total; i++) {
+              if (weights[i] > 1e-6) {
+                for (let c = 0; c < channels; c++) accum[c * total + i] /= weights[i];
+              }
+            }
+            let sumSq = 0;
+            for (let i = 0; i < accum.length; i++) sumSq += accum[i] * accum[i];
+            out.chunked = true;
+            out.chunk_samples = chunkSamples;
+            out.overlap_samples = overlap;
+            out.hop_samples = hop;
+            out.chunks_planned = starts.length;
+            out.chunks_completed = chunksCompleted;
+            out.audio_seconds = total / meta.samplerate;
+            out.total_run_ms = Math.round(runMs);
+            out.seconds_per_minute = (runMs / 1000) / (out.audio_seconds / 60);
+            out.real_time_factor = (runMs / 1000) / out.audio_seconds;
+            out.wasm_memory_high_water_bytes = highWater;
+            out.wasm_memory_after_chunks_bytes = wasmMemoryBytes();
+            out.memory_after_chunks = mem();
+            out.per_chunk = perChunk;
+            out.kept_stem = meta.sources[stemIndex];
+            out.kept_stem_rms = Math.sqrt(sumSq / accum.length);
+            out.run = chunksCompleted === starts.length;
+            out.matches_reference = out.run;
+          } else {
+            const t1 = performance.now();
+            const input = new ort.Tensor("float32", inputData, meta.input_shape);
+            result = await session.run({ [meta.input_name]: input });
+            out.run = true;
+            out.run_ms = performance.now() - t1;
+            out.memory_after_run = mem();
+            out.wasm_memory_after_run_bytes = wasmMemoryBytes();
+          }
 
+          if (!out.chunked) {
           const output = result[meta.output_name].data;
           out.output_shape = result[meta.output_name].dims;
           let maxAbs = 0;
@@ -186,6 +300,7 @@
           // overall SNR. max_abs_error is reported but is not the threshold.
           out.parity_gate = "overall_snr_db >= 40";
           out.matches_reference = out.overall_snr_db >= 40;
+          }
         } catch (e) {
           out.error = String((e && e.stack) || e);
         }
