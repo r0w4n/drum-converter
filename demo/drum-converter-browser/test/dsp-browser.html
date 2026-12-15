@@ -13,8 +13,13 @@
     <pre id="out">running…</pre>
     <script type="module">
       import { separate } from "../src/dsp.mjs";
+      import { processChunked } from "../src/chunking.js";
 
-      const seconds = Number(new URLSearchParams(location.search).get("seconds") || "30");
+      const params = new URLSearchParams(location.search);
+      const seconds = Number(params.get("seconds") || "30");
+      const chunked = params.get("chunked") === "1";
+      const chunkSeconds = Number(params.get("chunk") || "10");
+      const overlapSeconds = Number(params.get("overlap") || "2");
       const sampleRate = 44100;
       const channels = 2;
       const nSamples = Math.round(seconds * sampleRate);
@@ -36,22 +41,51 @@
         }
       }
 
-      const result = { seconds, channels, nSamples, runs: [] };
+      const result = { seconds, channels, nSamples, chunked, runs: [] };
+      const options = {
+        targetNames: ["drums"],
+        niter: 0,
+        residual: false,
+        wienerWinLen: 300,
+        nFft: 4096,
+        hop: 1024,
+        // A stub magnitude model: no ONNX, only the DSP path.
+        runModel: async (_index, magnitude) => Float32Array.from(magnitude, (v) => v * 0.4),
+      };
+      const slice = (start, end) => {
+        const out = new Float64Array(channels * (end - start));
+        for (let c = 0; c < channels; c++) {
+          out.set(samples.subarray(c * nSamples + start, c * nSamples + end), c * (end - start));
+        }
+        return out;
+      };
       const run = async () => {
         const started = performance.now();
-        const separated = await separate({
-          samples,
-          channels,
-          nSamples,
-          targetNames: ["drums"],
-          niter: 0,
-          residual: false,
-          wienerWinLen: 300,
-          nFft: 4096,
-          hop: 1024,
-          // A stub magnitude model: no ONNX, only the DSP path.
-          runModel: async (_index, magnitude) => Float32Array.from(magnitude, (v) => v * 0.4),
-        });
+        if (chunked) {
+          const chunkSamples = Math.round(chunkSeconds * sampleRate);
+          const overlapSamples = Math.round(overlapSeconds * sampleRate);
+          const { ranges } = await processChunked({
+            nSamples,
+            channels,
+            chunkSamples,
+            overlapSamples,
+            fadePad: 2048,
+            processChunk: (start, end) =>
+              separate({
+                ...options,
+                samples: slice(start, end),
+                channels,
+                nSamples: end - start,
+              }).then((separated) => separated.stems.drums),
+          });
+          result.chunking = { chunkSeconds, overlapSeconds, chunks: ranges.length };
+          return {
+            wall_ms: performance.now() - started,
+            frames: 1 + Math.floor(nSamples / 1024),
+            bins: 2049,
+          };
+        }
+        const separated = await separate({ ...options, samples, channels, nSamples });
         return {
           wall_ms: performance.now() - started,
           ...separated.timings,

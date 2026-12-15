@@ -51,7 +51,6 @@
         }
       })();
     </script>
-    <script src="./node_modules/onnxruntime-web/dist/ort.min.js"></script>
   </head>
   <body>
     <header>
@@ -154,8 +153,10 @@ Nothing is uploaded: both files are served from this static directory.</pre>
             separation).
           </li>
           <li>
-            Cancellation is checked between stages; a synchronous WASM inference call cannot be
-            interrupted mid-run.
+            <strong>Chunked, not fully streaming:</strong> separation and transcription run in a
+            Web Worker in overlapping chunks so the spectrogram is bounded to one chunk. The
+            separated waveform and drumless buffer still grow with song length; cancel terminates
+            the worker, but a synchronous WASM call cannot be interrupted mid-call.
           </li>
         </ul>
       </section>
