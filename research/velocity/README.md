@@ -90,18 +90,38 @@ BASE=$RUNNER_TEMP/velocity
   --cache "$BASE/work/features-expanded.json" --cache-only \
   --output "$BASE/work/cache-only.json"
 
-# Stage 2: shared and per-instrument learned models across seeds.
+# Stage 2a: shared learned model across seeds (bounded).
 "$BASE/venv/bin/python" research/velocity/run_baseline.py \
   --groove-dir "$BASE/data/groove-subset-expanded" \
   --groove-midi-root "$BASE/data/groove-midi/groove" \
   --cache "$BASE/work/features-expanded.json" \
-  --seeds 0 1 2 --per-instrument-learned \
-  --output research/velocity/results/velocity-expanded.json \
-  --markdown research/velocity/results/velocity-expanded.md
+  --seeds 0 1 2 --learned-scope shared --skip-matched \
+  --output "$BASE/work/probe-shared3.json"
+
+# Stage 2b: per-instrument learned models across seeds (bounded).
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --groove-dir "$BASE/data/groove-subset-expanded" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features-expanded.json" \
+  --seeds 0 1 2 --learned-scope per-instrument --per-instrument-learned --skip-matched \
+  --output "$BASE/work/probe-per.json"
+
+# Stage 2c: matched-onset secondary view (bounded).
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --groove-dir "$BASE/data/groove-subset-expanded" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features-expanded.json" \
+  --seeds 0 --learned-scope per-instrument --per-instrument-learned \
+  --output "$BASE/work/probe-matched-per.json"
 ```
 
 `--learned-scope shared|per-instrument` and `--skip-matched` allow the run to be
-split into environment-bounded stages.
+split into environment-bounded stages. The committed
+`research/velocity/results/velocity-expanded.{json,md}` is the concatenation of the
+stage outputs (`learned.shared`, `learned.per_instrument`, `matched_onsets`,
+`seeds=[0,1,2]`) with the Markdown rendered by `run_baseline.render_markdown`. The
+expanded subset selection with per-file checksums is
+`research/velocity/results/groove-subset-expanded-selection.json`.
 
 ## Tests
 
