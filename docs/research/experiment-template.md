@@ -2,6 +2,8 @@
 
 > Copy this template into a dated record. Fill every field; write `TBD` or `N/A` with a
 > reason rather than guessing. Do not claim a result before it has been measured.
+> Before opening a pull request, run
+> `python3 scripts/lint_research_records.py --strict <record>` and require exit code 0.
 
 - **Status:** proposed | in progress | complete | rejected | superseded
 - **Owner / issue:** <link>
