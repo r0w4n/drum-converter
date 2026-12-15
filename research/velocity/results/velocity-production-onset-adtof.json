@@ -1,0 +1,1144 @@
+{
+ "attribution": {
+  "absolute_timing_error_s": {
+   "max": 0.04999999999999982,
+   "mean": 0.010953787999841985,
+   "median": 0.00774688958334302,
+   "p90": 0.02645833333332348,
+   "support": 23074
+  },
+  "instrument_agreement": {
+   "agree": 13432,
+   "matched_pairs": 23074,
+   "per_truth_instrument": {
+    "crash": {
+     "agree": 139,
+     "pairs": 333,
+     "rate": 0.4174174174174174
+    },
+    "hihat": {
+     "agree": 1992,
+     "pairs": 3863,
+     "rate": 0.5156614030546207
+    },
+    "kick": {
+     "agree": 3659,
+     "pairs": 5461,
+     "rate": 0.6700238051638894
+    },
+    "ride": {
+     "agree": 0,
+     "pairs": 3074,
+     "rate": 0.0
+    },
+    "snare": {
+     "agree": 5756,
+     "pairs": 7848,
+     "rate": 0.7334352701325179
+    },
+    "tom": {
+     "agree": 1886,
+     "pairs": 2495,
+     "rate": 0.7559118236472946
+    }
+   },
+   "rate": 0.5821270694287943
+  },
+  "matched_pairs": 23074,
+  "onset_timing_error_s": {
+   "max": 0.04999999999999982,
+   "mean": -0.0050387470343618195,
+   "median": -0.005756191666684174,
+   "p90": 0.02645833333332348,
+   "support": 23074
+  },
+  "recordings": 36,
+  "recordings_without_events": 0,
+  "split": "held-out"
+ },
+ "jitter": {
+  "applies_to": "development split only",
+  "distribution": "discrete uniform over the symmetric grid",
+  "enabled": true,
+  "grid_ms": [
+   -30,
+   -20,
+   -10,
+   10,
+   20,
+   30
+  ],
+  "magnitudes_ms": [
+   10,
+   20,
+   30
+  ],
+  "replicates": 1,
+  "seed": 0
+ },
+ "matched_detection": {
+  "detected_onsets": 31836,
+  "detection_precision": 0.7247769820329187,
+  "detection_recall": 0.5641564792176039,
+  "feature_onsets": 23074,
+  "matched_onsets": 23074,
+  "tolerance_s": 0.05,
+  "truth_onsets": 40900
+ },
+ "notes": [
+  "The matched view labels the instrument from the matched ground-truth event, so detector instrument confusion does not affect velocity features or metrics.",
+  "Matched support is the subset of ground-truth onsets the detector found within 50 ms; it is biased towards easier onsets.",
+  "Jittered rows are development-only; validation and held-out rows are unchanged."
+ ],
+ "schema_version": 1,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "split": {
+  "held-out recordings": 36,
+  "jittered": {
+   "development": 66953,
+   "held-out": 39457,
+   "validation": 23269
+  },
+  "unjittered": {
+   "development": 33498,
+   "held-out": 39457,
+   "validation": 23269
+  }
+ },
+ "transcriber": "adtof-Frame_RNN-adtofAll-fold0",
+ "transcriber_provenance": {
+  "checkout_commit": "b3968fb332f69b65ee07c089fc62f436503755db",
+  "checkpoint": "Frame_RNN_adtofAll_0",
+  "checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+  "checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+  "madmom_commit": "27f032e8947204902c675e5e341a3faf5dc86dae",
+  "tensorflow": "2.22.0",
+  "tf_keras": "2.22.0"
+ },
+ "views": {
+  "matched_adtof": {
+   "jittered": {
+    "learned_per_instrument": {
+     "constant": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 28.21921921921922,
+        "pearson": null,
+        "rmse": 38.52502014505868,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 44.233238415739066,
+        "pearson": null,
+        "rmse": 48.89524798681838,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 45.737776963926024,
+        "pearson": null,
+        "rmse": 51.40367723545884,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 33.646389069616134,
+        "pearson": null,
+        "rmse": 37.835994229521305,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 36.68998470948012,
+        "pearson": null,
+        "rmse": 43.25328556928625,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 20.973547094188376,
+        "pearson": null,
+        "rmse": 24.945335024387987,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": null,
+       "mae": 37.86707983011181,
+       "rmse": 44.060935037281475,
+       "support": 23074
+      }
+     },
+     "heuristic": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 30.289704786033923,
+        "pearson": -0.05312947257526528,
+        "rmse": 37.615639526030996,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 18.710580887427138,
+        "pearson": 0.16621864531556035,
+        "rmse": 23.124438289885934,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 20.405602054624186,
+        "pearson": 0.560528963501149,
+        "rmse": 27.753876260187912,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 26.529000484177555,
+        "pearson": 0.36522224430004463,
+        "rmse": 32.8506294283111,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 28.099535205882024,
+        "pearson": 0.4857338417883748,
+        "rmse": 33.19165389255101,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 19.275073418727654,
+        "pearson": 0.3496743595866903,
+        "rmse": 23.396752290709777,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.31237476365275896,
+       "mae": 23.574891498917935,
+       "rmse": 29.494397982046372,
+       "support": 23074
+      }
+     },
+     "learned": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 16.919900990954122,
+        "pearson": 0.866970832608069,
+        "rmse": 21.076312401482358,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 15.200347570551905,
+        "pearson": 0.5353854314647688,
+        "rmse": 20.31024545745384,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 8.821496445023403,
+        "pearson": 0.9010999034565224,
+        "rmse": 14.127716835728283,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 20.46618569296684,
+        "pearson": 0.6558310797811043,
+        "rmse": 25.05196953966203,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 16.544106360338127,
+        "pearson": 0.7966040767341719,
+        "rmse": 23.101264370129652,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 17.463262511606576,
+        "pearson": 0.5225029532962017,
+        "rmse": 21.646403389698058,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.7130657128901396,
+       "mae": 15.118726847701941,
+       "rmse": 20.940399931278748,
+       "support": 23074
+      }
+     },
+     "learned_scope": "learned_per_instrument"
+    },
+    "learned_shared": {
+     "constant": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 28.21921921921922,
+        "pearson": null,
+        "rmse": 38.52502014505868,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 44.233238415739066,
+        "pearson": null,
+        "rmse": 48.89524798681838,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 45.737776963926024,
+        "pearson": null,
+        "rmse": 51.40367723545884,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 33.646389069616134,
+        "pearson": null,
+        "rmse": 37.835994229521305,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 36.68998470948012,
+        "pearson": null,
+        "rmse": 43.25328556928625,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 20.973547094188376,
+        "pearson": null,
+        "rmse": 24.945335024387987,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": null,
+       "mae": 37.86707983011181,
+       "rmse": 44.060935037281475,
+       "support": 23074
+      }
+     },
+     "heuristic": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 30.289704786033923,
+        "pearson": -0.05312947257526528,
+        "rmse": 37.615639526030996,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 18.710580887427138,
+        "pearson": 0.16621864531556035,
+        "rmse": 23.124438289885934,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 20.405602054624186,
+        "pearson": 0.560528963501149,
+        "rmse": 27.753876260187912,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 26.529000484177555,
+        "pearson": 0.36522224430004463,
+        "rmse": 32.8506294283111,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 28.099535205882024,
+        "pearson": 0.4857338417883748,
+        "rmse": 33.19165389255101,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 19.275073418727654,
+        "pearson": 0.3496743595866903,
+        "rmse": 23.396752290709777,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.31237476365275896,
+       "mae": 23.574891498917935,
+       "rmse": 29.494397982046372,
+       "support": 23074
+      }
+     },
+     "learned": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 23.585987001253176,
+        "pearson": 0.7425682516937445,
+        "rmse": 28.917655548206053,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 15.587863756127843,
+        "pearson": 0.4983725536966632,
+        "rmse": 20.862201798211792,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 12.17483451295163,
+        "pearson": 0.866099487029173,
+        "rmse": 16.697235305652722,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 20.827721014645554,
+        "pearson": 0.6562872203453001,
+        "rmse": 26.32443799971722,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 18.70097465108872,
+        "pearson": 0.7683089988617218,
+        "rmse": 24.873441029837338,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 18.071583720134026,
+        "pearson": 0.5046051901596491,
+        "rmse": 22.123963773787263,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.6727069502977088,
+       "mae": 16.92099711706107,
+       "rmse": 22.50766960876746,
+       "support": 23074
+      }
+     },
+     "learned_scope": "learned_shared"
+    }
+   },
+   "unjittered": {
+    "learned_per_instrument": {
+     "constant": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 28.21921921921922,
+        "pearson": null,
+        "rmse": 38.52502014505868,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 44.233238415739066,
+        "pearson": null,
+        "rmse": 48.89524798681838,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 45.737776963926024,
+        "pearson": null,
+        "rmse": 51.40367723545884,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 33.646389069616134,
+        "pearson": null,
+        "rmse": 37.835994229521305,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 36.68998470948012,
+        "pearson": null,
+        "rmse": 43.25328556928625,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 20.973547094188376,
+        "pearson": null,
+        "rmse": 24.945335024387987,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": null,
+       "mae": 37.86707983011181,
+       "rmse": 44.060935037281475,
+       "support": 23074
+      }
+     },
+     "heuristic": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 30.2683009785284,
+        "pearson": -0.053129472575265256,
+        "rmse": 37.60667208786885,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 18.707478827881882,
+        "pearson": 0.16621864531556035,
+        "rmse": 23.122479756345626,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 20.38710209291493,
+        "pearson": 0.5605372387138224,
+        "rmse": 27.729845756499145,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 26.532433473087345,
+        "pearson": 0.3652222443000446,
+        "rmse": 32.87698619895335,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 28.09681449039891,
+        "pearson": 0.4857338417883747,
+        "rmse": 33.19406798701616,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 19.267452610236788,
+        "pearson": 0.34967435958669035,
+        "rmse": 23.37815364770309,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.3123761428548712,
+       "mae": 23.5683927514444,
+       "rmse": 29.491868185571075,
+       "support": 23074
+      }
+     },
+     "learned": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 16.905376242536615,
+        "pearson": 0.8596336424178251,
+        "rmse": 21.158653039495245,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 15.19003452215446,
+        "pearson": 0.5293176621891565,
+        "rmse": 20.506363616022973,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 9.222474606350033,
+        "pearson": 0.8947353164749083,
+        "rmse": 14.571191889921296,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 20.065859324135893,
+        "pearson": 0.6592491541968645,
+        "rmse": 24.823111276538967,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 16.385956574025542,
+        "pearson": 0.796208081052787,
+        "rmse": 23.01510287476021,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 17.771919773671744,
+        "pearson": 0.4987772406228452,
+        "rmse": 22.160853123914695,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.7063201828257312,
+       "mae": 15.137943402261511,
+       "rmse": 21.034915543301917,
+       "support": 23074
+      }
+     },
+     "learned_scope": "learned_per_instrument"
+    },
+    "learned_shared": {
+     "constant": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 28.21921921921922,
+        "pearson": null,
+        "rmse": 38.52502014505868,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 44.233238415739066,
+        "pearson": null,
+        "rmse": 48.89524798681838,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 45.737776963926024,
+        "pearson": null,
+        "rmse": 51.40367723545884,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 33.646389069616134,
+        "pearson": null,
+        "rmse": 37.835994229521305,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 36.68998470948012,
+        "pearson": null,
+        "rmse": 43.25328556928625,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 20.973547094188376,
+        "pearson": null,
+        "rmse": 24.945335024387987,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": null,
+       "mae": 37.86707983011181,
+       "rmse": 44.060935037281475,
+       "support": 23074
+      }
+     },
+     "heuristic": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 30.2683009785284,
+        "pearson": -0.053129472575265256,
+        "rmse": 37.60667208786885,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 18.707478827881882,
+        "pearson": 0.16621864531556035,
+        "rmse": 23.122479756345626,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 20.38710209291493,
+        "pearson": 0.5605372387138224,
+        "rmse": 27.729845756499145,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 26.532433473087345,
+        "pearson": 0.3652222443000446,
+        "rmse": 32.87698619895335,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 28.09681449039891,
+        "pearson": 0.4857338417883747,
+        "rmse": 33.19406798701616,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 19.267452610236788,
+        "pearson": 0.34967435958669035,
+        "rmse": 23.37815364770309,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.3123761428548712,
+       "mae": 23.5683927514444,
+       "rmse": 29.491868185571075,
+       "support": 23074
+      }
+     },
+     "learned": {
+      "per_instrument": {
+       "crash": {
+        "histogram_out_of_range": 0,
+        "mae": 22.787527368680273,
+        "pearson": 0.7713346300380362,
+        "rmse": 27.92085315782281,
+        "support": 333
+       },
+       "hihat": {
+        "histogram_out_of_range": 0,
+        "mae": 15.399581151076553,
+        "pearson": 0.5054563608652591,
+        "rmse": 20.765731106324896,
+        "support": 3863
+       },
+       "kick": {
+        "histogram_out_of_range": 0,
+        "mae": 12.143585970824843,
+        "pearson": 0.8642954039206712,
+        "rmse": 16.770024205389227,
+        "support": 5461
+       },
+       "ride": {
+        "histogram_out_of_range": 0,
+        "mae": 21.03533785792791,
+        "pearson": 0.6439529890311622,
+        "rmse": 26.59729468779051,
+        "support": 3074
+       },
+       "snare": {
+        "histogram_out_of_range": 0,
+        "mae": 18.49897127220865,
+        "pearson": 0.7661249077667368,
+        "rmse": 24.842448111966092,
+        "support": 7848
+       },
+       "tom": {
+        "histogram_out_of_range": 0,
+        "mae": 18.368083206560883,
+        "pearson": 0.48913718858175737,
+        "rmse": 22.487461497748836,
+        "support": 2495
+       }
+      },
+      "summary": {
+       "macro_pearson": 0.6733835800339372,
+       "mae": 16.86157035221405,
+       "rmse": 22.55736876196536,
+       "support": 23074
+      }
+     },
+     "learned_scope": "learned_shared"
+    }
+   }
+  },
+  "oracle": {
+   "jittered": {
+    "constant": {
+     "macro_pearson": null,
+     "mae": 44.048331094609324,
+     "rmse": 50.51433836561158,
+     "support": 39457
+    },
+    "heuristic": {
+     "macro_pearson": 0.2731226480415972,
+     "mae": 25.371742345793425,
+     "rmse": 31.411957607759646,
+     "support": 39457
+    },
+    "learned_per_instrument": {
+     "macro_pearson": {
+      "mean": 0.6233093580804434,
+      "n": 3,
+      "std": 0.001408493158720833,
+      "variance": 1.9838529781633898e-06
+     },
+     "mae": {
+      "mean": 17.723191561465573,
+      "n": 3,
+      "std": 0.0248055059431322,
+      "variance": 0.0006153131250947668
+     },
+     "rmse": {
+      "mean": 24.379578446908408,
+      "n": 3,
+      "std": 0.01830541958062552,
+      "variance": 0.0003350883860227482
+     }
+    },
+    "learned_per_instrument_per_instrument": {
+     "crash": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 20.273936161815243,
+       "n": 3,
+       "std": 0.10002766410939486,
+       "variance": 0.01000553358718192
+      },
+      "pearson": {
+       "mean": 0.8313188657703984,
+       "n": 3,
+       "std": 0.0021859546065740375,
+       "variance": 4.778397542002255e-06
+      },
+      "rmse": {
+       "mean": 24.72975485545881,
+       "n": 3,
+       "std": 0.09677932273252682,
+       "variance": 0.009366237308566583
+      },
+      "support": 535
+     },
+     "hihat": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 16.341495996852927,
+       "n": 3,
+       "std": 0.030302969173174214,
+       "variance": 0.0009182699407103466
+      },
+      "pearson": {
+       "mean": 0.4370106117258182,
+       "n": 3,
+       "std": 0.0018736862700010485,
+       "variance": 3.5107002383904423e-06
+      },
+      "rmse": {
+       "mean": 21.4792132554954,
+       "n": 3,
+       "std": 0.031186412948135664,
+       "variance": 0.0009725923525716439
+      },
+      "support": 7654
+     },
+     "kick": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 12.32782824135377,
+       "n": 3,
+       "std": 0.012767380818682394,
+       "variance": 0.00016300601296925915
+      },
+      "pearson": {
+       "mean": 0.8155300217725946,
+       "n": 3,
+       "std": 0.0007815673326897099,
+       "variance": 6.108474955277077e-07
+      },
+      "rmse": {
+       "mean": 20.02762434006851,
+       "n": 3,
+       "std": 0.03418943511956176,
+       "variance": 0.0011689174737947233
+      },
+      "support": 8473
+     },
+     "ride": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 23.560941571164676,
+       "n": 3,
+       "std": 0.0,
+       "variance": 0.0
+      },
+      "pearson": {
+       "mean": 0.5228057863902252,
+       "n": 3,
+       "std": 0.0,
+       "variance": 0.0
+      },
+      "rmse": {
+       "mean": 29.329016379419354,
+       "n": 3,
+       "std": 0.0,
+       "variance": 0.0
+      },
+      "support": 5055
+     },
+     "snare": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 18.87641873269253,
+       "n": 3,
+       "std": 0.03995225431896466,
+       "variance": 0.0015961826251672305
+      },
+      "pearson": {
+       "mean": 0.7556633622352923,
+       "n": 3,
+       "std": 0.0005431267208463568,
+       "variance": 2.9498663489731636e-07
+      },
+      "rmse": {
+       "mean": 25.90995790188434,
+       "n": 3,
+       "std": 0.02475124351184077,
+       "variance": 0.0006126240553824398
+      },
+      "support": 14282
+     },
+     "tom": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 20.310104847519074,
+       "n": 3,
+       "std": 0.13854277399587664,
+       "variance": 0.019194100226472555
+      },
+      "pearson": {
+       "mean": 0.377527500588332,
+       "n": 3,
+       "std": 0.009500629254751782,
+       "variance": 9.02619562362454e-05
+      },
+      "rmse": {
+       "mean": 25.556794256033402,
+       "n": 3,
+       "std": 0.15579451618205958,
+       "variance": 0.024271931272402025
+      },
+      "support": 3458
+     }
+    },
+    "learned_shared": {
+     "macro_pearson": {
+      "mean": 0.5531336609772187,
+      "n": 3,
+      "std": 0.000716203837531732,
+      "variance": 5.129479368951796e-07
+     },
+     "mae": {
+      "mean": 19.69861828040373,
+      "n": 3,
+      "std": 0.009729148973671796,
+      "variance": 9.465633975189895e-05
+     },
+     "rmse": {
+      "mean": 26.097879031112488,
+      "n": 3,
+      "std": 0.014763674595838971,
+      "variance": 0.00021796608757182102
+     }
+    }
+   },
+   "unjittered": {
+    "constant": {
+     "macro_pearson": null,
+     "mae": 44.048331094609324,
+     "rmse": 50.51433836561158,
+     "support": 39457
+    },
+    "heuristic": {
+     "macro_pearson": 0.27313791386338043,
+     "mae": 25.353147028374675,
+     "rmse": 31.39716913920382,
+     "support": 39457
+    },
+    "learned_per_instrument": {
+     "macro_pearson": {
+      "mean": 0.6206827481743513,
+      "n": 3,
+      "std": 0.0012602661606583338,
+      "variance": 1.588270795700497e-06
+     },
+     "mae": {
+      "mean": 17.620365267496133,
+      "n": 3,
+      "std": 0.0268753071916169,
+      "variance": 0.0007222821366437752
+     },
+     "rmse": {
+      "mean": 24.475946086951794,
+      "n": 3,
+      "std": 0.020426972552699048,
+      "variance": 0.0004172612076687203
+     }
+    },
+    "learned_per_instrument_per_instrument": {
+     "crash": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 20.180173348613042,
+       "n": 3,
+       "std": 0.05848635657950802,
+       "variance": 0.0034206539059453613
+      },
+      "pearson": {
+       "mean": 0.829553292890406,
+       "n": 3,
+       "std": 0.0008200436494524516,
+       "variance": 6.724715870072953e-07
+      },
+      "rmse": {
+       "mean": 24.753563856249304,
+       "n": 3,
+       "std": 0.1434306365068952,
+       "variance": 0.0205723474887731
+      },
+      "support": 535
+     },
+     "hihat": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 16.411485009590837,
+       "n": 3,
+       "std": 0.023341175795307822,
+       "variance": 0.0005448104875074637
+      },
+      "pearson": {
+       "mean": 0.42631880315040016,
+       "n": 3,
+       "std": 0.001706424987091679,
+       "variance": 2.9118862365708367e-06
+      },
+      "rmse": {
+       "mean": 21.79470057060524,
+       "n": 3,
+       "std": 0.02535849926309444,
+       "variance": 0.0006430534848763614
+      },
+      "support": 7654
+     },
+     "kick": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 12.49047902842677,
+       "n": 3,
+       "std": 0.03169299527327221,
+       "variance": 0.0010044459493916546
+      },
+      "pearson": {
+       "mean": 0.8096258886797815,
+       "n": 3,
+       "std": 0.0007550404216684303,
+       "variance": 5.700860383532411e-07
+      },
+      "rmse": {
+       "mean": 20.295858686500534,
+       "n": 3,
+       "std": 0.03432613269767969,
+       "variance": 0.0011782833859787147
+      },
+      "support": 8473
+     },
+     "ride": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 23.607841457897944,
+       "n": 3,
+       "std": 3.552713678800501e-15,
+       "variance": 1.262177448353619e-29
+      },
+      "pearson": {
+       "mean": 0.5223577790620647,
+       "n": 3,
+       "std": 0.0,
+       "variance": 0.0
+      },
+      "rmse": {
+       "mean": 29.687322767547773,
+       "n": 3,
+       "std": 3.552713678800501e-15,
+       "variance": 1.262177448353619e-29
+      },
+      "support": 5055
+     },
+     "snare": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 18.464216627834066,
+       "n": 3,
+       "std": 0.022288714011820338,
+       "variance": 0.0004967867723007163
+      },
+      "pearson": {
+       "mean": 0.7566038998508232,
+       "n": 3,
+       "std": 0.0003435836903046504,
+       "variance": 1.1804975224336191e-07
+      },
+      "rmse": {
+       "mean": 25.710584843363915,
+       "n": 3,
+       "std": 0.01613190924656073,
+       "variance": 0.00026023849593927157
+      },
+      "support": 14282
+     },
+     "tom": {
+      "histogram_out_of_range": null,
+      "mae": {
+       "mean": 20.2317652106473,
+       "n": 3,
+       "std": 0.1445569768176607,
+       "variance": 0.020896719546661693
+      },
+      "pearson": {
+       "mean": 0.3796368254126325,
+       "n": 3,
+       "std": 0.0055069657232599024,
+       "variance": 3.0326671477159463e-05
+      },
+      "rmse": {
+       "mean": 25.72108375202203,
+       "n": 3,
+       "std": 0.11717941114524179,
+       "variance": 0.013731014396345614
+      },
+      "support": 3458
+     }
+    },
+    "learned_shared": {
+     "macro_pearson": {
+      "mean": 0.5396344310141993,
+      "n": 3,
+      "std": 0.005768524621140411,
+      "variance": 3.327587630470313e-05
+     },
+     "mae": {
+      "mean": 19.66649909367837,
+      "n": 3,
+      "std": 0.06016407464139685,
+      "variance": 0.0036197158774555712
+     },
+     "rmse": {
+      "mean": 26.20736844646956,
+      "n": 3,
+      "std": 0.046483732919565666,
+      "variance": 0.002160737426137513
+     }
+    }
+   }
+  }
+ }
+}
