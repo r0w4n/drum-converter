@@ -1,0 +1,5 @@
+# Dependencies, the ADTOF model (CC BY-NC-SA, not redistributed) and
+# model-derived reference outputs never enter the repository.
+node_modules/
+model/
+test/fixtures/inference-reference.json
