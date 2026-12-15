@@ -15,7 +15,11 @@
 // stage timings and WASM memory.
 //
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
-//        [--json-out file] [--allow-missing-models]
+//        [--seconds 30] [--json-out file] [--allow-missing-models]
+//
+// --seconds sets the length of the deterministic, licence-free synthetic WAV
+// used for the end-to-end run (default 2). Use 30 to reproduce the recorded
+// timing and memory measurement.
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -61,6 +65,7 @@ const option = (name, fallback) => {
 const port = Number(option("port", 8099));
 const chrome = option("chrome", process.env.CHROME_PATH || "/usr/bin/chromium");
 const jsonOut = option("json-out", null);
+const seconds = Number(option("seconds", 2));
 const allowMissingModels = args.includes("--allow-missing-models");
 
 const models = [
@@ -96,6 +101,7 @@ const report = {
     nodeModules: true,
     models: missingModels.length ? "missing" : "present",
     mode: prerequisites.mode,
+    seconds,
   },
 };
 let failed = false;
@@ -114,7 +120,7 @@ try {
 
   const directory = mkdtempSync(join(tmpdir(), "drum-converter-demo-"));
   const wavPath = join(directory, "smoke.wav");
-  writeFileSync(wavPath, makeWav(2));
+  writeFileSync(wavPath, makeWav(seconds));
 
   if (missingModels.length) {
     report.initial = await page.evaluate(() => ({

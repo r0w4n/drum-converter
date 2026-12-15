@@ -21,17 +21,22 @@ Measured evidence for this demo is in
 [`docs/research/records/2026-12-15-drum-converter-browser-end-to-end-demo.md`](../../docs/research/records/2026-12-15-drum-converter-browser-end-to-end-demo.md).
 Headline results from that record:
 
-- Unit tests: DSP (Wiener multi-window), ADTOF feature parity, MIDI structure,
-  WAV structure, audio helpers and source identity all pass.
-- Headless Chromium DSP probe on a 30 s stereo synthetic signal: 2.29 s median
-  for STFT + mask + iSTFT (1292 frames, 2049 bins), 480.9 MiB JS heap after the
-  run. This uses a stub magnitude model, not ONNX.
-- The separation and transcription ONNX path was **not** measured end to end
-  here: the model weights are not in this repository and no licensed 30 s clip
-  is available. The merged Open-Unmix browser record already measured 3.33 s
-  and 184.8 MiB WASM for a 30 s drums-only run; ADTOF measured ~0.77 s for 30 s.
-  The smoke test now drives the full page when both models are exported and
-  fails when they are missing unless the model-free mode is requested.
+- Unit tests: 27 pass, covering DSP (Wiener multi-window), ADTOF feature parity,
+  MIDI structure, WAV structure, audio helpers, separation shape/subtraction and
+  source identity.
+- Full page in headless Chromium with both exported ONNX models on a 30 s
+  synthetic, licence-free WAV: 5.69 s end to end (decode 0.12 s, model load
+  0.79 s, separation 2.19 s, drumless WAV 0.05 s, ADTOF 2.53 s for both passes,
+  MIDI 0.01 s), 184.8 MiB WASM memory and 440.5 MiB JS heap. The drumless WAV and
+  both MIDI downloads passed structural checks.
+- Headless Chromium DSP probe on a 30 s stereo synthetic signal: 2330.5 ms
+  median for STFT + mask + iSTFT (1292 frames, 2049 bins), 449.4 MiB JS heap
+  after the run. This uses a stub magnitude model, not ONNX.
+
+The 30 s clip is synthetic, so the run demonstrates the integrated path and
+exports, not musical quality. The smoke test drives the full page when both
+models are exported and fails when they are missing unless the model-free mode
+is requested.
 
 ## Layout
 
@@ -129,8 +134,9 @@ also needs both exported models):
 
 ```bash
 # Full page: separation, drumless WAV, ADTOF on stem and mixture, MIDI downloads.
-# Fails when either model is missing.
-CHROME_PATH=/usr/bin/chromium npm run browser-smoke
+# Fails when either model is missing. --seconds sets the deterministic,
+# licence-free synthetic WAV length (default 2; use 30 for the recorded run).
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
