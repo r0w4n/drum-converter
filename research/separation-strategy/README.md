@@ -13,8 +13,10 @@ The dated record is
 Measured: JavaScript DSP parity against the pinned Python Open-Unmix on the
 shared 3 s clip for the complete four-target pipeline, and the full pipeline
 under `onnxruntime-web` WASM single-thread in headless Chromium for a 3 s
-four-target input and a 30 s drums-only input. Every parity stage clears the
-ADR-0003 B5 gate (worst 63.3 dB SI-SDR).
+four-target input. Every parity stage clears the ADR-0003 B5 gate (worst
+63.3 dB SI-SDR). The committed 30 s drums-only cost predates a Wiener windowing
+fix (it processed 694 of 1292 frames) and is **not** a valid complete-pipeline
+measurement; it must be rerun.
 
 Not measured in this run: 11-track MDB quality and ADTOF transcription. See the
 record's Limitations.
@@ -62,6 +64,12 @@ JavaScript DSP parity (Node 24):
 cd js && node node_parity.mjs /tmp/os72/fixtures-4t --json /tmp/os72/parity.json
 ```
 
+Focused DSP tests (no weights or fixtures needed):
+
+```bash
+cd js && node --test dsp.test.mjs
+```
+
 Browser cost (requires `npm install` in this directory first). `--targets` is
 comma-separated:
 
@@ -84,3 +92,6 @@ node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
   --mixture-bin /tmp/os72/mixture30.bin --targets drums --niter 0 --repeats 3 \
   --json-out logs/browser-drums-30s.json
 ```
+
+The committed `logs/browser-drums-30s.json` predates the Wiener windowing fix,
+so rerun this command before using its timing or B3b figures.

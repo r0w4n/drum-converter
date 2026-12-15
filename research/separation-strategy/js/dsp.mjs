@@ -209,10 +209,13 @@ export function wiener({
   // out[source][ch][bin][frame][2] index helper
   const outIdx = (s, c, b, f) => ((((s * channels + c) * bins + b) * frames + f) * 2);
 
+  // Each window is processed independently, so the loop must step by the full
+  // window length. The previous code set `pos = end - 1` and then stepped by
+  // `winLen`, skipping `winLen - 1` frames per iteration (e.g. only 694 of
+  // 1292 frames were processed for a 30 s input).
   for (let pos = 0; pos < frames; pos += winLen) {
     const start = pos;
     const end = Math.min(frames, pos + winLen);
-    pos = end - 1;
     const nf = end - start;
 
     // y [frames, bins, ch, 2, sources], x [frames, bins, ch, 2]
