@@ -1,0 +1,110 @@
+{
+  "label": "openunmix full pipeline targets=drums niter=0 residual=false",
+  "backend_requested": "wasm",
+  "num_threads_requested": 1,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "cross_origin_isolated": false,
+  "shared_array_buffer_present": false,
+  "hardware_concurrency": 4,
+  "webgpu_navigator_gpu_present": true,
+  "load": true,
+  "run": true,
+  "reference": true,
+  "config": {
+    "targets": [
+      "drums"
+    ],
+    "niter": 0,
+    "residual": false,
+    "wiener_win_len": 300,
+    "n_fft": 4096,
+    "n_hop": 1024,
+    "repeats": 1
+  },
+  "stage": "timed",
+  "input_seconds": 3,
+  "wasm_memory_before_bytes": null,
+  "load_ms_total": 873,
+  "load_ms_per_model": [
+    873
+  ],
+  "wasm_memory_after_load_bytes": 134479872,
+  "frames": 130,
+  "bins": 2049,
+  "runs": [
+    {
+      "wall_ms": 266.0999999999767,
+      "stft_ms": 56.59999999997672,
+      "model_ms": [
+        90.39999999996508
+      ],
+      "wiener_ms": 72.09999999997672,
+      "istft_ms": 45.20000000001164,
+      "dsp_ms": 173.89999999996508,
+      "model_total_ms": 90.39999999996508,
+      "total_ms": 264.29999999993015
+    }
+  ],
+  "timings_median": {
+    "total_ms": 264.29999999993015,
+    "dsp_ms": 173.89999999996508,
+    "stft_ms": 56.59999999997672,
+    "model_total_ms": 90.39999999996508,
+    "wiener_ms": 72.09999999997672,
+    "istft_ms": 45.20000000001164,
+    "model_ms": 90.39999999996508
+  },
+  "seconds_per_minute": 5.285999999998603,
+  "real_time_factor": 0.08809999999997671,
+  "wasm_memory_after_run_bytes": 134479872,
+  "parity": {
+    "stft": {
+      "snr_db": 136.22688882413956,
+      "si_sdr_db": 136.67850463084343,
+      "max_abs_error": 0.000015528590978419743,
+      "elements": 1065480
+    },
+    "magnitude": {
+      "snr_db": 138.34775981686423,
+      "si_sdr_db": 139.1862156879511,
+      "max_abs_error": 0.000019159902876708657,
+      "elements": 532740
+    },
+    "wiener_drums": {
+      "snr_db": 127.48091846692265,
+      "si_sdr_db": 127.59421033782112,
+      "max_abs_error": 0.00007487333635936011,
+      "elements": 1065480
+    },
+    "stem_drums": {
+      "snr_db": 130.09073078407786,
+      "si_sdr_db": 130.53598861080187,
+      "max_abs_error": 1.7483051312217057e-7,
+      "elements": 264600
+    }
+  },
+  "parity_gate": "si_sdr_db >= 40",
+  "parity_worst": {
+    "stage": "wiener_drums",
+    "snr_db": 127.48091846692265,
+    "si_sdr_db": 127.59421033782112,
+    "max_abs_error": 0.00007487333635936011,
+    "elements": 1065480
+  },
+  "matches_reference": true,
+  "cdp_metrics": {
+    "Timestamp": 339.038861,
+    "Documents": 1,
+    "Frames": 1,
+    "JSEventListeners": 0,
+    "Nodes": 24,
+    "LayoutCount": 2,
+    "RecalcStyleCount": 2,
+    "LayoutDuration": 0.009168,
+    "RecalcStyleDuration": 0.000423,
+    "ScriptDuration": 0.007532,
+    "TaskDuration": 1.652553,
+    "JSHeapUsedSize": 3432320,
+    "JSHeapTotalSize": 8896512
+  }
+}

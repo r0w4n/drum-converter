@@ -1,0 +1,46 @@
+{
+  "fixtures": "/tmp/opencode/os72/fixtures-drums-niter0",
+  "model": "umxhq",
+  "targets": [
+    "drums"
+  ],
+  "niter": 0,
+  "residual": false,
+  "wiener_win_len": 300,
+  "frames": 130,
+  "elapsed_ms": 193.128204,
+  "stages": {
+    "stft": {
+      "snr_db": 136.22688882422017,
+      "si_sdr_db": 136.6785046308377,
+      "max_abs_error": 0.000015528590978419743,
+      "elements": 1065480
+    },
+    "magnitude": {
+      "snr_db": 138.34775981700378,
+      "si_sdr_db": 139.186215687917,
+      "max_abs_error": 0.000019159902876708657,
+      "elements": 532740
+    },
+    "wiener_drums": {
+      "snr_db": 136.0908596378062,
+      "si_sdr_db": 136.09088052135124,
+      "max_abs_error": 0.000004291824972746383,
+      "elements": 1065480
+    },
+    "stem_drums": {
+      "snr_db": 137.0496217614816,
+      "si_sdr_db": 137.2012903328858,
+      "max_abs_error": 8.071107965301749e-8,
+      "elements": 264600
+    },
+    "istft_drums": {
+      "snr_db": 138.43745824005092,
+      "si_sdr_db": 138.65083780214854,
+      "max_abs_error": 9.002258222201576e-8,
+      "elements": 264600
+    }
+  },
+  "worst_stage": "wiener_drums",
+  "worst_si_sdr_db": 136.090881
+}

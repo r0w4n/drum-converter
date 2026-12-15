@@ -24,76 +24,76 @@
   "stage": "timed",
   "input_seconds": 30,
   "wasm_memory_before_bytes": null,
-  "load_ms_total": 1093.6000000000931,
+  "load_ms_total": 951.4000000000233,
   "load_ms_per_model": [
-    1093.6000000000931
+    951.3000000000466
   ],
   "wasm_memory_after_load_bytes": 134479872,
   "frames": 1292,
   "bins": 2049,
   "runs": [
     {
-      "wall_ms": 2597.1999999997206,
-      "stft_ms": 581.8999999999069,
+      "wall_ms": 2551.2999999999884,
+      "stft_ms": 508.29999999998836,
       "model_ms": [
-        1019.6000000000931
+        840
       ],
-      "wiener_ms": 505.8000000002794,
-      "istft_ms": 470.60000000009313,
-      "dsp_ms": 1558.3000000002794,
-      "model_total_ms": 1019.6000000000931,
-      "total_ms": 2577.9000000003725
+      "wiener_ms": 737.5999999999767,
+      "istft_ms": 447.5,
+      "dsp_ms": 1693.399999999965,
+      "model_total_ms": 840,
+      "total_ms": 2533.399999999965
     },
     {
-      "wall_ms": 2902.3000000002794,
-      "stft_ms": 631.8999999999069,
+      "wall_ms": 2470.7999999999884,
+      "stft_ms": 504.20000000001164,
       "model_ms": [
-        1020.3999999999069
+        777.0999999999767
       ],
-      "wiener_ms": 536.8000000002794,
-      "istft_ms": 692.8999999999069,
-      "dsp_ms": 1861.6000000000931,
-      "model_total_ms": 1020.3999999999069,
-      "total_ms": 2882
+      "wiener_ms": 713.7000000000116,
+      "istft_ms": 459.4000000000233,
+      "dsp_ms": 1677.3000000000466,
+      "model_total_ms": 777.0999999999767,
+      "total_ms": 2454.4000000000233
     },
     {
-      "wall_ms": 2634.899999999907,
-      "stft_ms": 624,
+      "wall_ms": 2639.8000000000466,
+      "stft_ms": 584.8000000000466,
       "model_ms": [
-        1018.1000000000931
+        791.5999999999767
       ],
-      "wiener_ms": 497.39999999990687,
-      "istft_ms": 475.60000000009313,
-      "dsp_ms": 1597,
-      "model_total_ms": 1018.1000000000931,
-      "total_ms": 2615.100000000093
+      "wiener_ms": 738.5,
+      "istft_ms": 508.4000000000233,
+      "dsp_ms": 1831.7000000000698,
+      "model_total_ms": 791.5999999999767,
+      "total_ms": 2623.3000000000466
     }
   ],
   "timings_median": {
-    "total_ms": 2615.100000000093,
-    "dsp_ms": 1597,
-    "stft_ms": 624,
-    "model_total_ms": 1019.6000000000931,
-    "wiener_ms": 505.8000000002794,
-    "istft_ms": 475.60000000009313,
-    "model_ms": 1019.6000000000931
+    "total_ms": 2533.399999999965,
+    "dsp_ms": 1693.399999999965,
+    "stft_ms": 508.29999999998836,
+    "model_total_ms": 791.5999999999767,
+    "wiener_ms": 737.5999999999767,
+    "istft_ms": 459.4000000000233,
+    "model_ms": 791.5999999999767
   },
-  "seconds_per_minute": 5.2302000000001865,
-  "real_time_factor": 0.0871700000000031,
+  "seconds_per_minute": 5.0667999999999305,
+  "real_time_factor": 0.0844466666666655,
   "wasm_memory_after_run_bytes": 193724416,
   "cdp_metrics": {
-    "Timestamp": 3277.73617,
+    "Timestamp": 312.993215,
     "Documents": 1,
     "Frames": 1,
     "JSEventListeners": 0,
     "Nodes": 24,
     "LayoutCount": 2,
-    "RecalcStyleCount": 2,
-    "LayoutDuration": 0.003953,
-    "RecalcStyleDuration": 0.000305,
-    "ScriptDuration": 0.01944,
-    "TaskDuration": 12.141621,
-    "JSHeapUsedSize": 2844420,
-    "JSHeapTotalSize": 8896512
+    "RecalcStyleCount": 3,
+    "LayoutDuration": 0.036662,
+    "RecalcStyleDuration": 0.000372,
+    "ScriptDuration": 0.060542,
+    "TaskDuration": 11.240613,
+    "JSHeapUsedSize": 2910492,
+    "JSHeapTotalSize": 9158656
   }
 }

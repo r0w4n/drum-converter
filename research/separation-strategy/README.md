@@ -11,12 +11,13 @@ The dated record is
 ## Status
 
 Measured: JavaScript DSP parity against the pinned Python Open-Unmix on the
-shared 3 s clip for the complete four-target pipeline, and the full pipeline
-under `onnxruntime-web` WASM single-thread in headless Chromium for a 3 s
-four-target input. Every parity stage clears the ADR-0003 B5 gate (worst
-63.3 dB SI-SDR). The committed 30 s drums-only cost predates a Wiener windowing
-fix (it processed 694 of 1292 frames) and is **not** a valid complete-pipeline
-measurement; it must be rerun.
+shared 3 s clip for the complete four-target pipeline and for the drums-only
+`niter=0` configuration, and the full pipeline under `onnxruntime-web` WASM
+single-thread in headless Chromium for a 3 s four-target input and a 30 s
+drums-only input. Every parity stage clears the ADR-0003 B5 gate (worst
+63.3 dB SI-SDR for four targets; 127.6 dB for drums-only `niter=0` in the
+browser). The committed 30 s log is the post-fix run and processes all 1292
+frames.
 
 Not measured in this run: 11-track MDB quality and ADTOF transcription. See the
 record's Limitations.
@@ -79,11 +80,23 @@ node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
   --json-out logs/browser-4target-3s.json
 ```
 
-For the 30 s drums-only cost run, generate a 30 s mixture, write it as
-channel-major float32 (`mixture30.bin`), and pass `--mixture-bin` with
-`--targets drums --niter 0`. Reusing the 3 s reference directory supplies the
-core model and parameters; parity comparison is disabled automatically because
-the mixture is not the reference clip:
+For the drums-only `niter=0` parity reference and the 30 s cost run, first
+generate the matching 3 s reference (it also exports `drums-core.onnx`):
+
+```bash
+TORCH_HOME=/tmp/os72/torch-home venv/bin/python reference_pipeline.py \
+  --signal-dir /tmp/os72/signal --work-dir /tmp/os72/fixtures-drums-niter0 \
+  --targets drums --niter 0 --export-onnx \
+  --json-out logs/reference-drums-niter0-3s.json
+cd js && node node_parity.mjs /tmp/os72/fixtures-drums-niter0 \
+  --json ../logs/node-parity-drums-niter0-3s.json
+```
+
+Then generate a 30 s mixture, write it as channel-major float32
+(`mixture30.bin`), and pass `--mixture-bin` with `--targets drums --niter 0`.
+Reusing the 3 s reference directory supplies the core model and parameters;
+parity comparison is disabled automatically because the mixture is not the
+reference clip:
 
 ```bash
 venv/bin/python make_test_signal.py --duration 30 --out-dir /tmp/os72/signal30
@@ -93,5 +106,7 @@ node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
   --json-out logs/browser-drums-30s.json
 ```
 
-The committed `logs/browser-drums-30s.json` predates the Wiener windowing fix,
-so rerun this command before using its timing or B3b figures.
+The committed `logs/browser-drums-30s.json` is the post-fix run (all 1292
+frames). The 3 s drums-only browser parity run uses the same reference
+directory without `--mixture-bin` and writes
+`logs/browser-drums-niter0-3s.json`.
