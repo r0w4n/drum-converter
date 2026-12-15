@@ -9,11 +9,14 @@ import pytest
 
 from run_baseline import (
     ADTOF_PINNED_PROVENANCE,
+    FEATURE_NAMES,
     _jitter_config,
     _lookup_detected_onsets,
     _normalise_events,
     build_feature_table,
     draw_jitter_offsets,
+    evaluate_matched_onsets,
+    fit_heuristic,
     jitter_grid,
     load_transcriber_events,
 )
@@ -214,3 +217,127 @@ def test_jitter_offsets_are_only_passed_for_development(monkeypatch):
     assert seen["dev"] == [10]
     assert seen["val"] is None
     assert seen["held"] is None
+
+
+def _calibration_table(jittered: bool):
+    peak = FEATURE_NAMES.index("peak_db")
+    rows = 24
+    X = np.zeros((rows, len(FEATURE_NAMES)))
+    X[:, peak] = np.linspace(-30.0, -6.0, rows)
+    y = np.linspace(40, 120, rows).astype(np.int64)
+    table = {
+        "X": X,
+        "y": y,
+        "instrument": np.array(["kick"] * rows),
+        "split": np.array(["development"] * rows),
+        "jitter_ms": np.zeros(rows, dtype=np.int64),
+    }
+    if not jittered:
+        return table
+    extra = 8
+    Xe = np.zeros((extra, len(FEATURE_NAMES)))
+    # Deliberately extreme jittered rows: including them would move the fit.
+    Xe[:, peak] = 60.0
+    return {
+        key: np.concatenate([table[key], other])
+        for key, other in {
+            "X": Xe,
+            "y": np.full(extra, 127, dtype=np.int64),
+            "instrument": np.array(["kick"] * extra),
+            "split": np.array(["development"] * extra),
+            "jitter_ms": np.array([-30, -20, -10, 10, 20, 30, -30, 30], dtype=np.int64),
+        }.items()
+    }
+
+
+def test_heuristic_calibration_ignores_jittered_rows():
+    plain = _calibration_table(jittered=False)
+    jittered = _calibration_table(jittered=True)
+    plain_calibration, _ = fit_heuristic(plain, ["kick"])
+    jittered_calibration, _ = fit_heuristic(jittered, ["kick"])
+    assert jittered_calibration == plain_calibration
+
+
+def _matched_fixture(monkeypatch, transcriber_events):
+    import types
+
+    import run_baseline as rb
+    from drum_bench.events import DrumEvent
+    from drum_bench.midi import MidiNotes
+
+    events = [
+        DrumEvent(onset=0.10, instrument="kick", velocity=100),
+        DrumEvent(onset=0.50, instrument="snare", velocity=110),
+    ]
+    monkeypatch.setattr(rb, "load_audio", lambda path: (np.zeros(16000), 16000))
+    monkeypatch.setattr(rb, "load_drum_midi", lambda path, velocity=True: MidiNotes(events, {}))
+    monkeypatch.setattr(rb, "build_recording_context", lambda audio, sr, items: None)
+    monkeypatch.setattr(
+        rb,
+        "extract_onset_features",
+        lambda audio, sr, onset, instrument, context: types.SimpleNamespace(
+            values=np.ones(len(FEATURE_NAMES))
+        ),
+    )
+    recordings = [
+        {
+            "id": "rec-1",
+            "recording": "rec-1",
+            "audio_path": "/tmp/rec-1.wav",
+            "midi_path": "/tmp/rec-1.mid",
+            "split": "held-out",
+        }
+    ]
+    learned = {"scope": "per-instrument", "predict": lambda table, mask: np.full(int(mask.sum()), 90.0)}
+    calibration = {"kick": (1.0, 0.0), "snare": (1.0, 0.0)}
+    return recordings, calibration, learned, transcriber_events
+
+
+def _events(recordings):
+    return {
+        "meta": {
+            "id": "adtof-Frame_RNN-adtofAll-fold0",
+            "non_production": False,
+            "source": "events.json",
+            "provenance": {"checkout_commit": "b3968fb"},
+        },
+        "recordings": recordings,
+    }
+
+
+def test_evaluate_matched_onsets_counts_and_detection_metrics(monkeypatch):
+    transcriber_events = _events({"rec-1": [{"onset": 0.12}, {"onset": 0.52}, {"onset": 0.90}]})
+    recordings, calibration, learned, transcriber_events = _matched_fixture(
+        monkeypatch, transcriber_events
+    )
+    result = evaluate_matched_onsets(
+        recordings,
+        "held-out",
+        ["kick", "snare"],
+        calibration,
+        learned,
+        transcriber_events=transcriber_events,
+    )
+    assert result["truth_onsets"] == 2
+    assert result["detected_onsets"] == 3
+    assert result["matched_onsets"] == 2
+    assert result["detection_precision"] == pytest.approx(2 / 3)
+    assert result["detection_recall"] == pytest.approx(1.0)
+    assert set(result["estimators"]) == {"constant", "heuristic", "learned"}
+    assert result["transcriber_non_production"] is False
+    assert result["production_transcriber"]["provenance"] == {"checkout_commit": "b3968fb"}
+
+
+def test_evaluate_matched_onsets_missing_recording_fails(monkeypatch):
+    recordings, calibration, learned, transcriber_events = _matched_fixture(
+        monkeypatch, _events({"other": [{"onset": 0.1}]})
+    )
+    with pytest.raises(SystemExit, match="no transcriber events"):
+        evaluate_matched_onsets(
+            recordings,
+            "held-out",
+            ["kick", "snare"],
+            calibration,
+            learned,
+            transcriber_events=transcriber_events,
+        )

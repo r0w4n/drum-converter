@@ -351,9 +351,20 @@ def design_matrix(table: dict, mask: np.ndarray, instruments: list[str], mean=No
 
 
 def fit_heuristic(table, instruments):
-    """Per-instrument linear calibration of peak level, fitted on development."""
+    """Per-instrument linear calibration of peak level, fitted on development.
 
-    dev = table["split"] == "development"
+    Jittered development rows are excluded from calibration: they are
+    re-extractions of the same onsets at shifted times, so including them would
+    let the jitter configuration move the heuristic's slope/intercept (and any
+    threshold decision derived from it). Held-out and validation rows are never
+    jittered, so scoring is unaffected.
+    """
+
+    jitter_ms = table.get("jitter_ms")
+    unjittered = (
+        np.ones(len(table["y"]), dtype=bool) if jitter_ms is None else np.asarray(jitter_ms) == 0
+    )
+    dev = (table["split"] == "development") & unjittered
     peak_index = FEATURE_NAMES.index("peak_db")
     calibration = {}
     global_mean = float(table["y"][dev].mean()) if dev.any() else CONSTANT_VELOCITY
@@ -1083,7 +1094,15 @@ def main() -> int:
             "matching tolerance, and the matched subset is biased towards onsets the detector finds. "
             "When --transcriber-events is not supplied it uses the non-production "
             "reference-spectral-flux detector.",
-            PRODUCTION_TRANSCRIBER["blocker"],
+            *(
+                [
+                    f"Production onsets came from {transcriber_events['meta']['id']} with pinned "
+                    "provenance: "
+                    f"{json.dumps(transcriber_events['meta']['provenance'], sort_keys=True)}."
+                ]
+                if transcriber_events
+                else [PRODUCTION_TRANSCRIBER["blocker"]]
+            ),
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
