@@ -67,6 +67,21 @@ MIN_PER_INSTRUMENT_VALIDATION = 10
 MATCH_TOLERANCE_S = 0.05
 TRANSCRIBER_ID = "reference-spectral-flux"
 ADTOF_TRANSCRIBER_ID = "adtof-Frame_RNN-adtofAll-fold0"
+# The native transcribe_adtof.py output names the model in prose; both spellings
+# identify the same pinned production checkpoint.
+ADTOF_TRANSCRIBER_ALIASES = {ADTOF_TRANSCRIBER_ID, "ADTOF Frame_RNN / adtofAll / fold 0"}
+# Pinned provenance that a production ADTOF event file must declare. Values come
+# from research/adtof/README.md, research/adtof/requirements.txt and
+# docs/research/records/2026-12-13-adtof-transcription-onnx-feasibility.md.
+ADTOF_PINNED_PROVENANCE = {
+    "checkout_commit": "b3968fb332f69b65ee07c089fc62f436503755db",
+    "checkpoint": "Frame_RNN_adtofAll_0",
+    "checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+    "checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+    "tensorflow": "2.22.0",
+    "tf_keras": "2.22.0",
+    "madmom_commit": "27f032e8947204902c675e5e341a3faf5dc86dae",
+}
 # The production transcriber is kept explicit even when it cannot run here.
 PRODUCTION_TRANSCRIBER = {
     "id": "adtof-Frame_RNN-adtofAll-fold0",
@@ -629,6 +644,47 @@ def _normalise_events(events) -> list[dict]:
     return normalised
 
 
+def _validate_transcriber_provenance(
+    transcriber_id: str, non_production: bool, provenance, source: Path
+) -> None:
+    """Refuse to treat unlabelled or unpinned events as production ADTOF.
+
+    A production ADTOF file must declare the model id *and* the pinned checkout
+    commit, checkpoint checksums and TensorFlow/madmom versions. Any other id is
+    only accepted when it is explicitly marked ``non_production``; there is no
+    silent fallback to ADTOF.
+    """
+
+    if transcriber_id in ADTOF_TRANSCRIBER_ALIASES:
+        if non_production:
+            raise SystemExit(
+                f"transcriber events declare the production ADTOF id {transcriber_id!r} "
+                "but also non_production=true; fix the declaration"
+            )
+        if not isinstance(provenance, dict):
+            raise SystemExit(
+                f"transcriber events for {transcriber_id!r} carry no provenance; a production "
+                "ADTOF file must declare checkout_commit, checkpoint_data_sha256, "
+                "checkpoint_index_sha256, tensorflow, tf_keras and madmom_commit "
+                "(see research/adtof/README.md)"
+            )
+        mismatched = {
+            key: {"expected": expected, "declared": provenance.get(key)}
+            for key, expected in ADTOF_PINNED_PROVENANCE.items()
+            if provenance.get(key) != expected
+        }
+        if mismatched:
+            raise SystemExit(
+                f"transcriber events for {transcriber_id!r} do not match the pinned ADTOF "
+                f"provenance: {json.dumps(mismatched, sort_keys=True)}"
+            )
+    elif not non_production:
+        raise SystemExit(
+            f"unknown transcriber id {transcriber_id!r} in {source}; mark the file "
+            "non_production=true or use the pinned ADTOF id"
+        )
+
+
 def load_transcriber_events(path: Path) -> dict:
     """Load production-transcriber onsets from a pinned ADTOF output JSON.
 
@@ -636,9 +692,24 @@ def load_transcriber_events(path: Path) -> dict:
     (``{"runs": [{"audio": ..., "events": [...]}]}``) and a compact
     ``{"transcriber": ..., "recordings": {"<recording id>": [events]}}`` file.
     Recordings are looked up by id, audio filename or filename stem.
+
+    The file must declare its transcriber id and, for production ADTOF, the
+    pinned provenance (checkout commit, checkpoint SHA-256, TensorFlow and
+    madmom versions) in a ``provenance`` object. The native output does not
+    embed the commit or checkpoint hashes, so it must be augmented with them
+    before use rather than being trusted implicitly.
     """
 
     payload = json.loads(path.read_text())
+    provenance = payload.get("provenance")
+    declared = payload.get("transcriber") or payload.get("model")
+    if not declared:
+        raise SystemExit(
+            f"transcriber events {path} do not declare a transcriber id; refusing to assume ADTOF"
+        )
+    transcriber_id = str(declared)
+    non_production = bool(payload.get("non_production", False))
+    _validate_transcriber_provenance(transcriber_id, non_production, provenance, path)
     recordings: dict[str, list[dict]] = {}
     if "recordings" in payload:
         for key, events in payload["recordings"].items():
@@ -653,10 +724,11 @@ def load_transcriber_events(path: Path) -> dict:
         raise SystemExit(f"no transcriber events found in {path}")
     return {
         "meta": {
-            "id": payload.get("transcriber") or payload.get("model") or ADTOF_TRANSCRIBER_ID,
-            "non_production": bool(payload.get("non_production", False)),
+            "id": transcriber_id,
+            "non_production": non_production,
             "source": str(path),
-            "provenance": payload.get("provenance"),
+            "provenance": provenance,
+            "pinned": transcriber_id in ADTOF_TRANSCRIBER_ALIASES,
             "velocity_predicted": payload.get("velocity_predicted"),
         },
         "recordings": recordings,

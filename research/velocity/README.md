@@ -132,6 +132,14 @@ native `transcribe_adtof.py` output (`runs[].audio` + `runs[].events`) or a comp
 file. Recordings are matched by id, audio filename or filename stem; a missing
 recording is an explicit error, never a silent skip.
 
+The events file must declare its transcriber id; there is no implicit ADTOF
+default. Production ADTOF events must also carry the pinned provenance
+(checkout commit `b3968fb`, checkpoint data/index SHA-256, TensorFlow 2.22.0,
+tf-keras 2.22.0 and madmom commit `27f032e`) in a `provenance` object. The native
+output does not embed the commit or checkpoint hashes, so it must be augmented
+with them before use. Any other id is rejected unless the file sets
+`non_production: true`.
+
 `--jitter-ms 10 20 30` re-extracts development onsets at shifted times so the
 learned model sees detector-like timing error. Offsets are drawn uniformly from the
 symmetric grid `±{magnitudes}` (`--jitter-replicates` per onset, `--jitter-seed`),

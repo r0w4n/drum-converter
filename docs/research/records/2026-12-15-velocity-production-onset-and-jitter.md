@@ -42,7 +42,11 @@ feature definitions, split policy or matching tolerance:
    pre-computed production onsets (ADTOF) into the matched-onset view. It accepts
    the native `transcribe_adtof.py` output or a compact recording-keyed JSON, and
    raises an explicit error when a held-out recording has no events instead of
-   silently skipping it. Without the flag the non-production reference detector is
+   silently skipping it. The events file must declare its transcriber id; the
+   ADTOF id is accepted only with the pinned provenance (checkout commit,
+   checkpoint data/index SHA-256, TensorFlow/tf-keras versions and madmom commit)
+   embedded in the file, and unknown ids are rejected unless marked
+   `non_production`. Without the flag the non-production reference detector is
    still used, and the result is labelled accordingly.
 2. **Onset-time-jittered training.** `--jitter-ms 10 20 30` re-extracts
    *development* onsets at shifted times and adds those rows to learned-model
@@ -61,7 +65,7 @@ for the extreme errors +/-126); no metric definition changed.
 | Dataset | Groove MIDI (audio + MIDI) | MIDI `groove-v1.0.0-midionly.zip` SHA-256 `651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e`; audio archive content length 5,111,599,714 B; 177 selected WAVs with per-file SHA-256 in `research/velocity/results/groove-subset-expanded-selection.json` | CC BY 4.0 | 107 development / 34 validation / 36 held-out recordings (whole sessions) |
 | Dataset | BabySlakh (synthetic comparison only) | `babyslakh_16k.tar.gz`, 882,818,115 B, SHA-256 `6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0` | CC BY 4.0 | committed manifest split; not re-run here |
 | Separation model | none | not applicable - no separation stage in this experiment | not applicable | not applicable |
-| Transcription model | ADTOF `Frame_RNN-adtofAll` fold 0 (production) | checkout `MZehren/ADTOF` commit `b3968fb332f69b65ee07c089fc62f436503755db`, checkpoint `Frame_RNN_adtofAll_0`; unavailable in this environment (blocked) | CC BY-NC-SA 4.0 (research use under ADR-0001; no adoption) | held-out only |
+| Transcription model | ADTOF `Frame_RNN-adtofAll` fold 0 (production) | checkout `MZehren/ADTOF` commit `b3968fb332f69b65ee07c089fc62f436503755db`, checkpoint `Frame_RNN_adtofAll_0` data SHA-256 `ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779`, index SHA-256 `3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f`; TensorFlow 2.22.0, tf-keras 2.22.0, madmom commit `27f032e8947204902c675e5e341a3faf5dc86dae`; unavailable in this environment (blocked) | CC BY-NC-SA 4.0 (research use under ADR-0001; no adoption) | held-out only |
 | Transcription model | `reference-spectral-flux` (non-production plumbing) | repository reference detector in `benchmark/drum_bench/models.py`, no learned weights | repository code | held-out only |
 
 Development, validation and held-out are separated by whole session; no recording
@@ -96,13 +100,15 @@ baseline record.
 - Browser and version: not applicable, research scripts only.
 - Runtime: CPU (Python 3.14.4).
 - Dependencies and versions: `research/velocity/requirements.lock.txt` (NumPy 2.5.5,
-  SciPy 1.16.3, soundfile 0.13.1, scikit-learn 1.8.0, pytest 9.2.0).
+  SciPy 1.16.3, soundfile 0.13.1, scikit-learn 1.8.0, pytest 9.2.0). The blocked
+  ADTOF environment is pinned by `research/adtof/requirements.txt` (TensorFlow
+  2.22.0, tf-keras 2.22.0, madmom git `27f032e`).
 - Exact command(s): the focused validation that ran here, and the blocked
   end-to-end commands, are in the fenced block below.
 
 ```bash
 BASE=$RUNNER_TEMP/velocity
-# Focused validation that ran in this environment (24 tests pass).
+# Focused validation that ran in this environment (29 tests pass).
 "$BASE/venv/bin/python" -m pytest research/velocity/tests -q
 
 # Blocked: production onsets require the ADTOF environment.
@@ -157,7 +163,7 @@ is a solo drum recording and this experiment has no separation stage.
 ## Regressions
 
 No held-out metric regression can be assessed because the held-out run did not
-execute. In the scope that did run, the 24 focused unit tests pass, including the
+execute. In the scope that did run, the 29 focused unit tests pass, including the
 full-range histogram test, the jitter determinism and development-only tests, the
 cache-mismatch test and the ADTOF event-loading tests. No guard metric was weakened
 and no test was skipped.
