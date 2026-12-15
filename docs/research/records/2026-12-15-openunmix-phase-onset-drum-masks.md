@@ -26,7 +26,7 @@ The recorded drums-only `niter=0`, `filterbank="torch"` Open-Unmix `umxhq`
 protocol: stereo mixture, reference drums = MDB `drum_only` stem, reference
 drumless = `mono(mixture) - mono(reference drums)`, estimated drumless =
 `mono(mixture) - mono(Open-Unmix drums)`. This run reproduces the #96 baseline
-exactly:
+to within 1e-4 dB:
 
 | Split (tracks) | Drums SI-SDR (dB) | Drumless SI-SDR (dB) | Residual drums (dB) | Non-drum LSD (dB) |
 | --- | --- | --- | --- | --- |
@@ -238,9 +238,11 @@ held-out report contains only the baseline:
 | baseline (selected) | -1.914 | 4.131 | -14.418 | 12.596 | 9.70 |
 | Delta (selected - baseline) | 0.000 | 0.000 | 0.000 | 0.000 | 0.00 |
 
-No held-out mask result was used for selection. Per the #96 protocol the
-held-out per-candidate metrics are computed with the other splits but only the
-baseline/selected pair is reported.
+No held-out mask result was used for selection. Per the #96 protocol only the
+baseline/selected pair is reported. The merge helper's held-out filter was
+corrected after this run: it emitted every held-out candidate when the baseline
+was selected, so the committed log was pruned to the same pair with the baseline
+values unchanged.
 
 ### ADTOF for the selected candidate (baseline)
 
@@ -251,10 +253,12 @@ is deterministic and identical):
 | View | Macro F1 | Pooled F1 |
 | --- | --- | --- |
 | Drums, native | 0.6243 | 0.5118 |
-| Drums, cymbal-collapsed | not recorded in #92 | 0.7464 |
+| Drums, cymbal-collapsed | 0.7029 | 0.7464 |
 | Mixture, native (environment cross-check) | 0.6078 | 0.5116 |
 
-Provenance: `2026-12-15-openunmix-mdb-quality-and-transcription.md`. No mask was
+Macro F1 is the mean over instruments; pooled F1 is computed from the pooled
+counts. Provenance: `2026-12-15-openunmix-mdb-quality-and-transcription.md` and
+the committed `logs/openunmix-mdb-transcription-drums0.json`. No mask was
 selected, so there is no mask-stem ADTOF number to report.
 
 ### Browser cost impact
@@ -276,8 +280,8 @@ browser WASM measurements.
 
 - No benchmark metric definition, threshold or gate was changed, and
   `benchmark/` was not modified.
-- The baseline reproduces the recorded #96 per-split values exactly on all 11
-  tracks.
+- The baseline reproduces the recorded #96 per-split values to within 1e-4 dB
+  on all 11 tracks (the differences are floating-point reduction noise).
 - Every mask candidate regressed drums SI-SDR and non-drum LSD on validation;
   none improved residual drums by the required 1.0 dB.
 

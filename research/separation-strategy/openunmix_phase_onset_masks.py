@@ -363,10 +363,12 @@ def main() -> int:
         },
     }
 
+    # Keep the held-out single-use discipline in the written artefacts: the
+    # baseline/selected pair only, deduplicated when the baseline is selected.
     reported_candidates = {
         split: (
-            ["baseline", selected]
-            if split == "held_out" and selected != "baseline"
+            list(dict.fromkeys(("baseline", selected)))
+            if split == "held_out"
             else candidate_names
         )
         for split in SPLITS
