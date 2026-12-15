@@ -107,7 +107,7 @@
   },
   "separation_run_wall_seconds": {"group_a": 107.93, "group_b": 93.42, "group_c": 125.73},
   "separation_per_track_log": "openunmix-mdb-variant-search-per-track.json",
-  "adtof_runtime_note": "ADTOF prediction timings were written only to scratch harness output and are not retained",
+  "adtof_runtime_note": "ADTOF predict timings are per track and view in logs/openunmix-mdb-adtof-gain12.json (8.221 s drums + 16.907 s mixture across 11 tracks, excluding per-process model load)",
   "demucs_reference_recorded": {
     "drums_si_sdr_db": -7.40,
     "drumless_si_sdr_db": 5.64,
@@ -135,6 +135,8 @@
   },
   "adtof_best_variant": {
     "variant": "drums_gain_1_2",
+    "per_track_log": "openunmix-mdb-adtof-gain12.json",
+    "pooled_counts_source": "per-track per-instrument TP/FP/miss counts in the ADTOF per-track log; pooled macro F1 recomputed from them",
     "macro_f1_mean": 0.6237,
     "baseline_stem_macro_f1_mean_recorded": 0.6243,
     "mixture_macro_f1_mean": 0.6078,

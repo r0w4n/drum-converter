@@ -8,6 +8,9 @@
   (proposed; budgets B1-B5), [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md).
   **No model or variant is adopted by this record.**
 - **Code and logs:** [`research/separation-strategy/`](../../../research/separation-strategy/)
+  (variant aggregate [`logs/openunmix-mdb-variant-search.json`](../../../research/separation-strategy/logs/openunmix-mdb-variant-search.json),
+  separation per-track [`logs/openunmix-mdb-variant-search-per-track.json`](../../../research/separation-strategy/logs/openunmix-mdb-variant-search-per-track.json),
+  ADTOF gain-1.2 per-track counts and timings [`logs/openunmix-mdb-adtof-gain12.json`](../../../research/separation-strategy/logs/openunmix-mdb-adtof-gain12.json))
 - **Prior evidence:** [`2026-12-15-openunmix-mdb-quality-and-transcription.md`](2026-12-15-openunmix-mdb-quality-and-transcription.md)
   (baseline residual drums -16.52 dB and ADTOF stem F1 0.6243),
   [`2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md`](2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md)
@@ -144,7 +147,8 @@ weights occurs.
 
 `$BASE` is scratch space outside the checkout
 (`/home/runner/work/_temp/os92` for the original run;
-`/home/runner/work/_temp/os92-recovery` for the recovery rerun in this revision).
+`/home/runner/work/_temp/os92-recovery` for the earlier recovery rerun;
+`/home/runner/work/_temp/os92-rerun` for this revision's separation and ADTOF rerun).
 
 ```bash
 # Environment (separation)
@@ -206,48 +210,53 @@ python3 -m venv "$BASE/venv-adtof"
 "$BASE/venv-adtof/bin/pip" install -e benchmark
 
 # Best-variant stem (gain 1.2): the cached baseline stem scaled by 1.2.
-# The original one-liner was not retained; this equivalent command produces
-# the same <track>/openunmix-drums.npy inputs consumed by the harness:
-"$BASE/venv/bin/python" - <<'PY'
+# Executed for this revision; work-baseline is filled by the baseline command
+# above with <track>/openunmix-drums.npy:
+"$BASE/venv/bin/python" - "$BASE" <<'PY'
 from pathlib import Path
+import sys
 import numpy as np
-src = Path("$BASE/work-baseline")
-dst = Path("$BASE/stems-gain12")
+base = Path(sys.argv[1])
+src = base / "work-baseline"
+dst = base / "stems-gain12"
 for path in src.glob("*/openunmix-drums.npy"):
     out = dst / path.parent.name / path.name
     out.parent.mkdir(parents=True, exist_ok=True)
     np.save(out, np.load(path) * 1.2)
 PY
 
-# ADTOF-scored in bounded track batches with the existing harness. The first
-# batch's track list was retained; the split of the remaining seven tracks
-# between the other two batches was not, so this is the equivalent continuation
-# (the harness caches each completed track, so the split does not change scores):
+# ADTOF scoring on all 11 stems in one invocation (this revision). The harness
+# writes per-track per-instrument TP/FP/miss counts and predict timings plus
+# pooled native and cymbal-collapsed F1 to the output JSON:
 PYTHONPATH="$BASE/ADTOF" TF_USE_LEGACY_KERAS=1 "$BASE/venv-adtof/bin/python" \
   research/separation-strategy/transcribe_mdb_views.py \
   --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
   --stems-dir "$BASE/stems-gain12" \
   --adtof-python "$BASE/venv-adtof/bin/python" --adtof-root "$BASE/ADTOF" \
-  --output "$BASE/adtof-gain12.json" --work-dir "$BASE/adtof-work-gain12" \
-  --track MusicDelta_Hendrix --track MusicDelta_Punk \
-  --track MusicDelta_Country1 --track MusicDelta_SpeedMetal
-# Retained first batch above; the two further batches covered these seven
-# tracks (exact split not retained):
-#   MusicDelta_Beatles MusicDelta_Grunge MusicDelta_LatinJazz
-#   MusicDelta_Gospel MusicDelta_SwingJazz MusicDelta_ModalJazz
-#   MusicDelta_FreeJazz
+  --output "$BASE/adtof-gain12.json" --work-dir "$BASE/adtof-work-gain12"
 
-# Combine step: the harness itself writes per-track rows plus aggregate and
-# pooled native/collapsed F1 to each output JSON. Across batches, concatenate
-# the per-track rows and recompute the pooled counts (the record values came
-# from this harness output; the exact ad-hoc combine command was not retained):
-"$BASE/venv/bin/python" - <<'PY'
+# Pooled-F1 verification from the committed per-track counts. No ad-hoc
+# combine step is needed: the harness aggregate is recomputed here.
+python3 - <<'PY'
 import json
-from pathlib import Path
-rows = []
-for path in sorted(Path("$BASE").glob("adtof-gain12*.json")):
-    rows.extend(json.loads(path.read_text())["tracks"])
-print(json.dumps({"tracks": len(rows), "rows": rows}, indent=2)[:2000])
+d = json.load(open("research/separation-strategy/logs/openunmix-mdb-adtof-gain12.json"))
+for view, key in [
+    ("transcription_drums", "native_pooled"),
+    ("transcription_drums_cymbal_collapsed", "collapsed_pooled"),
+]:
+    counts = {}
+    for track in d["tracks"]:
+        for instrument, score in track[view]["per_instrument"].items():
+            entry = counts.setdefault(instrument, {"tp": 0, "fp": 0, "fn": 0})
+            entry["tp"] += score["true_positives"]
+            entry["fp"] += score["false_positives"]
+            entry["fn"] += score["misses"]
+    f1 = []
+    for entry in counts.values():
+        precision = entry["tp"] / (entry["tp"] + entry["fp"]) if entry["tp"] + entry["fp"] else 0.0
+        recall = entry["tp"] / (entry["tp"] + entry["fn"]) if entry["tp"] + entry["fn"] else 0.0
+        f1.append(2 * precision * recall / (precision + recall) if precision + recall else 0.0)
+    print(view, sum(f1) / len(f1), d["aggregate"][key]["drums"]["macro_f1"])
 PY
 ```
 
@@ -259,11 +268,12 @@ manifest tracks are processed; it does not change scoring.
 - Seeds: none; Open-Unmix eval-mode inference and ADTOF inference are
   deterministic given the weights.
 - Runs: one 11-track pass per variant (recovery rerun groups: 107.9 s,
-  93.4 s and 125.7 s wall including model load), one baseline pass, and ADTOF
-  on the gain-1.2 stem in three track batches. The ADTOF work directory cached
-  each completed track. Separation time per variant and track is in the
-  per-track log; ADTOF prediction timings were written only to scratch
-  harness output and are not retained.
+  93.4 s and 125.7 s wall including model load), one baseline pass (52.8 s
+  wall including model load this revision), and ADTOF on the gain-1.2 stem in
+  one 11-track invocation. Separation time per variant and track is in the
+  per-track log; ADTOF predict time per track and view is in the committed
+  ADTOF log (8.221 s drums + 16.907 s mixture prediction across 11 tracks,
+  excluding per-process model load).
 - Aggregation: per-track metrics, then an arithmetic mean across tracks.
   ADTOF macro F1 is the per-track mean; pooled values sum per-instrument
   true positives, false positives and misses across tracks and then average
@@ -356,9 +366,12 @@ drums SI-SDR. The mixture row reproduces the recorded mixture mean exactly
 | **Mean** | **0.6078** | **0.6243** | **0.6237** | **-0.0005** |
 
 Pooled per-instrument macro F1: gain-1.2 native **0.5109** (baseline 0.5118)
-and cymbal-collapsed **0.7460** (baseline 0.7464). The gain changes ADTOF
-outputs slightly (the model is not exactly level invariant) but the aggregate
-is flat within 0.001.
+and cymbal-collapsed **0.7460** (baseline 0.7464), recomputed from the
+committed per-track TP/FP/miss counts by the verification snippet above. The
+gain changes ADTOF outputs slightly (the model is not exactly level invariant)
+but the aggregate is flat within 0.001. ADTOF predict time for the gain-1.2
+stem was 8.221 s for the drums view and 16.907 s for the mixture view across
+the 11 tracks (per-track values in the committed ADTOF log).
 
 ### Browser cost impact
 
@@ -420,18 +433,20 @@ the operation change and the Python timing proxy:
   cost.
 - Mono downmix is within 0.17 dB on residual and 0.04 dB elsewhere.
 - ADTOF for gain 1.2: macro F1 0.6237 (baseline stem 0.6243), pooled native
-  0.5109 (0.5118), collapsed 0.7460 (0.7464).
+  0.5109 (0.5118), collapsed 0.7460 (0.7464); per-track counts and prediction
+  timings are in the committed ADTOF log.
 - The reference drumless itself projects at -9.09 dB mean onto the true drums,
   showing that the residual metric is not a clean "drum-free" oracle.
 - umxhq weights, the ADTOF checkpoint and all 44 MDB files have recorded
-  SHA-256 checksums; separation runtimes are in the per-track log.
+  SHA-256 checksums; separation and ADTOF runtimes are in the committed logs.
 
 **Negative / not measured:**
 
 - No browser rerun; B2/B3b statements for the EM variants are extrapolations,
   not measurements.
-- ADTOF was run only for the gain-1.2 variant, not for every variant, and its
-  prediction timings were not retained.
+- ADTOF was run only for the gain-1.2 variant, not for every variant. Its
+  per-track prediction timings are retained, but per-process model-load time
+  was not separately instrumented.
 - No velocity error: MDB has no velocity truth and ADTOF predicts none.
 - Whether MDB overlaps Open-Unmix's MUSDB18 training material remains
   unverified.
