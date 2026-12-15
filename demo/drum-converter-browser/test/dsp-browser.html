@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>DSP-only browser timing probe</title>
+  </head>
+  <body>
+    <p>
+      Runs the merged Open-Unmix JavaScript DSP (STFT, mask, iSTFT) on a synthetic
+      stereo signal with a stub model. No ONNX model or weights are needed, so this
+      measures the DSP half of the demo in a real browser.
+    </p>
+    <pre id="out">running…</pre>
+    <script type="module">
+      import { separate } from "../src/dsp.mjs";
+
+      const seconds = Number(new URLSearchParams(location.search).get("seconds") || "30");
+      const sampleRate = 44100;
+      const channels = 2;
+      const nSamples = Math.round(seconds * sampleRate);
+      const samples = new Float64Array(channels * nSamples);
+      // Deterministic mixture: a few sinusoids plus an LCG noise floor.
+      let state = 1234;
+      const random = () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 0x80000000 - 1;
+      };
+      for (let c = 0; c < channels; c++) {
+        for (let i = 0; i < nSamples; i++) {
+          const t = i / sampleRate;
+          samples[c * nSamples + i] =
+            0.2 * Math.sin(2 * Math.PI * 220 * t + c) +
+            0.1 * Math.sin(2 * Math.PI * 1234.5 * t) +
+            0.01 * random() +
+            (i % 22050 < 200 ? 0.5 : 0);
+        }
+      }
+
+      const result = { seconds, channels, nSamples, runs: [] };
+      const run = async () => {
+        const started = performance.now();
+        const separated = await separate({
+          samples,
+          channels,
+          nSamples,
+          targetNames: ["drums"],
+          niter: 0,
+          residual: false,
+          wienerWinLen: 300,
+          nFft: 4096,
+          hop: 1024,
+          // A stub magnitude model: no ONNX, only the DSP path.
+          runModel: async (_index, magnitude) => Float32Array.from(magnitude, (v) => v * 0.4),
+        });
+        return {
+          wall_ms: performance.now() - started,
+          ...separated.timings,
+          frames: separated.frames,
+          bins: separated.bins,
+        };
+      };
+      await run(); // warm-up
+      for (let i = 0; i < 2; i++) result.runs.push(await run());
+      result.userAgent = navigator.userAgent;
+      result.hardwareConcurrency = navigator.hardwareConcurrency;
+      result.js_heap_used_bytes = performance.memory
+        ? performance.memory.usedJSHeapSize
+        : null;
+      const sorted = [...result.runs].map((r) => r.total_ms).sort((a, b) => a - b);
+      const middle = sorted.length >> 1;
+      result.median_total_ms =
+        sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+      document.getElementById("out").textContent = JSON.stringify(result, null, 2);
+      window.__result = result;
+    </script>
+  </body>
+</html>
