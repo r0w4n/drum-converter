@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "openunmix-mdb-adtof-postfilter-selected",
+  "selected_variant": "gain_1.1",
+  "onset_tolerance_seconds": 0.05,
+  "note": "Compact aggregate of the ADTOF run on the held-out-selected post-filter (gain 1.1) for all 11 MDB test tracks. The full per-track per-instrument output was produced by research/separation-strategy/transcribe_mdb_views.py and stays outside the checkout; the exact command is in docs/research/records/2026-12-15-openunmix-postfilter-heldout-selection.md.",
+  "baseline_stem_macro_f1": {
+    "drums_native": 0.6243,
+    "drums_pooled_native": 0.5118,
+    "drums_pooled_cymbal_collapsed": 0.7464,
+    "source": "docs/research/records/2026-12-15-openunmix-residual-drum-leakage-variants.md"
+  },
+  "aggregate": {
+    "drums": {
+      "macro_f1": 0.6234935362583242,
+      "false_positives": 111.0,
+      "misses": 133.8181818181818,
+      "true_positives": 236.54545454545453
+    },
+    "drums_cymbal_collapsed": {
+      "macro_f1": 0.7026299605926324,
+      "false_positives": 60.0,
+      "misses": 82.81818181818181,
+      "true_positives": 287.54545454545456
+    },
+    "mixture": {
+      "macro_f1": 0.6077609378295004,
+      "false_positives": 119.45454545454545,
+      "misses": 135.1818181818182,
+      "true_positives": 235.1818181818182
+    },
+    "mixture_cymbal_collapsed": {
+      "macro_f1": 0.6785455824987415,
+      "false_positives": 66.54545454545455,
+      "misses": 82.27272727272727,
+      "true_positives": 288.09090909090907
+    },
+    "native_pooled": {
+      "drums": {
+        "macro_f1": 0.5115690439347802,
+        "false_positives": 1221,
+        "misses": 1472
+      }
+    },
+    "collapsed_pooled": {
+      "drums": {
+        "macro_f1": 0.7470274355831934,
+        "false_positives": 660,
+        "misses": 911,
+        "true_positives": 3163
+      }
+    }
+  }
+}
