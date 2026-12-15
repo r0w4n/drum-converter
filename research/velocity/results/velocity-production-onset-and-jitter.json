@@ -1,0 +1,83 @@
+{
+  "schema": "velocity-production-onset-and-jitter/v1",
+  "date": "2026-12-15",
+  "issue": "r0w4n/drum-converter#83",
+  "source": "research/velocity/run_baseline.py on the expanded Groove subset (177 recordings; 36 held-out)",
+  "transcriber": {
+    "id": "adtof-Frame_RNN-adtofAll-fold0",
+    "checkout_commit": "b3968fb332f69b65ee07c089fc62f436503755db",
+    "checkpoint": "Frame_RNN_adtofAll_0",
+    "checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+    "checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+    "tensorflow": "2.22.0",
+    "tf_keras": "2.22.0",
+    "madmom_commit": "27f032e8947204902c675e5e341a3faf5dc86dae"
+  },
+  "held_out": {
+    "recordings": 36,
+    "truth_onsets": 40900,
+    "detected_onsets": 31836,
+    "matched_onsets": 23074,
+    "detection_precision": 0.7248,
+    "detection_recall": 0.5642,
+    "matching_tolerance_s": 0.05
+  },
+  "onset_attribution": {
+    "matched": 23074,
+    "onset_error_ms": {
+      "bias": -5.0387,
+      "mean_abs": 10.9538,
+      "median_abs": 7.7469,
+      "p90_abs": 26.4583,
+      "max_abs": 50.0
+    },
+    "instrument_agreement": 0.5821,
+    "instrument_labelled": 23074
+  },
+  "matched_estimators": {
+    "no_jitter": {
+      "constant": {"mae": 37.87, "rmse": 44.06, "support": 23074},
+      "heuristic": {"mae": 23.57, "rmse": 29.49, "support": 23074},
+      "shared_learned": {"mae": 16.86, "rmse": 22.56, "support": 23074},
+      "per_instrument_learned": {
+        "mae": 15.14,
+        "rmse": 21.03,
+        "support": 23074,
+        "per_instrument": {
+          "crash": {"support": 333, "mae": 16.91, "rmse": 21.16, "pearson": 0.8596},
+          "hihat": {"support": 3863, "mae": 15.19, "rmse": 20.51, "pearson": 0.5293},
+          "kick": {"support": 5461, "mae": 9.22, "rmse": 14.57, "pearson": 0.8947},
+          "ride": {"support": 3074, "mae": 20.07, "rmse": 24.82, "pearson": 0.6592},
+          "snare": {"support": 7848, "mae": 16.39, "rmse": 23.02, "pearson": 0.7962},
+          "tom": {"support": 2495, "mae": 17.77, "rmse": 22.16, "pearson": 0.4988}
+        }
+      }
+    },
+    "jittered_training": {
+      "jitter": {"magnitudes_ms": [10, 20, 30], "replicates": 1, "seed": 0},
+      "per_instrument_learned": {
+        "mae": 15.12,
+        "rmse": 20.94,
+        "support": 23074,
+        "per_instrument": {
+          "crash": {"support": 333, "mae": 16.92, "rmse": 21.08, "pearson": 0.867},
+          "hihat": {"support": 3863, "mae": 15.2, "rmse": 20.31, "pearson": 0.5354},
+          "kick": {"support": 5461, "mae": 8.82, "rmse": 14.13, "pearson": 0.9011},
+          "ride": {"support": 3074, "mae": 20.47, "rmse": 25.05, "pearson": 0.6558},
+          "snare": {"support": 7848, "mae": 16.54, "rmse": 23.1, "pearson": 0.7966},
+          "tom": {"support": 2495, "mae": 17.46, "rmse": 21.65, "pearson": 0.5225}
+        }
+      }
+    }
+  },
+  "oracle_estimators_held_out": {
+    "no_jitter": {
+      "per_instrument_learned": {"mae": 17.6535, "rmse": 24.5026, "macro_pearson": 0.61899},
+      "shared_learned": {"mae": 19.585}
+    },
+    "jittered_training": {
+      "per_instrument_learned": {"mae": 17.694}
+    }
+  },
+  "seeds": {"oracle_learned": [0, 1, 2], "matched_view": [0], "jitter": [0]}
+}
