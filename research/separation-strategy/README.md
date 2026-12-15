@@ -20,8 +20,11 @@ drums-only `niter=0` configuration; the full pipeline under
 input and a 30 s drums-only input; and, for issue #85, all 11 MDB Drums MIREX
 2017 test tracks with Open-Unmix separation (drums-only `niter=0` and
 four-target `niter=1`) plus ADTOF transcription of the mixture and the
-Open-Unmix drum stem. Every parity stage clears the ADR-0003 B5 gate. The 11-track
-quality comparison against the recorded Demucs baseline is in the second record.
+Open-Unmix drum stem. Every parity stage clears the ADR-0003 B5 gate (worst
+63.3 dB SI-SDR for four targets, 135.5 dB for drums-only); the 30 s browser log
+was rerun after the Wiener windowing fix and processes all 1292 frames. The
+11-track quality comparison against the recorded Demucs baseline is in the
+second record.
 
 ## Layout
 
