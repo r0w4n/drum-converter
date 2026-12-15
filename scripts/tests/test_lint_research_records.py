@@ -90,6 +90,32 @@ LEGACY_RECORD = """# Experiment: old record
 An older record that predates the template.
 """
 
+# Frozen at the enforcement cut-off.  This duplicates the allowlist keys on
+# purpose: adding a record to LEGACY_RECORDS must also be a deliberate edit
+# here, so the allowlist cannot grow silently.
+FROZEN_LEGACY_ALLOWLIST = frozenset(
+    {
+        "2026-12-13-adtof-transcription-onnx-feasibility.md",
+        "2026-12-13-demucs-onnx-browser-feasibility.md",
+        "2026-12-13-demucs-onnx-export-rewrite.md",
+        "2026-12-13-drum-benchmark-framework.md",
+        "2026-12-13-drum-dataset-survey.md",
+        "2026-12-14-adtof-browser-latency-memory.md",
+        "2026-12-14-babyslakh-separation-transcription-baseline.md",
+        "2026-12-14-benchmark-manifests-and-split-policy.md",
+        "2026-12-14-demucs-browser-cost-reduction.md",
+        "2026-12-14-ground-truth-taxonomy.md",
+        "2026-12-14-mdb-drums-full-test-split-alignment-production.md",
+        "2026-12-14-mdb-drums-regression-baseline.md",
+        "2026-12-14-mdb-drums-separation-transcription-baseline.md",
+        "2026-12-14-mixture-vs-stem-transcription-diagnosis.md",
+        "2026-12-14-normalized-transcription-and-cymbal-loss-isolation.md",
+        "2026-12-14-permissive-drum-transcription-alternative-omnizart.md",
+        "2026-12-14-qa-protocol-guard-and-artifact-checker.md",
+        "2026-12-14-separation-alternatives-browser-viability.md",
+    }
+)
+
 
 def codes(findings):
     return [finding.code for finding in findings]
@@ -176,6 +202,20 @@ class LintResearchRecordsTests(unittest.TestCase):
         ):
             self.assertFalse(linter.is_legacy_record(name, text))
         self.assertEqual(linter.exit_code(linter.lint_text(text)), 1)
+
+    def test_legacy_allowlist_is_frozen(self):
+        self.assertEqual(set(linter.LEGACY_RECORDS), set(FROZEN_LEGACY_ALLOWLIST))
+
+    def test_new_noncompliant_record_still_fails(self):
+        record = GOOD_RECORD.replace(
+            "- Exact command(s): `python3 scripts/example.py --seed 0`\n", ""
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"{linter.CUTOFF_DATE}-new-noncompliant.md"
+            path.write_text(record, encoding="utf-8")
+            findings = linter.lint_file(path)
+        self.assertIn("missing-exact-commands", codes(findings))
+        self.assertEqual(linter.exit_code(findings), 1)
 
     def test_current_record_set_lints_cleanly(self):
         paths = sorted(linter.DEFAULT_RECORDS_DIR.glob("*.md"))
