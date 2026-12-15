@@ -1,0 +1,185 @@
+{
+  "label": "openunmix full pipeline targets=drums+bass+other+vocals niter=1 residual=false",
+  "backend_requested": "wasm",
+  "num_threads_requested": 1,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "cross_origin_isolated": false,
+  "shared_array_buffer_present": false,
+  "hardware_concurrency": 4,
+  "webgpu_navigator_gpu_present": true,
+  "load": true,
+  "run": true,
+  "reference": true,
+  "config": {
+    "targets": [
+      "drums",
+      "bass",
+      "other",
+      "vocals"
+    ],
+    "niter": 1,
+    "residual": false,
+    "wiener_win_len": 300,
+    "n_fft": 4096,
+    "n_hop": 1024,
+    "repeats": 3
+  },
+  "stage": "timed",
+  "input_seconds": 3,
+  "wasm_memory_before_bytes": null,
+  "load_ms_total": 2418.7000000001863,
+  "load_ms_per_model": [
+    1228.1000000000931,
+    387.70000000018626,
+    383.10000000009313,
+    419.6999999997206
+  ],
+  "wasm_memory_after_load_bytes": 279052288,
+  "frames": 130,
+  "bins": 2049,
+  "runs": [
+    {
+      "wall_ms": 1114.1000000000931,
+      "stft_ms": 58.89999999990687,
+      "model_ms": [
+        106.60000000009313,
+        105.20000000018626,
+        100.60000000009313,
+        105.5
+      ],
+      "wiener_ms": 446.89999999990687,
+      "istft_ms": 182.60000000009313,
+      "dsp_ms": 688.3999999999069,
+      "model_total_ms": 417.90000000037253,
+      "total_ms": 1106.3000000002794
+    },
+    {
+      "wall_ms": 1099.2999999998137,
+      "stft_ms": 67,
+      "model_ms": [
+        111.1999999997206,
+        103.39999999990687,
+        101.60000000009313,
+        107.60000000009313
+      ],
+      "wiener_ms": 419.09999999962747,
+      "istft_ms": 181.5,
+      "dsp_ms": 667.5999999996275,
+      "model_total_ms": 423.79999999981374,
+      "total_ms": 1091.3999999994412
+    },
+    {
+      "wall_ms": 1128.4000000003725,
+      "stft_ms": 80.90000000037253,
+      "model_ms": [
+        106.90000000037253,
+        103.6999999997206,
+        103,
+        107.59999999962747
+      ],
+      "wiener_ms": 415.6999999997206,
+      "istft_ms": 202.8000000002794,
+      "dsp_ms": 699.4000000003725,
+      "model_total_ms": 421.1999999997206,
+      "total_ms": 1120.6000000000931
+    }
+  ],
+  "timings_median": {
+    "total_ms": 1106.3000000002794,
+    "dsp_ms": 688.3999999999069,
+    "stft_ms": 67,
+    "model_total_ms": 421.1999999997206,
+    "wiener_ms": 419.09999999962747,
+    "istft_ms": 182.60000000009313,
+    "model_ms": 105.29999999993015
+  },
+  "seconds_per_minute": 22.12600000000559,
+  "real_time_factor": 0.3687666666667598,
+  "wasm_memory_after_run_bytes": 279052288,
+  "parity": {
+    "stft": {
+      "snr_db": 135.51872185256076,
+      "si_sdr_db": 135.59408560562505,
+      "max_abs_error": 0.000011926794002192764,
+      "elements": 1065480
+    },
+    "magnitude": {
+      "snr_db": 138.1022482572666,
+      "si_sdr_db": 138.2338084695018,
+      "max_abs_error": 0.000014343750379453013,
+      "elements": 532740
+    },
+    "wiener_drums": {
+      "snr_db": 64.37107194534732,
+      "si_sdr_db": 64.37498097701236,
+      "max_abs_error": 0.1545465067527374,
+      "elements": 1065480
+    },
+    "stem_drums": {
+      "snr_db": 71.23575747370413,
+      "si_sdr_db": 71.26956148813618,
+      "max_abs_error": 0.00009346500891747878,
+      "elements": 264600
+    },
+    "wiener_bass": {
+      "snr_db": 81.86215782819005,
+      "si_sdr_db": 81.91379785592093,
+      "max_abs_error": 0.012567911393460918,
+      "elements": 1065480
+    },
+    "stem_bass": {
+      "snr_db": 86.83253280900965,
+      "si_sdr_db": 86.9921759714184,
+      "max_abs_error": 0.000007830099035432969,
+      "elements": 264600
+    },
+    "wiener_other": {
+      "snr_db": 72.59337479950788,
+      "si_sdr_db": 72.59794629410601,
+      "max_abs_error": 0.02446157653841219,
+      "elements": 1065480
+    },
+    "stem_other": {
+      "snr_db": 77.39903562462902,
+      "si_sdr_db": 77.41312330833148,
+      "max_abs_error": 0.000013676875281695006,
+      "elements": 264600
+    },
+    "wiener_vocals": {
+      "snr_db": 62.92537817555041,
+      "si_sdr_db": 63.28097194468672,
+      "max_abs_error": 0.010334436094886268,
+      "elements": 1065480
+    },
+    "stem_vocals": {
+      "snr_db": 66.04738696456171,
+      "si_sdr_db": 66.6519596332998,
+      "max_abs_error": 0.000015403640171563968,
+      "elements": 264600
+    }
+  },
+  "parity_gate": "si_sdr_db >= 40",
+  "parity_worst": {
+    "stage": "wiener_vocals",
+    "snr_db": 62.92537817555041,
+    "si_sdr_db": 63.28097194468672,
+    "max_abs_error": 0.010334436094886268,
+    "elements": 1065480
+  },
+  "matches_reference": true,
+  "cdp_metrics": {
+    "Timestamp": 3296.154206,
+    "Documents": 1,
+    "Frames": 1,
+    "JSEventListeners": 0,
+    "Nodes": 24,
+    "LayoutCount": 2,
+    "RecalcStyleCount": 2,
+    "LayoutDuration": 0.005494,
+    "RecalcStyleDuration": 0.000332,
+    "ScriptDuration": 0.013161,
+    "TaskDuration": 6.592595,
+    "JSHeapUsedSize": 3080836,
+    "JSHeapTotalSize": 9682944
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "label": "openunmix full pipeline targets=drums niter=0 residual=false",
+  "backend_requested": "wasm",
+  "num_threads_requested": 1,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "cross_origin_isolated": false,
+  "shared_array_buffer_present": false,
+  "hardware_concurrency": 4,
+  "webgpu_navigator_gpu_present": true,
+  "load": true,
+  "run": true,
+  "reference": false,
+  "config": {
+    "targets": [
+      "drums"
+    ],
+    "niter": 0,
+    "residual": false,
+    "wiener_win_len": 300,
+    "n_fft": 4096,
+    "n_hop": 1024,
+    "repeats": 3
+  },
+  "stage": "timed",
+  "input_seconds": 30,
+  "wasm_memory_before_bytes": null,
+  "load_ms_total": 1093.6000000000931,
+  "load_ms_per_model": [
+    1093.6000000000931
+  ],
+  "wasm_memory_after_load_bytes": 134479872,
+  "frames": 1292,
+  "bins": 2049,
+  "runs": [
+    {
+      "wall_ms": 2597.1999999997206,
+      "stft_ms": 581.8999999999069,
+      "model_ms": [
+        1019.6000000000931
+      ],
+      "wiener_ms": 505.8000000002794,
+      "istft_ms": 470.60000000009313,
+      "dsp_ms": 1558.3000000002794,
+      "model_total_ms": 1019.6000000000931,
+      "total_ms": 2577.9000000003725
+    },
+    {
+      "wall_ms": 2902.3000000002794,
+      "stft_ms": 631.8999999999069,
+      "model_ms": [
+        1020.3999999999069
+      ],
+      "wiener_ms": 536.8000000002794,
+      "istft_ms": 692.8999999999069,
+      "dsp_ms": 1861.6000000000931,
+      "model_total_ms": 1020.3999999999069,
+      "total_ms": 2882
+    },
+    {
+      "wall_ms": 2634.899999999907,
+      "stft_ms": 624,
+      "model_ms": [
+        1018.1000000000931
+      ],
+      "wiener_ms": 497.39999999990687,
+      "istft_ms": 475.60000000009313,
+      "dsp_ms": 1597,
+      "model_total_ms": 1018.1000000000931,
+      "total_ms": 2615.100000000093
+    }
+  ],
+  "timings_median": {
+    "total_ms": 2615.100000000093,
+    "dsp_ms": 1597,
+    "stft_ms": 624,
+    "model_total_ms": 1019.6000000000931,
+    "wiener_ms": 505.8000000002794,
+    "istft_ms": 475.60000000009313,
+    "model_ms": 1019.6000000000931
+  },
+  "seconds_per_minute": 5.2302000000001865,
+  "real_time_factor": 0.0871700000000031,
+  "wasm_memory_after_run_bytes": 193724416,
+  "cdp_metrics": {
+    "Timestamp": 3277.73617,
+    "Documents": 1,
+    "Frames": 1,
+    "JSEventListeners": 0,
+    "Nodes": 24,
+    "LayoutCount": 2,
+    "RecalcStyleCount": 2,
+    "LayoutDuration": 0.003953,
+    "RecalcStyleDuration": 0.000305,
+    "ScriptDuration": 0.01944,
+    "TaskDuration": 12.141621,
+    "JSHeapUsedSize": 2844420,
+    "JSHeapTotalSize": 8896512
+  }
+}

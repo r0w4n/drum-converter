@@ -35,6 +35,7 @@ from pathlib import Path
 
 import numpy as np
 import onnx
+from onnx import helper, numpy_helper
 import soundfile as sf
 import torch
 
@@ -48,6 +49,64 @@ WIENER_WIN_LEN = 300
 
 def tensor_to_f32(t: torch.Tensor) -> np.ndarray:
     return t.detach().cpu().numpy().astype("<f4")
+
+
+def make_frames_dynamic(graph: onnx.GraphProto, input_name: str, frames: int) -> list[str]:
+    """Replace trace-time frame constants in Reshape shapes with the runtime frame dim.
+
+    ``torch.onnx.export`` with ``dynamic_axes`` still bakes the traced frame count
+    into some ``Reshape`` shape constants, so the graph only runs at the exported
+    length. This rewrites every such constant ``[frames, ...]`` to
+    ``Concat(Unsqueeze(Gather(Shape(input), 3), 0), [...])`` so one graph serves
+    every input length.
+    """
+    consts = {n.output[0]: n for n in graph.node if n.op_type == "Constant"}
+    reshapes_by_shape: dict[str, list] = {}
+    for node in graph.node:
+        if node.op_type == "Reshape":
+            reshapes_by_shape.setdefault(node.input[1], []).append(node)
+    const_consumers: dict[str, list] = {}
+    for node in graph.node:
+        for inp in node.input:
+            const_consumers.setdefault(inp, []).append(node)
+
+    rewritten = []
+    for name, const in list(consts.items()):
+        consumers = const_consumers.get(name, [])
+        if name not in reshapes_by_shape or not consumers:
+            continue
+        if any(c.op_type != "Reshape" for c in consumers):
+            continue
+        value = numpy_helper.to_array(const.attribute[0].t)
+        if value.ndim != 1 or int(value[0]) != frames:
+            continue
+        tail = value[1:].astype(np.int64)
+        suffix = f"dynamic_frames_{len(rewritten)}"
+        shape_out, frame_out, frame_1d = f"/{suffix}_shape", f"/{suffix}_frame", f"/{suffix}_frame1d"
+        tail_name, axis_name, axes_name = f"/{suffix}_tail", f"/{suffix}_axis", f"/{suffix}_axes"
+        final_shape = f"/{suffix}_final"
+        graph.initializer.extend(
+            [
+                numpy_helper.from_array(np.array(3, dtype=np.int64), axis_name),
+                numpy_helper.from_array(np.array([0], dtype=np.int64), axes_name),
+                numpy_helper.from_array(tail, tail_name),
+            ]
+        )
+        new_nodes = [
+            helper.make_node("Shape", [input_name], [shape_out]),
+            helper.make_node("Gather", [shape_out, axis_name], [frame_out], axis=0),
+            helper.make_node("Unsqueeze", [frame_out, axes_name], [frame_1d]),
+            helper.make_node("Concat", [frame_1d, tail_name], [final_shape], axis=0),
+        ]
+        # Insert before the first consumer so the graph stays topologically sorted.
+        first = min(i for i, n in enumerate(graph.node) if n.op_type == "Reshape" and n.input[1] == name)
+        for offset, node in enumerate(new_nodes):
+            graph.node.insert(first + offset, node)
+        for reshape in reshapes_by_shape[name]:
+            reshape.input[1] = final_shape
+        graph.node.remove(const)
+        rewritten.append(name)
+    return rewritten
 
 
 def export_core(model: torch.nn.Module, name: str, frames: int, path: Path) -> dict:
@@ -66,12 +125,15 @@ def export_core(model: torch.nn.Module, name: str, frames: int, path: Path) -> d
         dynamic_axes={"spectrogram": {3: "frames"}, f"{name}_magnitude": {3: "frames"}},
     )
     graph = onnx.load(str(path))
+    rewritten = make_frames_dynamic(graph.graph, "spectrogram", frames)
     onnx.checker.check_model(graph)
+    onnx.save(graph, str(path))
     return {
         "file": path.name,
         "size_bytes": path.stat().st_size,
         "opset": 17,
         "dynamic_axes": {"spectrogram": {3: "frames"}, f"{name}_magnitude": {3: "frames"}},
+        "dynamic_reshape_constants_rewritten": rewritten,
         "ops": sorted({node.op_type for node in graph.graph.node}),
         "reference_shape": list(reference.shape),
     }

@@ -108,6 +108,7 @@
           ort.env.wasm.wasmPaths = "/node_modules/onnxruntime-web/dist/";
           ort.env.wasm.numThreads = cfg.threads;
 
+          out.stage = "load";
           const mixture = await fetchF64("/mixture.bin");
           const channels = cfg.channels;
           const nSamples = mixture.length / channels;
@@ -138,12 +139,20 @@
               cfg.bins,
               cfg.frames,
             ]);
-            const result = await session.run({ spectrogram: input });
+            let result;
+            try {
+              result = await session.run({ spectrogram: input });
+            } catch (e) {
+              throw new Error(
+                `runModel target=${cfg.targets[sourceIndex]} frames=${cfg.frames} failed: ${typeof e} ${String(e)}`,
+              );
+            }
             const value = result[Object.keys(result)[0]];
             return value.data;
           };
 
           // One untimed warm-up, then timed repeats.
+          out.stage = "warmup";
           await separate({
             samples: mixture,
             channels,
@@ -159,6 +168,7 @@
 
           const runs = [];
           let last = null;
+          out.stage = "timed";
           for (let r = 0; r < cfg.repeats; r++) {
             const t = performance.now();
             last = await separate({
@@ -212,6 +222,12 @@
           }
         } catch (e) {
           out.error = String((e && e.stack) || e);
+          out.error_detail = {
+            type: typeof e,
+            name: e && e.name,
+            message: e && e.message,
+            number: e && e.number,
+          };
         }
         window.__result = out;
       })();

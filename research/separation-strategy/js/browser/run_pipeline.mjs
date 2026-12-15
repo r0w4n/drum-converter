@@ -67,10 +67,14 @@ const config = {
   sample_rate: meta ? meta.sample_rate : 44100,
   channels: meta ? meta.channels : 2,
   bins: meta ? meta.bins : 2049,
-  frames: meta ? meta.frames : 1 + Math.floor(samples / 1024),
+  // Derive frames from the actual mixture so a --mixture-bin of a different
+  // length than the reference clip is not run with the reference's frame count.
+  frames: 1 + Math.floor(samples / (meta ? meta.n_hop : 1024)),
   repeats,
   models: models.map((m) => ({ target: m.target, url: m.url })),
-  reference: referenceDir ? true : null,
+  // Only compare against the reference fixtures when the mixture is the same
+  // clip the reference was computed from (a 30 s cost run reuses the 3 s meta).
+  reference: referenceDir && meta && samples === meta.samples ? true : null,
 };
 
 const mime = {
@@ -107,7 +111,10 @@ const server = http.createServer((req, res) => {
   if (urlPath === "/mixture.bin") return streamFile(res, mixturePath);
   if (modelByUrl.has(urlPath)) return streamFile(res, modelByUrl.get(urlPath));
   if (urlPath.startsWith("/node_modules/")) {
-    return streamFile(res, path.join(browserRoot, urlPath.slice("/node_modules/".length)));
+    return streamFile(
+      res,
+      path.join(browserRoot, "node_modules", urlPath.slice("/node_modules/".length)),
+    );
   }
   if (referenceDir && urlPath.startsWith("/ref/")) {
     return streamFile(res, path.join(referenceDir, urlPath.slice("/ref/".length)));

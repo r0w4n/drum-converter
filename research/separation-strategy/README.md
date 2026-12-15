@@ -11,11 +11,12 @@ The dated record is
 ## Status
 
 Measured: JavaScript DSP parity against the pinned Python Open-Unmix on the
-shared 3 s clip, for the complete four-target pipeline. Every stage clears the
+shared 3 s clip for the complete four-target pipeline, and the full pipeline
+under `onnxruntime-web` WASM single-thread in headless Chromium for a 3 s
+four-target input and a 30 s drums-only input. Every parity stage clears the
 ADR-0003 B5 gate (worst 63.3 dB SI-SDR).
 
-Not measured in this run: browser cost (the `onnxruntime-web` install did not
-complete), 30 s cost, 11-track MDB quality and ADTOF transcription. See the
+Not measured in this run: 11-track MDB quality and ADTOF transcription. See the
 record's Limitations.
 
 ## Layout
@@ -51,19 +52,35 @@ TORCH_HOME=/tmp/os72/torch-home venv/bin/python reference_pipeline.py \
   --json-out logs/reference-4target-3s.json
 ```
 
+The ONNX export rewrites the trace-time `Reshape` frame constants that
+`torch.onnx.export` leaves behind despite `dynamic_axes`, so one core graph runs
+at every frame count (verified at 130, 431, 862 and 1292 frames).
+
 JavaScript DSP parity (Node 24):
 
 ```bash
 cd js && node node_parity.mjs /tmp/os72/fixtures-4t --json /tmp/os72/parity.json
 ```
 
-Browser cost (requires `npm install` in this directory first):
+Browser cost (requires `npm install` in this directory first). `--targets` is
+comma-separated:
 
 ```bash
 node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
-  --targets drums bass other vocals --niter 1 --repeats 3 \
+  --targets drums,bass,other,vocals --niter 1 --repeats 3 \
   --json-out logs/browser-4target-3s.json
 ```
 
-For the 30 s drums-only cost run, generate a 30 s mixture and pass
-`--mixture-bin` with `--targets drums --niter 0`.
+For the 30 s drums-only cost run, generate a 30 s mixture, write it as
+channel-major float32 (`mixture30.bin`), and pass `--mixture-bin` with
+`--targets drums --niter 0`. Reusing the 3 s reference directory supplies the
+core model and parameters; parity comparison is disabled automatically because
+the mixture is not the reference clip:
+
+```bash
+venv/bin/python make_test_signal.py --duration 30 --out-dir /tmp/os72/signal30
+venv/bin/python -c "import soundfile as sf, numpy as np; x,_=sf.read('/tmp/os72/signal30/mixture.wav',always_2d=True,dtype='float32'); np.ascontiguousarray(x.T,dtype='<f4').tofile('/tmp/os72/mixture30.bin')"
+node js/browser/run_pipeline.mjs --reference-dir /tmp/os72/fixtures-4t \
+  --mixture-bin /tmp/os72/mixture30.bin --targets drums --niter 0 --repeats 3 \
+  --json-out logs/browser-drums-30s.json
+```
