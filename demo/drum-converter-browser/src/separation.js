@@ -5,6 +5,7 @@
 // Wiener/EM and iSTFT parity is preserved. This module only adds local ONNX
 // session loading and the per-target model call.
 
+import { processChunked } from "./chunking.js";
 import { separate } from "./dsp.mjs";
 
 export const DRUMS_MODEL_URL = "./model/drums-core.onnx";
@@ -13,6 +14,11 @@ export const HOP = 1024;
 export const WIENER_WIN_LEN = 300;
 export const BINS = N_FFT / 2 + 1; // 2049
 export const SEPARATION_SAMPLE_RATE = 44100;
+// Chunk length bounds the full-song Float64 spectrogram. The overlap must be
+// larger than one STFT window (n_fft / 2 margin on each side) for the seam
+// crossfade to stay inside valid context.
+export const DEFAULT_CHUNK_SECONDS = 30;
+export const DEFAULT_OVERLAP_SECONDS = 2;
 
 export class ModelUnavailableError extends Error {
   constructor(message, { modelUrl } = {}) {
@@ -61,11 +67,11 @@ export async function loadModel(
  * @param {(done:number,total:number)=>void} [onModelProgress]
  * @returns {Promise<{drums:Float64Array, drumless:Float64Array, timings:object, frames:number}>}
  */
-export async function separateDrums({
+async function separateChunk({
   ort,
   session,
   samples,
-  channels = 2,
+  channels,
   nSamples,
   signal,
   onModelProgress,
@@ -95,9 +101,134 @@ export async function separateDrums({
     nFft: N_FFT,
     hop: HOP,
   });
+  return { drums: result.stems.drums, timings: result.timings, frames };
+}
 
-  const drums = result.stems.drums;
+export async function separateDrums({
+  ort,
+  session,
+  samples,
+  channels = 2,
+  nSamples,
+  signal,
+  onModelProgress,
+}) {
+  const { drums, timings, frames } = await separateChunk({
+    ort,
+    session,
+    samples,
+    channels,
+    nSamples,
+    signal,
+    onModelProgress,
+  });
   const drumless = new Float64Array(drums.length);
   for (let i = 0; i < drums.length; i++) drumless[i] = samples[i] - drums[i];
-  return { drums, drumless, timings: result.timings, frames };
+  return { drums, drumless, timings, frames };
+}
+
+function sliceChannels(samples, channels, nSamples, start, end) {
+  const length = end - start;
+  const out = new Float64Array(channels * length);
+  for (let c = 0; c < channels; c++) {
+    out.set(samples.subarray(c * nSamples + start, c * nSamples + end), c * length);
+  }
+  return out;
+}
+
+function addTimings(total, timings) {
+  total.stft_ms += timings.stft_ms;
+  total.wiener_ms += timings.wiener_ms;
+  total.istft_ms += timings.istft_ms;
+  total.dsp_ms += timings.dsp_ms;
+  total.model_total_ms += timings.model_total_ms;
+  total.total_ms += timings.total_ms;
+  total.model_ms.push(...timings.model_ms);
+  return total;
+}
+
+/**
+ * Memory-bounded separation: the full song is processed in overlapping chunks
+ * (default 30 s with 2 s overlap) and stitched with a crossfade inside each
+ * chunk's valid STFT context. Output is the same channel-major shape as
+ * separateDrums; only the per-chunk spectrogram is ever resident.
+ */
+export async function separateDrumsChunked({
+  ort,
+  session,
+  samples,
+  channels = 2,
+  nSamples,
+  signal,
+  onModelProgress,
+  onProgress,
+  chunkSamples = Math.round(DEFAULT_CHUNK_SECONDS * SEPARATION_SAMPLE_RATE),
+  overlapSamples = Math.round(DEFAULT_OVERLAP_SECONDS * SEPARATION_SAMPLE_RATE),
+}) {
+  const frames = 1 + Math.floor(nSamples / HOP);
+  if (chunkSamples >= nSamples) {
+    const result = await separateDrums({
+      ort,
+      session,
+      samples,
+      channels,
+      nSamples,
+      signal,
+      onModelProgress,
+    });
+    onProgress?.(1, 1);
+    return {
+      ...result,
+      chunking: { chunkSamples, overlapSamples, chunks: 1 },
+    };
+  }
+
+  const alignedChunk = Math.max(HOP * 2, Math.floor(chunkSamples / HOP) * HOP);
+  const alignedOverlap = Math.min(
+    alignedChunk - HOP,
+    Math.max(0, Math.floor(overlapSamples / HOP) * HOP),
+  );
+  const timings = {
+    stft_ms: 0,
+    wiener_ms: 0,
+    istft_ms: 0,
+    dsp_ms: 0,
+    model_total_ms: 0,
+    total_ms: 0,
+    model_ms: [],
+  };
+
+  const { samples: drums, ranges } = await processChunked({
+    nSamples,
+    channels,
+    chunkSamples: alignedChunk,
+    overlapSamples: alignedOverlap,
+    fadePad: N_FFT / 2,
+    onProgress,
+    processChunk: async (start, end) => {
+      if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
+      const chunk = sliceChannels(samples, channels, nSamples, start, end);
+      const result = await separateChunk({
+        ort,
+        session,
+        samples: chunk,
+        channels,
+        nSamples: end - start,
+        signal,
+        onModelProgress,
+      });
+      addTimings(timings, result.timings);
+      return result.drums;
+    },
+  });
+
+  const drumless = new Float64Array(drums.length);
+  for (let i = 0; i < drums.length; i++) drumless[i] = samples[i] - drums[i];
+  return {
+    drums,
+    drumless,
+    timings,
+    frames,
+    chunking: { chunkSamples: alignedChunk, overlapSamples: alignedOverlap, chunks: ranges.length },
+  };
 }

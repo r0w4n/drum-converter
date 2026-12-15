@@ -7,40 +7,23 @@
 import {
   SAMPLE_RATE,
   decodeAudioData,
-  deinterleaveToArrays,
-  stereoToMono,
   throwIfAborted,
   toMono,
   toStereo,
 } from "./audio.js";
-import { encodeWav } from "./wav.js";
 import {
+  DEFAULT_CHUNK_SECONDS,
+  DEFAULT_OVERLAP_SECONDS,
   DRUMS_MODEL_URL,
-  ModelUnavailableError as SeparationModelUnavailableError,
-  loadModel as loadSeparationModel,
-  separateDrums,
 } from "./separation.js";
-import { FeatureExtractor } from "./adtof/features.js";
 import {
   ADTOF_MODEL_URL,
-  ModelUnavailableError as AdtofModelUnavailableError,
-  loadModel as loadAdtofModel,
-  runInference,
+  DEFAULT_CHUNK_FRAMES,
+  DEFAULT_OVERLAP_FRAMES,
 } from "./adtof/inference.js";
-import { FIXED_VELOCITY, pickOnsets } from "./adtof/peak-picking.js";
-import { writeMidi } from "./adtof/midi.js";
-
-const ort = globalThis.ort;
-if (ort) {
-  ort.env.wasm.numThreads = 1; // plain static hosting is not cross-origin isolated
-  // Absolute URL: onnxruntime-web resolves its .mjs/.wasm assets relative to
-  // the loaded script, so a relative prefix would be duplicated.
-  ort.env.wasm.wasmPaths = new URL(
-    "./node_modules/onnxruntime-web/dist/",
-    document.baseURI,
-  ).href;
-  ort.env.logLevel = "error";
-}
+import { FIXED_VELOCITY } from "./adtof/peak-picking.js";
+import { createJobRunner } from "./job-runner.js";
+import { stageLabel } from "./worker-protocol.js";
 
 const elements = {
   fileInput: document.getElementById("file-input"),
@@ -66,8 +49,10 @@ const elements = {
 const state = {
   file: null,
   controller: null,
-  separationModel: null,
-  adtofModel: null,
+  runner: null,
+  jobCounter: 0,
+  decodeMs: 0,
+  partial: null,
   modelAvailable: false,
   urls: [],
 };
@@ -95,18 +80,6 @@ function setBusy(busy) {
 
 const seconds = (value) => `${(value / 1000).toFixed(2)} s`;
 
-function wasmMemoryBytes() {
-  let max = 0;
-  for (const memory of globalThis.__wasmMemories || []) {
-    try {
-      max = Math.max(max, memory.buffer.byteLength);
-    } catch {
-      // A detached or closed memory cannot be measured; ignore it.
-    }
-  }
-  return max || null;
-}
-
 function revokeUrls() {
   for (const url of state.urls) URL.revokeObjectURL(url);
   state.urls = [];
@@ -116,6 +89,16 @@ function objectUrl(blob) {
   const url = URL.createObjectURL(blob);
   state.urls.push(url);
   return url;
+}
+
+function clearDownloads() {
+  for (const link of [
+    elements.downloadDrumless,
+    elements.downloadDrumsMidi,
+    elements.downloadMixtureMidi,
+  ]) {
+    link.removeAttribute("href");
+  }
 }
 
 function baseName() {
@@ -196,170 +179,139 @@ function renderOnsets(drumOnsets, mixtureOnsets, frames) {
   elements.onsetBody.append(fragment);
 }
 
+function finishJob() {
+  state.runner = null;
+  setBusy(false);
+}
+
+function renderResult(result) {
+  const timings = { decode: state.decodeMs, ...result.timings };
+  const dsp = timings.separationDsp || {};
+  elements.timing.textContent =
+    `End-to-end ${seconds((timings.decode || 0) + (timings.total || 0))}: ` +
+    `decode ${seconds(timings.decode)}, ` +
+    `model load ${seconds((timings.separationLoad || 0) + (timings.adtofLoad || 0))}, ` +
+    `separation ${seconds(timings.separation)} (STFT ${seconds(dsp.stft_ms)}, ` +
+    `ONNX ${seconds(dsp.model_total_ms)}, Wiener ${seconds(dsp.wiener_ms)}, ` +
+    `iSTFT ${seconds(dsp.istft_ms)}), drumless WAV ${seconds(timings.drumlessExport)}, ` +
+    `ADTOF ${seconds((timings.drumsFeatures || 0) + (timings.drumsInference || 0) + (timings.mixtureFeatures || 0) + (timings.mixtureInference || 0))}, ` +
+    `MIDI ${seconds(timings.midi)}.`;
+
+  const separation = result.chunking?.separation;
+  elements.separationSummary.textContent =
+    `${result.nSamples} samples per channel (${(result.nSamples / SAMPLE_RATE).toFixed(2)} s), ` +
+    `${result.frames} STFT frames, drums-only Open-Unmix with niter=0, ` +
+    `${separation?.chunks ?? 1} separation chunk(s) of ` +
+    `${((separation?.chunkSamples ?? result.nSamples) / SAMPLE_RATE).toFixed(1)} s ` +
+    `with ${((separation?.overlapSamples ?? 0) / SAMPLE_RATE).toFixed(1)} s overlap.`;
+
+  const memory = result.memory || {};
+  const parts = [];
+  if (memory.jsHeapBytes) parts.push(`${(memory.jsHeapBytes / 1048576).toFixed(1)} MiB worker JS heap`);
+  if (memory.wasmBytes) parts.push(`${(memory.wasmBytes / 1048576).toFixed(1)} MiB WASM linear memory`);
+  if (performance.memory) parts.push(`${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)} MiB page JS heap`);
+  elements.heap.textContent = `After the run: ${parts.join(", ") || "memory not observable"}.`;
+
+  renderOnsets(result.onsets.drums, result.onsets.mixture, result.onsets.drumFrames);
+  elements.downloadDrumsMidi.href = objectUrl(
+    new Blob([result.exports.drumsMidi], { type: "audio/midi" }),
+  );
+  elements.downloadDrumsMidi.download = `${baseName()}-drums.mid`;
+  elements.downloadMixtureMidi.href = objectUrl(
+    new Blob([result.exports.mixtureMidi], { type: "audio/midi" }),
+  );
+  elements.downloadMixtureMidi.download = `${baseName()}-mixture.mid`;
+  elements.results.hidden = false;
+  setStage("Done", 1);
+}
+
 async function run() {
-  if (!state.file || state.controller) return;
-  if (!ort) {
-    showError(
-      "onnxruntime-web is not loaded. Run `npm install` in demo/drum-converter-browser and serve the page with tools/serve.mjs.",
-    );
-    return;
-  }
+  if (!state.file || state.runner) return;
   clearError();
   revokeUrls();
+  clearDownloads();
   elements.results.hidden = true;
+  state.partial = null;
   const controller = new AbortController();
   state.controller = controller;
   const signal = controller.signal;
   setBusy(true);
-  const timings = {};
-  const started = performance.now();
-  let mark = performance.now();
   try {
     setStage("Decoding audio", 0.03);
+    const decodeStarted = performance.now();
     const fileBuffer = await state.file.arrayBuffer();
     const audioBuffer = await decodeAudioData(fileBuffer, { signal });
     throwIfAborted(signal);
-    timings.decode = performance.now() - mark;
-    mark = performance.now();
-
-    setStage("Preparing stereo and mono input", 0.08);
+    state.decodeMs = performance.now() - decodeStarted;
     const stereo = toStereo(audioBuffer);
     const monoMixture = toMono(audioBuffer);
 
-    setStage("Loading Open-Unmix drums model", 0.12);
-    if (!state.separationModel) {
-      state.separationModel = await loadSeparationModel(ort, { signal });
-    }
-    timings.separationLoad = performance.now() - mark;
-    mark = performance.now();
-
-    setStage("Separating drums (STFT, ONNX mask, Wiener, iSTFT)", 0.2);
-    const separated = await separateDrums({
-      ort,
-      session: state.separationModel.session,
-      samples: stereo.samples,
-      channels: stereo.channels,
-      nSamples: stereo.nSamples,
-      signal,
+    const jobId = `job-${++state.jobCounter}`;
+    const runner = createJobRunner({
+      spawnWorker: () =>
+        new Worker(new URL("./pipeline-worker.js", import.meta.url), { type: "module" }),
+      onProgress: (message) =>
+        setStage(stageLabel(message.stage), message.fraction, message.detail),
+      onPartial: (message) => {
+        state.partial = message.payload;
+        if (message.payload?.drumlessWav) {
+          elements.downloadDrumless.href = objectUrl(
+            new Blob([message.payload.drumlessWav], { type: "audio/wav" }),
+          );
+          elements.downloadDrumless.download = `${baseName()}-drumless.wav`;
+          // Make the drumless download usable immediately, so it survives a
+          // later transcription error or cancellation. MIDI links stay absent
+          // until the final result fills them in.
+          elements.results.hidden = false;
+        }
+      },
+      onResult: (message) => {
+        renderResult(message.payload);
+        finishJob();
+      },
+      onError: (message) => {
+        showError(message.message);
+        setStage("Failed", 0);
+        finishJob();
+      },
+      onCancelled: () => {
+        setStage("Cancelled", 0);
+        finishJob();
+      },
     });
-    throwIfAborted(signal);
-    timings.separation = performance.now() - mark;
-    timings.separationDsp = separated.timings;
-    mark = performance.now();
+    state.runner = runner;
 
-    setStage("Encoding drumless WAV", 0.6);
-    const drumlessChannels = deinterleaveToArrays(
-      separated.drumless,
-      stereo.channels,
-      stereo.nSamples,
+    runner.start(
+      jobId,
+      {
+        // onnxruntime-web is imported by the worker itself.
+        separationUrl: new URL(DRUMS_MODEL_URL, document.baseURI).href,
+        adtofUrl: new URL(ADTOF_MODEL_URL, document.baseURI).href,
+        samples: stereo.samples,
+        channels: stereo.channels,
+        nSamples: stereo.nSamples,
+        monoMixture,
+        chunking: {
+          separationChunkSamples: Math.round(DEFAULT_CHUNK_SECONDS * SAMPLE_RATE),
+          separationOverlapSamples: Math.round(DEFAULT_OVERLAP_SECONDS * SAMPLE_RATE),
+          adtofChunkFrames: DEFAULT_CHUNK_FRAMES,
+          adtofOverlapFrames: DEFAULT_OVERLAP_FRAMES,
+        },
+      },
+      [stereo.samples.buffer, monoMixture.buffer],
     );
-    const wav = encodeWav(drumlessChannels, SAMPLE_RATE);
-    elements.downloadDrumless.href = objectUrl(new Blob([wav], { type: "audio/wav" }));
-    elements.downloadDrumless.download = `${baseName()}-drumless.wav`;
-    timings.drumlessExport = performance.now() - mark;
-    mark = performance.now();
-
-    const drumsMono = stereoToMono(separated.drums, stereo.channels, stereo.nSamples);
-    const extractor = new FeatureExtractor();
-
-    setStage("Loading ADTOF model", 0.65);
-    if (!state.adtofModel) {
-      state.adtofModel = await loadAdtofModel(ort, { signal });
-    }
-    timings.adtofLoad = performance.now() - mark;
-    mark = performance.now();
-
-    setStage("Extracting features from the drum stem", 0.7);
-    const drumFeatures = await extractor.extractAsync(drumsMono, { signal });
-    throwIfAborted(signal);
-    timings.drumsFeatures = performance.now() - mark;
-    mark = performance.now();
-
-    setStage("Transcribing the drum stem", 0.78);
-    const drumInference = await runInference(
-      ort,
-      state.adtofModel.session,
-      drumFeatures.features,
-      drumFeatures.frames,
-      drumFeatures.bands,
-    );
-    throwIfAborted(signal);
-    timings.drumsInference = performance.now() - mark;
-    mark = performance.now();
-
-    setStage("Extracting features from the mixture", 0.84);
-    const mixtureFeatures = await extractor.extractAsync(monoMixture, { signal });
-    throwIfAborted(signal);
-    timings.mixtureFeatures = performance.now() - mark;
-    mark = performance.now();
-
-    setStage("Transcribing the mixture", 0.92);
-    const mixtureInference = await runInference(
-      ort,
-      state.adtofModel.session,
-      mixtureFeatures.features,
-      mixtureFeatures.frames,
-      mixtureFeatures.bands,
-    );
-    throwIfAborted(signal);
-    timings.mixtureInference = performance.now() - mark;
-    mark = performance.now();
-
-    setStage("Writing MIDI", 0.96);
-    const drumOnsets = pickOnsets(drumInference.activations, drumFeatures.frames);
-    const mixtureOnsets = pickOnsets(mixtureInference.activations, mixtureFeatures.frames);
-    elements.downloadDrumsMidi.href = objectUrl(
-      new Blob([writeMidi(drumOnsets, { velocity: FIXED_VELOCITY, trackName: "Drum stem" })], {
-        type: "audio/midi",
-      }),
-    );
-    elements.downloadDrumsMidi.download = `${baseName()}-drums.mid`;
-    elements.downloadMixtureMidi.href = objectUrl(
-      new Blob([writeMidi(mixtureOnsets, { velocity: FIXED_VELOCITY, trackName: "Mixture" })], {
-        type: "audio/midi",
-      }),
-    );
-    elements.downloadMixtureMidi.download = `${baseName()}-mixture.mid`;
-    timings.midi = performance.now() - mark;
-    timings.total = performance.now() - started;
-
-    const dsp = separated.timings;
-    elements.timing.textContent =
-      `End-to-end ${seconds(timings.total)}: decode ${seconds(timings.decode)}, ` +
-      `model load ${seconds(timings.separationLoad + timings.adtofLoad)}, ` +
-      `separation ${seconds(timings.separation)} (STFT ${seconds(dsp.stft_ms)}, ` +
-      `ONNX ${seconds(dsp.model_total_ms)}, Wiener ${seconds(dsp.wiener_ms)}, ` +
-      `iSTFT ${seconds(dsp.istft_ms)}), drumless WAV ${seconds(timings.drumlessExport)}, ` +
-      `ADTOF ${seconds(timings.drumsFeatures + timings.drumsInference + timings.mixtureFeatures + timings.mixtureInference)}, ` +
-      `MIDI ${seconds(timings.midi)}.`;
-    elements.separationSummary.textContent =
-      `${stereo.nSamples} samples per channel (${(stereo.nSamples / SAMPLE_RATE).toFixed(2)} s), ` +
-      `${separated.frames} STFT frames, drums-only Open-Unmix with niter=0.`;
-    if (performance.memory || wasmMemoryBytes()) {
-      const heap = performance.memory
-        ? `${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)} MiB JS heap`
-        : null;
-      const wasm = wasmMemoryBytes()
-        ? `${(wasmMemoryBytes() / 1048576).toFixed(1)} MiB WASM linear memory`
-        : null;
-      elements.heap.textContent = `After the run: ${[heap, wasm].filter(Boolean).join(", ")}.`;
-    }
-    renderOnsets(drumOnsets, mixtureOnsets, drumFeatures.frames);
-    elements.results.hidden = false;
-    setStage("Done", 1);
   } catch (error) {
     if (error?.name === "AbortError") {
       setStage("Cancelled", 0);
     } else {
-      const known =
-        error instanceof SeparationModelUnavailableError ||
-        error instanceof AdtofModelUnavailableError;
-      showError(known ? error.message : String(error?.message || error));
+      showError(String(error?.message || error));
       setStage("Failed", 0);
     }
+    state.runner?.terminate();
+    state.runner = null;
+    setBusy(false);
   } finally {
     state.controller = null;
-    setBusy(false);
   }
 }
 
@@ -368,10 +320,15 @@ elements.fileInput.addEventListener("change", () => {
   elements.fileName.textContent = state.file
     ? `${state.file.name} (${state.file.size} bytes)`
     : "No file selected.";
-  elements.runButton.disabled = !state.file || !state.modelAvailable || !!state.controller;
+  elements.runButton.disabled = !state.file || !state.modelAvailable || !!state.runner;
 });
 elements.runButton.addEventListener("click", run);
-elements.cancelButton.addEventListener("click", () => state.controller?.abort());
+elements.cancelButton.addEventListener("click", () => {
+  state.runner?.cancel();
+  state.controller?.abort();
+  setStage("Cancelled", 0);
+  setBusy(false);
+});
 
 setBusy(false);
 probeModels();
