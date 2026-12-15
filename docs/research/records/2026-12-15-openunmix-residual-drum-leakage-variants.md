@@ -160,8 +160,16 @@ TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" \
   --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
   --output "$BASE/variants-a.json" \
   --variants baseline,mono_downmix,drums_gain_1_1
-# ... variants-b.json: ratio_mask_p1,ratio_mask_p2,drums_gain_1_2
-# ... variants-c.json: wiener_niter1_residual
+TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" \
+  research/separation-strategy/openunmix_variant_search.py \
+  --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
+  --output "$BASE/variants-b.json" \
+  --variants ratio_mask_p1,ratio_mask_p2,drums_gain_1_2
+TORCH_HOME="$BASE/torch-home" "$BASE/venv/bin/python" \
+  research/separation-strategy/openunmix_variant_search.py \
+  --manifest research/mdb-drums/output/mdb-manifest.json --root "$BASE/mdb" \
+  --output "$BASE/variants-c.json" \
+  --variants wiener_niter1_residual
 
 # ADTOF environment (pinned)
 git clone https://github.com/MZehren/ADTOF.git "$BASE/ADTOF"
