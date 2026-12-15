@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 
-# Error histogram edges in MIDI velocity units (prediction - truth).
-HISTOGRAM_EDGES: tuple[int, ...] = (-60, -40, -30, -20, -10, -5, 0, 5, 10, 20, 30, 40, 60)
+# Error histogram edges in MIDI velocity units (prediction - truth). Both
+# prediction and truth are clipped to 1-127, so every possible error lies in
+# [-126, 126]; these edges cover the full range with fixed 10-unit bins and no
+# error can fall outside the histogram.
+HISTOGRAM_EDGES: tuple[int, ...] = tuple(range(-130, 131, 10))
 
 
 def _pearson(truth: np.ndarray, pred: np.ndarray) -> float | None:
@@ -33,6 +36,7 @@ def instrument_metrics(truth: np.ndarray, pred: np.ndarray) -> dict[str, object]
             "pearson": None,
             "bias": None,
             "histogram": {},
+            "histogram_out_of_range": 0,
         }
     error = pred - truth
     counts, _ = np.histogram(error, bins=HISTOGRAM_EDGES)
@@ -41,6 +45,9 @@ def instrument_metrics(truth: np.ndarray, pred: np.ndarray) -> dict[str, object]
         for i in range(len(counts))
         if counts[i]
     }
+    out_of_range = int(
+        np.sum((error < HISTOGRAM_EDGES[0]) | (error > HISTOGRAM_EDGES[-1]))
+    )
     return {
         "support": support,
         "mae": float(np.mean(np.abs(error))),
@@ -48,6 +55,7 @@ def instrument_metrics(truth: np.ndarray, pred: np.ndarray) -> dict[str, object]
         "pearson": _pearson(truth, pred),
         "bias": float(np.mean(error)),
         "histogram": histogram,
+        "histogram_out_of_range": out_of_range,
     }
 
 

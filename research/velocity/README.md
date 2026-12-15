@@ -68,6 +68,41 @@ BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no
 session leaks across splits.
 
+## Expanded Groove evidence (issue #76)
+
+The expanded run keeps whole sessions in one split and selects at most nine
+recordings per session, spread across each session's duration-sorted order. The
+audio archive is still read by HTTP range requests; `selection.json` records the
+archive URL, content length and a SHA-256 for every selected WAV.
+
+```bash
+BASE=$RUNNER_TEMP/velocity
+# Bounded, resumable fetch: repeat with --resume until selection.json is written.
+"$BASE/venv/bin/python" research/velocity/fetch_groove_subset.py \
+  --info-csv "$BASE/data/groove-midi/groove/info.csv" \
+  --out-dir "$BASE/data/groove-subset-expanded" \
+  --per-session-cap 9 --resume --max-new-files 60
+
+# Stage 1: feature cache (bounded).
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --groove-dir "$BASE/data/groove-subset-expanded" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features-expanded.json" --cache-only \
+  --output "$BASE/work/cache-only.json"
+
+# Stage 2: shared and per-instrument learned models across seeds.
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --groove-dir "$BASE/data/groove-subset-expanded" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features-expanded.json" \
+  --seeds 0 1 2 --per-instrument-learned \
+  --output research/velocity/results/velocity-expanded.json \
+  --markdown research/velocity/results/velocity-expanded.md
+```
+
+`--learned-scope shared|per-instrument` and `--skip-matched` allow the run to be
+split into environment-bounded stages.
+
 ## Tests
 
 ```bash

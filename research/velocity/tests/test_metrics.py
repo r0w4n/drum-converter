@@ -39,6 +39,15 @@ def test_histogram_counts_all_errors():
     assert total == 2
 
 
+def test_histogram_covers_the_full_velocity_error_range():
+    # The extreme possible errors are 1 -> 127 and 127 -> 1, i.e. +/-126.
+    metrics = instrument_metrics(np.array([1.0, 127.0]), np.array([127.0, 1.0]))
+    assert metrics["histogram_out_of_range"] == 0
+    assert sum(metrics["histogram"].values()) == 2
+    assert "-130..-120" in metrics["histogram"]
+    assert "120..130" in metrics["histogram"]
+
+
 def test_summary_is_support_weighted():
     truth = {"kick": [100, 100], "snare": [50]}
     pred = {"kick": [90.0, 90.0], "snare": [50.0]}
