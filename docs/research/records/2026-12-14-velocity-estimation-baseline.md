@@ -25,8 +25,10 @@ is not corroborated by validation.
   a one-hot feature, plus a per-instrument heuristic calibration. Per-instrument
   learned models were not trained because several instruments have little
   development support; this is recorded as a limitation.
-- **Input assumption:** onsets and instrument labels are given (oracle onsets).
-  This isolates velocity estimation from onset detection.
+- **Input assumption:** the primary view takes onsets and instrument labels as
+  given (oracle MIDI onsets), isolating velocity estimation from onset detection.
+  A secondary view feeds onsets detected by the benchmark's non-production
+  `reference-spectral-flux` transcriber through the same estimators.
 
 ## Baseline
 
@@ -42,6 +44,14 @@ Three estimators, all evaluated on the same held-out onsets:
    depth 3, learning rate 0.05, subsample 0.8) are compared and the lower
    validation MAE is selected. Held-out is scored once with the selected model.
 
+The secondary view repeats all three estimators on onsets detected by
+`reference-spectral-flux`, the only transcriber registered in the benchmark
+core. It emits instrument labels from a crude band-energy heuristic but no
+velocity. Detected onsets are matched one-to-one to MIDI reference events per
+instrument within 50 ms, and the estimator's velocity is compared with the
+matched reference velocity. Estimators are fitted on oracle development onsets
+and are not refitted on detected onsets.
+
 ## Change
 
 There is no prior velocity baseline in this repository, so this record defines
@@ -54,6 +64,7 @@ learned); features, matching and splits are fixed across the three.
 | --- | --- | --- | --- | --- |
 | Dataset | BabySlakh | `babyslakh_16k.tar.gz`, 882,818,115 B, SHA-256 `6490dc83d8b59ccbe7e9e0304023af8e585d2065f9a5f5921952a273fac4a9b0`, <https://zenodo.org/records/4603870> | CC BY 4.0 | 20 tracks via the committed manifest |
 | Dataset | Groove MIDI | `groove-v1.0.0-midionly.zip`, SHA-256 `651cbc524ffb891be1a3e46d89dc82a1cecb09a57c748c7b45b844c4841dcc1e`; audio from `groove-v1.0.0.zip` read by HTTP range, <https://magenta.tensorflow.org/datasets/groove> | CC BY 4.0 | 24 recordings across 12 sessions |
+| Model | `reference-spectral-flux` | benchmark core `drum_bench.models.SpectralFluxTranscriber` (non-production, deterministic, no weights) | n/a | all recordings, secondary view only |
 
 Both velocity sources are **MIDI-derived**, not measured acoustic dynamics:
 
@@ -93,6 +104,9 @@ No audio, archive or weight is committed.
 - Features (19): absolute and recording-relative peak dB, attack/decay RMS dB,
   crest dB, attack and decay time (ms), onset strength dB, spectral centroid,
   bandwidth, rolloff-85, flatness, seven band energies dB, high-minus-low band dB.
+- Matched-onset view: benchmark greedy one-to-one matching per instrument,
+  50 ms onset tolerance; estimator inputs are features at the detected onset
+  using the detected instrument label.
 - Random seed 0 for all models.
 - No threshold sweep and no held-out tuning.
 
@@ -116,6 +130,23 @@ No audio, archive or weight is committed.
   `$RUNNER_TEMP/velocity` (outside the repository). Committed artifacts are the
   small result JSON/Markdown and the Groove subset selection.
 - Known nondeterminism: none observed; GBR is seeded.
+
+## Exact commands
+
+```bash
+BASE=$RUNNER_TEMP/velocity
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --babyslakh-root "$BASE/data/babyslakh_16k" \
+  --babyslakh-manifest benchmark/manifests/babyslakh.manifest.json \
+  --groove-dir "$BASE/data/groove-subset" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features.json" \
+  --output research/velocity/results/velocity-baseline.json \
+  --markdown research/velocity/results/velocity-baseline.md
+"$BASE/venv/bin/python" -m pytest research/velocity/tests -q
+python3 scripts/lint_research_records.py \
+  docs/research/records/2026-12-14-velocity-estimation-baseline.md
+```
 
 ## Metrics
 
@@ -151,6 +182,27 @@ Per-instrument held-out MAE (support) for the learned model:
 Full per-instrument tables, correlations and error histograms are in
 [`research/velocity/results/velocity-baseline.json`](../../../research/velocity/results/velocity-baseline.json).
 
+### Secondary view: matched transcription onsets
+
+Onsets detected by `reference-spectral-flux`, matched one-to-one per instrument
+within 50 ms to MIDI reference events, then scored with the estimators fitted on
+oracle development onsets:
+
+| Dataset | Estimator | Validation MAE | Held-out MAE | Held-out RMSE | Macro r | Held-out support |
+| --- | --- | --- | --- | --- | --- | --- |
+| BabySlakh | constant 100 | 22.02 | 17.65 | 23.91 | n/a | 1713 |
+| BabySlakh | heuristic | 19.24 | **16.12** | **21.28** | 0.62 | 1713 |
+| BabySlakh | learned (ridge) | 23.95 | 18.82 | 23.72 | 0.26 | 1713 |
+| Groove MIDI | constant 100 | 25.51 | 37.35 | 40.35 | n/a | 48 |
+| Groove MIDI | heuristic | 44.51 | **21.84** | **28.42** | 0.23 | 48 |
+| Groove MIDI | learned (ridge) | 64.00 | 38.44 | 50.20 | 0.03 | 48 |
+
+Matching diagnostics: BabySlakh 7,240 of 34,750 reference events matched
+(16,480 detected events); Groove MIDI 2,127 of 9,611 matched (4,861 detected).
+All matched held-out onsets are kick, snare or hihat because the reference
+transcriber emits only those three labels (BabySlakh held-out 887 kick, 647
+snare, 179 hihat; Groove 26 kick, 16 snare, 6 hihat).
+
 Key observations:
 
 - On **BabySlakh** the heuristic cuts MAE from 30.7 to 17.1 and the learned model
@@ -168,6 +220,11 @@ Key observations:
   velocity reasonably when audio is synthesised from the MIDI (BabySlakh), but
   much less reliably for real acoustic drums (Groove), where dynamics, stick
   technique and overlapping hits break the simple amplitude relation.
+- On the matched-onset view the heuristic again has the lowest held-out MAE on
+  both datasets (BabySlakh 16.12 versus 17.65 constant and 18.82 learned; Groove
+  21.84 versus 37.35 and 38.44). The Groove matched held-out split has only 48
+  onsets and the learned model's validation MAE there is the worst (64.00), so
+  this corroborates the "heuristic sufficient" reading only weakly.
 
 ## Regressions
 
@@ -185,9 +242,16 @@ constant reference, the heuristic regresses on the Groove validation split
   150 onsets across 2 sessions; per-instrument support is as low as 31.
 - Overlapping simultaneous hits share one analysis window; per-onset amplitude
   is ambiguous by construction.
-- No transcription model with a velocity output was available in this
-  environment, so velocity on matched transcription onsets was **not** scored.
-  Only oracle onsets are evaluated.
+- The secondary matched-onset view uses `reference-spectral-flux`, a
+  non-production spectral-flux detector. It emits only kick/snare/hihat labels
+  and no velocity, so tom/ride/crash are effectively unmatched and matched
+  support is biased. Only about a fifth of reference events matched on each
+  dataset (BabySlakh 7,240/34,750; Groove 2,127/9,611), reflecting the coarse
+  labels and onset errors.
+- ADTOF was not run: `import adtof` fails in the locked environment
+  (`ModuleNotFoundError`; ADTOF is not in `requirements.lock.txt`) and the
+  benchmark adapter also needs a caller-supplied inference callable and
+  pretrained weights, which this bounded CPU run does not fetch.
 - No per-instrument learned models and no hyperparameter search beyond two
   candidate estimators.
 - Browser inference cost is negligible for these estimators (a linear model of
@@ -205,6 +269,9 @@ justified.
 **Next experiment:** build a larger, balanced Groove subset (at least 30
 held-out recordings spanning multiple drummers) with per-instrument learned
 models and a proper variance estimate across seeds, then re-test whether the
-learned model beats the heuristic on real acoustic drums. Once a
-velocity-capable transcriber exists, repeat the comparison on matched
-transcription onsets rather than oracle onsets.
+learned model beats the heuristic on real acoustic drums. The matched-onset
+secondary view already points the same way (heuristic best on both datasets),
+but it is limited by the reference detector's three instrument labels and, on
+Groove, 48 held-out onsets. Repeat it with ADTOF or another transcriber that
+emits realistic instrument classes, and keep scoring velocity against matched
+MIDI truth rather than oracle onsets.

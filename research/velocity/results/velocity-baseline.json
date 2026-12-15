@@ -282,12 +282,12 @@
       "learned": {
         "candidate_validation_mae": {
           "gbr": 20.813664707519102,
-          "ridge": 19.10605498785084
+          "ridge": 19.106054987850822
         },
         "held_out": {
           "per_instrument": {
             "crash": {
-              "bias": 10.157826644439854,
+              "bias": 10.157826644439897,
               "histogram": {
                 "-10..-5": 54,
                 "-20..-10": 377,
@@ -301,13 +301,13 @@
                 "40..60": 333,
                 "5..10": 2
               },
-              "mae": 27.870051781933466,
-              "pearson": 0.5338479730299341,
-              "rmse": 30.903790884386776,
+              "mae": 27.870051781933473,
+              "pearson": 0.533847973029938,
+              "rmse": 30.903790884386787,
               "support": 1197
             },
             "hihat": {
-              "bias": 3.050688589956817,
+              "bias": 3.0506885899568097,
               "histogram": {
                 "-10..-5": 350,
                 "-20..-10": 272,
@@ -322,13 +322,13 @@
                 "40..60": 69,
                 "5..10": 321
               },
-              "mae": 13.13053897452271,
-              "pearson": 0.41591475671051475,
-              "rmse": 18.13084992820429,
+              "mae": 13.1305389745227,
+              "pearson": 0.4159147567105127,
+              "rmse": 18.13084992820431,
               "support": 2525
             },
             "kick": {
-              "bias": 2.789811594271838,
+              "bias": 2.789811594271767,
               "histogram": {
                 "-10..-5": 100,
                 "-20..-10": 138,
@@ -341,13 +341,13 @@
                 "40..60": 47,
                 "5..10": 28
               },
-              "mae": 15.141222471845648,
-              "pearson": 0.2084656730688017,
-              "rmse": 19.88409941535568,
+              "mae": 15.141222471845571,
+              "pearson": 0.2084656730688176,
+              "rmse": 19.884099415355585,
               "support": 1026
             },
             "ride": {
-              "bias": 2.445523131895678,
+              "bias": 2.445523131895605,
               "histogram": {
                 "-10..-5": 5,
                 "-20..-10": 54,
@@ -360,13 +360,13 @@
                 "40..60": 1,
                 "5..10": 82
               },
-              "mae": 7.554600505520303,
-              "pearson": 0.7130006980599694,
-              "rmse": 10.152026439017012,
+              "mae": 7.554600505520224,
+              "pearson": 0.7130006980599749,
+              "rmse": 10.152026439016927,
               "support": 718
             },
             "snare": {
-              "bias": -4.303386870180812,
+              "bias": -4.303386870180799,
               "histogram": {
                 "-10..-5": 73,
                 "-20..-10": 216,
@@ -380,13 +380,13 @@
                 "40..60": 30,
                 "5..10": 96
               },
-              "mae": 17.266048920156077,
-              "pearson": 0.6704494579409066,
-              "rmse": 21.385586252216484,
+              "mae": 17.26604892015611,
+              "pearson": 0.6704494579409029,
+              "rmse": 21.38558625221652,
               "support": 702
             },
             "tom": {
-              "bias": 0.6169402162985655,
+              "bias": 0.6169402162984937,
               "histogram": {
                 "-10..-5": 22,
                 "-20..-10": 16,
@@ -400,21 +400,251 @@
                 "40..60": 7,
                 "5..10": 4
               },
-              "mae": 15.023772170008186,
-              "pearson": 0.3674990037157934,
-              "rmse": 19.510979699250214,
+              "mae": 15.023772170008167,
+              "pearson": 0.36749900371580985,
+              "rmse": 19.510979699250118,
               "support": 114
             }
           },
           "summary": {
-            "macro_pearson": 0.4848629270876534,
-            "mae": 16.126653403701354,
-            "rmse": 21.17728395689953,
+            "macro_pearson": 0.4848629270876594,
+            "mae": 16.126653403701336,
+            "rmse": 21.177283956899522,
             "support": 6282
           }
         },
         "selected": "ridge",
-        "validation_mae": 19.10605498785084
+        "validation_mae": 19.106054987850822
+      },
+      "matched_onsets": {
+        "constant": {
+          "held_out": {
+            "per_instrument": {
+              "hihat": {
+                "bias": 25.782122905027933,
+                "histogram": {
+                  "-20..-10": 1,
+                  "-5..0": 6,
+                  "10..20": 57,
+                  "20..30": 39,
+                  "30..40": 49,
+                  "40..60": 2,
+                  "5..10": 12
+                },
+                "mae": 26.12849162011173,
+                "pearson": null,
+                "rmse": 31.739952441766302,
+                "support": 179
+              },
+              "kick": {
+                "bias": 2.287485907553551,
+                "histogram": {
+                  "-10..-5": 103,
+                  "-20..-10": 9,
+                  "-30..-20": 146,
+                  "-5..0": 246,
+                  "0..5": 59,
+                  "10..20": 107,
+                  "20..30": 35,
+                  "30..40": 73,
+                  "40..60": 53,
+                  "5..10": 49
+                },
+                "mae": 15.667418263810598,
+                "pearson": null,
+                "rmse": 21.229698837703083,
+                "support": 887
+              },
+              "snare": {
+                "bias": -4.910355486862442,
+                "histogram": {
+                  "-10..-5": 22,
+                  "-20..-10": 294,
+                  "-30..-20": 112,
+                  "-5..0": 25,
+                  "0..5": 58,
+                  "10..20": 27,
+                  "20..30": 9,
+                  "30..40": 2,
+                  "40..60": 11,
+                  "5..10": 55
+                },
+                "mae": 18.035548686244205,
+                "pearson": null,
+                "rmse": 24.83599994672937,
+                "support": 647
+              }
+            },
+            "summary": {
+              "macro_pearson": null,
+              "mae": 17.654991243432576,
+              "rmse": 23.908599551543244,
+              "support": 1713
+            }
+          },
+          "validation_mae": 22.01571946795647
+        },
+        "diagnostics": {
+          "detected_events": 16480,
+          "matched_events": 7240,
+          "matched_with_features": 7240,
+          "reference_events": 34750
+        },
+        "estimator_fit": "oracle development onsets (not refitted on detected onsets)",
+        "heuristic": {
+          "held_out": {
+            "per_instrument": {
+              "hihat": {
+                "bias": -3.1352934271943957,
+                "histogram": {
+                  "-10..-5": 37,
+                  "-20..-10": 60,
+                  "-30..-20": 9,
+                  "-40..-30": 6,
+                  "-5..0": 1,
+                  "-60..-40": 1,
+                  "0..5": 2,
+                  "10..20": 10,
+                  "30..40": 8,
+                  "40..60": 2,
+                  "5..10": 40
+                },
+                "mae": 14.054490716637245,
+                "pearson": 0.5072354941097519,
+                "rmse": 18.19865465338438,
+                "support": 179
+              },
+              "kick": {
+                "bias": 2.3950534137591535,
+                "histogram": {
+                  "-10..-5": 96,
+                  "-20..-10": 93,
+                  "-30..-20": 146,
+                  "-5..0": 201,
+                  "0..5": 27,
+                  "10..20": 107,
+                  "20..30": 34,
+                  "30..40": 75,
+                  "40..60": 53,
+                  "5..10": 50
+                },
+                "mae": 15.395277974836523,
+                "pearson": 0.4638918813966658,
+                "rmse": 20.211598470860135,
+                "support": 887
+              },
+              "snare": {
+                "bias": -6.032507333317871,
+                "histogram": {
+                  "-10..-5": 10,
+                  "-20..-10": 313,
+                  "-30..-20": 112,
+                  "-5..0": 74,
+                  "0..5": 39,
+                  "10..20": 27,
+                  "20..30": 8,
+                  "30..40": 2,
+                  "40..60": 11,
+                  "5..10": 19
+                },
+                "mae": 17.68063420591721,
+                "pearson": 0.8907545256030661,
+                "rmse": 23.39807054946029,
+                "support": 647
+              }
+            },
+            "summary": {
+              "macro_pearson": 0.6206273003698279,
+              "mae": 16.11835127448132,
+              "rmse": 21.281798737569428,
+              "support": 1713
+            }
+          },
+          "validation_mae": 19.2424525429654
+        },
+        "learned": {
+          "held_out": {
+            "per_instrument": {
+              "hihat": {
+                "bias": 2.327640214467286,
+                "histogram": {
+                  "-10..-5": 15,
+                  "-20..-10": 13,
+                  "-30..-20": 9,
+                  "-40..-30": 9,
+                  "-5..0": 27,
+                  "-60..-40": 1,
+                  "0..5": 44,
+                  "10..20": 17,
+                  "20..30": 8,
+                  "30..40": 7,
+                  "40..60": 7,
+                  "5..10": 21
+                },
+                "mae": 12.469598047295344,
+                "pearson": 0.3430944246519058,
+                "rmse": 18.27231745268586,
+                "support": 179
+              },
+              "kick": {
+                "bias": 0.14839957267049161,
+                "histogram": {
+                  "-10..-5": 132,
+                  "-20..-10": 207,
+                  "-30..-20": 21,
+                  "-40..-30": 55,
+                  "-5..0": 100,
+                  "-60..-40": 5,
+                  "0..5": 76,
+                  "10..20": 111,
+                  "20..30": 37,
+                  "30..40": 39,
+                  "40..60": 51,
+                  "5..10": 48
+                },
+                "mae": 15.899582398591443,
+                "pearson": 0.23308496136501883,
+                "rmse": 20.68650686867147,
+                "support": 887
+              },
+              "snare": {
+                "bias": -14.246444862635794,
+                "histogram": {
+                  "-10..-5": 55,
+                  "-20..-10": 169,
+                  "-30..-20": 133,
+                  "-40..-30": 104,
+                  "-5..0": 14,
+                  "-60..-40": 55,
+                  "0..5": 5,
+                  "10..20": 31,
+                  "20..30": 12,
+                  "40..60": 26,
+                  "5..10": 26
+                },
+                "mae": 24.568345518631173,
+                "pearson": 0.19307932445022358,
+                "rmse": 28.46091624290866,
+                "support": 647
+              }
+            },
+            "summary": {
+              "macro_pearson": 0.2564195701557161,
+              "mae": 18.815357378033184,
+              "rmse": 23.715387173472614,
+              "support": 1713
+            }
+          },
+          "selected": "ridge",
+          "validation_mae": 23.947402155833206
+        },
+        "onsets": 7240,
+        "split_counts": {
+          "development": 4700,
+          "held-out": 1713,
+          "validation": 827
+        },
+        "transcriber": "reference-spectral-flux"
       },
       "onsets": 34260,
       "recordings": [
@@ -639,12 +869,12 @@
       "learned": {
         "candidate_validation_mae": {
           "gbr": 30.70504795357857,
-          "ridge": 30.14738300485434
+          "ridge": 30.14738300485433
         },
         "held_out": {
           "per_instrument": {
             "hihat": {
-              "bias": 4.00244091951379,
+              "bias": 4.002440919513778,
               "histogram": {
                 "-10..-5": 3,
                 "-20..-10": 6,
@@ -656,13 +886,13 @@
                 "30..40": 2,
                 "5..10": 5
               },
-              "mae": 10.49376730962236,
-              "pearson": 0.6136972648481874,
-              "rmse": 13.9864179380813,
+              "mae": 10.493767309622392,
+              "pearson": 0.613697264848185,
+              "rmse": 13.98641793808136,
               "support": 49
             },
             "kick": {
-              "bias": 11.010929326643316,
+              "bias": 11.010929326643279,
               "histogram": {
                 "-10..-5": 2,
                 "-20..-10": 3,
@@ -676,12 +906,12 @@
                 "5..10": 7
               },
               "mae": 18.08840541993531,
-              "pearson": 0.1436181426603724,
-              "rmse": 24.73015618359697,
+              "pearson": 0.14361814266037307,
+              "rmse": 24.730156183596954,
               "support": 36
             },
             "snare": {
-              "bias": -21.412106687604723,
+              "bias": -21.412106687604716,
               "histogram": {
                 "-10..-5": 2,
                 "-20..-10": 2,
@@ -694,13 +924,13 @@
                 "40..60": 1,
                 "5..10": 1
               },
-              "mae": 30.694958105149688,
-              "pearson": 0.5373875228828131,
-              "rmse": 34.35489060736881,
+              "mae": 30.694958105149666,
+              "pearson": 0.5373875228828146,
+              "rmse": 34.35489060736879,
               "support": 34
             },
             "tom": {
-              "bias": -4.166207322383742,
+              "bias": -4.166207322383705,
               "histogram": {
                 "-10..-5": 1,
                 "-20..-10": 3,
@@ -716,20 +946,197 @@
                 "5..10": 1
               },
               "mae": 22.504203275798922,
-              "pearson": 0.17658236681144804,
-              "rmse": 28.265133065599144,
+              "pearson": 0.17658236681144526,
+              "rmse": 28.265133065599176,
               "support": 31
             }
           },
           "summary": {
-            "macro_pearson": 0.36782132430070524,
-            "mae": 19.37757380276015,
-            "rmse": 25.363690110463192,
+            "macro_pearson": 0.36782132430070447,
+            "mae": 19.377573802760157,
+            "rmse": 25.363690110463203,
             "support": 150
           }
         },
         "selected": "ridge",
-        "validation_mae": 30.14738300485434
+        "validation_mae": 30.14738300485433
+      },
+      "matched_onsets": {
+        "constant": {
+          "held_out": {
+            "per_instrument": {
+              "hihat": {
+                "bias": 64.33333333333333,
+                "histogram": {
+                  "40..60": 2
+                },
+                "mae": 64.33333333333333,
+                "pearson": null,
+                "rmse": 64.61681927589235,
+                "support": 6
+              },
+              "kick": {
+                "bias": 37.23076923076923,
+                "histogram": {
+                  "-30..-20": 1,
+                  "0..5": 1,
+                  "20..30": 2,
+                  "30..40": 8,
+                  "40..60": 14
+                },
+                "mae": 39.15384615384615,
+                "pearson": null,
+                "rmse": 40.817605552958675,
+                "support": 26
+              },
+              "snare": {
+                "bias": -17.0625,
+                "histogram": {
+                  "-20..-10": 2,
+                  "-30..-20": 11,
+                  "10..20": 1,
+                  "20..30": 2
+                },
+                "mae": 24.3125,
+                "pearson": null,
+                "rmse": 24.704503638000904,
+                "support": 16
+              }
+            },
+            "summary": {
+              "macro_pearson": null,
+              "mae": 37.354166666666664,
+              "rmse": 40.34615842927304,
+              "support": 48
+            }
+          },
+          "validation_mae": 25.510436432637572
+        },
+        "diagnostics": {
+          "detected_events": 4861,
+          "matched_events": 2127,
+          "matched_with_features": 2127,
+          "reference_events": 9611
+        },
+        "estimator_fit": "oracle development onsets (not refitted on detected onsets)",
+        "heuristic": {
+          "held_out": {
+            "per_instrument": {
+              "hihat": {
+                "bias": 30.274793182290995,
+                "histogram": {
+                  "20..30": 2,
+                  "30..40": 4
+                },
+                "mae": 30.274793182290995,
+                "pearson": -0.5061294958536984,
+                "rmse": 30.883333539714556,
+                "support": 6
+              },
+              "kick": {
+                "bias": 1.7790233689053165,
+                "histogram": {
+                  "-20..-10": 1,
+                  "-30..-20": 1,
+                  "-5..0": 5,
+                  "-60..-40": 1,
+                  "0..5": 4,
+                  "10..20": 2,
+                  "20..30": 1,
+                  "5..10": 11
+                },
+                "mae": 9.199741079065008,
+                "pearson": 0.5904686006676213,
+                "rmse": 14.023299260262458,
+                "support": 26
+              },
+              "snare": {
+                "bias": -39.21546470560513,
+                "histogram": {
+                  "-20..-10": 1,
+                  "-30..-20": 2,
+                  "-40..-30": 1,
+                  "-5..0": 1,
+                  "-60..-40": 11
+                },
+                "mae": 39.21546470560513,
+                "pearson": 0.6196624329427238,
+                "rmse": 41.787757444172186,
+                "support": 16
+              }
+            },
+            "summary": {
+              "macro_pearson": 0.23466717925221559,
+              "mae": 21.839363800814965,
+              "rmse": 28.422088121987777,
+              "support": 48
+            }
+          },
+          "validation_mae": 44.51077232288101
+        },
+        "learned": {
+          "held_out": {
+            "per_instrument": {
+              "hihat": {
+                "bias": 10.384116455428979,
+                "histogram": {
+                  "-10..-5": 1,
+                  "-5..0": 1,
+                  "10..20": 1,
+                  "20..30": 2,
+                  "5..10": 1
+                },
+                "mae": 12.783131969844662,
+                "pearson": 0.08543059324423934,
+                "rmse": 15.305854855312273,
+                "support": 6
+              },
+              "kick": {
+                "bias": -21.35934398536336,
+                "histogram": {
+                  "-10..-5": 2,
+                  "-20..-10": 6,
+                  "-30..-20": 9,
+                  "-40..-30": 2,
+                  "-5..0": 2,
+                  "-60..-40": 1,
+                  "0..5": 1,
+                  "10..20": 1
+                },
+                "mae": 22.476416919951,
+                "pearson": 0.023373496987632292,
+                "rmse": 28.965436227054816,
+                "support": 26
+              },
+              "snare": {
+                "bias": -74.00980308385611,
+                "histogram": {
+                  "-40..-30": 1,
+                  "-60..-40": 4
+                },
+                "mae": 74.00980308385611,
+                "pearson": -0.009659064023638851,
+                "rmse": 78.1561965475833,
+                "support": 16
+              }
+            },
+            "summary": {
+              "macro_pearson": 0.03304834206941092,
+              "mae": 38.442551689156076,
+              "rmse": 50.19831109980111,
+              "support": 48
+            }
+          },
+          "selected": "ridge",
+          "validation_mae": 63.996590984806176
+        },
+        "onsets": 2127,
+        "split_counts": {
+          "development": 1552,
+          "held-out": 48,
+          "validation": 527
+        },
+        "transcriber": "reference-spectral-flux"
       },
       "onsets": 9276,
       "recordings": [
@@ -799,9 +1206,17 @@
     "BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.",
     "Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.",
     "Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.",
-    "No transcription model was available, so velocity on matched onsets was not scored."
+    "The reference-spectral-flux transcriber emits no velocity and labels instruments with a crude band-energy heuristic (kick/snare/hihat only), so tom/ride/crash matches are rare and matched-onset support is biased toward kick, snare and hihat.",
+    "Matched-onset velocity is estimated by the baseline estimators, fitted on oracle development onsets, from audio features at the detected onsets, then compared with the matched MIDI reference velocity.",
+    "ADTOF was not run: its benchmark adapter requires the optional 'adtof' extra (not installed here) and external pretrained weights, which this bounded CPU workflow does not fetch."
   ],
-  "schema_version": 1,
+  "matched_onsets": {
+    "onset_tolerance_seconds": 0.05,
+    "primary_view": "oracle MIDI onsets",
+    "secondary_view": "onsets detected by the reference transcriber, matched one-to-one per instrument",
+    "transcriber": "reference-spectral-flux"
+  },
+  "schema_version": 2,
   "seed": 0,
   "target": "per-onset MIDI velocity 1-127, per instrument",
   "velocity_source": "midi-derived (not acoustic dynamics)"

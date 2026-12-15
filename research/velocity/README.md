@@ -68,6 +68,14 @@ BabySlakh reuses the committed manifest's development/validation/held-out
 assignment. Groove sessions are assigned whole to splits deterministically so no
 session leaks across splits.
 
+The runner always evaluates a secondary matched-onset view with the benchmark's
+non-production `reference-spectral-flux` transcriber: detected onsets are matched
+one-to-one per instrument to MIDI reference events within 50 ms, and the velocity
+estimators (fitted on oracle development onsets) are scored against the matched
+reference velocity. The transcriber emits no velocity, and only kick/snare/hihat
+labels, which the record reports as a limitation. ADTOF is not run because its
+adapter needs the optional `adtof` extra and external pretrained weights.
+
 ## Tests
 
 ```bash

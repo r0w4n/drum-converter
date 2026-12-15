@@ -18,6 +18,14 @@ Per-instrument held-out MAE (support):
 - **heuristic**: crash 30.23 (n=1197), hihat 13.21 (n=2525), kick 14.20 (n=1026), ride 12.15 (n=718), snare 18.04 (n=702), tom 15.74 (n=114)
 - **learned**: crash 27.87 (n=1197), hihat 13.13 (n=2525), kick 15.14 (n=1026), ride 7.55 (n=718), snare 17.27 (n=702), tom 15.02 (n=114)
 
+Matched-onset secondary view (reference-spectral-flux): 7240 onsets, split counts {'development': 4700, 'validation': 827, 'held-out': 1713}, diagnostics {'reference_events': 34750, 'detected_events': 16480, 'matched_events': 7240, 'matched_with_features': 7240}.
+
+| Estimator | Validation MAE | Held-out MAE | Held-out RMSE | Held-out macro r |
+| --- | --- | --- | --- | --- |
+| constant | 22.02 | 17.65 | 23.91 | n/a |
+| heuristic | 19.24 | 16.12 | 21.28 | 0.62 |
+| learned (ridge) | 23.95 | 18.82 | 23.72 | 0.26 |
+
 ## Groove MIDI
 
 Onsets: 9276. Split counts: {'development': 7940, 'validation': 1186, 'held-out': 150}.
@@ -34,9 +42,19 @@ Per-instrument held-out MAE (support):
 - **heuristic**: hihat 24.35 (n=49), kick 13.41 (n=36), snare 38.26 (n=34), tom 24.26 (n=31)
 - **learned**: hihat 10.49 (n=49), kick 18.09 (n=36), snare 30.69 (n=34), tom 22.50 (n=31)
 
+Matched-onset secondary view (reference-spectral-flux): 2127 onsets, split counts {'development': 1552, 'validation': 527, 'held-out': 48}, diagnostics {'reference_events': 9611, 'detected_events': 4861, 'matched_events': 2127, 'matched_with_features': 2127}.
+
+| Estimator | Validation MAE | Held-out MAE | Held-out RMSE | Held-out macro r |
+| --- | --- | --- | --- | --- |
+| constant | 25.51 | 37.35 | 40.35 | n/a |
+| heuristic | 44.51 | 21.84 | 28.42 | 0.23 |
+| learned (ridge) | 64.00 | 38.44 | 50.20 | 0.03 |
+
 ## Limitations
 
 - BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.
 - Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.
 - Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.
-- No transcription model was available, so velocity on matched onsets was not scored.
+- The reference-spectral-flux transcriber emits no velocity and labels instruments with a crude band-energy heuristic (kick/snare/hihat only), so tom/ride/crash matches are rare and matched-onset support is biased toward kick, snare and hihat.
+- Matched-onset velocity is estimated by the baseline estimators, fitted on oracle development onsets, from audio features at the detected onsets, then compared with the matched MIDI reference velocity.
+- ADTOF was not run: its benchmark adapter requires the optional 'adtof' extra (not installed here) and external pretrained weights, which this bounded CPU workflow does not fetch.
