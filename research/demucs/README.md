@@ -106,6 +106,38 @@ MODEL=model-fp32.onnx BACKEND=webgpu node run_demucs.mjs
 model). Results are recorded in
 [`docs/research/records/2026-12-14-demucs-browser-cost-reduction.md`](../../docs/research/records/2026-12-14-demucs-browser-cost-reduction.md).
 
+## Long-song chunked memory and separation time (issue #74)
+
+`browser/prepare_long_song.py` loops a short mixture to a documented long input
+and writes the chunk/overlap configuration into `meta.json`; `page_demucs.html`
+then runs it chunk by chunk and records `WebAssembly.Memory` after every chunk.
+Audio and models stay outside the repository.
+
+```bash
+# Long input (here: 3 min, 7.8 s chunks, 1 s overlap -> 27 chunks).
+"$RUNNER_TEMP/venv/bin/python" research/demucs/browser/prepare_long_song.py \
+  --input "$RUNNER_TEMP/signal/mixture.wav" --out-dir "$RUNNER_TEMP/browser-long" \
+  --duration-seconds 180 --chunk-seconds 7.8 --overlap-seconds 1.0
+
+# Inline the exported graph (dynamic time axis) into a single file.
+"$RUNNER_TEMP/venv/bin/python" research/demucs/export_rewrite.py \
+  --mode rewrite --dynamo --opset 18 --input "$RUNNER_TEMP/signal/mixture.wav" \
+  --out "$RUNNER_TEMP/rewrite-dynamic.onnx" --dynamic-time
+# prepare_variants.py / prepare_demucs_browser.py inlines the external weights.
+
+cp research/demucs/browser/package*.json research/demucs/browser/page_demucs.html \
+  research/demucs/browser/run_demucs.mjs "$RUNNER_TEMP/browser-long/"
+cd "$RUNNER_TEMP/browser-long" && npm ci
+# One chunk per fresh session (repeated runs in one session crash the renderer
+# after two chunks; see the record).
+CHUNK_START=0 MODEL=model-fp32.onnx THREADS=1 TIMEOUT_MS=120000 node run_demucs.mjs
+```
+
+Without `CHUNK_START` the page overlap-adds every chunk in one session and
+reports the per-chunk memory trajectory; with it, one chunk is measured per page
+load. Results are recorded in
+[`docs/research/records/2026-12-15-demucs-long-song-browser-memory.md`](../../docs/research/records/2026-12-15-demucs-long-song-browser-memory.md).
+
 The htdemucs weights are downloaded by `demucs.pretrained.get_model` from
 `https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th`
 (SHA-256 `8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4`,
