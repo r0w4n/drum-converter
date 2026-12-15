@@ -40,6 +40,7 @@ second record.
 | `fetch_mdb_pinned.py` | Fetch the pinned MDB Drums files with manifest checksum verification |
 | `openunmix_mdb_quality.py` | Open-Unmix separation on MDB plus `drum_bench` metrics and the fixed alignment rule |
 | `openunmix_variant_search.py` | Bounded one-variable Open-Unmix variants (EM/residual, mask sharpening, drums gain, mono downmix) under the same MDB protocol |
+| `openunmix_postfilter_selection.py` | Pre-registered development/validation/held-out selection of a drums post-filter (fixed gain, confidence TF mask, one hybrid); supports per-track records plus a merge step |
 | `transcribe_mdb_views.py` | ADTOF on the MDB mixture and the Open-Unmix drum stem, native and cymbal-collapsed |
 | `package.json` | Pinned `onnxruntime-web` 1.23.2 and `puppeteer-core` 24.34.0 |
 
