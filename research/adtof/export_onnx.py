@@ -8,8 +8,11 @@ The output must be outside the repository. After export the script records the
 file size and SHA-256 in a sidecar JSON manifest next to the model and compares
 them with previously recorded exports. ONNX export is *not* byte-deterministic:
 the same pinned checkpoint/opset has produced 1,817,439, 1,817,507 and 1,817,549
-byte files with different checksums. Numerical parity is verified separately by
-smoke_parity.py.
+byte files with different checksums, and later runs produced six more distinct
+sizes. The differing files are semantically identical (same op multiset,
+bit-identical ONNX Runtime outputs); only tf2onnx-generated tensor names and
+initializer order differ, and PYTHONHASHSEED=0 does not stabilise them.
+Numerical parity is verified separately by smoke_parity.py.
 
 Usage:
     TF_USE_LEGACY_KERAS=1 python export_onnx.py OUTPUT.onnx [OPSET]

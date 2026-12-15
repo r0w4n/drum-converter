@@ -100,7 +100,9 @@ python make_synthetic.py /tmp/synthetic.wav
 python run_inference.py /tmp/synthetic.wav /tmp/inference-out
 
 # 2. ONNX export (opset 17). Writes a .manifest.json sidecar with size/sha256.
-#    ONNX bytes are not deterministic across exports; compare parity, not hashes.
+#    ONNX bytes are not deterministic across exports (only tf2onnx naming and
+#    serialization order differ; runtime outputs are identical). Compare parity,
+#    not hashes.
 python export_onnx.py /tmp/adtof_frame_rnn.onnx 17
 
 # parity smoke test on a deterministic fixture (TensorFlow reference vs ONNX Runtime)

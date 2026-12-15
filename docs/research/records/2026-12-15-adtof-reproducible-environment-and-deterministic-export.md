@@ -112,8 +112,9 @@ python research/adtof/run_inference.py /tmp/synthetic.wav /tmp/inference-out
 | Bootstrap success | pinned stack installed and `check_environment.py --require` exits 0 | manual, undocumented | exit 0, all key packages match the lock | reproducible |
 | Checkpoint integrity | SHA-256 of data and index files | recorded `ff611129…` / `3fe35e42…` | both match exactly | 0 |
 | ADTOF commit | `git rev-parse HEAD` | pinned `b3968fb…` | matches | 0 |
-| ONNX export size | bytes on disk, opset 17 | 1,817,439 / 1,817,507 / 1,817,549 (prior runs) | 1,817,491 and 1,817,498 (two exports this run) | not byte-deterministic |
-| ONNX export SHA-256 | SHA-256 of exported model | `3fe9cbcd…`, `889f34f6…` (prior) | `bb5038da…`, `395cf3cd…` (this run) | all different |
+| ONNX export size | bytes on disk, opset 17 | 1,817,439 / 1,817,507 / 1,817,549 (prior records) | 1,817,491 / 1,817,498 / 1,817,479 / 1,817,451 / 1,817,460 / 1,817,504 (six exports, two runs) | not byte-deterministic |
+| ONNX export SHA-256 | SHA-256 of exported model | `3fe9cbcd…`, `889f34f6…` (prior records) | eight distinct hashes (see Results) | all different |
+| Export semantic parity | ORT output of export A vs export B, fixed input | n/a | max abs difference 0.0, bit-identical | byte order only |
 | Parity max abs | ONNX Runtime vs TensorFlow, same input | TF reference (0) | 9.686e-07 | within float32 noise |
 | Parity mean abs | as above | 0 | 1.029e-07 | within float32 noise |
 | Smoke inference | synthetic 8 s pattern through ADTOF | n/a | 800 frames, MIDI written | succeeded |
@@ -144,10 +145,25 @@ changed. The research-record linter is the only guard that applies and passes.
   1,817,491 B `sha256 bb5038da3461d58bb7cc5ed333312c676b058db31edc51e0f3325da29ff999f3`
   and 1,817,498 B
   `sha256 395cf3cd2104bb6eb2c5aaf1d76dfead41b5c6dd7609ee37587bc54df21fdd0e`.
-  Prior runs recorded 1,817,439 B `3fe9cbcd…`, 1,817,507 B `889f34f6…` and
+  A re-validation run on the same pinned stack produced 1,817,479 B
+  `sha256 75b12096c2f6c0a2167e36cc0f6ff211efa0a288c1e115a719b3059a9a0ba800`
+  and 1,817,451 B
+  `sha256 8d00901efe265171d13ec98df33a0a695f1c0649cf48fcd2a2275636c5519728`.
+  Prior records noted 1,817,439 B `3fe9cbcd…`, 1,817,507 B `889f34f6…` and
   1,817,549 B with no recorded hash. ONNX byte output is therefore **not
-  deterministic**; the exact cause (TensorFlow graph/session naming or
-  constant handling inside tf2onnx) was not isolated.
+  deterministic**.
+- The difference is serialization, not the model. The two re-validated exports
+  have the same 87 nodes with an identical op-type multiset (4 Conv, 4
+  BatchNormalization, 3 GRU, 1 MatMul, ...) and 48 initializers, but tf2onnx
+  assigns different generated tensor names (for example `const_ends__223`
+  versus `model/bidirectional/backward_gru/zeros/Const:0`) and serializes the
+  initializers in a different order. ONNX Runtime outputs for the same input
+  are **bit-identical** (max absolute difference 0.0), and both models give the
+  same parity against TensorFlow (ONNX output SHA-256 `92874df2…` in both
+  cases). `PYTHONHASHSEED=0` did **not** make the bytes reproducible
+  (1,817,460 B `e3d064ec…` and 1,817,504 B `559e02f5…`), so Python string-hash
+  randomisation is ruled out; the remaining cause is inside tf2onnx's graph
+  rewriting/serialization order rather than the checkpoint weights.
 - Numerical parity on the deterministic fixture passed: max absolute
   difference 9.686e-07 (per class
   `[4.470e-07, 6.072e-07, 9.334e-08, 9.388e-07, 9.686e-07]`), mean 1.029e-07,
@@ -170,6 +186,9 @@ changed. The research-record linter is the only guard that applies and passes.
 - Byte-identical ONNX export cannot be promised. Consumers must compare
   numerical parity (as `smoke_parity.py` does), not file hashes. A sidecar
   manifest records size, SHA-256 and library versions for each export.
+  Differing exports are semantically identical (same op multiset, bit-identical
+  ONNX Runtime outputs); only tf2onnx-generated tensor names and initializer
+  order differ, and `PYTHONHASHSEED=0` does not stabilise them.
 - The environment is CPU-only and PyPI/GitHub availability is assumed; the
   bootstrap needs network access the first time.
 - madmom is a development build (`0.17.dev0`) because release 0.16.1 does not
