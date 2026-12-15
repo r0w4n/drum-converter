@@ -298,8 +298,10 @@ the operation change and the Python timing proxy:
 
 | Variant | Added work | Cost impact | B3b implication |
 | --- | --- | --- | --- |
+| `baseline` | none (recorded protocol) | none | unchanged |
 | `mono_downmix` | O(n) channel mean; model still receives two channels after preprocessing | negligible | unchanged |
 | `wiener_niter1_residual` | one EM/Wiener iteration over all frames plus one extra source | 2.6x separation time (79.0 vs 30.2 s) | extrapolated ~17 s/min, still under 30 s/min but **unmeasured** |
+| `ratio_mask_p1` | per-bin divide and multiply (identity for one target) | negligible (33.1 vs 30.2 s, within noise) | unchanged |
 | `ratio_mask_p2` | per-bin divide, square and multiply | negligible (32.6 vs 30.2 s, within noise) | unchanged |
 | `drums_gain_1_1` / `_1_2` | one scalar multiply over the drum waveform | negligible | unchanged |
 
@@ -319,7 +321,7 @@ the operation change and the Python timing proxy:
 - ADTOF stem macro F1 is flat (0.6237 versus 0.6243), so the gain does not
   recover the transcription benefit that Demucs shows.
 
-## Results
+## Measured and unmeasured results
 
 **Measured:**
 
@@ -345,6 +347,9 @@ the operation change and the Python timing proxy:
   not measurements.
 - ADTOF was run only for the gain-1.2 variant, not for every variant.
 - No velocity error: MDB has no velocity truth and ADTOF predicts none.
+- Per-track variant metrics were written by the script to the scratch JSON
+  runs, but only the aggregate table is retained in the committed summary, so
+  the per-track spread of each variant is not available for re-inspection.
 - Open-Unmix weight checksums were not recomputed in this run (they were
   recorded in #85); MDB file checksums were verified.
 - Whether MDB overlaps Open-Unmix's MUSDB18 training material remains

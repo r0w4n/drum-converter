@@ -137,7 +137,9 @@
       "source_record": "2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md"
     },
     "impact_class": {
+      "baseline": "none",
       "mono_downmix": "negligible",
+      "ratio_mask_p1": "negligible (identity reconstruction)",
       "wiener_niter1_residual": "2.6x separation time in Python; extrapolated ~17 s/min, unmeasured in browser",
       "ratio_mask_p2": "negligible",
       "drums_gain_1_1": "negligible",
