@@ -174,6 +174,16 @@ The production onsets are produced outside the pinned velocity environment with
 checkpoint or TensorFlow is unavailable the run is blocked; the exact blocker is
 recorded rather than substituting the reference detector silently.
 
+The measured run is committed as `results/adtof-groove-heldout-events.json`
+(pinned ADTOF events for the 36 held-out recordings) and
+`results/velocity-production-onset-jitter.json` / `.md` (per-seed aggregation).
+On held-out Groove MIDI, ADTOF precision/recall was 0.725/0.564; the matched
+per-instrument learned MAE was 15.10 ± 0.03 versus 23.57 for the heuristic and
+37.87 for the constant, so the learned advantage survives production detection.
+Onset-time-jittered training changed matched MAE by at most 0.05 and slightly
+worsened the oracle view, so it is not recommended. See
+[`docs/research/records/2026-12-15-velocity-production-onset-and-jitter.md`](../../docs/research/records/2026-12-15-velocity-production-onset-and-jitter.md).
+
 ## Tests
 
 ```bash

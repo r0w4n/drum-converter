@@ -1126,6 +1126,25 @@ def main() -> int:
             line += f" per-instrument mean={per_mae['mean']:.3f} std={per_mae['std']:.3f}"
         print(line, flush=True)
 
+    limitations = [
+        "BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.",
+        "Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.",
+        "Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.",
+        "Per-instrument learned models fall back to the shared model when development or "
+        "validation support is below the documented thresholds; fallbacks are recorded.",
+        "Seed variance is population variance across the listed seeds; deterministic models "
+        "can legitimately report zero variance.",
+        "Onset-time jitter is applied to development onsets only and drawn from a discrete "
+        "uniform grid; validation and held-out onsets are unchanged. Jittered rows inflate "
+        "development support, so per-instrument support thresholds count them.",
+        "The matched-onset view is bounded by the detector's detection errors and the 50 ms "
+        "matching tolerance, and the matched subset is biased towards onsets the detector finds.",
+    ]
+    if transcriber_events is None:
+        limitations.append(
+            "When --transcriber-events is not supplied the matched view uses the non-production "
+            "reference-spectral-flux detector. " + PRODUCTION_TRANSCRIBER["blocker"]
+        )
     result = {
         "schema_version": 3,
         "target": "per-onset MIDI velocity 1-127, per instrument",
@@ -1137,23 +1156,7 @@ def main() -> int:
         "histogram_edges": list(HISTOGRAM_EDGES),
         "groove_session_split": session_map,
         "datasets": per_dataset,
-        "limitations": [
-            "BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.",
-            "Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.",
-            "Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.",
-            "Per-instrument learned models fall back to the shared model when development or "
-            "validation support is below the documented thresholds; fallbacks are recorded.",
-            "Seed variance is population variance across the listed seeds; deterministic models "
-            "can legitimately report zero variance.",
-            "Onset-time jitter is applied to development onsets only and drawn from a discrete "
-            "uniform grid; validation and held-out onsets are unchanged. Jittered rows inflate "
-            "development support, so per-instrument support thresholds count them.",
-            "The matched-onset view is bounded by the detector's detection errors and the 50 ms "
-            "matching tolerance, and the matched subset is biased towards onsets the detector finds. "
-            "When --transcriber-events is not supplied it uses the non-production "
-            "reference-spectral-flux detector.",
-            PRODUCTION_TRANSCRIBER["blocker"],
-        ],
+        "limitations": limitations,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
