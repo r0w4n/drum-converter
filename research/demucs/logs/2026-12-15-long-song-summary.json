@@ -1,0 +1,213 @@
+{
+  "record": "docs/research/records/2026-12-15-demucs-long-song-browser-memory.md",
+  "issue": "r0w4n/drum-converter#74",
+  "input": {
+    "duration_seconds": 180.0,
+    "samplerate": 44100,
+    "samples": 7938000,
+    "provenance": "3 s self-generated synthetic mixture looped 60x; no third-party audio",
+    "input_bin_sha256": "63378137d218518a2f8f71a0fffccd31ac787b80f3b3be0b391fba9cba2b5e73",
+    "input_bin_bytes": 63504000
+  },
+  "graph": {
+    "onnx_sha256": "52468280cad09ea0c2fe38f8c387e23552ce25f0b49206dceadb85bc5353e2ac",
+    "onnx_bytes": 171381428,
+    "opset": 18,
+    "dynamic_time": true
+  },
+  "chunking": {
+    "chunk_samples": 343980,
+    "overlap_samples": 44100,
+    "hop_samples": 299880,
+    "chunks": 27
+  },
+  "browser": {
+    "onnxruntime_web": "1.23.2",
+    "backend": "wasm",
+    "threads": 1,
+    "headless": true,
+    "coop_coep": false
+  },
+  "single_chunk_fresh_session": {
+    "load_ms": 3114.1,
+    "run_ms": 19345,
+    "wasm_memory_after_load_bytes": 1176567808,
+    "wasm_memory_after_run_bytes": 2701262848
+  },
+  "same_session_repeat": {
+    "chunks_completed": 2,
+    "renderer_crashed_on_chunk": 2,
+    "chunks": [
+      {
+        "index": 0,
+        "run_ms": 19360,
+        "wasm_memory_bytes": 2701262848,
+        "js_heap_used_bytes": 31954179
+      },
+      {
+        "index": 1,
+        "run_ms": 18571,
+        "wasm_memory_bytes": 2701262848,
+        "js_heap_used_bytes": 47683007
+      }
+    ]
+  },
+  "sweep_fresh_session_per_chunk": {
+    "chunks": 27,
+    "total_run_ms": 521359,
+    "audio_seconds": 180.0,
+    "seconds_per_minute": 173.8,
+    "real_time_factor": 2.896,
+    "mean_session_load_ms": 2973.6,
+    "wasm_memory_after_load_bytes": 1176567808,
+    "wasm_memory_after_run_bytes": 2701262848,
+    "wasm_memory_all_chunks_identical": true,
+    "run_ms_min": 18899,
+    "run_ms_median": 19170,
+    "run_ms_max": 19879,
+    "chunk_rows": [
+      {
+        "start_sample": 0,
+        "run_ms": 19137,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 299880,
+        "run_ms": 19086,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 599760,
+        "run_ms": 18954,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 899640,
+        "run_ms": 19157,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 1199520,
+        "run_ms": 18899,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 1499400,
+        "run_ms": 18987,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 1799280,
+        "run_ms": 19139,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 2099160,
+        "run_ms": 19009,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 2399040,
+        "run_ms": 19022,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 2698920,
+        "run_ms": 19168,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 2998800,
+        "run_ms": 18936,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 3298680,
+        "run_ms": 19170,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 3598560,
+        "run_ms": 18960,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 3898440,
+        "run_ms": 19126,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 4198320,
+        "run_ms": 19324,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 4498200,
+        "run_ms": 19450,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 4798080,
+        "run_ms": 19549,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 5097960,
+        "run_ms": 19516,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 5397840,
+        "run_ms": 19714,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 5697720,
+        "run_ms": 19679,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 5997600,
+        "run_ms": 19516,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 6297480,
+        "run_ms": 19607,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 6597360,
+        "run_ms": 19520,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 6897240,
+        "run_ms": 19402,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 7197120,
+        "run_ms": 19751,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 7497000,
+        "run_ms": 19702,
+        "wasm_memory_bytes": 2701262848
+      },
+      {
+        "start_sample": 7594020,
+        "run_ms": 19879,
+        "wasm_memory_bytes": 2701262848
+      }
+    ]
+  },
+  "budget_comparison": {
+    "B2_wasm_memory_desktop_1GiB_ratio": 2.52,
+    "B2_wasm_memory_mobile_512MiB_ratio": 5.03,
+    "B3b_separation_30s_per_min_ratio": 5.79
+  },
+  "webgpu": "unvalidated (no adapter-backed session attempted; WASM backend requested)",
+  "four_thread": "not measured (no COOP/COEP served)"
+}
