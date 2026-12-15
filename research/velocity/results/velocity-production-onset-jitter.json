@@ -1,0 +1,117 @@
+{
+  "record": "docs/research/records/2026-12-15-velocity-production-onset-and-jitter.md",
+  "issue": "r0w4n/drum-converter#83",
+  "view": "matched_onsets",
+  "transcriber": {
+    "id": "adtof-Frame_RNN-adtofAll-fold0",
+    "non_production": false,
+    "checkout_commit": "b3968fb332f69b65ee07c089fc62f436503755db",
+    "checkpoint": "Frame_RNN_adtofAll_0",
+    "checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+    "checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+    "tensorflow": "2.22.0",
+    "tf_keras": "2.22.0",
+    "madmom_commit": "27f032e8947204902c675e5e341a3faf5dc86dae"
+  },
+  "dataset": {
+    "name": "Groove MIDI",
+    "split": "held-out",
+    "recordings": 36,
+    "matching_tolerance_ms": 50,
+    "instrument_source": "ground truth of the matched event"
+  },
+  "detection": {
+    "detected_onsets": 31836,
+    "matched_onsets": 23074,
+    "detection_precision": 0.7247769820329187,
+    "detection_recall": 0.5641564792176039,
+    "false_positives": 8762
+  },
+  "jitter": {
+    "magnitudes_ms": [10, 20, 30],
+    "grid_ms": [-30, -20, -10, 10, 20, 30],
+    "distribution": "discrete uniform over the symmetric grid, one draw per development onset per replicate",
+    "replicates": 1,
+    "draw_seed": 0,
+    "scope": "development rows only; validation and held-out unchanged"
+  },
+  "matched_estimators": {
+    "constant_100": {
+      "mae": 37.86707983011181,
+      "rmse": 44.060935037281475,
+      "macro_pearson": null,
+      "support": 23074
+    },
+    "heuristic_oracle_time_training": {
+      "mae": 23.5683927514444,
+      "rmse": 29.491868185571075,
+      "macro_pearson": 0.3123761428548712,
+      "support": 23074
+    },
+    "heuristic_jittered_training": {
+      "mae": 23.574891498917935,
+      "rmse": 29.494397982046372,
+      "macro_pearson": 0.31237476365275896,
+      "support": 23074
+    },
+    "learned_per_instrument_oracle_time_training": {
+      "mae": 15.137943402261511,
+      "rmse": 21.034915543301917,
+      "macro_pearson": 0.7063201828257312,
+      "support": 23074,
+      "aggregation": "mean over seeds 0, 1, 2"
+    },
+    "learned_per_instrument_jittered_training": {
+      "seeds": {
+        "0": {
+          "mae": 15.118726847701941,
+          "rmse": 20.940399931278748,
+          "macro_pearson": 0.7130657128901396,
+          "support": 23074
+        },
+        "1": {
+          "mae": 15.185935506993127,
+          "rmse": 21.010900115889104,
+          "macro_pearson": 0.7065659973169,
+          "support": 23074
+        },
+        "2": {
+          "mae": 15.156813369470289,
+          "rmse": 20.968685112556887,
+          "macro_pearson": 0.706723234665885,
+          "support": 23074
+        }
+      },
+      "mean_mae": 15.153825241388453,
+      "mae_seed_range": 0.067208659291186,
+      "mean_macro_pearson": 0.7087849816243082
+    },
+    "learned_shared": {
+      "status": "not completed",
+      "reason": "the shared-scope runs exceeded the 5-minute per-command guard in the finalization window"
+    }
+  },
+  "learned_per_instrument_oracle_time_per_instrument": {
+    "crash": {"mae": 16.905376242536615, "rmse": 21.158653039495245, "pearson": 0.8596336424178251, "support": 333},
+    "hihat": {"mae": 15.19003452215446, "rmse": 20.506363616022973, "pearson": 0.5293176621891565, "support": 3863},
+    "kick": {"mae": 9.222474606350033, "rmse": 14.571191889921296, "pearson": 0.8947353164749083, "support": 5461},
+    "ride": {"mae": 20.065859324135893, "rmse": 24.823111276538967, "pearson": 0.6592491541968645, "support": 3074},
+    "snare": {"mae": 16.385956574025542, "rmse": 23.01510287476021, "pearson": 0.796208081052787, "support": 7848},
+    "tom": {"mae": 17.771919773671744, "rmse": 22.160853123914695, "pearson": 0.4987772406228452, "support": 2495}
+  },
+  "full_range_histogram": {
+    "edges": [-130, 130],
+    "bin_width": 10,
+    "out_of_range_counts_zero": true,
+    "note": "every per-instrument histogram in the ADTOF matched result has histogram_out_of_range = 0"
+  },
+  "comparison": {
+    "oracle_view_learned_per_instrument_mae": 17.619920198831487,
+    "matched_view_learned_per_instrument_mae": 15.137943402261511,
+    "reference_detector_matched_learned_mae": 27.4,
+    "reference_detector_matched_heuristic_mae": 22.3,
+    "jitter_minus_oracle_matched_mae": 0.015881839126942,
+    "jitter_minus_oracle_matched_macro_pearson": 0.002464798798577
+  },
+  "artifacts_location": "$RUNNER_TEMP/velocity/work (outside the checkout); the committed file is the compact aggregate above"
+}
