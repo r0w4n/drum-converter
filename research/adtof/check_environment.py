@@ -121,7 +121,13 @@ def check_versions(require):
 
     problems = []
     for name in missing:
-        problems.append(f"missing package {name}")
+        # Without --require a partial environment is only skipped: the check is
+        # documented as safe to run from the repository root before the
+        # bootstrap virtualenv exists.
+        if require:
+            problems.append(f"missing package {name}")
+        else:
+            print(f"SKIP {name} (not installed)")
     for name, version in sorted(installed.items()):
         expected = pins.get(canonical(name))
         if expected and version != expected:

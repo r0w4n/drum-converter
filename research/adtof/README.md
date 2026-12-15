@@ -38,10 +38,12 @@ cache inside the repository.
 
 Prerequisites: `git`, network access to GitHub and PyPI, a C compiler plus the
 Python development headers (madmom builds Cython extensions), and about 6 GiB
-free disk. Python **3.14** is required: the lock was resolved and validated on
-3.14.4. Python 3.11 is not supported by this lock (madmom needs the pinned git
-build on any Python >= 3.10, and the dependency set differs), so no 3.11
-commands are documented.
+free disk. The recorded cold bootstrap took under three minutes on a 4-vCPU
+CPU-only runner (the dependency install and madmom source build dominate); allow
+more time on slower hosts or cold package mirrors. Python **3.14** is required:
+the lock was resolved and validated on 3.14.4. Python 3.11 is not supported by
+this lock (madmom needs the pinned git build on any Python >= 3.10, and the
+dependency set differs), so no 3.11 commands are documented.
 
 Workarounds applied without sudo:
 

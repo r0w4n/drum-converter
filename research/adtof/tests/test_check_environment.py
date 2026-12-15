@@ -20,6 +20,15 @@ def run_main(cache, *extra):
     return code, out.getvalue()
 
 
+def only_installed(installed):
+    """metadata.version stand-in: return pins for `installed`, else raise."""
+    def version(name):
+        if name in installed:
+            return installed[name]
+        raise metadata.PackageNotFoundError(name)
+    return version
+
+
 class CheckEnvironmentTest(unittest.TestCase):
     def test_absent_cache_skips_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp, \
@@ -55,6 +64,23 @@ class CheckEnvironmentTest(unittest.TestCase):
             code, out = run_main(tmp)
         self.assertEqual(code, 1)
         self.assertIn("FAIL tensorflow 0.0.0", out)
+
+    def test_partial_install_skips_missing_without_require(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(check_environment.metadata, "version",
+                                  side_effect=only_installed({"numpy": "2.5.5"})):
+            code, out = run_main(tmp)
+        self.assertEqual(code, 0)
+        self.assertIn("PASS numpy 2.5.5", out)
+        self.assertIn("SKIP tensorflow (not installed)", out)
+
+    def test_partial_install_fails_with_require(self):
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(check_environment.metadata, "version",
+                                  side_effect=only_installed({"numpy": "2.5.5"})):
+            code, out = run_main(tmp, "--require")
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL missing package tensorflow", out)
 
 
 if __name__ == "__main__":
