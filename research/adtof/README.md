@@ -16,7 +16,52 @@ licence conclusion.
   - data `sha256 ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779`
   - index `sha256 3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f`
 
-## Environment (CPU only, Python 3.14.4)
+## One-command bootstrap (CPU only, Python 3.14)
+
+```bash
+# everything is created outside the checkout, by default in ~/.cache/adtof
+research/adtof/bootstrap_env.sh
+source "${ADTOF_CACHE:-$HOME/.cache/adtof}/env.sh"
+
+# verify only (no downloads or installs); exits 0 with a SKIP when no cache exists
+research/adtof/bootstrap_env.sh --check
+python research/adtof/check_environment.py --require
+```
+
+`bootstrap_env.sh` creates an isolated virtualenv from
+`requirements.lock.txt`, checks out ADTOF at the pinned commit, verifies both
+checkpoint SHA-256 values, installs a static `ffmpeg` when the host has none,
+and writes `env.sh` with `PYTHONPATH`, `PATH` and `TF_USE_LEGACY_KERAS=1`.
+It is safe to re-run: each step is skipped when it is already correct. Set
+`ADTOF_CACHE=/scratch/adtof` to choose another location; the script refuses a
+cache inside the repository.
+
+Prerequisites: `git`, network access to GitHub and PyPI, a C compiler plus the
+Python development headers (madmom builds Cython extensions), and about 6 GiB
+free disk. The recorded cold bootstrap took under three minutes on a 4-vCPU
+CPU-only runner (the dependency install and madmom source build dominate); allow
+more time on slower hosts or cold package mirrors. Python **3.14** is required:
+the lock was resolved and validated on 3.14.4. Python 3.11 is not supported by
+this lock (madmom needs the pinned git build on any Python >= 3.10, and the
+dependency set differs), so no 3.11 commands are documented.
+
+Workarounds applied without sudo:
+
+- **madmom** is built last with `--no-build-isolation` using the lock's
+  `setuptools` (< 81, for `pkg_resources`) and `Cython` (< 4).
+- **PortAudio/pyaudio** is *not* installed. It is only needed for madmom
+  realtime playback, which this file-based harness does not use. Do not
+  `pip install pyaudio`; it needs PortAudio headers that require root.
+- **ffmpeg** is required by madmom's audio loader. If it is not on the host,
+  the bootstrap installs the pinned `imageio-ffmpeg` wheel and exposes its
+  static binary as `$ADTOF_CACHE/bin/ffmpeg` on `PATH`.
+- **TensorFlow/Keras**: `TF_USE_LEGACY_KERAS=1` is exported because ADTOF uses
+  the Keras 2 API through the `tf_keras` shim.
+
+## Environment (manual equivalent, CPU only, Python 3.14.4)
+
+The commands below are what `bootstrap_env.sh` automates; use them only when
+debugging the bootstrap.
 
 ```bash
 git clone https://github.com/MZehren/ADTOF.git
@@ -56,8 +101,14 @@ export TF_USE_LEGACY_KERAS=1
 python make_synthetic.py /tmp/synthetic.wav
 python run_inference.py /tmp/synthetic.wav /tmp/inference-out
 
-# 2. ONNX export (opset 17)
+# 2. ONNX export (opset 17). Writes a .manifest.json sidecar with size/sha256.
+#    ONNX bytes are not deterministic across exports (only tf2onnx naming and
+#    serialization order differ; runtime outputs are identical). Compare parity,
+#    not hashes.
 python export_onnx.py /tmp/adtof_frame_rnn.onnx 17
+
+# parity smoke test on a deterministic fixture (TensorFlow reference vs ONNX Runtime)
+python smoke_parity.py /tmp/adtof_frame_rnn.onnx /tmp/parity.json
 
 # 3. parity + CPU latency/memory
 python benchmark_onnx.py /tmp/adtof_frame_rnn.onnx 400
@@ -104,13 +155,32 @@ adapter-backed session actually runs. On a CPU-only runner it stays unvalidated.
 `run_browser.mjs` locates Chromium via `--chrome`, `CHROME_PATH` or the usual
 `/usr/bin` paths, and accepts `--lengths 400,3000,18000` to override the lengths.
 
+## Getting ADTOF events for an audio file (caller usage)
+
+After `source .../env.sh`, a caller such as #83 gets instrument/onset events
+with the following, run from `research/adtof`:
+
+```bash
+python run_inference.py INPUT.wav OUT_DIR
+# OUT_DIR/transcription.mid (GM drum pitches, fixed velocity 100)
+# OUT_DIR/activations.csv   (per-frame per-class activations)
+# OUT_DIR/summary.txt       (frames, thresholds, detected onsets)
+```
+
+ADTOF predicts no velocity; any velocity in the product must be estimated
+separately.
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `make_synthetic.py` | Deterministic synthetic drum pattern (labelled synthetic) |
+| `bootstrap_env.sh` | One-command sudo-free environment, pinned checkout, checkpoint verification |
+| `check_environment.py` | Lightweight version/checkpoint check; skips when the cache is absent |
+| `tests/test_check_environment.py` | Focused tests for the skip and mismatch paths |
 | `run_inference.py` | ADTOF inference, peak picking, GM MIDI mapping, text summary |
-| `export_onnx.py` | TensorFlow/Keras to ONNX export |
+| `export_onnx.py` | TensorFlow/Keras to ONNX export with a checksum manifest |
+| `smoke_parity.py` | Deterministic TensorFlow vs ONNX Runtime parity smoke test |
 | `benchmark_onnx.py` | TensorFlow/ONNX parity, ONNX Runtime CPU latency and RSS |
 | `browser/prepare_fixture.py` | Deterministic `.bin` fixtures, Python ONNX Runtime reference output and latency |
 | `browser/index.html` | Real-clock onnxruntime-web page with `WebAssembly.Memory` instrumentation |
