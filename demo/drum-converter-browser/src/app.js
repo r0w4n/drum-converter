@@ -22,13 +22,8 @@ import {
   DEFAULT_OVERLAP_FRAMES,
 } from "./adtof/inference.js";
 import { FIXED_VELOCITY } from "./adtof/peak-picking.js";
-import {
-  MESSAGE,
-  cancelMessage,
-  isMessage,
-  runMessage,
-  stageLabel,
-} from "./worker-protocol.js";
+import { createJobRunner } from "./job-runner.js";
+import { stageLabel } from "./worker-protocol.js";
 
 const elements = {
   fileInput: document.getElementById("file-input"),
@@ -54,8 +49,7 @@ const elements = {
 const state = {
   file: null,
   controller: null,
-  worker: null,
-  jobId: null,
+  runner: null,
   jobCounter: 0,
   decodeMs: 0,
   partial: null,
@@ -175,10 +169,9 @@ function renderOnsets(drumOnsets, mixtureOnsets, frames) {
   elements.onsetBody.append(fragment);
 }
 
-function terminateWorker() {
-  state.worker?.terminate();
-  state.worker = null;
-  state.jobId = null;
+function finishJob() {
+  state.runner = null;
+  setBusy(false);
 }
 
 function renderResult(result) {
@@ -223,7 +216,7 @@ function renderResult(result) {
 }
 
 async function run() {
-  if (!state.file || state.worker) return;
+  if (!state.file || state.runner) return;
   clearError();
   revokeUrls();
   elements.results.hidden = true;
@@ -243,18 +236,12 @@ async function run() {
     const monoMixture = toMono(audioBuffer);
 
     const jobId = `job-${++state.jobCounter}`;
-    state.jobId = jobId;
-    const worker = new Worker(new URL("./pipeline-worker.js", import.meta.url), {
-      type: "module",
-    });
-    state.worker = worker;
-
-    worker.onmessage = (event) => {
-      const message = event.data;
-      if (!isMessage(message) || message.id !== state.jobId) return;
-      if (message.type === MESSAGE.PROGRESS) {
-        setStage(stageLabel(message.stage), message.fraction, message.detail);
-      } else if (message.type === MESSAGE.PARTIAL) {
+    const runner = createJobRunner({
+      spawnWorker: () =>
+        new Worker(new URL("./pipeline-worker.js", import.meta.url), { type: "module" }),
+      onProgress: (message) =>
+        setStage(stageLabel(message.stage), message.fraction, message.detail),
+      onPartial: (message) => {
         state.partial = message.payload;
         if (message.payload?.drumlessWav) {
           elements.downloadDrumless.href = objectUrl(
@@ -262,30 +249,26 @@ async function run() {
           );
           elements.downloadDrumless.download = `${baseName()}-drumless.wav`;
         }
-      } else if (message.type === MESSAGE.RESULT) {
+      },
+      onResult: (message) => {
         renderResult(message.payload);
-        terminateWorker();
-        setBusy(false);
-      } else if (message.type === MESSAGE.ERROR) {
+        finishJob();
+      },
+      onError: (message) => {
         showError(message.message);
         setStage("Failed", 0);
-        terminateWorker();
-        setBusy(false);
-      } else if (message.type === MESSAGE.CANCELLED) {
+        finishJob();
+      },
+      onCancelled: () => {
         setStage("Cancelled", 0);
-        terminateWorker();
-        setBusy(false);
-      }
-    };
-    worker.onerror = (event) => {
-      showError(event.message || "The pipeline worker failed.");
-      setStage("Failed", 0);
-      terminateWorker();
-      setBusy(false);
-    };
+        finishJob();
+      },
+    });
+    state.runner = runner;
 
-    worker.postMessage(
-      runMessage(jobId, {
+    runner.start(
+      jobId,
+      {
         // onnxruntime-web is imported by the worker itself.
         separationUrl: new URL(DRUMS_MODEL_URL, document.baseURI).href,
         adtofUrl: new URL(ADTOF_MODEL_URL, document.baseURI).href,
@@ -299,7 +282,7 @@ async function run() {
           adtofChunkFrames: DEFAULT_CHUNK_FRAMES,
           adtofOverlapFrames: DEFAULT_OVERLAP_FRAMES,
         },
-      }),
+      },
       [stereo.samples.buffer, monoMixture.buffer],
     );
   } catch (error) {
@@ -309,7 +292,8 @@ async function run() {
       showError(String(error?.message || error));
       setStage("Failed", 0);
     }
-    terminateWorker();
+    state.runner?.terminate();
+    state.runner = null;
     setBusy(false);
   } finally {
     state.controller = null;
@@ -321,12 +305,11 @@ elements.fileInput.addEventListener("change", () => {
   elements.fileName.textContent = state.file
     ? `${state.file.name} (${state.file.size} bytes)`
     : "No file selected.";
-  elements.runButton.disabled = !state.file || !state.modelAvailable || !!state.worker;
+  elements.runButton.disabled = !state.file || !state.modelAvailable || !!state.runner;
 });
 elements.runButton.addEventListener("click", run);
 elements.cancelButton.addEventListener("click", () => {
-  if (state.worker && state.jobId) state.worker.postMessage(cancelMessage(state.jobId));
-  terminateWorker();
+  state.runner?.cancel();
   state.controller?.abort();
   setStage("Cancelled", 0);
   setBusy(false);

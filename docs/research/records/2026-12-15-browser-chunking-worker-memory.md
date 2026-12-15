@@ -1,10 +1,10 @@
 # Implementation: chunked separation/transcription in a Web Worker
 
 - **Status:** implemented and partially measured. Chunked overlap-add, chunked
-  ADTOF inference and the worker protocol are in the demo and covered by Node
-  tests. The real ONNX models and a multi-minute licensed clip were **not
-  available in this environment**, so end-to-end time, WASM memory and
-  real-model parity are not measured here.
+  ADTOF inference, the worker protocol and the page-side worker lifecycle are in
+  the demo and covered by Node tests. The real ONNX models and a multi-minute
+  licensed clip were **not available in this environment**, so end-to-end time,
+  WASM memory and real-model parity are not measured here.
 - **Owner / issue:** [r0w4n/drum-converter#94](https://github.com/r0w4n/drum-converter/issues/94)
 - **Date:** 2026-12-15
 - **Related decision:** [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)
@@ -53,12 +53,14 @@ practical browser memory for multi-minute input, which is the motivation.
   100-frame overlap, class count inferred from the first output, activations
   overlap-added and normalised.
 - `src/worker-protocol.js` defines versioned `run`, `cancel`, `progress`,
-  `partial`, `result`, `error` and `cancelled` messages. `src/pipeline-worker.js`
-  imports `onnxruntime-web` itself, loads both local models, posts a drumless WAV
-  partial after separation, and posts MIDI plus onset metadata at the end.
-  `src/app.js` decodes on the page, transfers stereo/mono buffers to the worker,
-  renders progress/partials, and terminates the worker on cancel, result or
-  error.
+  `partial`, `result`, `error` and `cancelled` messages. `src/job-runner.js`
+  owns the page-side lifecycle: it validates and dispatches messages to
+  callbacks and terminates the worker on result, error, cancelled or cancel.
+  `src/pipeline-worker.js` imports `onnxruntime-web` itself, loads both local
+  models, posts a drumless WAV partial after separation, and posts MIDI plus
+  onset metadata at the end. `src/app.js` decodes on the page, transfers
+  stereo/mono buffers to the worker, renders progress/partials, and delegates
+  worker handling to the job runner.
 - `test/dsp-browser.html` gained `?chunked=1&chunk=<s>&overlap=<s>` so the DSP
   path can be measured on long synthetic input without models.
 
@@ -117,7 +119,7 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-model
 
 | Metric | Definition | Baseline | Change | Delta |
 | --- | --- | --- | --- | --- |
-| Node unit tests | `node --test test/*.test.mjs` | 27 passed | **40 passed, 0 failed** | +13 |
+| Node unit tests | `node --test test/*.test.mjs` | 27 passed | **47 passed, 0 failed** | +20 |
 | Chunked separation parity, drums, 30 s | Stub frame-local model vs unchunked | n/a | **SI-SDR 155.81 dB**, max abs error **8.98e-9** | n/a |
 | Chunked separation parity, drumless, 30 s | Same | n/a | **SI-SDR 155.81 dB**, max abs error **8.98e-9** | n/a |
 | Chunks in the 30 s parity probe | 10 s / 2 s overlap | n/a | 4 | n/a |
@@ -125,7 +127,9 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-model
 | 60 s DSP-only, chunked | 10 s / 2 s, stub model | n/a | **4.13 / 4.29 s**, 8 chunks, **362.7 MiB heap** | n/a |
 | 180 s DSP-only, chunked | 10 s / 2 s, stub model | n/a | **12.69 / 12.86 s**, 23 chunks, **566.4 MiB heap** | n/a |
 | Memory vs duration | Heap at 60 s vs 180 s | n/a | **+203.7 MiB over +120 s (≈1.7 MiB/s)** | grows, does not plateau |
-| Worker protocol | Progress/cancel/error/partial validation | n/a | Unit tests pass | n/a |
+| Worker protocol | Progress/cancel/error/partial message constructors and validation | n/a | Unit tests pass | n/a |
+| Worker lifecycle | Fake worker: progress -> partial -> result, cancel posts cancel and terminates, error/`onerror` surfaced, stale/version-mismatched messages ignored | n/a | **6 integration tests pass** (`test/job-runner.test.mjs`) | n/a |
+| Chunked cancellation | Fake session: per-chunk progress, abort between chunks rejects with `AbortError` and stops further progress | n/a | **Test passes** (`test/separation.test.mjs`) | n/a |
 | Model-present browser smoke | Full page | n/a | **not run (weights absent)** | unverified |
 | Model-free browser smoke | Page load, missing-model error, DSP probe | n/a | **passed**, no page errors | n/a |
 | Real-model chunked parity | SI-SDR / max abs per stem | n/a | **not measured** | unverified |
@@ -139,7 +143,7 @@ adoption.
 
 ## Regressions
 
-None observed in what ran: all 40 unit tests pass, the model-free browser smoke
+None observed in what ran: all 47 unit tests pass, the model-free browser smoke
 passes, and the page loads without page errors. The full end-to-end page and the
 real-model parity gate were **not** run because the ONNX weights are absent, so
 they are unverified, not passed. Drumless WAV and MIDI encoders are unchanged and
@@ -159,13 +163,27 @@ their structural tests still pass.
   which is now bounded by the chunk.
 - The worker path is exercised end to end only up to the missing-model error:
   the page spawns the worker, the worker fetches the model URL, and the error
-  is surfaced. Progress/partial/result paths are covered by protocol unit tests,
-  not by a model run.
+  is surfaced. The page-side lifecycle is now covered by fake-worker
+  integration tests (progress sequence, cancel terminating the worker, error
+  and `onerror` surfacing), but no test drives a live worker through a model
+  run.
 - ADR-0003 budget comparison for the real pipeline cannot be made: B2 (WASM
   memory) and B3b (separation time) need the ONNX session. The DSP-only run
   shows the spectrogram is no longer the unbounded term, but output buffers
   still are. The one-minute chunked DSP run is 4.2 s of processing for 60 s of
   audio (RTF ≈ 0.07) with the stub model; that is not a separation-time claim.
+
+## Acceptance criteria status
+
+| Criterion | Status | Evidence |
+| --- | --- | --- |
+| Chunked separation matches unchunked within a documented tolerance on 30 s, per stem | **Partially met**: stub measured, real model blocked | Stub: SI-SDR 155.81 dB, max abs 8.98e-9 (gate >= 120 dB / <= 1e-6). Real Open-Unmix parity needs the exported `drums-core.onnx`, absent here; its LSTM context is truncated per chunk so parity will be lower. |
+| Worker handles progress, cancellation and errors; page stays responsive | **Met at the protocol/lifecycle level** | `test/worker-protocol.test.mjs`, `test/job-runner.test.mjs` (fake worker: progress sequence, cancel posts cancel and terminates, error/`onerror` surfaced) and `test/separation.test.mjs` (fake session: abort between chunks rejects). The page runs the pipeline off the main thread; a synchronous WASM call is not interruptible mid-call. |
+| Drumless WAV and MIDI exports remain valid | **Met** | Existing WAV/MIDI structural tests pass; the chunked drumless WAV test passes; export code is unchanged. |
+| Multi-minute run reports total time, JS heap, WASM memory and whether memory plateaus | **Partially met**: DSP stub only | 60 s and 180 s synthetic DSP runs (362.7 / 566.4 MiB heap, grows ~1.7 MiB/s). No licensed clip and no real-model run, so WASM memory and per-stage real-model times are not measured. |
+| Results compared with the 30 s run and ADR-0003 budgets | **Blocked** | The 30 s baseline and B2/B3b budgets are tabulated above, but B2 (WASM memory) and B3b (separation RTF) need the ONNX session. The stub RTF ~0.07 is not a separation-time claim. |
+| Tests cover chunking parity, worker protocol and exports | **Met for the available assets** | 47 Node tests; parity is stub-only. A real-model parity test needs the weights. |
+| No weights or audio committed; only allowed paths change; CI passes | **Met** | No weights/audio added; changes are under `demo/drum-converter-browser/` and this record. Repository CI validates the checkout only, so the Node test run is recorded from an exact-head local run, not from CI. |
 
 ## Limitations
 

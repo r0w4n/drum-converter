@@ -23,10 +23,11 @@ and, for the chunked worker pipeline,
 [`docs/research/records/2026-12-15-browser-chunking-worker-memory.md`](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
 Headline results from those records:
 
-- Unit tests: 40 pass, covering DSP (Wiener multi-window), ADTOF feature parity,
+- Unit tests: 47 pass, covering DSP (Wiener multi-window), ADTOF feature parity,
   MIDI structure, WAV structure, audio helpers, separation shape/subtraction,
   chunk planning/overlap-add, 30 s chunked-vs-unchunked parity, chunked ADTOF
-  inference, the worker protocol and source identity.
+  inference, the worker protocol, the app worker lifecycle (progress, cancel,
+  error) and source identity.
 - Full page in headless Chromium with both exported ONNX models on a 30 s
   synthetic, licence-free WAV: 5.69 s end to end (decode 0.12 s, model load
   0.79 s, separation 2.19 s, drumless WAV 0.05 s, ADTOF 2.53 s for both passes,
@@ -46,7 +47,8 @@ is requested.
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `styles.css` | Page, controls, progress/cancel/errors and limitations |
-| `src/app.js` | UI wiring, decode, worker lifecycle, downloads, result rendering |
+| `src/app.js` | UI wiring, decode, downloads, result rendering |
+| `src/job-runner.js` | Page-side worker lifecycle: message dispatch, cancel, termination |
 | `src/pipeline-worker.js` | Web Worker: separation, transcription, WAV/MIDI encoding |
 | `src/worker-protocol.js` | Page/worker message protocol (progress, partial, result, cancel, error) |
 | `src/chunking.js` | Chunk planning, seam weights and overlap-add stitching |
@@ -102,8 +104,9 @@ committed.
 
 The overlap must exceed one STFT window so the crossfade uses only frames with
 valid context. Both defaults do. The worker is created per run and is terminated
-on cancel, after a result, or after an error; `src/worker-protocol.js` defines the
-messages (`run`, `cancel`, `progress`, `partial`, `result`, `error`, `cancelled`).
+on cancel, after a result, or after an error; `src/job-runner.js` owns that
+lifecycle on the page side and `src/worker-protocol.js` defines the messages
+(`run`, `cancel`, `progress`, `partial`, `result`, `error`, `cancelled`).
 
 ## Reproducing the long DSP run
 

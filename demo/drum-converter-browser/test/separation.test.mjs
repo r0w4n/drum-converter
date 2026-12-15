@@ -110,3 +110,32 @@ test("separateDrums honours an aborted signal", async () => {
     (error) => error.name === "AbortError",
   );
 });
+
+test("separateDrumsChunked reports chunk progress and stops when aborted", async () => {
+  const nSamples = 44100 * 2;
+  const samples = makeInput(nSamples);
+  const progress = [];
+  const controller = new AbortController();
+
+  await assert.rejects(
+    separateDrumsChunked({
+      ort: { Tensor: FakeTensor },
+      session: makeSession([]),
+      samples,
+      channels: 2,
+      nSamples,
+      chunkSamples: 8192,
+      overlapSamples: 4096,
+      signal: controller.signal,
+      onProgress: (done, total) => {
+        progress.push([done, total]);
+        if (done === 1) controller.abort();
+      },
+    }),
+    (error) => error.name === "AbortError",
+  );
+
+  assert.equal(progress.length, 1, "no progress is reported after the abort");
+  assert.equal(progress[0][0], 1);
+  assert.ok(progress[0][1] > 1, "the signal is split into several chunks");
+});
