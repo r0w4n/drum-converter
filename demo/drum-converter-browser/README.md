@@ -36,6 +36,12 @@ Headline results from those records:
 - Headless Chromium DSP probe on a 30 s stereo synthetic signal: 2330.5 ms
   median for STFT + mask + iSTFT (1292 frames, 2049 bins), 449.4 MiB JS heap
   after the run. This uses a stub magnitude model, not ONNX.
+- Real-model probe with the exported Open-Unmix drums core (`tools/model_probe.mjs`):
+  30 s parity at 10 s chunks / 2 s overlap is drums SI-SDR 40.20 dB / max abs
+  1.40e-2 and drumless 50.28 dB / 1.40e-2 against the documented 30 dB / 0.02
+  gate. A 180 s run took 23.47 s (DSP 14.71 s, model 7.85 s), with **128.25 MiB
+  WASM memory at both 30 s and 180 s (it plateaus)** and a 603.9 MiB peak JS heap
+  (heap still grows with output length).
 
 The 30 s clip is synthetic, so the run demonstrates the integrated path and
 exports, not musical quality. The smoke test drives the full page when both
@@ -60,8 +66,10 @@ is requested.
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
 | `test/dsp-browser.html` | Browser DSP-only timing/heap probe (no ONNX) |
+| `test/model-probe.html` | Browser real-model parity/memory probe |
 | `tools/serve.mjs` | Static server with correct `.mjs`/`.wasm` MIME types |
 | `tools/browser_smoke.mjs` | Headless Chromium smoke test and DSP probe |
+| `tools/model_probe.mjs` | Headless Chromium real-model parity and memory probe |
 | `model/` | Local ONNX models, **gitignored**, never committed |
 
 ## Reuse of merged code
@@ -180,6 +188,10 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
+
+# Real-model parity and memory (needs model/drums-core.onnx; see Model setup):
+CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode parity
+CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds 180
 ```
 
 The full run selects a WAV file, waits for the page to separate and transcribe,

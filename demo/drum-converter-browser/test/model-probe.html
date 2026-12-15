@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Real-model separation probe</title>
+</head>
+<body>
+<pre id="out">running</pre>
+<script type="module">
+// Real-model probe for the exported Open-Unmix drums core. It is driven by
+// tools/model_probe.mjs and reports through window.__modelProbeResult.
+//
+// ?mode=parity  unchunked vs chunked 30 s separation, per-stem SI-SDR/max abs
+// ?mode=memory  chunked separation with heap/WASM sampling; ?seconds=<n>
+import * as ort from "../node_modules/onnxruntime-web/dist/ort.min.mjs";
+import { parity } from "../src/dsp.mjs";
+import { loadModel, separateDrums, separateDrumsChunked } from "../src/separation.js";
+import { installWasmMemoryCapture, wasmMemoryBytes } from "../src/wasm-memory.js";
+
+const SAMPLE_RATE = 44100;
+const CHANNELS = 2;
+// Documented real-model tolerance for multi-chunk overlap-add. The stub gate
+// (>= 120 dB / <= 1e-6) checks only the seam maths; a bidirectional LSTM loses
+// context at each chunk boundary, so the real-model gate is deliberately lower.
+// 30 dB SI-SDR is a transparent reconstruction and 0.02 max abs is about -34 dBFS.
+const PARITY_TOLERANCE = { minSiSdrDb: 30, maxAbsError: 0.02 };
+
+const params = new URLSearchParams(location.search);
+const mode = params.get("mode") || "parity";
+const seconds = Number(params.get("seconds") || 30);
+const chunkSeconds = Number(params.get("chunk") || 10);
+const overlapSeconds = Number(params.get("overlap") || 2);
+const out = document.getElementById("out");
+
+function makeSignal(lengthSeconds) {
+  const nSamples = Math.round(lengthSeconds * SAMPLE_RATE);
+  const samples = new Float64Array(CHANNELS * nSamples);
+  let state = 1234;
+  const random = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x80000000 - 1;
+  };
+  for (let c = 0; c < CHANNELS; c++) {
+    for (let i = 0; i < nSamples; i++) {
+      const t = i / SAMPLE_RATE;
+      samples[c * nSamples + i] =
+        0.2 * Math.sin(2 * Math.PI * 220 * t + c) +
+        0.1 * Math.sin(2 * Math.PI * 1234.5 * t) +
+        0.01 * random() +
+        (i % 22050 < 200 ? 0.5 : 0);
+    }
+  }
+  return { samples, nSamples };
+}
+
+const heapBytes = () => (performance.memory ? performance.memory.usedJSHeapSize : null);
+
+function summarise(measure) {
+  return {
+    siSdrDb: Number(measure.si_sdr_db.toFixed(2)),
+    maxAbsError: measure.max_abs_error,
+    withinTolerance:
+      measure.si_sdr_db >= PARITY_TOLERANCE.minSiSdrDb &&
+      measure.max_abs_error <= PARITY_TOLERANCE.maxAbsError,
+  };
+}
+
+try {
+  installWasmMemoryCapture(globalThis);
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.wasmPaths = new URL("../node_modules/onnxruntime-web/dist/", import.meta.url).href;
+  ort.env.logLevel = "error";
+  const { session, modelBytes } = await loadModel(ort, { modelUrl: "../model/drums-core.onnx" });
+
+  if (mode === "memory") {
+    const { samples, nSamples } = makeSignal(seconds);
+    const samplesAt = [];
+    const t0 = performance.now();
+    const result = await separateDrumsChunked({
+      ort, session, samples, channels: CHANNELS, nSamples,
+      chunkSamples: chunkSeconds * SAMPLE_RATE,
+      overlapSamples: overlapSeconds * SAMPLE_RATE,
+      onProgress: (done, total) => {
+        samplesAt.push({ done, total, heap: heapBytes(), wasm: wasmMemoryBytes() });
+      },
+    });
+    window.__modelProbeResult = {
+      mode,
+      modelBytes,
+      seconds,
+      chunkSeconds,
+      overlapSeconds,
+      chunks: result.chunking.chunks,
+      wallMs: Math.round(performance.now() - t0),
+      timings: result.timings,
+      peakHeap: Math.max(...samplesAt.map((sample) => sample.heap || 0)),
+      finalHeap: heapBytes(),
+      peakWasm: Math.max(...samplesAt.map((sample) => sample.wasm || 0)),
+      finalWasm: wasmMemoryBytes(),
+      realtimeFactor: (performance.now() - t0) / 1000 / seconds,
+      samplesAt,
+    };
+  } else {
+    const { samples, nSamples } = makeSignal(30);
+    const t0 = performance.now();
+    const full = await separateDrums({ ort, session, samples, channels: CHANNELS, nSamples });
+    const unchunkedMs = Math.round(performance.now() - t0);
+    const configs = [];
+    for (const chunk of [chunkSeconds, 30]) {
+      const t1 = performance.now();
+      const chunked = await separateDrumsChunked({
+        ort, session, samples, channels: CHANNELS, nSamples,
+        chunkSamples: chunk * SAMPLE_RATE,
+        overlapSamples: overlapSeconds * SAMPLE_RATE,
+      });
+      const drums = summarise(parity(chunked.drums, full.drums));
+      const drumless = summarise(parity(chunked.drumless, full.drumless));
+      configs.push({
+        chunkSeconds: chunk,
+        chunks: chunked.chunking.chunks,
+        ms: Math.round(performance.now() - t1),
+        drums,
+        drumless,
+        withinTolerance: drums.withinTolerance && drumless.withinTolerance,
+      });
+    }
+    window.__modelProbeResult = {
+      mode,
+      modelBytes,
+      tolerance: PARITY_TOLERANCE,
+      unchunkedMs,
+      configs,
+      withinTolerance: configs.every((config) => config.withinTolerance),
+    };
+  }
+} catch (error) {
+  window.__modelProbeError = String((error && error.stack) || error);
+} finally {
+  out.textContent = JSON.stringify(
+    window.__modelProbeResult || { error: window.__modelProbeError },
+    null,
+    2,
+  );
+}
+</script>
+</body>
+</html>
