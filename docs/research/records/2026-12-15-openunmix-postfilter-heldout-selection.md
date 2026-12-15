@@ -17,8 +17,9 @@ hold its direction on the held-out tracks.
 
 The selection criterion, split and candidate grid were written into the script
 and this plan before the 11-track run; the run was executed once per track and
-merged. The held-out split was scored once, after selection, for the baseline
-and the selected candidate only.
+merged. The held-out split was reported once, after selection, for the baseline
+and the selected candidate only; its per-candidate metrics were computed with the
+other splits but did not influence selection.
 
 ## Baseline
 
@@ -237,7 +238,7 @@ row and is omitted):
 Only `gain_1.1` is eligible, so it is selected by the pre-registered rule. Its
 LSD delta (+0.971 dB) is only 0.03 dB inside the 1.0 dB guard.
 
-### Held-out (3 tracks; scored once, after selection)
+### Held-out (3 tracks; reported once, after selection)
 
 | Candidate | Drums SI-SDR | Drumless SI-SDR | Residual drums | Non-drum LSD | Separation (s) |
 | --- | --- | --- | --- | --- | --- |
