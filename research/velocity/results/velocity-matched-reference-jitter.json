@@ -1,0 +1,69 @@
+{
+  "schema": "velocity-matched-reference-jitter-v1",
+  "date": "2026-12-15",
+  "issue": "r0w4n/drum-converter#83",
+  "dataset": "Groove MIDI",
+  "split": {
+    "development": 33498,
+    "validation": 23269,
+    "held-out": 39457
+  },
+  "detector": {
+    "id": "reference-spectral-flux",
+    "non_production": true,
+    "production_adtof": "blocked: no pinned ADTOF checkout/checkpoint, no TensorFlow/madmom in this environment"
+  },
+  "matching": {
+    "tolerance_s": 0.05,
+    "instrument_source": "ground truth of the matched event",
+    "truth_onsets": 40900,
+    "detected_onsets": 19567,
+    "matched_onsets": 15592,
+    "detection_precision": 0.7969,
+    "detection_recall": 0.3812,
+    "onset_error_ms": {
+      "mean_signed": -22.16,
+      "mean_abs": 28.18,
+      "p50_abs": 30.30,
+      "p90_abs": 40.79,
+      "max_abs": 49.96
+    },
+    "instrument_agreement": {
+      "comparable": 15592,
+      "agree": 8114,
+      "agreement": 0.5204
+    }
+  },
+  "jitter": {
+    "enabled": true,
+    "grid_ms": [-30, -20, -10, 10, 20, 30],
+    "distribution": "discrete uniform over the symmetric grid",
+    "replicates": 1,
+    "seed": 0,
+    "applies_to": "development split only",
+    "development_rows": 129679,
+    "unjittered_rows": 96224
+  },
+  "seeds": [0],
+  "seed_note": "One seed only because the bounded runner timed out with three seeds; the baseline record reports three-seed oracle variance.",
+  "matched_macro": {
+    "constant": {"mae": 37.15, "rmse": 43.78, "macro_pearson": null},
+    "heuristic": {"mae": 22.30, "rmse": 28.97, "macro_pearson": 0.248},
+    "learned_unjittered": {"mae": 27.40, "rmse": 35.99, "macro_pearson": 0.288},
+    "learned_jittered": {"mae": 24.07, "rmse": 32.00, "macro_pearson": 0.361}
+  },
+  "oracle_macro": {
+    "constant": {"mae": 44.05, "rmse": 50.51, "macro_pearson": null},
+    "heuristic": {"mae": 25.35, "rmse": 31.40, "macro_pearson": 0.273},
+    "learned_unjittered": {"mae": 17.65, "rmse": 24.50, "macro_pearson": 0.619},
+    "learned_jittered": {"mae": 17.69, "rmse": 24.36, "macro_pearson": 0.625}
+  },
+  "matched_learned_per_instrument": {
+    "crash": {"support": 129, "unjittered": {"mae": 19.59, "rmse": 24.32, "pearson": 0.43}, "jittered": {"mae": 19.22, "rmse": 23.88, "pearson": 0.454}},
+    "hihat": {"support": 2863, "unjittered": {"mae": 20.11, "rmse": 25.87, "pearson": 0.17}, "jittered": {"mae": 18.32, "rmse": 23.41, "pearson": 0.232}},
+    "kick": {"support": 3890, "unjittered": {"mae": 23.29, "rmse": 31.38, "pearson": 0.49}, "jittered": {"mae": 17.58, "rmse": 25.95, "pearson": 0.643}},
+    "ride": {"support": 1340, "unjittered": {"mae": 32.06, "rmse": 40.52, "pearson": 0.23}, "jittered": {"mae": 31.27, "rmse": 39.24, "pearson": 0.238}},
+    "snare": {"support": 5395, "unjittered": {"mae": 33.78, "rmse": 43.50, "pearson": 0.26}, "jittered": {"mae": 30.67, "rmse": 38.85, "pearson": 0.390}},
+    "tom": {"support": 1975, "unjittered": {"mae": 26.01, "rmse": 31.53, "pearson": 0.14}, "jittered": {"mae": 22.56, "rmse": 27.57, "pearson": 0.208}}
+  }
+}

@@ -8,6 +8,11 @@ import numpy as np
 import pytest
 
 from run_baseline import (
+    ADTOF_CHECKPOINT,
+    ADTOF_COMMIT,
+    ADTOF_MADMOM_COMMIT,
+    ADTOF_TENSORFLOW_VERSION,
+    ADTOF_TRANSCRIBER_ID,
     _jitter_config,
     _lookup_detected_onsets,
     _normalise_events,
@@ -16,6 +21,15 @@ from run_baseline import (
     jitter_grid,
     load_transcriber_events,
 )
+
+
+def _pinned_provenance():
+    return {
+        "adtof_commit": ADTOF_COMMIT,
+        "checkpoint": dict(ADTOF_CHECKPOINT),
+        "tensorflow": ADTOF_TENSORFLOW_VERSION,
+        "madmom": ADTOF_MADMOM_COMMIT,
+    }
 
 
 def test_jitter_grid_is_symmetric_and_sorted():
@@ -85,7 +99,8 @@ def test_load_native_adtof_output_keys_by_audio_name(tmp_path):
     path.write_text(
         json.dumps(
             {
-                "model": "ADTOF Frame_RNN / adtofAll / fold 0",
+                "transcriber": ADTOF_TRANSCRIBER_ID,
+                "provenance": _pinned_provenance(),
                 "velocity_predicted": False,
                 "runs": [
                     {
@@ -101,7 +116,7 @@ def test_load_native_adtof_output_keys_by_audio_name(tmp_path):
         )
     )
     loaded = load_transcriber_events(path)
-    assert loaded["meta"]["id"] == "ADTOF Frame_RNN / adtofAll / fold 0"
+    assert loaded["meta"]["id"] == ADTOF_TRANSCRIBER_ID
     assert loaded["meta"]["non_production"] is False
     assert loaded["recordings"]["rec-1.wav"][0]["onset"] == 0.5
     assert loaded["recordings"]["rec-1"][1]["instrument"] == "kick"
@@ -112,14 +127,58 @@ def test_compact_recordings_schema(tmp_path):
     path.write_text(
         json.dumps(
             {
-                "transcriber": "adtof-Frame_RNN-adtofAll-fold0",
+                "transcriber": "reference-spectral-flux",
+                "non_production": True,
                 "recordings": {"rec-1": [{"onset": 0.3, "instrument": "hihat"}]},
             }
         )
     )
     loaded = load_transcriber_events(path)
-    assert loaded["meta"]["id"] == "adtof-Frame_RNN-adtofAll-fold0"
+    assert loaded["meta"]["id"] == "reference-spectral-flux"
+    assert loaded["meta"]["non_production"] is True
     assert loaded["recordings"]["rec-1"][0]["onset"] == 0.3
+
+
+def test_production_claim_without_provenance_is_rejected(tmp_path):
+    path = tmp_path / "events.json"
+    path.write_text(
+        json.dumps(
+            {
+                "model": "ADTOF Frame_RNN / adtofAll / fold 0",
+                "recordings": {"rec-1": [{"onset": 0.3}]},
+            }
+        )
+    )
+    with pytest.raises(SystemExit, match="not the pinned"):
+        load_transcriber_events(path)
+
+    path.write_text(
+        json.dumps(
+            {
+                "transcriber": ADTOF_TRANSCRIBER_ID,
+                "recordings": {"rec-1": [{"onset": 0.3}]},
+            }
+        )
+    )
+    with pytest.raises(SystemExit, match="missing provenance object"):
+        load_transcriber_events(path)
+
+
+def test_mismatched_checkpoint_provenance_is_rejected(tmp_path):
+    provenance = _pinned_provenance()
+    provenance["checkpoint"]["data_sha256"] = "0" * 64
+    path = tmp_path / "events.json"
+    path.write_text(
+        json.dumps(
+            {
+                "transcriber": ADTOF_TRANSCRIBER_ID,
+                "provenance": provenance,
+                "recordings": {"rec-1": [{"onset": 0.3}]},
+            }
+        )
+    )
+    with pytest.raises(SystemExit, match="checkpoint.data_sha256"):
+        load_transcriber_events(path)
 
 
 def test_missing_recording_lookup_is_none():

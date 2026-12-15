@@ -67,15 +67,28 @@ MIN_PER_INSTRUMENT_VALIDATION = 10
 MATCH_TOLERANCE_S = 0.05
 TRANSCRIBER_ID = "reference-spectral-flux"
 ADTOF_TRANSCRIBER_ID = "adtof-Frame_RNN-adtofAll-fold0"
+# Pinned production-transcriber provenance. Event files must declare these exact
+# values before they are treated as production ADTOF output; an unknown file is
+# never silently labelled as ADTOF. Checkpoint hashes and dependency versions are
+# recorded in research/adtof/README.md and research/adtof/requirements.lock.txt.
+ADTOF_COMMIT = "b3968fb332f69b65ee07c089fc62f436503755db"
+ADTOF_CHECKPOINT = {
+    "name": "Frame_RNN_adtofAll_0",
+    "data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+    "index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+}
+ADTOF_TENSORFLOW_VERSION = "2.22.0"
+ADTOF_MADMOM_COMMIT = "27f032e8947204902c675e5e341a3faf5dc86dae"
 # The production transcriber is kept explicit even when it cannot run here.
 PRODUCTION_TRANSCRIBER = {
-    "id": "adtof-Frame_RNN-adtofAll-fold0",
+    "id": ADTOF_TRANSCRIBER_ID,
     "status": "blocked",
     "blocker": (
-        "No pinned ADTOF checkout (MZehren/ADTOF b3968fb332f69b65ee07c089fc62f436503755db) "
-        "or Frame_RNN_adtofAll_0 checkpoint is present in this environment, and TensorFlow/"
-        "madmom are not part of the pinned velocity research environment. The reference "
-        "spectral-flux detector is used only as clearly-labelled plumbing."
+        "No pinned ADTOF checkout (MZehren/ADTOF "
+        f"{ADTOF_COMMIT}) or {ADTOF_CHECKPOINT['name']} checkpoint is present in this "
+        "environment, and TensorFlow/madmom are not part of the pinned velocity research "
+        "environment. The reference spectral-flux detector is used only as "
+        "clearly-labelled plumbing."
     ),
 }
 
@@ -629,13 +642,49 @@ def _normalise_events(events) -> list[dict]:
     return normalised
 
 
+def _provenance_mismatches(provenance) -> list[str]:
+    """Return explicit mismatches between declared and pinned ADTOF provenance."""
+
+    if not isinstance(provenance, dict):
+        return ["missing provenance object"]
+    mismatches = []
+    if provenance.get("adtof_commit") != ADTOF_COMMIT:
+        mismatches.append(
+            f"adtof_commit={provenance.get('adtof_commit')!r} (expected {ADTOF_COMMIT!r})"
+        )
+    checkpoint = provenance.get("checkpoint")
+    if not isinstance(checkpoint, dict):
+        mismatches.append("missing checkpoint provenance")
+    else:
+        for key, expected in ADTOF_CHECKPOINT.items():
+            if checkpoint.get(key) != expected:
+                mismatches.append(
+                    f"checkpoint.{key}={checkpoint.get(key)!r} (expected {expected!r})"
+                )
+    if provenance.get("tensorflow") != ADTOF_TENSORFLOW_VERSION:
+        mismatches.append(
+            f"tensorflow={provenance.get('tensorflow')!r} "
+            f"(expected {ADTOF_TENSORFLOW_VERSION!r})"
+        )
+    if provenance.get("madmom") != ADTOF_MADMOM_COMMIT:
+        mismatches.append(
+            f"madmom={provenance.get('madmom')!r} (expected {ADTOF_MADMOM_COMMIT!r})"
+        )
+    return mismatches
+
+
 def load_transcriber_events(path: Path) -> dict:
-    """Load production-transcriber onsets from a pinned ADTOF output JSON.
+    """Load transcriber onsets, validating any production-ADTOF claim.
 
     Two schemas are accepted: the native ``transcribe_adtof.py`` output
     (``{"runs": [{"audio": ..., "events": [...]}]}``) and a compact
     ``{"transcriber": ..., "recordings": {"<recording id>": [events]}}`` file.
     Recordings are looked up by id, audio filename or filename stem.
+
+    A file is treated as production ADTOF only when it declares the pinned
+    model id *and* provenance (commit, checkpoint hashes, TensorFlow and madmom
+    versions). Files without provenance must be explicitly marked
+    ``non_production``; they are never defaulted to the production model.
     """
 
     payload = json.loads(path.read_text())
@@ -651,24 +700,49 @@ def load_transcriber_events(path: Path) -> dict:
                 recordings[str(key)] = events
     if not recordings:
         raise SystemExit(f"no transcriber events found in {path}")
+
+    declared_id = payload.get("transcriber") or payload.get("model")
+    non_production = bool(payload.get("non_production", False))
+    provenance = payload.get("provenance")
+    if non_production:
+        transcriber_id = declared_id or "non-production-unknown"
+    else:
+        if declared_id != ADTOF_TRANSCRIBER_ID:
+            raise SystemExit(
+                f"{path}: production transcriber id {declared_id!r} is not the pinned "
+                f"{ADTOF_TRANSCRIBER_ID!r}; mark non-production output with "
+                '"non_production": true'
+            )
+        mismatches = _provenance_mismatches(provenance)
+        if mismatches:
+            raise SystemExit(
+                f"{path}: refusing to treat events as production ADTOF; provenance "
+                "does not match the pinned model: " + "; ".join(mismatches)
+            )
+        transcriber_id = declared_id
     return {
         "meta": {
-            "id": payload.get("transcriber") or payload.get("model") or ADTOF_TRANSCRIBER_ID,
-            "non_production": bool(payload.get("non_production", False)),
+            "id": transcriber_id,
+            "non_production": non_production,
             "source": str(path),
-            "provenance": payload.get("provenance"),
+            "provenance": provenance,
             "velocity_predicted": payload.get("velocity_predicted"),
         },
         "recordings": recordings,
     }
 
 
-def _lookup_detected_onsets(item: dict, events: dict) -> list[float] | None:
+def _lookup_detected_events(item: dict, events: dict) -> list[dict] | None:
     audio = Path(item["audio_path"])
     for key in (item["id"], item["recording"], audio.name, audio.stem):
         if key and key in events:
-            return [event["onset"] for event in events[key]]
+            return events[key]
     return None
+
+
+def _lookup_detected_onsets(item: dict, events: dict) -> list[float] | None:
+    found = _lookup_detected_events(item, events)
+    return None if found is None else [event["onset"] for event in found]
 
 
 def evaluate_matched_onsets(
@@ -693,21 +767,28 @@ def evaluate_matched_onsets(
     selected = [item for item in recordings if item["split"] == split]
     xs, ys, insts = [], [], []
     truth_count = detected_count = matched_count = 0
+    onset_errors_ms: list[float] = []
+    comparable_instruments = agreeing_instruments = 0
     for item in selected:
         audio, sr = load_audio(str(item["audio_path"]))
         notes = load_drum_midi(item["midi_path"], velocity=True)
         events = [event for event in notes.events if event.velocity is not None]
         if transcriber_events:
-            detected_onsets = _lookup_detected_onsets(item, transcriber_events["recordings"])
-            if detected_onsets is None:
+            detected_events = _lookup_detected_events(item, transcriber_events["recordings"])
+            if detected_events is None:
                 raise SystemExit(
                     f"no transcriber events for recording {item['id']!r} "
                     f"({Path(item['audio_path']).name}) in {transcriber_events['meta']['source']}"
                 )
         else:
-            detected_onsets = [
-                event.onset for event in transcriber.transcribe(Audio(audio[None, :], sr))
+            detected_events = [
+                {
+                    "onset": event.onset,
+                    "instrument": getattr(event, "instrument", None),
+                }
+                for event in transcriber.transcribe(Audio(audio[None, :], sr))
             ]
+        detected_onsets = [event["onset"] for event in detected_events]
         pairs = match_onsets(detected_onsets, [event.onset for event in events])
         context = build_recording_context(
             audio, sr, [(event.onset, event.instrument) for event in events]
@@ -717,6 +798,14 @@ def evaluate_matched_onsets(
         matched_count += len(pairs)
         for detected_index, truth_index in pairs:
             event = events[truth_index]
+            onset_errors_ms.append(
+                (detected_onsets[detected_index] - event.onset) * 1000.0
+            )
+            detected_instrument = detected_events[detected_index].get("instrument")
+            if detected_instrument is not None:
+                comparable_instruments += 1
+                if detected_instrument == event.instrument:
+                    agreeing_instruments += 1
             features = extract_onset_features(
                 audio, sr, detected_onsets[detected_index], event.instrument, context
             )
@@ -783,6 +872,26 @@ def evaluate_matched_onsets(
         "feature_onsets": int(len(table["y"])),
         "detection_precision": matched_count / detected_count if detected_count else None,
         "detection_recall": matched_count / truth_count if truth_count else None,
+        "matched_onset_error_ms": (
+            {
+                "mean_signed": float(np.mean(onset_errors_ms)),
+                "mean_abs": float(np.mean(np.abs(onset_errors_ms))),
+                "p50_abs": float(np.percentile(np.abs(onset_errors_ms), 50)),
+                "p90_abs": float(np.percentile(np.abs(onset_errors_ms), 90)),
+                "max_abs": float(np.max(np.abs(onset_errors_ms))),
+            }
+            if onset_errors_ms
+            else None
+        ),
+        "matched_instrument_agreement": (
+            {
+                "comparable": comparable_instruments,
+                "agree": agreeing_instruments,
+                "agreement": agreeing_instruments / comparable_instruments,
+            }
+            if comparable_instruments
+            else None
+        ),
         "estimators": scored,
     }
 
