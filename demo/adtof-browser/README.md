@@ -25,6 +25,33 @@ Not validated: musical accuracy (only synthetic signals were used), velocity
 directly), WebGPU, and threaded WASM. ADTOF code and weights are
 **CC BY-NC-SA 4.0**, so the model is not distributed here.
 
+## Browser support matrix
+
+Measured 2026-12-15 in the CPU-only CI container with headless engines, on the
+ADTOF ONNX inference path (`onnxruntime-web` 1.31.1, WASM, one thread, plain HTTP
+without COOP/COEP). Full evidence: [browser compatibility record](../../docs/research/records/2026-12-15-adtof-browser-compatibility-firefox-webkit.md).
+
+| Engine | Browser version | WASM load | Session | Inference | Parity (max abs diff) | 4 s median | 30 s median | WASM memory after 30 s | Status |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| Blink | Chromium 160.0.8195.19 | yes | yes | yes | 2.65e-6 | 117.5 ms | 774.2 ms | 77.4 MiB | supported (measured) |
+| Gecko | Firefox 162.0 (Playwright build) | yes | yes | yes | 2.65e-6 | 104.0 ms | 758.0 ms | 77.4 MiB | supported (measured) |
+| WebKit | WebKit 2405 revision, could not launch | not reached | not reached | not reached | n/a | n/a | n/a | n/a | unvalidated |
+
+Recommendation: treat **Chromium and Firefox** as the measured WASM targets.
+Both reach numerical parity with the Python ONNX Runtime reference and complete
+4 s and 30 s inputs; Firefox is slightly faster here but the difference is
+within run-to-run variance. **Do not claim Safari/WebKit support**: the
+Playwright WebKit build could not start in this container because native
+libraries (`libgstcodecparsers-1.0.so.0` and others) are missing, which is a host
+dependency gap, not a WebKit verdict, and real Safari was never tested. WebGPU
+remains unvalidated (Chromium exposes `navigator.gpu` but no adapter-backed
+session was attempted; this Firefox build has no `navigator.gpu`), and threaded
+WASM remains unvalidated because it needs COOP/COEP isolation.
+
+These are headless engine numbers on CI hardware, not real Firefox or Safari on
+a user's machine. The Playwright Firefox build is a patched automation build,
+not the stock browser.
+
 ## Layout
 
 | Path | Purpose |
