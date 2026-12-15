@@ -1,26 +1,27 @@
 # Separation strategy - Open-Unmix full pipeline probe
 
-Bounded experiment for issue #72: measure the **full** Open-Unmix drums browser
-pipeline (STFT, spectrogram-model mask, Wiener/EM reconstruction, iSTFT), not
-just the LSTM core, and (second priority) its MDB Drums quality. No model is
-adopted and Demucs remains the reference candidate.
+Bounded experiment for issues #72 and #85: measure the **full** Open-Unmix
+drums browser pipeline (STFT, spectrogram-model mask, Wiener/EM reconstruction,
+iSTFT), not just the LSTM core, and its MDB Drums quality and transcription
+impact against Demucs. No model is adopted and Demucs remains the reference
+candidate.
 
-The dated record is
-[`docs/research/records/2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md`](../../docs/research/records/2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md).
+The dated records are
+[`docs/research/records/2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md`](../../docs/research/records/2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md)
+and
+[`docs/research/records/2026-12-15-openunmix-mdb-quality-and-transcription.md`](../../docs/research/records/2026-12-15-openunmix-mdb-quality-and-transcription.md).
 
 ## Status
 
 Measured: JavaScript DSP parity against the pinned Python Open-Unmix on the
 shared 3 s clip for the complete four-target pipeline (`niter=1`) and for the
-drums-only `niter=0` configuration, and the full pipeline under
+drums-only `niter=0` configuration; the full pipeline under
 `onnxruntime-web` WASM single-thread in headless Chromium for a 3 s four-target
-input and a 30 s drums-only input. Every parity stage clears the ADR-0003 B5
-gate (worst 63.3 dB SI-SDR for four targets, 135.5 dB for drums-only). The 30 s
-browser log was rerun after the Wiener windowing fix and now processes all 1292
-frames.
-
-Not measured in this run: 11-track MDB quality and ADTOF transcription. See the
-record's Limitations.
+input and a 30 s drums-only input; and, for issue #85, all 11 MDB Drums MIREX
+2017 test tracks with Open-Unmix separation (drums-only `niter=0` and
+four-target `niter=1`) plus ADTOF transcription of the mixture and the
+Open-Unmix drum stem. Every parity stage clears the ADR-0003 B5 gate. The 11-track
+quality comparison against the recorded Demucs baseline is in the second record.
 
 ## Layout
 
@@ -33,6 +34,9 @@ record's Limitations.
 | `js/browser/page.html` | onnxruntime-web WASM page for the full pipeline (parity, timings, WASM memory) |
 | `js/browser/run_pipeline.mjs` | Headless-Chromium server/runner for the page |
 | `logs/` | Small measured JSON outputs |
+| `fetch_mdb_pinned.py` | Fetch the pinned MDB Drums files with manifest checksum verification |
+| `openunmix_mdb_quality.py` | Open-Unmix separation on MDB plus `drum_bench` metrics and the fixed alignment rule |
+| `transcribe_mdb_views.py` | ADTOF on the MDB mixture and the Open-Unmix drum stem, native and cymbal-collapsed |
 | `package.json` | Pinned `onnxruntime-web` 1.23.2 and `puppeteer-core` 24.34.0 |
 
 Weights, ONNX models, audio and `node_modules` stay outside the checkout or are
