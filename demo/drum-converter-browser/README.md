@@ -23,7 +23,7 @@ and, for the chunked worker pipeline,
 [`docs/research/records/2026-12-15-browser-chunking-worker-memory.md`](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
 Headline results from those records:
 
-- Unit tests: 47 pass, covering DSP (Wiener multi-window), ADTOF feature parity,
+- Unit tests: 48 pass, covering DSP (Wiener multi-window), ADTOF feature parity,
   MIDI structure, WAV structure, audio helpers, separation shape/subtraction,
   chunk planning/overlap-add, 30 s chunked-vs-unchunked parity, chunked ADTOF
   inference, the worker protocol, the app worker lifecycle (progress, cancel,
