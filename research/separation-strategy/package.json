@@ -1,0 +1,10 @@
+{
+  "name": "openunmix-full-pipeline-probe",
+  "private": true,
+  "type": "module",
+  "description": "Headless-Chromium WASM probe for the full Open-Unmix JS pipeline (STFT + core models + Wiener/EM + iSTFT)",
+  "dependencies": {
+    "onnxruntime-web": "1.23.2",
+    "puppeteer-core": "24.34.0"
+  }
+}
