@@ -148,6 +148,13 @@ unchanged. The jitter configuration and a per-row `jitter_ms` value are stored i
 the feature cache; reusing a cache with a different configuration fails with an
 explicit rebuild message.
 
+The matched-onset result also contains `onset_attribution`: onset-error bias,
+mean/median/P90/max absolute error in milliseconds, and detector-vs-ground-truth
+instrument agreement with a `detected->truth` confusion summary. It keeps the
+transcriber's instrument label so a run can separate timing error from
+mislabelling; the reference detector emits no label, so its agreement is `null`
+rather than a fabricated perfect score.
+
 ```bash
 BASE=$RUNNER_TEMP/velocity
 # Matched-onset view with pinned production onsets, plus jittered training.

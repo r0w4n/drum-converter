@@ -35,7 +35,7 @@ training before adopting the learned model.
 
 ## Change
 
-Two code-level changes in `research/velocity/run_baseline.py`, no change to the
+Three code-level changes in `research/velocity/run_baseline.py`, no change to the
 feature definitions, split policy or matching tolerance:
 
 1. **Production-transcriber wiring.** `--transcriber-events PATH` feeds
@@ -53,6 +53,13 @@ feature definitions, split policy or matching tolerance:
    training only. Validation and held-out onsets are unchanged. The feature cache
    stores the jitter configuration and a per-row `jitter_ms` value, and refuses to
    load with a mismatched configuration.
+3. **Matched-view attribution diagnostics.** The matched view now keeps the
+   transcriber's instrument label (it previously reduced events to onset times)
+   and records `onset_attribution` in its result: onset-error bias, mean/median/
+   P90/max absolute error in milliseconds, plus detector-vs-ground-truth
+   instrument agreement and a `detected->truth` confusion summary. This makes the
+   timing-versus-mislabelling question answerable from a run; no such run has
+   executed here, so no values are reported.
 
 The full-range error histogram fix from issue #76 is retained and re-verified by
 the existing unit test (edges -130..130 in 10-unit bins, out-of-range count zero
@@ -108,7 +115,7 @@ baseline record.
 
 ```bash
 BASE=$RUNNER_TEMP/velocity
-# Focused validation that ran in this environment (29 tests pass).
+# Focused validation that ran in this environment (33 tests pass).
 "$BASE/venv/bin/python" -m pytest research/velocity/tests -q
 
 # Blocked: production onsets require the ADTOF environment.
@@ -163,10 +170,11 @@ is a solo drum recording and this experiment has no separation stage.
 ## Regressions
 
 No held-out metric regression can be assessed because the held-out run did not
-execute. In the scope that did run, the 29 focused unit tests pass, including the
+execute. In the scope that did run, the 33 focused unit tests pass, including the
 full-range histogram test, the jitter determinism and development-only tests, the
-cache-mismatch test and the ADTOF event-loading tests. No guard metric was weakened
-and no test was skipped.
+cache-mismatch test, the ADTOF event-loading tests and the hand-computed
+onset-attribution diagnostics. No guard metric was weakened and no test was
+skipped.
 
 ## Results
 
@@ -201,9 +209,13 @@ that the extreme errors +/-126 fall inside the -130..130 edges.
 - Jittered rows inflate development support, so the per-instrument support
   thresholds count them. The effect on threshold decisions is documented in the
   code but not measured.
-- The matched view uses the ground-truth instrument of the matched event, so it
-  cannot separate detector instrument mislabelling from onset-time error; an
-  ADTOF-instrument variant would be a follow-up.
+- The matched view still scores velocity with the ground-truth instrument of the
+  matched event. It now also records onset error and detector-vs-truth instrument
+  agreement, but no measured values exist in this environment, so timing error
+  and mislabelling have not actually been separated yet.
+- ADTOF's instrument vocabulary is mapped to benchmark names by
+  `transcribe_adtof.py`; an agreement value therefore measures class confusion,
+  not vocabulary mismatch.
 - Groove MIDI velocity is performer MIDI velocity, not measured acoustic strike
   force.
 - Drummers are not disjoint across splits, as recorded in the baseline record.

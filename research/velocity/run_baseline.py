@@ -735,12 +735,68 @@ def load_transcriber_events(path: Path) -> dict:
     }
 
 
-def _lookup_detected_onsets(item: dict, events: dict) -> list[float] | None:
+def _lookup_detected_events(item: dict, events: dict) -> list[dict] | None:
     audio = Path(item["audio_path"])
     for key in (item["id"], item["recording"], audio.name, audio.stem):
         if key and key in events:
-            return [event["onset"] for event in events[key]]
+            return events[key]
     return None
+
+
+def _lookup_detected_onsets(item: dict, events: dict) -> list[float] | None:
+    found = _lookup_detected_events(item, events)
+    if found is None:
+        return None
+    return [event["onset"] for event in found]
+
+
+def matched_onset_diagnostics(pairs: list[tuple[dict, dict]]) -> dict:
+    """Attribute matched-view error to onset timing versus instrument labelling.
+
+    ``pairs`` holds ``(detected, truth)`` event dicts for every matched onset.
+    Onset error is detected minus truth in milliseconds (positive = late). The
+    instrument agreement is only computed where the detector supplies a label,
+    so a reference detector that emits onsets only reports ``labelled = 0``
+    instead of pretending perfect agreement. Confusion is keyed
+    ``detected->truth`` and sorted by count descending.
+    """
+
+    errors_ms = [
+        (float(detected["onset"]) - float(truth["onset"])) * 1000.0
+        for detected, truth in pairs
+    ]
+    labelled = agreed = 0
+    confusion: dict[str, int] = {}
+    for detected, truth in pairs:
+        detected_instrument = detected.get("instrument")
+        truth_instrument = truth.get("instrument")
+        if not detected_instrument or not truth_instrument:
+            continue
+        labelled += 1
+        if detected_instrument == truth_instrument:
+            agreed += 1
+        else:
+            key = f"{detected_instrument}->{truth_instrument}"
+            confusion[key] = confusion.get(key, 0) + 1
+    absolute = np.abs(np.asarray(errors_ms, dtype=np.float64))
+    signed = np.asarray(errors_ms, dtype=np.float64)
+    return {
+        "matched": len(errors_ms),
+        "onset_error_ms": {
+            "bias": float(signed.mean()) if len(signed) else None,
+            "mean_abs": float(absolute.mean()) if len(absolute) else None,
+            "median_abs": float(np.median(absolute)) if len(absolute) else None,
+            "p90_abs": float(np.percentile(absolute, 90)) if len(absolute) else None,
+            "max_abs": float(absolute.max()) if len(absolute) else None,
+        },
+        "instrument": {
+            "labelled": labelled,
+            "agreement": agreed / labelled if labelled else None,
+            "confusion": dict(
+                sorted(confusion.items(), key=lambda item: (-item[1], item[0]))
+            ),
+        },
+    }
 
 
 def evaluate_matched_onsets(
@@ -764,21 +820,27 @@ def evaluate_matched_onsets(
     transcriber = None if transcriber_events else load_transcription(TRANSCRIBER_ID)
     selected = [item for item in recordings if item["split"] == split]
     xs, ys, insts = [], [], []
+    diagnostic_pairs: list[tuple[dict, dict]] = []
     truth_count = detected_count = matched_count = 0
     for item in selected:
         audio, sr = load_audio(str(item["audio_path"]))
         notes = load_drum_midi(item["midi_path"], velocity=True)
         events = [event for event in notes.events if event.velocity is not None]
         if transcriber_events:
-            detected_onsets = _lookup_detected_onsets(item, transcriber_events["recordings"])
-            if detected_onsets is None:
+            detected_events = _lookup_detected_events(item, transcriber_events["recordings"])
+            if detected_events is None:
                 raise SystemExit(
                     f"no transcriber events for recording {item['id']!r} "
                     f"({Path(item['audio_path']).name}) in {transcriber_events['meta']['source']}"
                 )
+            detected_onsets = [event["onset"] for event in detected_events]
         else:
             detected_onsets = [
                 event.onset for event in transcriber.transcribe(Audio(audio[None, :], sr))
+            ]
+            # The reference detector emits onsets only; no instrument is claimed.
+            detected_events = [
+                {"onset": onset, "instrument": None} for onset in detected_onsets
             ]
         pairs = match_onsets(detected_onsets, [event.onset for event in events])
         context = build_recording_context(
@@ -789,6 +851,12 @@ def evaluate_matched_onsets(
         matched_count += len(pairs)
         for detected_index, truth_index in pairs:
             event = events[truth_index]
+            diagnostic_pairs.append(
+                (
+                    detected_events[detected_index],
+                    {"onset": event.onset, "instrument": event.instrument},
+                )
+            )
             features = extract_onset_features(
                 audio, sr, detected_onsets[detected_index], event.instrument, context
             )
@@ -855,6 +923,7 @@ def evaluate_matched_onsets(
         "feature_onsets": int(len(table["y"])),
         "detection_precision": matched_count / detected_count if detected_count else None,
         "detection_recall": matched_count / truth_count if truth_count else None,
+        "onset_attribution": matched_onset_diagnostics(diagnostic_pairs),
         "estimators": scored,
     }
 
