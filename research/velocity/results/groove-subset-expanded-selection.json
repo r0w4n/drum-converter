@@ -1,0 +1,1813 @@
+{
+  "url": "https://storage.googleapis.com/magentadata/datasets/groove/groove-v1.0.0.zip",
+  "archive_content_length": 5111599714,
+  "selection_policy": "per-session duration-spread cap 9",
+  "count": 177,
+  "sessions": 21,
+  "drummers": [
+    "drummer1",
+    "drummer10",
+    "drummer3",
+    "drummer4",
+    "drummer5",
+    "drummer6",
+    "drummer7",
+    "drummer8",
+    "drummer9"
+  ],
+  "session_split": {
+    "drummer1/eval_session": "development",
+    "drummer1/session1": "development",
+    "drummer1/session2": "development",
+    "drummer1/session3": "validation",
+    "drummer10/session1": "held-out",
+    "drummer3/session1": "development",
+    "drummer3/session2": "development",
+    "drummer4/session1": "development",
+    "drummer5/eval_session": "validation",
+    "drummer5/session1": "held-out",
+    "drummer5/session2": "development",
+    "drummer6/session1": "development",
+    "drummer6/session2": "development",
+    "drummer6/session3": "validation",
+    "drummer7/eval_session": "held-out",
+    "drummer7/session1": "development",
+    "drummer7/session2": "development",
+    "drummer7/session3": "development",
+    "drummer8/eval_session": "validation",
+    "drummer8/session1": "held-out",
+    "drummer9/session1": "development"
+  },
+  "recordings": [
+    {
+      "id": "drummer1/eval_session/7",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/7_pop-groove7_138_beat_4-4.wav",
+      "audio_bytes": 4913198,
+      "audio_sha256": "92383cf8e0ae367ec4d0d273dca9043dcba1f22d57c9102de229fcc0c2724e79"
+    },
+    {
+      "id": "drummer1/eval_session/1",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/1_funk-groove1_138_beat_4-4.wav",
+      "audio_bytes": 4919604,
+      "audio_sha256": "38ea8fc3ce15f1e69a14dbf25d9e6005002cc05673281d13370f8bd4ef778ad3"
+    },
+    {
+      "id": "drummer1/eval_session/2",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/2_funk-groove2_105_beat_4-4.wav",
+      "audio_bytes": 6465230,
+      "audio_sha256": "4d01834c46656b2cb5e417280791a31b4857b53f3b486575ab0e56ce45d1a351"
+    },
+    {
+      "id": "drummer1/eval_session/9",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/9_soul-groove9_105_beat_4-4.wav",
+      "audio_bytes": 6448400,
+      "audio_sha256": "5853e7f9eb1d6053166768f0492a64d54467b9039923aeffce38492085436ef3"
+    },
+    {
+      "id": "drummer1/eval_session/10",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/10_soul-groove10_102_beat_4-4.wav",
+      "audio_bytes": 6655338,
+      "audio_sha256": "5867870b27922e61cebe074cb81f90cc7d2660d2656210ad5a6a37880c9d4488"
+    },
+    {
+      "id": "drummer1/eval_session/3",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/3_soul-groove3_86_beat_4-4.wav",
+      "audio_bytes": 7893406,
+      "audio_sha256": "a1e845cd546273e255a5c16817f7decafb9c6952a6c6b16a8d8cbe37d851157d"
+    },
+    {
+      "id": "drummer1/eval_session/5",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/5_funk-groove5_84_beat_4-4.wav",
+      "audio_bytes": 8071978,
+      "audio_sha256": "865426137569070709e276ff08249a0575d541bcbba880dc996e9759411fd1f1"
+    },
+    {
+      "id": "drummer1/eval_session/4",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/4_soul-groove4_80_beat_4-4.wav",
+      "audio_bytes": 8476140,
+      "audio_sha256": "9e92ae700fbc443b65894e6d5477285085ebe3cbd44e3dd17ea2fb4dd7ce597a"
+    },
+    {
+      "id": "drummer1/eval_session/8",
+      "session": "drummer1/eval_session",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/eval_session/8_rock-groove8_65_beat_4-4.wav",
+      "audio_bytes": 10431952,
+      "audio_sha256": "36aa4c65f96a0ced3c4e2b1733073656d46d59698175844643db123186b280e8"
+    },
+    {
+      "id": "drummer1/session1/208",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/208_rock-halftime_140_fill_4-4.wav",
+      "audio_bytes": 303830,
+      "audio_sha256": "4c6bc9a89ceee7ee32c82c8b73f93192c3d31d1a3a9d777dc0b2e08231841e34"
+    },
+    {
+      "id": "drummer1/session1/137",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/137_funk-fast_125_fill_4-4.wav",
+      "audio_bytes": 340206,
+      "audio_sha256": "b463de9c32ae066a4d6a5ec21e753c506c31c37d3d86dd4bc10c7e98c8ff42e4"
+    },
+    {
+      "id": "drummer1/session1/255",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/255_funk-purdieshuffle_130_fill_4-4.wav",
+      "audio_bytes": 315632,
+      "audio_sha256": "cb97839b1aaa496be399577965c9e8a68c107c037a4a6ce55e38fe463ad471f6"
+    },
+    {
+      "id": "drummer1/session1/251",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/251_funk-purdieshuffle_130_fill_4-4.wav",
+      "audio_bytes": 327104,
+      "audio_sha256": "059ee911345e9a7d93d256ea9da3b4a3f2ee4a160b0a8bfec79de154bd46f955"
+    },
+    {
+      "id": "drummer1/session1/116",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/116_funk_95_fill_4-4.wav",
+      "audio_bytes": 447370,
+      "audio_sha256": "b0fad7f295885dfd2813734f0265f69d88f4308477391cbc91633a166dd33a1d"
+    },
+    {
+      "id": "drummer1/session1/87",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/87_neworleans-funk_84_fill_4-4.wav",
+      "audio_bytes": 505832,
+      "audio_sha256": "89defc988942e6d38514ddfc24f2c1240925f20dc80a03fb8f38adaa8c350290"
+    },
+    {
+      "id": "drummer1/session1/188",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/188_reggae_78_fill_4-4.wav",
+      "audio_bytes": 544672,
+      "audio_sha256": "e1f9f6236a5b69bf97172a5c73d3b739a13a2b2953cbc567a7408bd2e38b48bf"
+    },
+    {
+      "id": "drummer1/session1/89",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/89_neworleans-funk_84_fill_4-4.wav",
+      "audio_bytes": 1010816,
+      "audio_sha256": "46db5a55abb67c12541f24cfc94da3aff1f2e59f6b86b93206f28732f18527a1"
+    },
+    {
+      "id": "drummer1/session1/28",
+      "session": "drummer1/session1",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session1/28_latin-samba_116_beat_4-4.wav",
+      "audio_bytes": 39859780,
+      "audio_sha256": "d8487d5d22ce0830285e7f4f4fc76cbe27c83f4c80ab8b31298361fd1f6ba14b"
+    },
+    {
+      "id": "drummer1/session2/81",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/81_punk_144_fill_4-4.wav",
+      "audio_bytes": 295790,
+      "audio_sha256": "378c44b27738daa12e75cb73de8fc5dfb697cda62db46a1bd4c36357a8e503a1"
+    },
+    {
+      "id": "drummer1/session2/86",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/86_punk_144_fill_4-4.wav",
+      "audio_bytes": 295792,
+      "audio_sha256": "fee144a2c8d680ef4a48f82a7b0105d55068d178092901fe4bd02d73d237475c"
+    },
+    {
+      "id": "drummer1/session2/135",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/135_afrocuban-bembe_122_fill_4-4.wav",
+      "audio_bytes": 348922,
+      "audio_sha256": "82b8e9417c75ad7257065ecee4b79898b15222edb5e26b944b594d871f9e2675"
+    },
+    {
+      "id": "drummer1/session2/51",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/51_punk_128_fill_4-4.wav",
+      "audio_bytes": 332614,
+      "audio_sha256": "874a547a824305ec28dbf6e5adf2aa59f4507fb909d96ef55bbca9b93103f2a7"
+    },
+    {
+      "id": "drummer1/session2/27",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/27_country_114_fill_4-4.wav",
+      "audio_bytes": 373320,
+      "audio_sha256": "e10b5aeca4ba244b52274a4a903a99f280aca5df85717004301e2bb25279b3ea"
+    },
+    {
+      "id": "drummer1/session2/144",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/144_gospel_120_fill_4-4.wav",
+      "audio_bytes": 354696,
+      "audio_sha256": "f6a81ca4b0f4fadde4642f628ea7d8b535178dc0ac355f46639dfec8672bdb88"
+    },
+    {
+      "id": "drummer1/session2/19",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/19_country_114_fill_4-4.wav",
+      "audio_bytes": 373320,
+      "audio_sha256": "c4c1f0e6a53b3fcbd2565bfa7d3220ecac2517bfa87ef2e89bb3516678b3dd6f"
+    },
+    {
+      "id": "drummer1/session2/108",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/108_funk-rock_92_fill_4-4.wav",
+      "audio_bytes": 462308,
+      "audio_sha256": "98e323d3f2b6c98b837bd812668cfc8d2774cf12d4c31533ecfebab03f1782d9"
+    },
+    {
+      "id": "drummer1/session2/161",
+      "session": "drummer1/session2",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer1/session2/161_afrocuban-rhumba_110_beat_4-4.wav",
+      "audio_bytes": 40108038,
+      "audio_sha256": "6c211f92fb760f057f8f947897971502630017eca99965260a6083382d60e026"
+    },
+    {
+      "id": "drummer1/session3/8",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/8_rock_135_beat_4-4.wav",
+      "audio_bytes": 5343092,
+      "audio_sha256": "a7e377fa0f9f15651fb43c8be1e420ef34fba61c0c980b56380e9cc3c21f170e"
+    },
+    {
+      "id": "drummer1/session3/16",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/16_funk_117_beat_4-4.wav",
+      "audio_bytes": 15591872,
+      "audio_sha256": "e6ed078a14a981903b3df3f1888ba8be2d45737b3b6792b1ff0f795294e08484"
+    },
+    {
+      "id": "drummer1/session3/15",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "validation",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/15_funk_117_beat_4-4.wav",
+      "audio_bytes": 25382896,
+      "audio_sha256": "8154b149c4eb888187423f619c5faab12fd4c0c28bea329cd8664e2ecdb60907"
+    },
+    {
+      "id": "drummer1/session3/12",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "validation",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/12_latin-bomba_96_beat_4-4.wav",
+      "audio_bytes": 39328252,
+      "audio_sha256": "bfee7dbe120e8d7df24cd802b3a95d68f070f0859d7cbe9c76d01e6829060c19"
+    },
+    {
+      "id": "drummer1/session3/17",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/17_afrocuban-calypso_108_beat_4-4.wav",
+      "audio_bytes": 43207236,
+      "audio_sha256": "804e04e6c6e21726eb1c3b3d63e5d25bc3eca480477f6b6efba0705bd25148ac"
+    },
+    {
+      "id": "drummer1/session3/14",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/14_rock_94_beat_4-4.wav",
+      "audio_bytes": 46032040,
+      "audio_sha256": "25a2a6c9073c1cb4ba4809562fc65830ef4610a1ff40060502d88a8b9c461e26"
+    },
+    {
+      "id": "drummer1/session3/4",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/4_jazz-linear_182_beat_4-4.wav",
+      "audio_bytes": 47551542,
+      "audio_sha256": "70a2acbde6c23bbff52ae6b685d065d969a1db0a4b37313f278dd2291791e1f2"
+    },
+    {
+      "id": "drummer1/session3/1",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/1_rock-prog_125_beat_4-4.wav",
+      "audio_bytes": 51924442,
+      "audio_sha256": "bd852289810d8a61fe40163e496908e478efc914e30640ae7ec238348aa37222"
+    },
+    {
+      "id": "drummer1/session3/3",
+      "session": "drummer1/session3",
+      "drummer": "drummer1",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer1/session3/3_rock-rockabilly_200_beat_4-4.wav",
+      "audio_bytes": 55369146,
+      "audio_sha256": "4ca3cd79a7fc2969528fad8c6df562662ccd0b96c43525ee85e684b5ce049e4f"
+    },
+    {
+      "id": "drummer10/session1/7",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/7_jazz-swing_215_beat_4-4.wav",
+      "audio_bytes": 1582998,
+      "audio_sha256": "90fd8d24a800aea08a29753b94cf1dfd3cea5d35284a357b3eb2b57cb4ba5a39"
+    },
+    {
+      "id": "drummer10/session1/8",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/8_jazz-swing_215_beat_4-4.wav",
+      "audio_bytes": 1780764,
+      "audio_sha256": "f3b0a81a20bb4cb2cc7bf76b503ff1273f77482da4ab283db3572666f329b0ff"
+    },
+    {
+      "id": "drummer10/session1/6",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/6_jazz-swing_215_beat_4-4.wav",
+      "audio_bytes": 1978446,
+      "audio_sha256": "5fa5f6f61175493d8a106ad2a5bc88771101f041b9f4309005cd0ebe767ff7cd"
+    },
+    {
+      "id": "drummer10/session1/4",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/4_jazz-swing_215_beat_4-4.wav",
+      "audio_bytes": 3955696,
+      "audio_sha256": "13005ddb1009505ec20a5b1b575a5362fe1f2d950c88de700c5e6f5bdae00410"
+    },
+    {
+      "id": "drummer10/session1/3",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/3_jazz-swing_215_beat_4-4.wav",
+      "audio_bytes": 4548892,
+      "audio_sha256": "439fe48bb1943261c151738914d94070fdcec834bf8a6fa3a658ac6b213e2da9"
+    },
+    {
+      "id": "drummer10/session1/2",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/2_jazz-swing_215_beat_4-4.wav",
+      "audio_bytes": 8008934,
+      "audio_sha256": "d31b675b32ce310932c201093d6e9a89c374c237242990bae2c9978739f74023"
+    },
+    {
+      "id": "drummer10/session1/1",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/1_jazz-swing_124_beat_4-4.wav",
+      "audio_bytes": 14551374,
+      "audio_sha256": "72de31adcfd0659b069dd21f83f1af2da35ca7841001d3e566cc7d3af3d8b3fe"
+    },
+    {
+      "id": "drummer10/session1/9",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/9_jazz-swing_110_beat_4-4.wav",
+      "audio_bytes": 29695598,
+      "audio_sha256": "d526b94b822ad06a2297dec994efca0e9c0a0df7c6ea233f9380f3c8631c4b23"
+    },
+    {
+      "id": "drummer10/session1/10",
+      "session": "drummer10/session1",
+      "drummer": "drummer10",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer10/session1/10_jazz-swing_110_beat_4-4.wav",
+      "audio_bytes": 15646388,
+      "audio_sha256": "24a83d9131caed2adb9c8bed048cef90ca4ae04a05a421a64917a416de3d74a0"
+    },
+    {
+      "id": "drummer3/session1/47",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/47_rock_120_beat_4-4.wav",
+      "audio_bytes": 167176,
+      "audio_sha256": "363c3d1d6799c336bc9383aaed9e2dfe06b260055a813e801422ddffd4f0845c"
+    },
+    {
+      "id": "drummer3/session1/27",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/27_rock_120_beat_4-4.wav",
+      "audio_bytes": 178188,
+      "audio_sha256": "ebb830ff4cfd1c119990466dabe828ebef7404ddc6ed6662816c95e3e112a146"
+    },
+    {
+      "id": "drummer3/session1/40",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/40_rock_120_beat_4-4.wav",
+      "audio_bytes": 178188,
+      "audio_sha256": "0ba29ea40cd7be13b198c4d98f6f72547fada82514ad6ea65bdd2b14955cc95c"
+    },
+    {
+      "id": "drummer3/session1/48",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/48_rock_120_beat_4-4.wav",
+      "audio_bytes": 355288,
+      "audio_sha256": "6cd3230682eb036b7e5beaf8d9244d697aadc814efa88947c4201d3efea8be9a"
+    },
+    {
+      "id": "drummer3/session1/2",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/2_rock_105_beat_4-4.wav",
+      "audio_bytes": 810784,
+      "audio_sha256": "1b6f76e5599b37b07d860d10a4975352f8fefe34f3e8dec89f62c90b0c6f0790"
+    },
+    {
+      "id": "drummer3/session1/20",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/20_rock_120_beat_4-4.wav",
+      "audio_bytes": 1063696,
+      "audio_sha256": "967683e2f52ff1f96f1774a5e8c632d2beb25c86a09c4cd31d4a9145188eeba2"
+    },
+    {
+      "id": "drummer3/session1/4",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/4_rock_105_beat_4-4.wav",
+      "audio_bytes": 2227614,
+      "audio_sha256": "62a141d4d0c3a6c6f545c2b824a65c430ca06f911c4b956270506e2cce082b75"
+    },
+    {
+      "id": "drummer3/session1/16",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/16_jazz_120_beat_4-4.wav",
+      "audio_bytes": 3543134,
+      "audio_sha256": "7573f7659be16be7708dd8f99ff0bd450fe8bf93cdc22e7a049d8ddf718195c2"
+    },
+    {
+      "id": "drummer3/session1/18",
+      "session": "drummer3/session1",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session1/18_rock_120_beat_4-4.wav",
+      "audio_bytes": 7793648,
+      "audio_sha256": "6dc22d6cd223af77da846742915acc7981c2c7a7e6383f92e436ea4e99e4ca16"
+    },
+    {
+      "id": "drummer3/session2/19",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/19_rock_100_beat_4-4.wav",
+      "audio_bytes": 425340,
+      "audio_sha256": "6c484c048d7a339d5a9a1b77ef8dda77183200a2859254995ca8c82169824a71"
+    },
+    {
+      "id": "drummer3/session2/23",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/23_rock_92_beat_4-4.wav",
+      "audio_bytes": 923304,
+      "audio_sha256": "46637b61880a32c0aa25f0426a55e347bcd3ee101ddb87fec83b210027262fed"
+    },
+    {
+      "id": "drummer3/session2/47",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/47_rock_110_beat_4-4.wav",
+      "audio_bytes": 1537864,
+      "audio_sha256": "fecf536a4ef658c1b5cb465c0d59358bbf06bb5bf95a82d1c94a2c261b9c2cf7"
+    },
+    {
+      "id": "drummer3/session2/9",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/9_rock_100_beat_4-4.wav",
+      "audio_bytes": 1689112,
+      "audio_sha256": "fbaf78e33e092ed80483bf55991518c6719916d704958fcc4eb00954a258d996"
+    },
+    {
+      "id": "drummer3/session2/32",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/32_hiphop_92_beat_4-4.wav",
+      "audio_bytes": 1845504,
+      "audio_sha256": "60d82cea064a9e570af9eba7d1311ebcea6776770694560b3497ca8b72fd0c82"
+    },
+    {
+      "id": "drummer3/session2/29",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/29_rock_92_beat_4-4.wav",
+      "audio_bytes": 2767688,
+      "audio_sha256": "d292c0912c1d04b4f414b0b856b4e8cd3fdadbefdeddfea1152e5e02e49d4356"
+    },
+    {
+      "id": "drummer3/session2/10",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/10_rock_100_beat_4-4.wav",
+      "audio_bytes": 3818950,
+      "audio_sha256": "2ab8c4258153c2d30f4151fe8861180819d525de750a9a094a4b9c963efd90f1"
+    },
+    {
+      "id": "drummer3/session2/24",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/24_rock_92_beat_4-4.wav",
+      "audio_bytes": 6456444,
+      "audio_sha256": "83fe6e6cf70e9a58a392d247da96bb4b9c9851f7c3c5fd491f91eaded9140c9e"
+    },
+    {
+      "id": "drummer3/session2/16",
+      "session": "drummer3/session2",
+      "drummer": "drummer3",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer3/session2/16_rock_100_beat_4-4.wav",
+      "audio_bytes": 11012682,
+      "audio_sha256": "1b17919c8252a38caf5ea5e876cf4fc0233cc7a603d122e36426546fc739e600"
+    },
+    {
+      "id": "drummer4/session1/7",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/7_blues-shuffle_134_beat_4-4.wav",
+      "audio_bytes": 634378,
+      "audio_sha256": "2c7ca4b64796dac333c7a157096cb04dec8c3868b842ca025a9132303e14ba7e"
+    },
+    {
+      "id": "drummer4/session1/6",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/6_blues-shuffle_134_beat_4-4.wav",
+      "audio_bytes": 1266250,
+      "audio_sha256": "73ac779f6704a90343b72e66d8876af354c510b33604a135f180393c832629df"
+    },
+    {
+      "id": "drummer4/session1/8",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/8_blues-shuffle_112_beat_4-4.wav",
+      "audio_bytes": 1516250,
+      "audio_sha256": "ab08ad91759c53556dfe540ba6fcb3d8d3e0c3b74c8f6dce053568fb58bd4f21"
+    },
+    {
+      "id": "drummer4/session1/9",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/9_latin-merengue_158_beat_4-4.wav",
+      "audio_bytes": 3222160,
+      "audio_sha256": "49664b3ed46341ca93004dca3ef69f45bc2c78726fb1889191cb52fd92183ba0"
+    },
+    {
+      "id": "drummer4/session1/4",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/4_latin-brazilian_92_beat_4-4.wav",
+      "audio_bytes": 4151088,
+      "audio_sha256": "ebcde92d9c4ce76aa18d1621e70438f95a9fe637d3dbf220781031d745cbba04"
+    },
+    {
+      "id": "drummer4/session1/3",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/3_jazz-klezmer_152_beat_4-4.wav",
+      "audio_bytes": 6699412,
+      "audio_sha256": "1fab1cece8ebada8321e434addcac26e25b11f4530b696016514bb7669b5b73d"
+    },
+    {
+      "id": "drummer4/session1/5",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/5_latin-brazilian_184_beat_4-4.wav",
+      "audio_bytes": 6917958,
+      "audio_sha256": "9bd0db2957ace3d0aa1c1dfd96a3cce3aa77e5974857804c0107e97002293dda"
+    },
+    {
+      "id": "drummer4/session1/2",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/2_jazz_158_beat_4-4.wav",
+      "audio_bytes": 8861676,
+      "audio_sha256": "b95195329720ff8547cab6c2617d6ae4febdf038a6143d444722a320d155ac36"
+    },
+    {
+      "id": "drummer4/session1/1",
+      "session": "drummer4/session1",
+      "drummer": "drummer4",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer4/session1/1_rock_87_beat_4-4.wav",
+      "audio_bytes": 10240582,
+      "audio_sha256": "a03e79f2aef99a8b5158beee2e750b32869f443490570c5e62a7afea3906b937"
+    },
+    {
+      "id": "drummer5/eval_session/7",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/7_pop-groove7_138_beat_4-4.wav",
+      "audio_bytes": 4919604,
+      "audio_sha256": "5653f93c8979248890c22869d38ace51c3d4a5a17caf9b5e7e5e3ba67d7b4a02"
+    },
+    {
+      "id": "drummer5/eval_session/1",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/1_funk-groove1_138_beat_4-4.wav",
+      "audio_bytes": 4919596,
+      "audio_sha256": "a3bf1b6b97b2cbc1b705a02b59a4012e705ad9cd5622ee1855ea21706c259682"
+    },
+    {
+      "id": "drummer5/eval_session/2",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/2_funk-groove2_105_beat_4-4.wav",
+      "audio_bytes": 6465230,
+      "audio_sha256": "f7d6dd045f77859eaab127712102a3b4ce167ca8230c9656b93e92357781973b"
+    },
+    {
+      "id": "drummer5/eval_session/9",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/9_soul-groove9_105_beat_4-4.wav",
+      "audio_bytes": 6465230,
+      "audio_sha256": "b3e0975c757efb557935791d3364be28eaaffa97d6082b76d8d9f736f4304f8a"
+    },
+    {
+      "id": "drummer5/eval_session/10",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/10_soul-groove10_102_beat_4-4.wav",
+      "audio_bytes": 6647750,
+      "audio_sha256": "5ccf40746166846c7369ef67c675bd3d0f80ea259e0669ba1c8065ec53ffa046"
+    },
+    {
+      "id": "drummer5/eval_session/3",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/3_soul-groove3_86_beat_4-4.wav",
+      "audio_bytes": 7893402,
+      "audio_sha256": "2cecd34e4937d40f180fcc68062f0d290566989cae0e8fcb57ef3eb7138dda7e"
+    },
+    {
+      "id": "drummer5/eval_session/5",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/5_funk-groove5_84_beat_4-4.wav",
+      "audio_bytes": 8081180,
+      "audio_sha256": "c7fd33c6ffb67d2aac7b5a4d845252eccf01df5a4ec97d702239931938634872"
+    },
+    {
+      "id": "drummer5/eval_session/4",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/4_soul-groove4_80_beat_4-4.wav",
+      "audio_bytes": 8485106,
+      "audio_sha256": "8654a2985f9f345c19a791f3d045025e441af775dc5bd716cc4c1a65014d6044"
+    },
+    {
+      "id": "drummer5/eval_session/8",
+      "session": "drummer5/eval_session",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer5/eval_session/8_rock-groove8_65_beat_4-4.wav",
+      "audio_bytes": 10436708,
+      "audio_sha256": "f823562175ad8f2e71aa14408ab835cdf4edb53e9c5d9a66dc4ce64c97294e61"
+    },
+    {
+      "id": "drummer5/session1/10",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/10_latin-brazilian-sambareggae_96_beat_4-4.wav",
+      "audio_bytes": 9272534,
+      "audio_sha256": "90868594cd812f83b0568c25b8c55b6489b7df6e4cd05663ca6f49779c60c56c"
+    },
+    {
+      "id": "drummer5/session1/11",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "validation",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/11_latin-brazilian-sambareggae_96_beat_4-4.wav",
+      "audio_bytes": 30048842,
+      "audio_sha256": "e73bf0529b98cfd1e519fddcc235c5a8d4e390e7bcff85b63f70fbcbfd55a636"
+    },
+    {
+      "id": "drummer5/session1/6",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/6_latin-brazilian-maracatu_96_beat_4-4.wav",
+      "audio_bytes": 37119034,
+      "audio_sha256": "b8f8200a94cd59ab15eb8923496a5c9c3d0ad5864f7230c92bd8fca7a8f75a6e"
+    },
+    {
+      "id": "drummer5/session1/18",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/18_afrocuban_128_beat_4-4.wav",
+      "audio_bytes": 40102378,
+      "audio_sha256": "5ea18bd3829d6ac3b52762cd2e1b6685a292c060494075bd1eca4e7a91308e49"
+    },
+    {
+      "id": "drummer5/session1/7",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/7_latin-brazilian-maracatu_96_beat_4-4.wav",
+      "audio_bytes": 44630844,
+      "audio_sha256": "fa3b98ae4e7c575ecb2eb09cb6bef4e1b3fc05cb10f75a36dcad7c4b28b92365"
+    },
+    {
+      "id": "drummer5/session1/5",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/5_latin-brazilian-samba_89_beat_4-4.wav",
+      "audio_bytes": 48141588,
+      "audio_sha256": "206b4b990ff308f004c17b8a1827592326b25b2adb2983df51539ccd634e6276"
+    },
+    {
+      "id": "drummer5/session1/15",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/15_funk_100_beat_4-4.wav",
+      "audio_bytes": 52602352,
+      "audio_sha256": "8322003cb20533f518548e00fb053bb8b12e74f31a4cc1bd36a54494c00b3eed"
+    },
+    {
+      "id": "drummer5/session1/14",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/14_latin-brazilian-songo_112_beat_4-4.wav",
+      "audio_bytes": 73479860,
+      "audio_sha256": "8af671ee3fe5ba3c9a91feb128fda7e7968b13354dc5062aebcf26182b9b2f45"
+    },
+    {
+      "id": "drummer5/session1/2",
+      "session": "drummer5/session1",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer5/session1/2_latin-brazilian-bossa_127_beat_4-4.wav",
+      "audio_bytes": 108236912,
+      "audio_sha256": "29a8bf9854fa901546cd46b0548a553edb2720a6385de784e23411126fab143d"
+    },
+    {
+      "id": "drummer5/session2/20",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/20_latin-brazilian-ijexa_108_beat_4-4.wav",
+      "audio_bytes": 5500152,
+      "audio_sha256": "ebc337525636ce8a7968c87178a2d795c483fe31d8cc0745d8bf6964574e60bf"
+    },
+    {
+      "id": "drummer5/session2/2",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/2_latin-brazilian_101_beat_4-4.wav",
+      "audio_bytes": 11341576,
+      "audio_sha256": "cc4f8c060d5f21ee0c05029c937fbb69363bd18a772979ead634a81b4a2efda6"
+    },
+    {
+      "id": "drummer5/session2/14",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/14_rock_140_beat_4-4.wav",
+      "audio_bytes": 16363618,
+      "audio_sha256": "09edb8735e2292b7854f5ff6d25c427125a6c2afb80c36636cf284c6e4d2c8ec"
+    },
+    {
+      "id": "drummer5/session2/7",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/7_neworleans-secondline_124_beat_4-4.wav",
+      "audio_bytes": 16764456,
+      "audio_sha256": "98f5821d938d3adcb3b6a1f77d482a2776bc2ed4fd2584abb71d9e3885bcbfd6"
+    },
+    {
+      "id": "drummer5/session2/15",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/15_latin-venezuelan-joropo_80_beat_4-4.wav",
+      "audio_bytes": 22271688,
+      "audio_sha256": "49f0fbcab0038c60b94b9be9b55ad758190d8af4a1c3bf756cfba181386f7697"
+    },
+    {
+      "id": "drummer5/session2/9",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/9_neworleans-shuffle_104_beat_4-4.wav",
+      "audio_bytes": 23251034,
+      "audio_sha256": "6c5dfac47f6b4f0011ffc1f71da0d9d665f7b1d4fb9b79e733205832a4b2459f"
+    },
+    {
+      "id": "drummer5/session2/24",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/24_latin-brazilian-songo_120_beat_4-4.wav",
+      "audio_bytes": 25100108,
+      "audio_sha256": "a1ffaf7f8237b0b1aad34b19690af8e041e3839db063d384b8066b3492cc0345"
+    },
+    {
+      "id": "drummer5/session2/5",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/5_reggae_126_beat_4-4.wav",
+      "audio_bytes": 32844562,
+      "audio_sha256": "135ce21f2a44d75583f7bc4d3a78c55894b107a6459ea9c9fec20ef47203399e"
+    },
+    {
+      "id": "drummer5/session2/6",
+      "session": "drummer5/session2",
+      "drummer": "drummer5",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer5/session2/6_neworleans-secondline_99_beat_4-4.wav",
+      "audio_bytes": 48395284,
+      "audio_sha256": "8886ca4de7dd51b054d2fff65dca2089a8dc80f68e9964a55ca53112d449c3e9"
+    },
+    {
+      "id": "drummer6/session1/3",
+      "session": "drummer6/session1",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session1/3_rock_80_beat_6-8.wav",
+      "audio_bytes": 3580264,
+      "audio_sha256": "5f8144d699dd1f94e0150acddbf7197258de77df1fdbd6a990616ddfe5dd90e3"
+    },
+    {
+      "id": "drummer6/session1/1",
+      "session": "drummer6/session1",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session1/1_rock_70_beat_6-8.wav",
+      "audio_bytes": 6389170,
+      "audio_sha256": "cd12b7ac3194ebfbf2b0d597fa65e413b39e62f6bf7adec2dd260090eb60afb4"
+    },
+    {
+      "id": "drummer6/session1/4",
+      "session": "drummer6/session1",
+      "drummer": "drummer6",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session1/4_rock_80_beat_6-8.wav",
+      "audio_bytes": 9385376,
+      "audio_sha256": "bf3edd4b9dfdb0d3967b94226177403ff7c3bc67cdeb584ab69e71370219f103"
+    },
+    {
+      "id": "drummer6/session1/5",
+      "session": "drummer6/session1",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session1/5_rock_60_beat_6-8.wav",
+      "audio_bytes": 13748574,
+      "audio_sha256": "07c728e020219c9f8a415cf2dd94786db2cd3a8ad2d03f5cf3e14efe72b3a4cb"
+    },
+    {
+      "id": "drummer6/session1/2",
+      "session": "drummer6/session1",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session1/2_rock_70_beat_6-8.wav",
+      "audio_bytes": 15218602,
+      "audio_sha256": "314dd4c961bb75a39f61b360aa5dc0709aa583def43448ef416771d75de5fbce"
+    },
+    {
+      "id": "drummer6/session2/2",
+      "session": "drummer6/session2",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session2/2_rock_95_beat_4-4.wav",
+      "audio_bytes": 12680780,
+      "audio_sha256": "6513e2c69a1320f602ea32be9f9848373906a46d63b95ab96649d601d4492b6c"
+    },
+    {
+      "id": "drummer6/session2/1",
+      "session": "drummer6/session2",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session2/1_rock_95_beat_4-4.wav",
+      "audio_bytes": 16779826,
+      "audio_sha256": "9675f0e7c3b8af99789f0ad58c488ca55e0aff71f3d6dd08afc7870203bcc080"
+    },
+    {
+      "id": "drummer6/session2/3",
+      "session": "drummer6/session2",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer6/session2/3_rock_88_beat_4-4.wav",
+      "audio_bytes": 17928866,
+      "audio_sha256": "7976dbb7c83dca3a429c2c420160b1f8e3ff2e87752eef63aae782a37cd972e1"
+    },
+    {
+      "id": "drummer6/session3/1",
+      "session": "drummer6/session3",
+      "drummer": "drummer6",
+      "official_split": "validation",
+      "velocity_split": "validation",
+      "audio_filename": "drummer6/session3/1_rock_90_beat_4-4.wav",
+      "audio_bytes": 4926086,
+      "audio_sha256": "707446ebc495c9cabd33d80f0697ff7169ee1aa5bf1506b5e7fc8103b1811c97"
+    },
+    {
+      "id": "drummer6/session3/2",
+      "session": "drummer6/session3",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer6/session3/2_rock_100_beat_4-4.wav",
+      "audio_bytes": 10082926,
+      "audio_sha256": "6d0cf8cf011d6ea578506e788363b789fdb80a18048f9ed875a9dc7274847c7a"
+    },
+    {
+      "id": "drummer6/session3/7",
+      "session": "drummer6/session3",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer6/session3/7_rock_88_beat_4-4.wav",
+      "audio_bytes": 16467612,
+      "audio_sha256": "5fdf0025125d0cb021976e37ba1d495613d95c47b3c132796118efc82b09e745"
+    },
+    {
+      "id": "drummer6/session3/5",
+      "session": "drummer6/session3",
+      "drummer": "drummer6",
+      "official_split": "validation",
+      "velocity_split": "validation",
+      "audio_filename": "drummer6/session3/5_rock_180_beat_4-4.wav",
+      "audio_bytes": 19447456,
+      "audio_sha256": "5ab1c52961da37efad9e4400648c58bb5273397e0ad95f80e308d095f65c2e53"
+    },
+    {
+      "id": "drummer6/session3/4",
+      "session": "drummer6/session3",
+      "drummer": "drummer6",
+      "official_split": "validation",
+      "velocity_split": "validation",
+      "audio_filename": "drummer6/session3/4_rock_127_beat_4-4.wav",
+      "audio_bytes": 22174154,
+      "audio_sha256": "bc9b253491d8eb28ad45384d1602d5303ff301486f56d0c3313520bdcfd4a7f9"
+    },
+    {
+      "id": "drummer6/session3/6",
+      "session": "drummer6/session3",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer6/session3/6_rock_88_beat_4-4.wav",
+      "audio_bytes": 22596292,
+      "audio_sha256": "6877f70a127d3daa44ddc36dcf8e04a0862791cc7bfcf9203d86be193f6c234a"
+    },
+    {
+      "id": "drummer6/session3/3",
+      "session": "drummer6/session3",
+      "drummer": "drummer6",
+      "official_split": "train",
+      "velocity_split": "validation",
+      "audio_filename": "drummer6/session3/3_rock_100_beat_4-4.wav",
+      "audio_bytes": 27236296,
+      "audio_sha256": "2bd56481dc06dcd4f9bed1d69af7e60a3ae7ee7f122976098c032d5a05617f33"
+    },
+    {
+      "id": "drummer7/eval_session/7",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/7_pop-groove7_138_beat_4-4.wav",
+      "audio_bytes": 4919662,
+      "audio_sha256": "2601c197b6ce815b443d26608d6f95e9a98eca698cfd8abcf77152f5c66c9583"
+    },
+    {
+      "id": "drummer7/eval_session/1",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/1_funk-groove1_138_beat_4-4.wav",
+      "audio_bytes": 4919598,
+      "audio_sha256": "aef29aa3a321567adcf2a2b53cdd8a796381e8d0d438bfda2d9d313d5a4dd08d"
+    },
+    {
+      "id": "drummer7/eval_session/2",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/2_funk-groove2_105_beat_4-4.wav",
+      "audio_bytes": 6465228,
+      "audio_sha256": "19ca2de06667d0c18f64dc70c7fb5b33dd222bff8648f9341c1a38b8aa7ed336"
+    },
+    {
+      "id": "drummer7/eval_session/9",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/9_soul-groove9_105_beat_4-4.wav",
+      "audio_bytes": 6456874,
+      "audio_sha256": "2a4f5896a1a57ddc00281f8e40369cef15efb3489fd38314807bbd3b1181f1f4"
+    },
+    {
+      "id": "drummer7/eval_session/10",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/10_soul-groove10_102_beat_4-4.wav",
+      "audio_bytes": 6655386,
+      "audio_sha256": "9266754333c7fccb19de0a16eb24863c5a1c4ba38f88a4b9f9e76e35eada91ca"
+    },
+    {
+      "id": "drummer7/eval_session/3",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/3_soul-groove3_86_beat_4-4.wav",
+      "audio_bytes": 7884024,
+      "audio_sha256": "5a8a120df2c2c7a04e4c768b611fe11ef0ede0823e5b45eb148d59abb77e822f"
+    },
+    {
+      "id": "drummer7/eval_session/5",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/5_funk-groove5_84_beat_4-4.wav",
+      "audio_bytes": 8081178,
+      "audio_sha256": "ce47af1a856ef7dbf42217c8736844b62aed552865a6ab5594bcb39468a3fabc"
+    },
+    {
+      "id": "drummer7/eval_session/4",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/4_soul-groove4_80_beat_4-4.wav",
+      "audio_bytes": 8485106,
+      "audio_sha256": "3fe8d0e2ca823282f47d422a3cb25b2a45068284a5ef4e08daad20c9206bef34"
+    },
+    {
+      "id": "drummer7/eval_session/8",
+      "session": "drummer7/eval_session",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer7/eval_session/8_rock-groove8_65_beat_4-4.wav",
+      "audio_bytes": 10443052,
+      "audio_sha256": "993133b5fba869b7f679bda2e593ab1afa18de52597678b901a2077226305917"
+    },
+    {
+      "id": "drummer7/session1/34",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/34_hiphop_100_fill_4-4.wav",
+      "audio_bytes": 425336,
+      "audio_sha256": "244b56ccd8f15896f16a1181caf8add009efcbcf4625a7b27a7339926f5ad783"
+    },
+    {
+      "id": "drummer7/session1/27",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/27_hiphop_100_fill_4-4.wav",
+      "audio_bytes": 425336,
+      "audio_sha256": "21af9ef9d7fd238e1633188d5a7467b236dad07b1438c8c549a83c16ce066c1a"
+    },
+    {
+      "id": "drummer7/session1/29",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/29_hiphop_100_fill_4-4.wav",
+      "audio_bytes": 425336,
+      "audio_sha256": "ca789930dfe1154ae4e5694e2032f240578861a43c5b7ef65c840582cb6db1de"
+    },
+    {
+      "id": "drummer7/session1/5",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/5_rock_86_fill_4-4.wav",
+      "audio_bytes": 489340,
+      "audio_sha256": "b77f3948c51b3b8d0e6f32af135f5f54e3e4a96140320e9073782e5198f8ba0b"
+    },
+    {
+      "id": "drummer7/session1/2",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/2_rock_86_fill_4-4.wav",
+      "audio_bytes": 1481018,
+      "audio_sha256": "6c48cd6248f6bcb07b01a02759f32c38a7b44863c442cb3a5fa20e9bc1de0dbe"
+    },
+    {
+      "id": "drummer7/session1/22",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/22_hiphop_100_beat_4-4.wav",
+      "audio_bytes": 3792436,
+      "audio_sha256": "d41e7fa596a9f66141c3d3d2e036378ee8d0010056ed05e842b1436b9c279a4d"
+    },
+    {
+      "id": "drummer7/session1/16",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/16_hiphop_100_beat_4-4.wav",
+      "audio_bytes": 8060956,
+      "audio_sha256": "c5817d4028882b2da23afb307acfd23391755aada69191640769ae86f8265d86"
+    },
+    {
+      "id": "drummer7/session1/17",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/17_hiphop_100_beat_4-4.wav",
+      "audio_bytes": 14848234,
+      "audio_sha256": "8c869296d6219a2723bb967c0e94dc31b68177be6ebd0d9c7e7fd4c01d7711c6"
+    },
+    {
+      "id": "drummer7/session1/1",
+      "session": "drummer7/session1",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session1/1_rock_86_beat_4-4.wav",
+      "audio_bytes": 39955348,
+      "audio_sha256": "597cec2d129716aea684c4a54c2bce8162de3e4a970c25790aed2ee9084ddae8"
+    },
+    {
+      "id": "drummer7/session2/60",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/60_soul-motown_148_fill_4-4.wav",
+      "audio_bytes": 287856,
+      "audio_sha256": "1b7c7eafa7c67fa3dcf8125de3937df9d8138e0b5bb1d550b06e22675f375912"
+    },
+    {
+      "id": "drummer7/session2/107",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/107_soul-motown_104_fill_4-4.wav",
+      "audio_bytes": 399024,
+      "audio_sha256": "83f3799124b71139954cd03e207f7e1ef3089983300ecdac13ef8aa120400630"
+    },
+    {
+      "id": "drummer7/session2/82",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/82_country_78_fill_4-4.wav",
+      "audio_bytes": 522390,
+      "audio_sha256": "fbbca12a155e6a83b5b7399a9b0abdd7e14f5ac52e1e5cf4ab29b2bc5ec892cf"
+    },
+    {
+      "id": "drummer7/session2/74",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/74_funk_100_fill_4-4.wav",
+      "audio_bytes": 849596,
+      "audio_sha256": "a639b1cb5ba75cd71f7929a6c844431642a1bd554a21b34106ad8350774ea42d"
+    },
+    {
+      "id": "drummer7/session2/125",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/125_hiphop_140_fill_4-4.wav",
+      "audio_bytes": 1213188,
+      "audio_sha256": "27bdd7d9532e85442990089cc69a7693c8f1ad433f67d28941f603716120c0b2"
+    },
+    {
+      "id": "drummer7/session2/71",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/71_rock_145_fill_4-4.wav",
+      "audio_bytes": 1464054,
+      "audio_sha256": "efef709977ec5270b1365ced6c386e787edbb5ce611f670957916c18c14c35ce"
+    },
+    {
+      "id": "drummer7/session2/79",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/79_funk_100_beat_4-4.wav",
+      "audio_bytes": 4243204,
+      "audio_sha256": "cd5003e24fa0a29ca6fd5584ccc749861c1c06fe7343abbec86a54866140fa5e"
+    },
+    {
+      "id": "drummer7/session2/108",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/108_soul-motown_104_beat_4-4.wav",
+      "audio_bytes": 8566968,
+      "audio_sha256": "b5b5c918a996a8f48b37c8aa8336b3b4b787549b9cc9ed261dee5e431ee71854"
+    },
+    {
+      "id": "drummer7/session2/80",
+      "session": "drummer7/session2",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session2/80_country_78_beat_4-4.wav",
+      "audio_bytes": 26105900,
+      "audio_sha256": "36a25c59914bd5737189cfc2294f9d77870eeb8b497a10a9d254ec00a72be44e"
+    },
+    {
+      "id": "drummer7/session3/51",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/51_funk_112_fill_4-4.wav",
+      "audio_bytes": 379536,
+      "audio_sha256": "f36dcfc3151e074a8e01a631b0991433ee4790785170745318f1f1d8ddd42ca8"
+    },
+    {
+      "id": "drummer7/session3/135",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/135_soul_105_fill_4-4.wav",
+      "audio_bytes": 404784,
+      "audio_sha256": "1940c391f3b5cf801d0db83ae92786d2497ad7dcb109c5f0eca5671cc8a590b6"
+    },
+    {
+      "id": "drummer7/session3/118",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/118_rock_95_fill_4-4.wav",
+      "audio_bytes": 447308,
+      "audio_sha256": "cb56ffec8c14959794de0c227216d3c12ad81e6d046153011428301b403e916b"
+    },
+    {
+      "id": "drummer7/session3/93",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/93_hiphop_70_fill_4-4.wav",
+      "audio_bytes": 606774,
+      "audio_sha256": "dcb760ad12af73e028eed1cde011eed11ae29d25419067d5db8aca54a384a3da"
+    },
+    {
+      "id": "drummer7/session3/33",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/33_hiphop_67_fill_4-4.wav",
+      "audio_bytes": 619892,
+      "audio_sha256": "6ed8396cd68ce8253ffe9a516383c0aebea7dfe72e0a14371a56b5757f293ffc"
+    },
+    {
+      "id": "drummer7/session3/154",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/154_soul_98_fill_4-4.wav",
+      "audio_bytes": 866432,
+      "audio_sha256": "311d831d07c5d2120e09037b96b49d8309fef839f5d87d471c6421dd1cd71f01"
+    },
+    {
+      "id": "drummer7/session3/74",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/74_neworleans-funk_93_fill_4-4.wav",
+      "audio_bytes": 913024,
+      "audio_sha256": "ff5869f08c55d6945fefbf39700282b4ff268f50a4e5ac7d0198f9a76d3d2ffe"
+    },
+    {
+      "id": "drummer7/session3/109",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "test",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/109_rock_95_beat_4-4.wav",
+      "audio_bytes": 7357434,
+      "audio_sha256": "d4ff5853452797b0647972ba5d75b1647d1385f67f398725ed7e99494f5e1e5c"
+    },
+    {
+      "id": "drummer7/session3/39",
+      "session": "drummer7/session3",
+      "drummer": "drummer7",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer7/session3/39_rock-indie_63_beat_4-4.wav",
+      "audio_bytes": 26259980,
+      "audio_sha256": "253bef592a349e00d3e7fbb65b766ddc73b3e19391694df9cdfd17383d35d4fc"
+    },
+    {
+      "id": "drummer8/eval_session/7",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/7_pop-groove7_138_beat_4-4.wav",
+      "audio_bytes": 4919604,
+      "audio_sha256": "2ceceb65a065dcac3213ae2456f86c74f8dc18acedaafed4a587131def5eca37"
+    },
+    {
+      "id": "drummer8/eval_session/1",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/1_funk-groove1_138_beat_4-4.wav",
+      "audio_bytes": 4919596,
+      "audio_sha256": "3e9f13d82c96363846876fc47013352105c8867edb35dde6f39a5c97758a212a"
+    },
+    {
+      "id": "drummer8/eval_session/2",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/2_funk-groove2_105_beat_4-4.wav",
+      "audio_bytes": 6465230,
+      "audio_sha256": "63805ad82ec44f664b50df5336d214a55442ac9d8b1eed2447ba463c0e7b3ba7"
+    },
+    {
+      "id": "drummer8/eval_session/9",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/9_soul-groove9_105_beat_4-4.wav",
+      "audio_bytes": 6465228,
+      "audio_sha256": "a6d4efa9a94a89593fd06696a53f27a6cf98d33d6be4f029b62cc8f4c3472383"
+    },
+    {
+      "id": "drummer8/eval_session/10",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/10_soul-groove10_102_beat_4-4.wav",
+      "audio_bytes": 6655330,
+      "audio_sha256": "3f5d68d67c3c21724936d2c8f2ea1ef83429ec2176441cd4ec01dd3005c985af"
+    },
+    {
+      "id": "drummer8/eval_session/3",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/3_soul-groove3_86_beat_4-4.wav",
+      "audio_bytes": 7884796,
+      "audio_sha256": "786fbabf19e75973fca6d66838c41d457712aa785ed4750f67e25f62dd0883a1"
+    },
+    {
+      "id": "drummer8/eval_session/5",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/5_funk-groove5_84_beat_4-4.wav",
+      "audio_bytes": 8081178,
+      "audio_sha256": "33368f0c7d6a6ec1767f920ceea7a6979611887d384ce56a6755ecd62c597116"
+    },
+    {
+      "id": "drummer8/eval_session/4",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/4_soul-groove4_80_beat_4-4.wav",
+      "audio_bytes": 8481248,
+      "audio_sha256": "ced8770fbe76824a18544fa0b882a123f9ea0d7df75e6c20202ebcdf16209e9e"
+    },
+    {
+      "id": "drummer8/eval_session/8",
+      "session": "drummer8/eval_session",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "validation",
+      "audio_filename": "drummer8/eval_session/8_rock-groove8_65_beat_4-4.wav",
+      "audio_bytes": 10442994,
+      "audio_sha256": "9dd0500db8e538164d1b98fc135f158250d6f6ee67762ba73d1b9757641cd434"
+    },
+    {
+      "id": "drummer8/session1/3",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/3_hiphop_90_beat_4-4.wav",
+      "audio_bytes": 7071198,
+      "audio_sha256": "c50b30613f30d20727f216be58082db1ec724374961f96485e11319279d78f44"
+    },
+    {
+      "id": "drummer8/session1/25",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/25_funk-latin_100_beat_4-4.wav",
+      "audio_bytes": 22483962,
+      "audio_sha256": "090178cb89a1acf2edc51b7a4ea56cd1fb768e4c89a344cee7f4d1e5ba586d48"
+    },
+    {
+      "id": "drummer8/session1/21",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/21_rock-shuffle_112_beat_4-4.wav",
+      "audio_bytes": 24620428,
+      "audio_sha256": "b4e8a8111dd997227d5bf4ebbb75a343f726ea02ce763da51b50a81a170e8c68"
+    },
+    {
+      "id": "drummer8/session1/10",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/10_neworleans-funk_82_beat_4-4.wav",
+      "audio_bytes": 26901992,
+      "audio_sha256": "ac8ff4561b9c98f364ab5eec68a8e78c306a80ccf52ec21a1a17ed59ccd1f013"
+    },
+    {
+      "id": "drummer8/session1/8",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "test",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/8_funk_96_beat_4-4.wav",
+      "audio_bytes": 28281316,
+      "audio_sha256": "90b6ca22796b3d89f422878c7f616e7006959b3c39e7b533e63e87fd024ca1e8"
+    },
+    {
+      "id": "drummer8/session1/6",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/6_funk_80_beat_4-4.wav",
+      "audio_bytes": 29695174,
+      "audio_sha256": "5048155993e82da70ad5dd18bd9bf2a3ab42fbc56972930ef204c1b30b91b5b1"
+    },
+    {
+      "id": "drummer8/session1/23",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/23_hiphop_70_beat_4-4.wav",
+      "audio_bytes": 33937076,
+      "audio_sha256": "b91dacb8a9f7b2d41ecef323b1318def6eb54bc91abf3b80d2c849b7e3087324"
+    },
+    {
+      "id": "drummer8/session1/26",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/26_afrobeat_94_beat_4-4.wav",
+      "audio_bytes": 34743554,
+      "audio_sha256": "bb71e9481ff9fa52e43a6def1efb93441bc2f860b1506beea4a929e1393fb0f0"
+    },
+    {
+      "id": "drummer8/session1/1",
+      "session": "drummer8/session1",
+      "drummer": "drummer8",
+      "official_split": "train",
+      "velocity_split": "held-out",
+      "audio_filename": "drummer8/session1/1_funk_95_beat_4-4.wav",
+      "audio_bytes": 46440502,
+      "audio_sha256": "be5eed1130edf174e33a29067857de1713cef6e87eb5e7ea94b3135dff9830e3"
+    },
+    {
+      "id": "drummer9/session1/6",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/6_rock_100_beat_4-4.wav",
+      "audio_bytes": 421758,
+      "audio_sha256": "3447a421ab77ee933d29609504347ef147c636fd0a9cb5f5c90c98d7cda2d98a"
+    },
+    {
+      "id": "drummer9/session1/10",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/10_rock_100_beat_4-4.wav",
+      "audio_bytes": 638708,
+      "audio_sha256": "ea3afc942fdbff1880bb4a732a1d202ab6b1ce7db21baba005ef205bbbd5837a"
+    },
+    {
+      "id": "drummer9/session1/11",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/11_rock_100_beat_4-4.wav",
+      "audio_bytes": 851230,
+      "audio_sha256": "d97e71941e540b52ef2476d4f415c943f42193afb46ee2b59594b3155850c25d"
+    },
+    {
+      "id": "drummer9/session1/12",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "validation",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/12_rock_100_beat_4-4.wav",
+      "audio_bytes": 1050468,
+      "audio_sha256": "ea7bb9c01917e6f228ad91f3d108f67d3eaec6bdeb4c845edcb91bd4cbf752c5"
+    },
+    {
+      "id": "drummer9/session1/18",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/18_rock_120_beat_4-4.wav",
+      "audio_bytes": 1949256,
+      "audio_sha256": "299e0768bbeb4fa7c90afce4a7d629f918f7f1b7e2b4a74b0832b9b1b4b36bcf"
+    },
+    {
+      "id": "drummer9/session1/26",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/26_rock_90_beat_4-4.wav",
+      "audio_bytes": 3070844,
+      "audio_sha256": "ceb52c32d73df9dc473083232b2f3d3a85dda000fecb49af2108ae69efe5413d"
+    },
+    {
+      "id": "drummer9/session1/13",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/13_rock_120_beat_4-4.wav",
+      "audio_bytes": 3897388,
+      "audio_sha256": "ffea62e8586b105853f4f4d72e7df17daca35c48f355bd7e7be2b611b58ef5cf"
+    },
+    {
+      "id": "drummer9/session1/23",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/23_rock_120_beat_4-4.wav",
+      "audio_bytes": 5491332,
+      "audio_sha256": "4388909f00adef966574eb10a9af2b4d99cda11cc07e91112a14d28eb7b88129"
+    },
+    {
+      "id": "drummer9/session1/20",
+      "session": "drummer9/session1",
+      "drummer": "drummer9",
+      "official_split": "train",
+      "velocity_split": "development",
+      "audio_filename": "drummer9/session1/20_rock_120_beat_4-4.wav",
+      "audio_bytes": 13461282,
+      "audio_sha256": "18b007faad5e09b383676feb3d1b3b106272c16c5449848f518db9de3265c5f7"
+    }
+  ]
+}
