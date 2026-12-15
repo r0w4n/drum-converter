@@ -162,9 +162,12 @@ try {
       timeout: 60000,
     });
     await page.click("#run-button");
+    // A partial result reveals the results area after separation, so wait for
+    // the final render (timing is only filled in by renderResult) or an error.
     await page.waitForFunction(
       () =>
-        !document.getElementById("results").hidden || !document.getElementById("error").hidden,
+        document.getElementById("timing").textContent.includes("End-to-end") ||
+        !document.getElementById("error").hidden,
       { timeout: 300000 },
     );
     report.fullRun = await page.evaluate(async () => {

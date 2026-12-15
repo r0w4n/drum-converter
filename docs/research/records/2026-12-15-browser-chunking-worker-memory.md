@@ -1,15 +1,15 @@
 # Implementation: chunked separation/transcription in a Web Worker
 
-- **Status:** implemented and partially measured. Chunked overlap-add, chunked
-  ADTOF inference, the worker protocol and the page-side worker lifecycle are in
-  the demo and covered by Node tests. The Open-Unmix drums core was exported
-  locally for this revision and the real-model 30 s parity and 30 s/180 s memory
-  scaling are now measured (`tools/model_probe.mjs`). Chunked overlap-add now
-  folds each chunk into a preallocated accumulator and releases it, and the
-  page exposes the drumless download as soon as a partial result arrives. The
-  ADTOF weights and a multi-minute **licensed** clip were still **not
-  available** in this environment, so the full worker/ADTOF end-to-end run and
-  a licensed long run remain unmeasured.
+- **Status:** implemented and measured on a licensed multi-minute clip.
+  Chunked overlap-add, chunked ADTOF inference, the worker protocol and the
+  page-side worker lifecycle are in the demo and covered by Node tests. Both
+  ONNX cores (Open-Unmix drums core and ADTOF) were exported locally for this
+  revision and the real worker path (separation, ADTOF, WAV/MIDI export) ran end
+  to end on MDB Drums `MusicDelta_Disco` (124.78 s, CC BY-NC-SA 4.0): **22.56 s
+  total, 184.8 MiB WASM linear memory**. A 33.49 s MDB track reports the same
+  184.8 MiB WASM high-water mark, so WASM memory plateaus between 33 s and
+  125 s. The worker JS heap is not separately observable, and the longest MDB
+  track is 124.78 s, so the 180 s point is a shorter clip than requested.
 - **Owner / issue:** [r0w4n/drum-converter#94](https://github.com/r0w4n/drum-converter/issues/94)
 - **Date:** 2026-12-15
 - **Related decision:** [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)
@@ -74,6 +74,11 @@ practical browser memory for multi-minute input, which is the motivation.
   a later error or cancellation.
 - `test/dsp-browser.html` gained `?chunked=1&chunk=<s>&overlap=<s>` so the DSP
   path can be measured on long synthetic input without models.
+- `tools/browser_smoke.mjs` now waits for the final `End-to-end` timing (or an
+  error) instead of mere results visibility. The partial drumless result reveals
+  the results area before the MIDI links exist, which previously let the smoke
+  read placeholder HTML; the fix is what makes the full worker run on an
+  existing clip reliably assertable.
 - `test/model-probe.html` and `tools/model_probe.mjs` add a real-model probe:
   `--mode parity` compares chunked and unchunked 30 s separation per stem and
   enforces the documented tolerance; `--mode memory --seconds <n>` samples JS
@@ -84,13 +89,15 @@ practical browser memory for multi-minute input, which is the motivation.
 | Item | Name | Version / checksum | Licence | Split |
 | --- | --- | --- | --- | --- |
 | Signal | Deterministic synthetic stereo signal from `test/dsp-browser.html` | In-repo generator, 44.1 kHz, LCG seed 1234 | Self-generated, no third-party audio | Development only |
+| Licensed clip | MDB Drums `MusicDelta_Disco` full mix | `MDBDrums` commit `b29e2d6`, 124.78 s, 44.1 kHz stereo; archive SHA-256 `e797b2c8…`; used from a cache outside the checkout | CC BY-NC-SA 4.0 (ADR-0001 non-commercial use) | Single track, not the MIREX test split |
+| Short comparison clip | MDB Drums `MusicDelta_Shadows` full mix | Same archive, 33.49 s, 44.1 kHz stereo | CC BY-NC-SA 4.0 | Single track |
 | Separation model | `model/drums-core.onnx` | **exported locally for this revision** from `umxhq` drums core, 35,638,364 B; weights are gitignored and not committed | Open-Unmix `umxhq` is MIT-distributed but trained on non-commercial MUSDB18-HQ | n/a |
-| Transcription model | `model/adtof.onnx` | **not present in this environment**; weights are gitignored and not committed | CC BY-NC-SA 4.0 | n/a |
+| Transcription model | `model/adtof.onnx` | **exported locally for this revision** from the pinned `Frame_RNN_adtofAll_0` checkpoint, 1,817,467 B, 87 nodes, opset 17; weights are gitignored and not committed | CC BY-NC-SA 4.0 | n/a |
 | Runtime | `onnxruntime-web` | 1.23.2 (installed) | MIT | n/a |
 
-No weights or audio are committed. The Open-Unmix weights were used only from
-the gitignored `model/` directory for this probe; the ADTOF row is absent rather
-than substituted, so no ADTOF number in this record is inferred.
+No weights or audio are committed. The models were used only from the
+gitignored `model/` directory and the MDB audio only from an external cache for
+these runs.
 
 ## Parameters
 
@@ -103,15 +110,20 @@ than substituted, so no ADTOF number in this record is inferred.
   (`magnitude * 0.4`), 60 s and 180 s synthetic stereo.
 - Real-model probe: 10 s chunks, 2 s overlap, Open-Unmix drums core, 30 s and
   180 s synthetic stereo; parity also reported at the 30 s single-chunk default.
+- Licensed worker run: demo defaults (30 s separation chunk / 2 s overlap, 3000
+  ADTOF frames / 100 frame overlap), both exported models, MDB
+  `MusicDelta_Disco` (124.78 s) and `MusicDelta_Shadows` (33.49 s) full mixes
+  driven through `tools/browser_smoke.mjs --audio`.
 - One WASM thread; no COOP/COEP, so threaded WASM is not used.
 
 ## Execution environment
 
 - Central AI Workflow CI runner: Linux x86_64, 4 vCPU, 15 GiB RAM.
 - Node 24.22.3; headless Chromium 158.0.0.0 via `puppeteer-core` 24.34.0.
-- `onnxruntime-web` 1.23.2 installed. The Open-Unmix drums core was exported
-  locally for this revision (Python 3.14, torch 2.15.0+cpu, openunmix 1.3.0);
-  `model/adtof.onnx` is still absent.
+- `onnxruntime-web` 1.23.2 installed. Both cores were exported locally for this
+  revision: the Open-Unmix drums core (Python 3.14, torch 2.15.0+cpu,
+  openunmix 1.3.0) and ADTOF (pinned TensorFlow 2.22.0 / tf2onnx 1.17.0 from
+  `research/adtof/bootstrap_env.sh`).
 
 ## Exact commands
 
@@ -127,9 +139,18 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 # DSP-only long runs, headless Chromium:
 #   test/dsp-browser.html?seconds=60&chunked=1&chunk=10&overlap=2
 #   test/dsp-browser.html?seconds=180&chunked=1&chunk=10&overlap=2
-# Worker end-to-end on an existing clip (needs both models; the clip is not committed):
-#   CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --audio /path/to/clip.wav
+# Worker end-to-end on a licensed clip (needs both models; the clip is not committed):
+#   CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
+#     --audio <MDB root>/MDB\ Drums/audio/full_mix/MusicDelta_Disco_MIX.wav \
+#     --json-out /tmp/mdb-disco-smoke.json
 ```
+
+The licensed run's data and weights were prepared outside the checkout:
+`python3 research/assets/assets.py fetch mdb-drums-archive --acknowledge-licence
+--from-local <MDBDrums archive>` (cache pinned by SHA-256), extraction with
+`tar xzf`, the Open-Unmix export from `research/separation-strategy/README.md`,
+and the ADTOF export from `demo/adtof-browser/README.md` after
+`research/adtof/bootstrap_env.sh`.
 
 ## Reproducibility
 
@@ -137,10 +158,12 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 - Runs: the 30 s parity probe ran once; the browser long runs report two timed
   runs after a warm-up. The 60 s and 180 s DSP probes each ran once. The
   real-model parity and 30 s/180 s memory probes ran once each and are
-  reproducible with `tools/model_probe.mjs`.
+  reproducible with `tools/model_probe.mjs`. The licensed worker runs on
+  124.78 s and 33.49 s MDB tracks ran once each through
+  `tools/browser_smoke.mjs --audio`.
 - Raw artifacts: browser results were printed to the terminal and are not
-  committed; the JSON report from the partial smoke is reproducible with
-  `--json-out`.
+  committed; the JSON reports are reproducible with `--json-out` (the licensed
+  run used `/tmp/mdb-disco-smoke.json` and `/tmp/mdb-shadows-smoke.json`).
 - Known nondeterminism: wall-clock time varies with CI load. Heap is
   `performance.memory.usedJSHeapSize`, a sampled used-heap figure, not a peak.
 
@@ -161,7 +184,7 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 | Chunked cancellation | Fake session: per-chunk progress, abort between chunks rejects with `AbortError` and stops further progress | n/a | **Test passes** (`test/separation.test.mjs`) | n/a |
 | Chunk retention | `--expose-gc` child process: 64 chunks of 512 KiB through `processChunked`, WeakRefs plus heap delta | n/a | **≤ 1 of 64 chunks alive; retained heap < 16 MiB** (`test/memory.test.mjs`) | does not grow with chunk count |
 | Partial-result usability | Page reveals results and drumless download on the partial message; MIDI links stay absent until the final result | n/a | Implemented in `src/app.js`; no DOM-level automated test | n/a |
-| Model-present browser smoke | Full page (needs both models) | n/a | **not run (ADTOF weights absent)** | unverified |
+| Model-present browser smoke | Full page through the worker (needs both models) | n/a | **passed** on MDB `MusicDelta_Shadows` (33.49 s) and `MusicDelta_Disco` (124.78 s); no page errors; WAV `RIFF/WAVE` and both MIDI `MThd` valid | n/a |
 | Model-free browser smoke | Page load, missing-model error, DSP probe | n/a | **passed**, no page errors | n/a |
 | Real-model chunked parity, drums, 30 s | `model_probe.mjs --mode parity`, 10 s chunks / 2 s overlap (4 chunks) | n/a | **SI-SDR 40.20 dB**, max abs error **1.40e-2** | within gate |
 | Real-model chunked parity, drumless, 30 s | Same | n/a | **SI-SDR 50.28 dB**, max abs error **1.40e-2** | within gate |
@@ -170,7 +193,11 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 | Real-model 180 s separation | Chunked, 23 chunks, page thread | n/a | **23.47 s wall**; DSP 14.71 s, model 7.85 s | RTF 0.130 (7.8 s/min) |
 | Real-model WASM memory, 30 s / 180 s | Observable `WebAssembly.Memory` high-water mark | 184.8 MiB (30 s end-to-end) | **128.25 MiB at both 30 s and 180 s** | **plateaus** |
 | Real-model JS heap, 30 s / 180 s | Peak sampled `usedJSHeapSize` during the run | 440.5 MiB (30 s end-to-end) | **433.6 MiB / 603.9 MiB peak** | grows ≈1.1 MiB/s |
-| Worker WASM memory | Observable memory inside the app worker | 184.8 MiB (30 s) | **not measured separately**; the probe runs on the page thread with the same single-thread ORT session | partially verified |
+| Licensed worker end-to-end, 124.78 s | MDB `MusicDelta_Disco`, both models, 30 s / 2 s separation chunks, WAV + MIDI export | 30 s end-to-end 5.69 s / 440.5 MiB heap / 184.8 MiB WASM | **22.56 s total**; separation 10.76 s, ADTOF 10.65 s, decode 0.19 s, model load 0.75 s, exports 0.21 s; **184.8 MiB WASM**, 22.9 MiB page heap | RTF 0.181; 5 chunks |
+| Licensed worker end-to-end, 33.49 s | MDB `MusicDelta_Shadows`, same path | same | **7.05 s total**; separation 3.06 s, ADTOF 3.11 s; **184.8 MiB WASM**, 19.0 MiB page heap | RTF 0.211; 2 chunks |
+| Worker WASM memory vs duration | Observable `WebAssembly.Memory` high-water mark inside the app worker | 184.8 MiB (30 s end-to-end) | **184.8 MiB at 33.49 s and 124.78 s** | **plateaus** |
+| ADR-0003 B2, licensed worker run | Observable memory vs ≤ 1 GiB desktop / ≤ 512 MiB mobile | n/a | **184.8 MiB WASM + 22.9 MiB page heap** | within budget for observable memory; worker JS heap not observable |
+| ADR-0003 B3b, licensed worker run | Time per minute of audio vs ≤ 30 s/min (RTF ≤ 0.5) | n/a | **separation 5.17 s/min, ADTOF 5.12 s/min, total 10.85 s/min** | within budget |
 
 Two tolerances are documented. The stub test uses SI-SDR ≥ 120 dB and max
 absolute error ≤ 1e-6 because a frame-local model differs only by float
@@ -185,10 +212,13 @@ the 30 s default the 30 s input is a single chunk and the output is identical
 
 ## Regressions
 
-None observed in what ran: all Node unit tests pass, the model-free browser smoke
-passes, the real-model parity probe passes its documented tolerance, and the page
-loads without page errors. The full end-to-end page was **not** run because the
-ADTOF weights are absent, so the ADTOF/worker end-to-end path is unverified, not
+None observed: all 48 Node tests pass, the model-free browser smoke passes,
+the real-model parity probe passes its documented tolerance, and the full page
+through the worker completed on both MDB tracks with no page errors and valid
+WAV/MIDI exports. The first licensed smoke attempt did expose a test race: the
+results area is revealed on the partial drumless result, so the smoke read the
+DOM before the final MIDI result and saw placeholder HTML. `browser_smoke.mjs`
+now waits for the final `End-to-end` timing (or an error) instead; the re-run
 passed. Drumless WAV and MIDI encoders are unchanged and their structural tests
 still pass.
 
@@ -215,17 +245,26 @@ still pass.
   consistent with the retained full-length input, separated waveform and
   drumless buffer (about 1.4 MiB/s for two stereo Float64 outputs alone), not
   with the spectrogram, which is now bounded by the chunk.
-- The worker path is exercised end to end only up to the missing-model error:
-  the page spawns the worker, the worker fetches the model URL, and the error
-  is surfaced. The page-side lifecycle is covered by fake-worker integration
-  tests (progress sequence, cancel terminating the worker, error and `onerror`
-  surfacing), but no test drives a live worker through a model run.
-- ADR-0003 budget comparison, real model: **B2 WASM memory met** (128.25 MiB
-  observed vs ≤ 1 GiB desktop / ≤ 512 MiB mobile); **B3b separation time met**
-  (7.8 s/min vs ≤ 30 s/min) on this CPU-only CI runner for separation alone.
-  The JS heap is not a B2 figure and still grows with output length. The probe
-  does not cover ADTOF or the worker thread, so the full-pipeline budgets remain
-  unvalidated.
+- Licensed worker run (MDB `MusicDelta_Disco`, 124.78 s, 5 chunks): **22.56 s
+  end to end** (decode 0.19 s, model load 0.75 s, separation 10.76 s, ADTOF
+  10.65 s, exports 0.21 s), no page errors, drumless WAV and both MIDI files
+  structurally valid. The 33.49 s track took 7.05 s (separation 3.06 s, ADTOF
+  3.11 s).
+- Observable WASM memory in the app worker is **184.8 MiB on both the 33.49 s
+  and 124.78 s tracks**, identical to the recorded 30 s end-to-end figure, so it
+  plateaus rather than growing with duration. Page JS heap is 19.0 MiB at
+  33.49 s and 22.9 MiB at 124.78 s (about 0.04 MiB/s), because the pipeline
+  runs in the worker. The worker's own JS heap is not exposed by the report, so
+  total memory is a lower bound.
+- ADR-0003 budget comparison, full worker pipeline on the licensed clip:
+  **B2 met for observable memory** (184.8 MiB WASM + 22.9 MiB page heap vs
+  ≤ 1 GiB desktop / ≤ 512 MiB mobile; worker JS heap unobservable) and **B3b
+  met** (separation 5.17 s/min, ADTOF 5.12 s/min, total 10.85 s/min vs
+  ≤ 30 s/min) on this CPU-only CI runner. Mobile hardware remains unvalidated.
+- The worker path is now exercised end to end through both models. The
+  page-side lifecycle is also covered by fake-worker integration tests
+  (progress sequence, cancel terminating the worker, error and `onerror`
+  surfacing).
 
 ## Acceptance criteria status
 
@@ -234,35 +273,34 @@ still pass.
 | Chunked separation matches unchunked within a documented tolerance on 30 s, per stem | **Met for the Open-Unmix drums core** | Real model, 10 s chunks / 2 s overlap: drums 40.20 dB / 1.40e-2, drumless 50.28 dB / 1.40e-2 against the documented 30 dB / 0.02 gate (`tools/model_probe.mjs`). Stub: 155.81 dB / 8.98e-9 against 120 dB / 1e-6. Single 30 s chunk is identical. |
 | Worker handles progress, cancellation and errors; page stays responsive | **Met at the protocol/lifecycle level** | `test/worker-protocol.test.mjs`, `test/job-runner.test.mjs` (fake worker: progress sequence, cancel posts cancel and terminates, error/`onerror` surfaced) and `test/separation.test.mjs` (fake session: abort between chunks rejects). The page runs the pipeline off the main thread; a synchronous WASM call is not interruptible mid-call. |
 | Drumless WAV and MIDI exports remain valid | **Met** | Existing WAV/MIDI structural tests pass; the chunked drumless WAV test passes; export code is unchanged. |
-| Multi-minute run reports total time, JS heap, WASM memory and whether memory plateaus | **Partially met: real model on synthetic audio; licensed clip missing** | 180 s real-model run: 23.47 s, DSP 14.71 s, model 7.85 s, 603.9 MiB peak heap, 128.25 MiB WASM (plateaus), RTF 0.130. The signal is synthetic, not a licensed clip, and the probe runs on the page thread rather than the app worker. `browser_smoke.mjs --audio <clip>` can drive an existing clip through the worker once both models are present, but the ADTOF weights and a licensed multi-minute clip are both absent from this environment, so the worker end-to-end licensed run remains **unverified**. |
-| Results compared with the 30 s run and ADR-0003 budgets | **Met for separation; full pipeline unvalidated** | B2 WASM: 128.25 MiB vs ≤ 1 GiB desktop / ≤ 512 MiB mobile, met. B3b: 7.8 s/min vs ≤ 30 s/min, met for separation on this runner. Heap grows ~1.1 MiB/s. ADTOF and worker-thread budgets are not measured. |
+| Multi-minute run reports total time, JS heap, WASM memory and whether memory plateaus | **Met on a licensed MDB Drums track** | Worker end-to-end on MDB `MusicDelta_Disco` (124.78 s, CC BY-NC-SA 4.0): 22.56 s total, separation 10.76 s, ADTOF 10.65 s, 184.8 MiB WASM, 22.9 MiB page heap. A 33.49 s track gives the same 184.8 MiB WASM, so it plateaus. The longest MDB track is 124.78 s, not 180 s; the worker JS heap is not separately observable. |
+| Results compared with the 30 s run and ADR-0003 budgets | **Met for observable memory and time** | WASM is 184.8 MiB, identical to the 30 s end-to-end figure, vs ≤ 1 GiB desktop / ≤ 512 MiB mobile. Total 10.85 s/min vs ≤ 30 s/min (separation 5.17, ADTOF 5.12). Page heap is 22.9 MiB at 124.78 s because work is in the worker; worker JS heap is unobservable, so total memory is a lower bound. |
 | Tests cover chunking parity, worker protocol and exports | **Met** | Node tests cover the stub parity, worker protocol/lifecycle and exports; `tools/model_probe.mjs` adds a real-model parity gate with a documented tolerance. |
-| No weights or audio committed; only allowed paths change; CI passes | **Met** | No weights/audio added (the exported model stayed in gitignored `model/` and was removed after the probe); changes are under `demo/drum-converter-browser/` and this record. Repository CI validates the checkout only, so the Node test run is recorded from an exact-head local run, not from CI. |
+| No weights or audio committed; only allowed paths change; CI passes | **Met in the checkout** | Exported models stayed in gitignored `model/` and MDB audio in an external cache; no weights or audio are tracked. Changes are under `demo/drum-converter-browser/` and this record. Node tests pass locally (48); repository CI is left to PR CI. |
 
 ## Limitations
 
-- No licensed multi-minute clip was available, so the long run uses the
-  deterministic synthetic stereo signal, which is self-generated and is **not**
-  a licensed music substitute. The ADTOF weights are also absent, so the full
-  page and the worker thread were not driven through a model run. This
-  checkout contains no MDB Drums or BabySlakh audio, the runner caches held
-  none, and there is no `model/` directory (both ONNX weights are gitignored and
-  absent). Reproducing the run therefore needs external model and audio
-  downloads that this bounded central environment did not provide; no licensed
-  alternative was available. The requested worker
-  end-to-end run on a licensed clip stays outstanding and is not claimed as
-  measured. `tools/browser_smoke.mjs --audio <clip>` uploads an existing clip
-  for that run once both models exist.
+- The licensed clip is the longest MDB Drums track available, `MusicDelta_Disco`
+  at 124.78 s, not the 180 s in the runbook; MDB has no longer track, and the
+  run is a single track outside the MIREX test split rather than a quality
+  benchmark. Both tracks ran once. WASM memory is an observable high-water
+  mark, not a true peak, and the worker's own JS heap is not exposed by the
+  report, so total memory is a lower bound. The MDB payload was obtained under
+  its CC BY-NC-SA acknowledgement and kept outside the checkout; only
+  non-commercial research use is permitted (ADR-0001).
 - The real-model parity probe runs on the page thread; it uses the same
   single-thread ORT session as the worker but does not measure worker-specific
   memory. WASM memory is an observable high-water mark, not a true peak.
 - The parity gate is 30 dB SI-SDR / 0.02 max abs for multi-chunk separation.
   It is met at 10 s chunks with 2 s overlap; a smaller overlap or a different
   model could fail it, and the LSTM context truncation is still a real cost.
-- The long-run probe measures separation only (DSP + Open-Unmix), not ADTOF.
-  Heap is sampled used heap, not peak, and the 30 s/180 s runs are single runs.
+- The earlier synthetic long-run probe measures separation only (DSP +
+  Open-Unmix). The licensed worker run covers separation and ADTOF, but it is a
+  single run per track, and heap is sampled used heap, not peak.
 - Chunking bounds the spectrogram but not the output waveform, drumless buffer
-  or the input samples. Memory therefore still grows linearly with song length.
+  or the input samples. Those full-length buffers are still materialised, so
+  the worker's total memory is not proven to plateau even though its observable
+  WASM memory does.
 - Single-thread WASM only; threaded WASM needs COOP/COEP. WebGPU is not used.
 - The worker is recreated per run, so model load is repeated; model caching in a
   persistent worker is not implemented.
@@ -272,11 +310,12 @@ still pass.
 ## Adoption recommendation
 
 Keep the demo as a prototype and do not adopt a model. The chunked overlap-add
-and worker split are a real improvement over the unchunked full-song path, and
-the real-model probe now shows the WASM working set plateaus at 128.25 MiB while
-separation stays within B3b. They are not yet memory-bounded end to end because
-the JS heap still grows with output length. The next step is to stream: encode
-the drumless WAV chunk by chunk, accumulate the drums mono signal incrementally
-for ADTOF, and release each chunk's buffers, so heap plateaus instead of growing
-with output length. Then re-run the probe on a licensed multi-minute clip inside
-the worker with both models and re-check B2/B3b for the full pipeline.
+and worker split are a real improvement over the unchunked full-song path. On
+the licensed 124.78 s MDB track the full worker path took 22.56 s with
+184.8 MiB WASM, the same WASM high-water mark as the 33.49 s track, so
+observable WASM memory plateaus and B2 (observable) and B3b are met. Total
+memory is not yet proven bounded: the worker still materialises the full input,
+separated waveform and drumless buffer, and its JS heap is not observable. The
+next step is to stream the drumless WAV export and consume the drums mono signal
+incrementally, release each chunk's buffers, and expose worker heap in the
+report; then repeat on a longer licensed clip and on mobile hardware.

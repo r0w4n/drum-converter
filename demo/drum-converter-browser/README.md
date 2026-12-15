@@ -133,6 +133,33 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-model
 The measured heap at 60 s and 180 s, and why it still grows, are in the
 [chunking record](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
 
+## Reproducing the licensed long run
+
+With both models exported (see below) and MDB Drums available under its
+CC BY-NC-SA acknowledgement, the full worker path (separation + ADTOF + WAV/MIDI
+exports) runs on a real track:
+
+```bash
+cd demo/drum-converter-browser
+# Fetch the pinned archive under the licence acknowledgement, then extract it
+# outside the checkout. The audio is never committed.
+python3 ../../research/assets/assets.py fetch mdb-drums-archive \
+  --acknowledge-licence --from-local "$MDB_ARCHIVE"
+MDB_ROOT=$(mktemp -d) && tar xzf "$MDB_ARCHIVE" -C "$MDB_ROOT"
+
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- \
+  --audio "$MDB_ROOT/MDBDrums-b29e2d63c3a023506f4bf353c5b2e8a558eed135/MDB Drums/audio/full_mix/MusicDelta_Disco_MIX.wav" \
+  --json-out /tmp/mdb-disco-smoke.json
+```
+
+`--seconds` is ignored when `--audio` is given, so the clip length is the track's
+own. `MusicDelta_Disco` is the longest MDB track at 124.78 s. On the 4-vCPU CI
+runner it took **22.56 s end to end** (separation 10.76 s, ADTOF 10.65 s) with
+**184.8 MiB WASM linear memory** and 22.9 MiB page JS heap. A 33.49 s track gives
+the same 184.8 MiB WASM high-water mark, so WASM memory plateaus; the worker JS
+heap is not separately exposed. The full table is in the
+[chunking record](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
+
 ## Model setup (not committed)
 
 Weights are not distributed in this repository. `model/` is gitignored.
