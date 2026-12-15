@@ -18,8 +18,14 @@ instruments. Three estimators are compared per instrument:
    development data and selected on validation data.
 
 Held-out data is scored once with the selected model; it is never used to fit or
-choose anything. Feature extraction, metrics and the exact commands are in the
-companion record under ``docs/research/records/``.
+choose anything. As a secondary view, the same estimators are also scored on
+onsets detected by the non-production ``reference-spectral-flux`` transcriber
+and matched one-to-one to held-out ground-truth onsets within a fixed tolerance.
+The transcriber supplies onset times only; the ground-truth instrument of the
+matched event is used for features and per-instrument metrics because the
+reference transcriber's instrument labels are a crude band-energy heuristic.
+Feature extraction, metrics and the exact commands are in the companion record
+under ``docs/research/records/``.
 """
 
 from __future__ import annotations
@@ -35,7 +41,9 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "benchmark"))
 
+from drum_bench.audio import Audio  # noqa: E402
 from drum_bench.midi import load_drum_midi  # noqa: E402
+from drum_bench.models import load_transcription  # noqa: E402
 
 from velocity_features import (  # noqa: E402
     FEATURE_NAMES,
@@ -47,6 +55,9 @@ from velocity_metrics import evaluate_predictions  # noqa: E402
 
 CONSTANT_VELOCITY = 100
 MIN_CALIBRATION_SAMPLES = 8
+# One-to-one onset matching tolerance for the secondary matched-onset view.
+MATCH_TOLERANCE_S = 0.05
+TRANSCRIBER_ID = "reference-spectral-flux"
 
 
 # --------------------------------------------------------------------------- data
@@ -286,6 +297,7 @@ def fit_learned(table, instruments, seed: int):
 
     return {
         "selected": best_name,
+        "model": chosen,
         "candidates": {name: value["val_mae"] for name, value in results.items()},
         "predictions": {
             "development": predict(dev),
@@ -305,6 +317,126 @@ def score(table, predictions: dict[str, np.ndarray], split: str) -> dict:
         truth.setdefault(instrument, []).append(int(velocity))
         pred.setdefault(instrument, []).append(float(value))
     return evaluate_predictions(truth, pred)
+
+
+# ------------------------------------------------- matched transcription onsets
+
+
+def match_onsets(
+    detected: list[float], truth: list[float], tolerance: float = MATCH_TOLERANCE_S
+) -> list[tuple[int, int]]:
+    """Greedy one-to-one nearest matching of detected to truth onsets.
+
+    Returns ``(detected_index, truth_index)`` pairs. A pair is only formed when
+    the absolute onset difference is within ``tolerance`` seconds, and each truth
+    onset is used at most once.
+    """
+
+    pairs: list[tuple[int, int]] = []
+    used_truth: set[int] = set()
+    for detected_index, onset in enumerate(detected):
+        best_index, best_distance = None, tolerance
+        for truth_index, truth_onset in enumerate(truth):
+            if truth_index in used_truth:
+                continue
+            distance = abs(truth_onset - onset)
+            if distance <= best_distance:
+                best_index, best_distance = truth_index, distance
+        if best_index is not None:
+            used_truth.add(best_index)
+            pairs.append((detected_index, best_index))
+    return pairs
+
+
+def evaluate_matched_onsets(
+    recordings: list[dict],
+    split: str,
+    instruments: list[str],
+    calibration: dict[str, tuple[float, float]],
+    learned: dict,
+) -> dict:
+    """Score velocity on onsets detected by the reference transcriber.
+
+    The secondary view asks how the estimators fare when onsets are not oracle
+    onsets. The transcriber supplies onset times; the ground-truth instrument of
+    the matched event supplies the instrument label (the reference transcriber's
+    labels are a crude band-energy heuristic and are not used) and the velocity
+    truth. Detection precision/recall against the ground-truth onsets are
+    recorded alongside the velocity metrics.
+    """
+
+    transcriber = load_transcription(TRANSCRIBER_ID)
+    selected = [item for item in recordings if item["split"] == split]
+    xs, ys, insts = [], [], []
+    truth_count = detected_count = matched_count = 0
+    for item in selected:
+        audio, sr = load_audio(str(item["audio_path"]))
+        notes = load_drum_midi(item["midi_path"], velocity=True)
+        events = [event for event in notes.events if event.velocity is not None]
+        detected = transcriber.transcribe(Audio(audio[None, :], sr))
+        pairs = match_onsets([event.onset for event in detected], [event.onset for event in events])
+        context = build_recording_context(
+            audio, sr, [(event.onset, event.instrument) for event in events]
+        )
+        truth_count += len(events)
+        detected_count += len(detected)
+        matched_count += len(pairs)
+        for detected_index, truth_index in pairs:
+            event = events[truth_index]
+            features = extract_onset_features(
+                audio, sr, detected[detected_index].onset, event.instrument, context
+            )
+            if np.isnan(features.values).any():
+                continue
+            xs.append(features.values)
+            ys.append(int(event.velocity))
+            insts.append(event.instrument)
+
+    table = {
+        "X": np.asarray(xs, dtype=np.float64).reshape(len(xs), len(FEATURE_NAMES)),
+        "y": np.asarray(ys, dtype=np.int64),
+        "instrument": np.asarray(insts),
+    }
+    mask = np.ones(len(table["y"]), dtype=bool)
+    peak_index = FEATURE_NAMES.index("peak_db")
+    predictions: dict[str, np.ndarray] = {
+        "constant": np.full(len(table["y"]), float(CONSTANT_VELOCITY)),
+    }
+    heuristic = np.empty(len(table["y"]), dtype=np.float64)
+    for row, (peak, instrument) in enumerate(zip(table["X"][:, peak_index], table["instrument"])):
+        slope, intercept = calibration.get(instrument, (0.0, float(CONSTANT_VELOCITY)))
+        heuristic[row] = slope * peak + intercept
+    predictions["heuristic"] = np.clip(heuristic, 1, 127)
+    if len(table["y"]):
+        X, _, _ = design_matrix(table, mask, instruments, learned["mean"], learned["std"])
+        predictions["learned"] = np.clip(learned["model"].predict(X), 1, 127)
+    else:
+        predictions["learned"] = np.empty(0, dtype=np.float64)
+
+    scored = {}
+    for name, values in predictions.items():
+        truth: dict[str, list[int]] = {}
+        pred: dict[str, list[float]] = {}
+        for instrument, velocity, value in zip(table["instrument"], table["y"], values):
+            truth.setdefault(instrument, []).append(int(velocity))
+            pred.setdefault(instrument, []).append(float(value))
+        scored[name] = evaluate_predictions(truth, pred)
+
+    return {
+        "transcriber": transcriber.model_id,
+        "transcriber_non_production": True,
+        "tolerance_s": MATCH_TOLERANCE_S,
+        "instrument_source": "ground truth of the matched event",
+        "split": split,
+        "recordings": sorted(item["id"] for item in selected),
+        "truth_onsets": truth_count,
+        "detected_onsets": detected_count,
+        "matched_onsets": matched_count,
+        "feature_onsets": int(len(table["y"])),
+        "detection_precision": matched_count / detected_count if detected_count else None,
+        "detection_recall": matched_count / truth_count if truth_count else None,
+        "estimators": scored,
+    }
 
 
 # -------------------------------------------------------------------------- main
@@ -362,6 +494,13 @@ def main() -> int:
         }
         calibration, heuristic = fit_heuristic(subset, instruments_subset)
         learned = fit_learned(subset, instruments_subset, args.seed)
+        matched = evaluate_matched_onsets(
+            [item for item in recordings if item["dataset"] == dataset],
+            "held-out",
+            instruments_subset,
+            calibration,
+            learned,
+        )
         per_dataset[dataset] = {
             "onsets": int(subset_mask.sum()),
             "split_counts": split_counts,
@@ -382,6 +521,7 @@ def main() -> int:
                 "validation_mae": score(subset, learned["predictions"], "validation")["summary"]["mae"],
                 "held_out": score(subset, learned["predictions"], "held-out"),
             },
+            "matched_onsets": matched,
         }
         print(f"{dataset}: validation MAE constant={per_dataset[dataset]['constant']['validation_mae']:.3f} "
               f"heuristic={per_dataset[dataset]['heuristic']['validation_mae']:.3f} "
@@ -399,7 +539,11 @@ def main() -> int:
             "BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.",
             "Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.",
             "Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.",
-            "No transcription model was available, so velocity on matched onsets was not scored.",
+            "The matched-onset view uses the non-production reference-spectral-flux onset detector; "
+            "its detection errors and the 50 ms matching tolerance bound the secondary scores, and "
+            "the matched subset is biased towards onsets the detector finds.",
+            "ADTOF was not evaluated: its optional package is not part of the pinned research "
+            "environment and its adapter requires a pinned inference callable.",
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -443,6 +587,26 @@ def render_markdown(result: dict) -> str:
                 if metrics["support"]
             )
             lines.append(f"- **{name}**: {cells or 'no support'}")
+        matched = payload.get("matched_onsets")
+        if matched:
+            lines += [
+                "",
+                f"Matched-onset secondary view ({matched['transcriber']}, "
+                f"±{matched['tolerance_s'] * 1000:.0f} ms, held-out): "
+                f"{matched['matched_onsets']} matched of {matched['detected_onsets']} detected "
+                f"and {matched['truth_onsets']} truth onsets "
+                f"(precision {_fmt(matched['detection_precision'])}, recall {_fmt(matched['detection_recall'])}).",
+                "",
+                "| Estimator | Matched MAE | Matched RMSE | Matched macro r |",
+                "| --- | --- | --- | --- |",
+            ]
+            for name in ("constant", "heuristic", "learned"):
+                summary = matched["estimators"][name]["summary"]
+                label = name if name != "learned" else f"learned ({payload['learned']['selected']})"
+                lines.append(
+                    f"| {label} | {_fmt(summary['mae'])} | {_fmt(summary['rmse'])} | "
+                    f"{_fmt(summary['macro_pearson'])} |"
+                )
         lines.append("")
     lines += ["## Limitations", ""] + [f"- {item}" for item in result["limitations"]] + [""]
     return "\n".join(lines)

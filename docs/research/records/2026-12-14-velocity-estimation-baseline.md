@@ -25,8 +25,12 @@ is not corroborated by validation.
   a one-hot feature, plus a per-instrument heuristic calibration. Per-instrument
   learned models were not trained because several instruments have little
   development support; this is recorded as a limitation.
-- **Input assumption:** onsets and instrument labels are given (oracle onsets).
-  This isolates velocity estimation from onset detection.
+- **Input assumption:** onsets and instrument labels are given (oracle onsets)
+  for the primary comparison. This isolates velocity estimation from onset
+  detection. A secondary view re-scores the same estimators on onsets detected
+  by the non-production `reference-spectral-flux` transcriber and matched
+  one-to-one to ground-truth onsets within 50 ms; there the transcriber supplies
+  onset times and the matched ground-truth event supplies the instrument label.
 
 ## Baseline
 
@@ -41,6 +45,18 @@ Three estimators, all evaluated on the same held-out onsets:
    development data; `Ridge(alpha=1)` and `GradientBoostingRegressor` (200 trees,
    depth 3, learning rate 0.05, subsample 0.8) are compared and the lower
    validation MAE is selected. Held-out is scored once with the selected model.
+
+**Secondary view (matched onsets):** `reference-spectral-flux` (the benchmark's
+non-production spectral-flux onset detector, `benchmark/drum_bench/models.py`)
+is run on each held-out recording. Its onsets are matched greedily one-to-one to
+the nearest ground-truth onset within 50 ms. For each match, features are
+extracted at the *detected* onset time with the ground-truth instrument of the
+matched event (the reference detector's band-energy instrument labels are not
+used), and the already-fitted constant, heuristic and learned estimators are
+scored against the ground-truth velocity. Detection precision and recall are
+reported with the velocity metrics. ADTOF was not evaluated: its optional
+package is not part of the pinned research environment and its adapter requires
+a pinned inference callable.
 
 ## Change
 
@@ -107,6 +123,24 @@ No audio, archive or weight is committed.
 - Exact commands:
   [`research/velocity/README.md`](../../../research/velocity/README.md).
 
+## Exact commands
+
+```bash
+BASE=$RUNNER_TEMP/velocity
+python3 -m venv "$BASE/venv"
+"$BASE/venv/bin/pip" install -r research/velocity/requirements.lock.txt
+# Dataset download and preparation: see research/velocity/README.md.
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --babyslakh-root "$BASE/data/babyslakh_16k" \
+  --babyslakh-manifest benchmark/manifests/babyslakh.manifest.json \
+  --groove-dir "$BASE/data/groove-subset" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features.json" \
+  --output research/velocity/results/velocity-baseline.json \
+  --markdown research/velocity/results/velocity-baseline.md
+"$BASE/venv/bin/python" -m pytest research/velocity/tests -q
+```
+
 ## Reproducibility
 
 - Random seeds: 0 (gradient boosting).
@@ -151,6 +185,21 @@ Per-instrument held-out MAE (support) for the learned model:
 Full per-instrument tables, correlations and error histograms are in
 [`research/velocity/results/velocity-baseline.json`](../../../research/velocity/results/velocity-baseline.json).
 
+Secondary view, onsets detected by `reference-spectral-flux` and matched to
+held-out ground truth (±50 ms):
+
+| Dataset | Truth / detected / matched onsets | Precision | Recall | constant MAE | heuristic MAE | learned MAE |
+| --- | --- | --- | --- | --- | --- | --- |
+| BabySlakh | 6,282 / 3,688 / 2,885 | 0.78 | 0.46 | 28.10 | **15.59** | 16.65 |
+| Groove MIDI | 154 / 98 / 70 | 0.71 | 0.45 | 38.00 | 26.31 | **24.46** |
+
+Macro Pearson on matched onsets: BabySlakh heuristic 0.56, learned 0.31; Groove
+heuristic 0.10, learned 0.09. On the synthetic dataset the heuristic again wins,
+so the learned model's small oracle-onset advantage does not survive detected
+onsets. On Groove the learned model is slightly better in MAE but the matched
+support is only 70 onsets and neither estimator has useful correlation, so this
+is inconclusive.
+
 Key observations:
 
 - On **BabySlakh** the heuristic cuts MAE from 30.7 to 17.1 and the learned model
@@ -185,11 +234,13 @@ constant reference, the heuristic regresses on the Groove validation split
   150 onsets across 2 sessions; per-instrument support is as low as 31.
 - Overlapping simultaneous hits share one analysis window; per-onset amplitude
   is ambiguous by construction.
-- No transcription model with a velocity output was available in this
-  environment, so velocity on matched transcription onsets was **not** scored.
-  Only oracle onsets are evaluated.
 - No per-instrument learned models and no hyperparameter search beyond two
   candidate estimators.
+- The matched-onset view uses the non-production `reference-spectral-flux`
+  onset detector. Its detection errors bound the secondary scores (recall about
+  0.46 on both held-out sets), the 50 ms tolerance defines the match, and the
+  matched subset is biased towards onsets the detector finds. The matched
+  Groove subset is only 70 onsets.
 - Browser inference cost is negligible for these estimators (a linear model of
   ~25 coefficients or a 200-tree GBR, well under 1 ms per onset), but it was not
   measured in-browser. The heuristic is a few arithmetic operations per onset.
@@ -205,6 +256,7 @@ justified.
 **Next experiment:** build a larger, balanced Groove subset (at least 30
 held-out recordings spanning multiple drummers) with per-instrument learned
 models and a proper variance estimate across seeds, then re-test whether the
-learned model beats the heuristic on real acoustic drums. Once a
-velocity-capable transcriber exists, repeat the comparison on matched
-transcription onsets rather than oracle onsets.
+learned model beats the heuristic on real acoustic drums. The matched-onset view
+should be repeated with a production transcription model (for example the
+optional ADTOF adapter) once its pinned weights and inference callable are
+available, rather than relying on the non-production spectral-flux detector.
