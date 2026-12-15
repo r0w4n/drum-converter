@@ -160,6 +160,43 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
 The recorded run used the default 30 s separation chunks, 2 s overlap and 3000
 ADTOF frames. `--seconds` is ignored when `--audio` is given.
 
+## Reproducing the real-music MDB Drums validation
+
+With both models exported, the end-to-end validator keeps the page's actual
+drumless WAV and MIDI on disk and records every network request:
+
+```bash
+cd demo/drum-converter-browser
+
+# MDB Drums is gated (CC BY-NC-SA 4.0). Either cache the official archive with
+# research/assets/assets.py --acknowledge-licence --from-local, or fetch the
+# manifest-pinned files of the MIREX test split (the documented alternative in
+# research/mdb-drums/README.md). Nothing is written into the checkout.
+python3 ../../research/separation-strategy/fetch_mdb_pinned.py \
+  --manifest ../../research/mdb-drums/output/mdb-manifest.json \
+  --root /tmp/dc-mdb
+
+CHROME_PATH=/usr/bin/chromium node tools/e2e_mdb.mjs \
+  --audio "/tmp/dc-mdb/MDB Drums/audio/full_mix/MusicDelta_Gospel_MIX.wav" \
+  --out-dir /tmp/dc-e2e --json-out /tmp/dc-e2e/report.json
+
+# Score separation and MIDI against the MDB stem and annotations. The script
+# needs numpy, soundfile and pyyaml; the Open-Unmix venv from the model setup has
+# them, and it imports drum_bench plus research/mdb-drums.
+PYTHONPATH=../../benchmark:../../research/mdb-drums \
+  /tmp/dc-model/venv/bin/python tools/analyze_e2e.py \
+  --report /tmp/dc-e2e/report.json \
+  --mixture "/tmp/dc-mdb/MDB Drums/audio/full_mix/MusicDelta_Gospel_MIX.wav" \
+  --drums "/tmp/dc-mdb/MDB Drums/audio/drum_only/MusicDelta_Gospel_Drum.wav" \
+  --class-file "/tmp/dc-mdb/MDB Drums/annotations/class/MusicDelta_Gospel_class.txt" \
+  --subclass-file "/tmp/dc-mdb/MDB Drums/annotations/subclass/MusicDelta_Gospel_subclass.txt" \
+  --output /tmp/dc-e2e/metrics.json
+```
+
+`--excerpt-seconds 60` trims the input in the page first, for the memory-plateau
+comparison. `e2e_mdb.mjs` exits non-zero when the page reports an error, a page
+error occurs, or any network request is non-local or carries a request body.
+
 ## Model setup (not committed)
 
 Weights are not distributed in this repository. `model/` is gitignored.
