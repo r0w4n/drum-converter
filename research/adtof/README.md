@@ -86,6 +86,17 @@ node run_browser.mjs \
 
 # 7. browser vs Python table
 python summarize.py /tmp/adtof-fixtures /tmp/browser-wasm-1.json /tmp/browser-wasm-4.json
+
+# 8. cross-browser compatibility matrix (Chromium, Firefox, WebKit)
+#    needs playwright@1.66.0 next to onnxruntime-web and its browsers:
+#    npm install playwright@1.66.0 && npx playwright install firefox webkit chromium
+PLAYWRIGHT_BROWSERS_PATH=/tmp/pw-browsers \
+PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 \
+node browser/run_browser_matrix.mjs \
+  --model /tmp/adtof_frame_rnn.onnx \
+  --fixtures /tmp/adtof-fixtures \
+  --node-modules /tmp/adtof-browser-deps/node_modules \
+  --out /tmp/adtof-matrix.json
 ```
 
 `--backend webgpu` is supported, but WebGPU is only reported as validated when an
@@ -104,6 +115,7 @@ adapter-backed session actually runs. On a CPU-only runner it stays unvalidated.
 | `browser/prepare_fixture.py` | Deterministic `.bin` fixtures, Python ONNX Runtime reference output and latency |
 | `browser/index.html` | Real-clock onnxruntime-web page with `WebAssembly.Memory` instrumentation |
 | `browser/run_browser.mjs` | Headless Chromium driver (threads, COOP/COEP, WebGPU attempt) |
+| `browser/run_browser_matrix.mjs` | Playwright driver for the Chromium/Firefox/WebKit compatibility matrix |
 | `browser/summarize.py` | Browser vs Python comparison table |
 | `browser/package.json` | Pinned browser dependencies (installed outside the checkout) |
 | `requirements.txt` | Direct pinned dependencies |

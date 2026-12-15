@@ -1,0 +1,53 @@
+ADTOF cross-browser onnxruntime-web compatibility matrix
+Date: 2026-12-15 (issue #78)
+Host: Central AI Workflow CI runner, Ubuntu 26.04 container, x86_64, 4 vCPU,
+      15 GiB RAM, CPU only, no GPU.
+Runtime: onnxruntime-web 1.31.1, Python ONNX Runtime 1.32.0, Playwright 1.66.0,
+         Node 24.22.3.
+Model: adtof_frame_rnn.onnx, 1,817,497 B,
+       sha256 931cd80c711bc330407fb262106e6999de0b7f6501ba8aa6c4d594dc0f8c778a
+       (exported from pinned ADTOF b3968fb332f69b65ee07c089fc62f436503755db).
+Inputs: deterministic 84-bin features, 400 and 3000 frames (4 s and 30 s at
+        100 fps), 1 warm-up + 3 timed repeats, median reported.
+Server: plain static localhost, no COOP/COEP headers, WASM threads = 1.
+Command:
+  node run_browser_matrix.mjs --model /tmp/adtof_frame_rnn.onnx \
+    --fixtures /tmp/adtof-fixtures \
+    --node-modules /tmp/adtof-browser-deps/node_modules \
+    --out /tmp/adtof-matrix.json --timeout 180000
+(PLAYWRIGHT_BROWSERS_PATH and PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS set.)
+
+| Browser | Version | Page load | WASM | Session | Inference | Parity max abs diff | 400 median ms | 3000 median ms | WASM MiB after load | Classification |
+| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| chromium | 160.0.8195.19 | ok | ok | ok | ok | 2.65e-6 | 117.5 | 774.2 | 16.0 | none |
+| firefox | 162.0 | ok | ok | ok | ok | 2.65e-6 | 104.0 | 758.0 | 16.0 | none |
+| webkit | n/a | failed | not reached | not reached | not reached | n/a | n/a | n/a | n/a | environment-missing-native-library |
+
+Per-browser detail (final run):
+- chromium: session load 847.6 ms; WASM instantiation calls 1, memory objects 3;
+  400 frames runs [114.0, 127.0, 117.5] ms; 3000 frames runs [791.1, 774.2,
+  769.1] ms; WASM memory 16,777,216 B after load, 25,231,360 B after 400,
+  81,133,568 B after 3000; output length 2000/15000 as expected; max abs diff
+  6.85e-7 / 2.65e-6. navigator.gpu present, no adapter session attempted.
+- firefox: session load 819 ms; WASM instantiation calls 1, memory objects 3;
+  400 frames runs [107, 104, 103] ms; 3000 frames runs [757, 763, 758] ms;
+  same WASM memory checkpoints and same max abs diffs. performance.memory is
+  absent, so the JS heap is not observable; WASM memory still is.
+  navigator.gpu is absent in this Firefox build.
+- webkit: the browser never launched. Exact error:
+    /tmp/pw-browsers/webkit-2405/minibrowser-wpe/bin/MiniBrowser: error while
+    loading shared libraries: libgstcodecparsers-1.0.so.0: cannot open shared
+    object file: No such file or directory
+  Classification: environment-missing-native-library. This is a host dependency
+  gap in the container, not a WebKit or ONNX Runtime Web result; no WebKit page,
+  WASM or inference outcome exists.
+
+Cross-invocation timing spread (three matrix runs):
+- chromium 400 frames 117.5-137.7 ms; 3000 frames 750.7-800.5 ms.
+- firefox 400 frames 104.0-106.0 ms; 3000 frames 758.0-765.0 ms.
+Python ONNX Runtime CPU on the same inputs: 16.5 ms (400), 126.4 ms (3000),
+so the browsers are 6.0x-8.4x slower in this single-threaded WASM setup.
+
+WebGPU: unvalidated. Chromium exposes navigator.gpu but no adapter-backed
+session was attempted; Firefox has no navigator.gpu; WebKit was not reached.
+Threaded WASM: unvalidated here (no COOP/COEP, SharedArrayBuffer absent).

@@ -13,6 +13,7 @@
 // is the same instrumentation pattern used by research/demucs/browser.
 (function () {
   window.__wasmMemories = [];
+  window.__wasmInstantiations = 0;
   const OrigMemory = WebAssembly.Memory;
   function WrappedMemory(...args) {
     const memory = new OrigMemory(...args);
@@ -51,6 +52,7 @@
     if (!original) continue;
     WebAssembly[name] = async function (...args) {
       const result = await original.apply(this, args);
+      window.__wasmInstantiations += 1;
       capture(result, args[1]);
       return result;
     };
@@ -143,6 +145,15 @@ async function main() {
     result.hardwareConcurrency = navigator.hardwareConcurrency;
     result.crossOriginIsolated = self.crossOriginIsolated === true;
     result.sharedArrayBufferPresent = typeof SharedArrayBuffer !== "undefined";
+    result.ort_version = config.ort_version || (typeof ort.version === "string" ? ort.version : null);
+    result.capabilities = {
+      webAssembly: typeof WebAssembly !== "undefined",
+      webAssemblyStreaming: typeof WebAssembly.instantiateStreaming === "function",
+      sharedArrayBuffer: typeof SharedArrayBuffer !== "undefined",
+      crossOriginIsolated: self.crossOriginIsolated === true,
+      navigatorGpu: !!navigator.gpu,
+      jsHeapObservable: !!performance.memory,
+    };
     result.webgpu = {
       navigator_gpu_present: !!navigator.gpu,
       adapter_obtained: false,
@@ -179,6 +190,10 @@ async function main() {
     result.model_bytes = modelBytes.byteLength;
     result.reference_model_sha256 = reference.model_sha256;
     result.memory_before = memorySnapshot();
+    result.wasm = {
+      instantiation_calls: window.__wasmInstantiations || 0,
+      memory_objects: (window.__wasmMemories || []).length,
+    };
 
     // Real clock: this page is driven by a normal (non virtual-time) browser, so
     // performance.now() advances during synchronous WASM execution.
@@ -190,6 +205,10 @@ async function main() {
     result.load_ms = performance.now() - loadStart;
     result.providers_used = providers;
     result.memory_after_load = memorySnapshot();
+    result.wasm = {
+      instantiation_calls: window.__wasmInstantiations || 0,
+      memory_objects: (window.__wasmMemories || []).length,
+    };
     if (config.backend === "webgpu") {
       result.webgpu.session_created = true;
       result.webgpu.note = "WebGPU session created.";
