@@ -1,0 +1,10 @@
+# Pinned dependencies for the velocity-estimation research.
+# Verified on Python 3.14 in the Central AI workflow environment (2026-12-14).
+numpy==2.5.5
+scipy==1.16.3
+soundfile==0.13.1
+scikit-learn==1.8.0
+pytest==9.2.0
+# Transitive, pinned by the installer:
+joblib==1.6.0
+threadpoolctl==3.8.0
