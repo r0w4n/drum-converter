@@ -75,9 +75,9 @@ Limitations.
 
 ## Execution environment
 
-- Code commit: pinned base `4d954edd21547c1c4f805ef3fd6afdb99f05d055` plus the
-  uncommitted issue #76 changes to `research/velocity/` (the trusted workflow owns
-  the commit).
+- Code commit: pinned base `4d954edd21547c1c4f805ef3fd6afdb99f05d055`; the results
+  were produced from the preserved issue #76 checkpoint `786e1a4` plus any later
+  `research/velocity/` changes (the trusted workflow owns the final commit).
 - OS / hardware: Linux CPU-only GitHub runner.
 - Browser and version: not applicable, research scripts only.
 - Runtime: CPU (Python 3.14.4).
