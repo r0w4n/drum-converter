@@ -128,9 +128,17 @@ expanded subset selection with per-file checksums is
 `--transcriber-events PATH` replaces the non-production reference detector in the
 matched-onset view with pre-computed production onsets. It accepts either the
 native `transcribe_adtof.py` output (`runs[].audio` + `runs[].events`) or a compact
-`{"transcriber": ..., "recordings": {"<recording id>": [{"onset": ..., "instrument": ...}]}}`
+`{"transcriber": ..., "provenance": {...}, "recordings": {"<recording id>": [{"onset": ..., "instrument": ...}]}}`
 file. Recordings are matched by id, audio filename or filename stem; a missing
 recording is an explicit error, never a silent skip.
+
+An event file is labelled production only when it declares the ADTOF model id and
+carries the pinned provenance: ADTOF checkout commit
+`b3968fb332f69b65ee07c089fc62f436503755db`, checkpoint `Frame_RNN_adtofAll_0`
+data/index SHA-256, TensorFlow 2.22.0 and the pinned madmom commit. A file that
+claims ADTOF without that provenance fails explicitly; an unknown file is kept
+clearly non-production. The matched view also reports onset-time error and
+detected-versus-truth instrument agreement for the matched pairs.
 
 `--jitter-ms 10 20 30` re-extracts development onsets at shifted times so the
 learned model sees detector-like timing error. Offsets are drawn uniformly from the
@@ -156,8 +164,8 @@ BASE=$RUNNER_TEMP/velocity
 The production onsets are produced outside the pinned velocity environment with
 `research/baseline/transcribe_adtof.py` in the ADTOF environment (see
 [`research/baseline/README.md`](../baseline/README.md)). When the ADTOF checkout,
-checkpoint or TensorFlow is unavailable the run is blocked; the exact blocker is
-recorded rather than substituting the reference detector silently.
+checkpoint or TensorFlow is unavailable the run falls back to the reference
+detector only as clearly-labelled non-production plumbing, never as production.
 
 ## Tests
 

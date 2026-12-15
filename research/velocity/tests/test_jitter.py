@@ -80,6 +80,16 @@ def test_normalise_events_accepts_dicts_and_numbers():
     assert events[1]["instrument"] == "snare"
 
 
+PINNED_PROVENANCE = {
+    "adtof_commit": "b3968fb332f69b65ee07c089fc62f436503755db",
+    "checkpoint": "Frame_RNN_adtofAll_0",
+    "checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+    "checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+    "tensorflow": "2.22.0",
+    "madmom_commit": "27f032e8947204902c675e5e341a3faf5dc86dae",
+}
+
+
 def test_load_native_adtof_output_keys_by_audio_name(tmp_path):
     path = tmp_path / "adtof.json"
     path.write_text(
@@ -87,6 +97,7 @@ def test_load_native_adtof_output_keys_by_audio_name(tmp_path):
             {
                 "model": "ADTOF Frame_RNN / adtofAll / fold 0",
                 "velocity_predicted": False,
+                "provenance": PINNED_PROVENANCE,
                 "runs": [
                     {
                         "label": "drums",
@@ -101,10 +112,50 @@ def test_load_native_adtof_output_keys_by_audio_name(tmp_path):
         )
     )
     loaded = load_transcriber_events(path)
-    assert loaded["meta"]["id"] == "ADTOF Frame_RNN / adtofAll / fold 0"
+    assert loaded["meta"]["id"] == "adtof-Frame_RNN-adtofAll-fold0"
+    assert loaded["meta"]["declared_id"] == "ADTOF Frame_RNN / adtofAll / fold 0"
     assert loaded["meta"]["non_production"] is False
+    assert loaded["meta"]["provenance"] == PINNED_PROVENANCE
     assert loaded["recordings"]["rec-1.wav"][0]["onset"] == 0.5
     assert loaded["recordings"]["rec-1"][1]["instrument"] == "kick"
+
+
+def test_adtof_claim_without_provenance_is_rejected(tmp_path):
+    path = tmp_path / "events.json"
+    path.write_text(
+        json.dumps(
+            {
+                "transcriber": "adtof-Frame_RNN-adtofAll-fold0",
+                "recordings": {"rec-1": [{"onset": 0.3}]},
+            }
+        )
+    )
+    with pytest.raises(SystemExit, match="pinned provenance"):
+        load_transcriber_events(path)
+
+
+def test_adtof_claim_with_mismatched_checkpoint_is_rejected(tmp_path):
+    path = tmp_path / "events.json"
+    provenance = dict(PINNED_PROVENANCE, checkpoint_data_sha256="0" * 64)
+    path.write_text(
+        json.dumps(
+            {
+                "transcriber": "adtof-Frame_RNN-adtofAll-fold0",
+                "provenance": provenance,
+                "recordings": {"rec-1": [{"onset": 0.3}]},
+            }
+        )
+    )
+    with pytest.raises(SystemExit, match="checkpoint_data_sha256"):
+        load_transcriber_events(path)
+
+
+def test_unknown_transcriber_is_non_production(tmp_path):
+    path = tmp_path / "events.json"
+    path.write_text(json.dumps({"recordings": {"rec-1": [{"onset": 0.3}]}}))
+    loaded = load_transcriber_events(path)
+    assert loaded["meta"]["id"] == "unknown-transcriber"
+    assert loaded["meta"]["non_production"] is True
 
 
 def test_compact_recordings_schema(tmp_path):
@@ -113,12 +164,14 @@ def test_compact_recordings_schema(tmp_path):
         json.dumps(
             {
                 "transcriber": "adtof-Frame_RNN-adtofAll-fold0",
+                "provenance": PINNED_PROVENANCE,
                 "recordings": {"rec-1": [{"onset": 0.3, "instrument": "hihat"}]},
             }
         )
     )
     loaded = load_transcriber_events(path)
     assert loaded["meta"]["id"] == "adtof-Frame_RNN-adtofAll-fold0"
+    assert loaded["meta"]["non_production"] is False
     assert loaded["recordings"]["rec-1"][0]["onset"] == 0.3
 
 

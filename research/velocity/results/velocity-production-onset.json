@@ -1,0 +1,108 @@
+{
+  "experiment": "production-onset matched view and onset-time-jittered velocity training",
+  "issue": "r0w4n/drum-converter#83",
+  "date": "2026-12-15",
+  "split": "36 held-out Groove recordings (whole sessions)",
+  "transcriber": {
+    "id": "adtof-Frame_RNN-adtofAll-fold0",
+    "non_production": false,
+    "provenance": {
+      "adtof_commit": "b3968fb332f69b65ee07c089fc62f436503755db",
+      "checkpoint": "Frame_RNN_adtofAll_0",
+      "checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+      "checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+      "tensorflow": "2.22.0",
+      "madmom_commit": "27f032e8947204902c675e5e341a3faf5dc86dae",
+      "madmom_version": "0.17.dev0"
+    }
+  },
+  "detection": {
+    "truth_onsets": 40900,
+    "detected_onsets": 31836,
+    "matched_onsets": 23074,
+    "feature_onsets": 23074,
+    "precision": 0.72478,
+    "recall": 0.56416,
+    "onset_error_s": {
+      "count": 23074,
+      "mean_signed": -0.005039,
+      "mean_abs": 0.010954,
+      "median_abs": 0.007747,
+      "p90_abs": 0.026458,
+      "max_abs": 0.05
+    },
+    "detected_instrument_agreement": {
+      "available": 23074,
+      "agree": 13432,
+      "rate": 0.58213,
+      "note": "ADTOF merges crash and ride (CY+RD), so ride truth can never agree exactly.",
+      "confusion_detected_to_truth": {
+        "crash": {"crash": 139, "hihat": 577, "kick": 456, "ride": 1855, "snare": 562, "tom": 92},
+        "hihat": {"crash": 59, "hihat": 1992, "kick": 221, "ride": 11, "snare": 288, "tom": 3},
+        "kick": {"crash": 105, "hihat": 484, "kick": 3659, "ride": 655, "snare": 969, "tom": 352},
+        "snare": {"crash": 23, "hihat": 625, "kick": 767, "ride": 431, "snare": 5756, "tom": 162},
+        "tom": {"crash": 7, "hihat": 185, "kick": 358, "ride": 122, "snare": 273, "tom": 1886}
+      }
+    }
+  },
+  "oracle_onsets": {
+    "unjittered": {
+      "constant": {"mae": 44.0483, "rmse": 50.5143, "macro_pearson": null, "support": 39457},
+      "heuristic": {"mae": 25.3531, "rmse": 31.3972, "macro_pearson": 0.27314, "support": 39457},
+      "learned_per_instrument": {
+        "mae": {"mean": 17.6204, "std": 0.0269},
+        "rmse": {"mean": 24.4759, "std": 0.0204},
+        "macro_pearson": {"mean": 0.62068, "std": 0.00126},
+        "seeds": [0, 1, 2],
+        "support": 39457
+      }
+    },
+    "jittered": {
+      "jitter": {"magnitudes_ms": [10, 20, 30], "replicates": 1, "seed": 0, "applies_to": "development split only"},
+      "learned_per_instrument": {
+        "mae": {"mean": 17.7232, "std": 0.0248},
+        "rmse": {"mean": 24.3796, "std": 0.0183},
+        "macro_pearson": {"mean": 0.62331, "std": 0.00141},
+        "per_seed": [
+          {"seed": 0, "mae": 17.6944, "rmse": 24.3639, "macro_pearson": 0.62502},
+          {"seed": 1, "mae": 17.7550, "rmse": 24.4053, "macro_pearson": 0.62157},
+          {"seed": 2, "mae": 17.7202, "rmse": 24.3696, "macro_pearson": 0.62334}
+        ],
+        "support": 39457
+      }
+    }
+  },
+  "matched_onsets": {
+    "unjittered": {
+      "model_seed": 0,
+      "constant": {"mae": 37.8671, "rmse": 44.0609, "macro_pearson": null, "support": 23074},
+      "heuristic": {"mae": 23.5684, "rmse": 29.4919, "macro_pearson": 0.31238, "support": 23074},
+      "learned_per_instrument": {"mae": 15.1379, "rmse": 21.0349, "macro_pearson": 0.70632, "support": 23074,
+        "per_instrument": {
+          "crash": {"mae": 16.9054, "rmse": 21.1587, "pearson": 0.85963, "support": 333},
+          "hihat": {"mae": 15.1900, "rmse": 20.5064, "pearson": 0.52932, "support": 3863},
+          "kick": {"mae": 9.2225, "rmse": 14.5712, "pearson": 0.89474, "support": 5461},
+          "ride": {"mae": 20.0659, "rmse": 24.8231, "pearson": 0.65925, "support": 3074},
+          "snare": {"mae": 16.3860, "rmse": 23.0151, "pearson": 0.79621, "support": 7848},
+          "tom": {"mae": 17.7719, "rmse": 22.1609, "pearson": 0.49878, "support": 2495}
+        }
+      }
+    },
+    "jittered": {
+      "model_seed": 0,
+      "learned_per_instrument": {"mae": 15.1187, "rmse": 20.9404, "macro_pearson": 0.71307, "support": 23074,
+        "per_instrument": {
+          "crash": {"mae": 16.9199, "rmse": 21.0763, "pearson": 0.86697, "support": 333},
+          "hihat": {"mae": 15.2003, "rmse": 20.3102, "pearson": 0.53539, "support": 3863},
+          "kick": {"mae": 8.8215, "rmse": 14.1277, "pearson": 0.90110, "support": 5461},
+          "ride": {"mae": 20.4662, "rmse": 25.0520, "pearson": 0.65583, "support": 3074},
+          "snare": {"mae": 16.5441, "rmse": 23.1013, "pearson": 0.79660, "support": 7848},
+          "tom": {"mae": 17.4633, "rmse": 21.6464, "pearson": 0.52250, "support": 2495}
+        }
+      },
+      "learned_per_instrument_seed1": {"mae": 15.1859, "rmse": 21.0109, "macro_pearson": 0.70657, "support": 23074}
+    }
+  },
+  "histogram": {"start": -130, "stop": 130, "step": 10},
+  "histogram_out_of_range": 0
+}
