@@ -80,12 +80,13 @@ The model is not committed; it was exported outside the checkout for these runs.
   `0.17.dev0` (commit `27f032e`), tensorflow-cpu 2.22.0, tf-keras 2.22.0,
   tf2onnx 1.17.0, onnx 1.23.2, onnxruntime 1.32.0, soundfile; puppeteer-core
   24.34.0.
-- Exact commands:
-  - `node --test test/*.test.mjs`
-  - `python tools/make_parity_fixture.py`
-  - `PYTHONPATH=/path/to/ADTOF TF_USE_LEGACY_KERAS=1 python tools/export_model.py model/adtof.onnx`
-  - `python tools/make_inference_fixture.py model/adtof.onnx`
-  - `CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --seconds 30`
+## Exact commands
+
+- `node --test test/*.test.mjs`
+- `python tools/make_parity_fixture.py`
+- `PYTHONPATH=/path/to/ADTOF TF_USE_LEGACY_KERAS=1 python tools/export_model.py model/adtof.onnx`
+- `python tools/make_inference_fixture.py model/adtof.onnx`
+- `CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --seconds 30`
 
 ## Reproducibility
 
