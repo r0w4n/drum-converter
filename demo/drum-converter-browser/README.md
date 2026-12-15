@@ -33,6 +33,12 @@ Headline results from those records:
   0.79 s, separation 2.19 s, drumless WAV 0.05 s, ADTOF 2.53 s for both passes,
   MIDI 0.01 s), 184.8 MiB WASM memory and 440.5 MiB JS heap. The drumless WAV and
   both MIDI downloads passed structural checks.
+- Worker end-to-end on a licensed 180 s CC BY 4.0 Groove concatenation, both
+  exported models: 37.04 s total (decode 0.33 s, model load 0.90 s, separation
+  18.28 s, drumless WAV 0.25 s, ADTOF 17.26 s, MIDI 0.01 s), **184.8 MiB WASM
+  memory (the same as at 60 s, so it plateaus)** and 31.9 MiB page JS heap. The
+  drumless WAV and both MIDI downloads passed structural checks. A 60 s run took
+  13.08 s with the same 184.8 MiB WASM. The worker's own JS heap is not exposed.
 - Headless Chromium DSP probe on a 30 s stereo synthetic signal: 2330.5 ms
   median for STFT + mask + iSTFT (1292 frames, 2049 bins), 449.4 MiB JS heap
   after the run. This uses a stub magnitude model, not ONNX.
@@ -226,9 +232,11 @@ Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
   later transcription error or cancellation.
 - **Memory:** the merged DSP is Float64. Chunking bounds the spectrogram to one
   chunk, but the full separated waveform, drumless buffer and input samples are
-  still held, so heap grows with duration (measured in the chunking record).
-  Streaming the WAV export and consuming the drums mono buffer incrementally is
-  the next step to a true plateau.
+  still held, so the page heap grows with duration (measured in the chunking
+  record). In the licensed 180 s worker run the observable WASM memory plateaued
+  at 184.8 MiB while the page heap was 31.9 MiB. Streaming the WAV export and
+  consuming the drums mono buffer incrementally is the next step to bound the
+  retained exports.
 - **Threading:** one WASM thread. Threaded WASM requires `SharedArrayBuffer`,
   which needs COOP/COEP cross-origin isolation; plain static hosting is not
   isolated. WebGPU is not used or validated.

@@ -162,9 +162,13 @@ try {
       timeout: 60000,
     });
     await page.click("#run-button");
+    // A partial result reveals #results after separation but before the final
+    // MIDI exports and timings exist. Wait for the final render (or an error)
+    // instead of the first visible result, otherwise the export links race.
     await page.waitForFunction(
       () =>
-        !document.getElementById("results").hidden || !document.getElementById("error").hidden,
+        document.getElementById("timing").textContent.includes("End-to-end") ||
+        !document.getElementById("error").hidden,
       { timeout: 300000 },
     );
     report.fullRun = await page.evaluate(async () => {
