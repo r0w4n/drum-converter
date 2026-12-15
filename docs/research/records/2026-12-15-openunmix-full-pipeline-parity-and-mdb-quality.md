@@ -72,6 +72,10 @@ Two harness defects were found and fixed while running the browser probe:
 The synthetic clip has no train/validation/held-out split and no leakage risk.
 No MDB audio was used, so no MDB result is claimed here.
 
+The `umxhq` weights were loaded through `openunmix` 1.3.0. That release does not
+expose `__version__`, so the checked-in reference log records
+`openunmix_version: "unknown"` even though the install command pins 1.3.0.
+
 ## Parameters
 
 - Signal: 44,100 Hz, stereo, 3.0 s for parity and the four-target cost run;
@@ -106,8 +110,11 @@ No MDB audio was used, so no MDB result is claimed here.
 - Aggregation: parity is reported per stage; browser timings are the median of
   three repeats. There is one parity run per stage, so no spread is claimed.
 - Raw artifacts: [`research/separation-strategy/logs/`](../../../research/separation-strategy/logs/)
-  (small JSON). Weights, ONNX models, audio and `node_modules` stay outside the
-  checkout or are gitignored.
+  (small JSON). The browser logs are machine-written; the Node parity log was
+  transcribed from printed output (SI-SDR/SNR rounded to two decimals), and the
+  machine-written browser log reproduces the same worst stage at full precision.
+  Weights, ONNX models, audio and `node_modules` stay outside the checkout or are
+  gitignored.
 - Known nondeterminism: the Python reference is float32 while the JS DSP is
   float64; WASM float32 rounding differs from CPU PyTorch kernels; wall times
   vary per runner.
@@ -125,7 +132,7 @@ so a waveform error is attributed to the transform rather than the EM.
 | --- | --- | --- | --- | --- |
 | STFT parity | JS STFT vs Python `torch.stft` | not measured | 135.59 dB SI-SDR | new measurement |
 | Magnitude parity | JS magnitude vs `complexnorm` | not measured | 138.23 dB SI-SDR | new measurement |
-| Model-mask parity | ORT core output vs PyTorch | 126.17 dB SI-SDR | 63.28 dB worst stage in the browser (same as Node) | re-measured |
+| Model-mask parity | ORT core output vs PyTorch | 126.17 dB SI-SDR | not re-measured in isolation; the worst full-pipeline stage is 63.28 dB (`wiener_vocals`), identical in browser and Node | full pipeline added around the unchanged core graph |
 | Wiener parity | JS EM vs `filtering.wiener` | not measured | 63.28-81.93 dB SI-SDR | new measurement |
 | iSTFT parity | JS iSTFT vs `torch.istft` | not measured | 120.75-138.67 dB SI-SDR | new measurement |
 | Stem parity | JS stems vs Python stems | not measured | 66.65-87.02 dB SI-SDR | new measurement |
