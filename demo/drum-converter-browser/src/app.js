@@ -33,7 +33,12 @@ import { writeMidi } from "./adtof/midi.js";
 const ort = globalThis.ort;
 if (ort) {
   ort.env.wasm.numThreads = 1; // plain static hosting is not cross-origin isolated
-  ort.env.wasm.wasmPaths = "./node_modules/onnxruntime-web/dist/";
+  // Absolute URL: onnxruntime-web resolves its .mjs/.wasm assets relative to
+  // the loaded script, so a relative prefix would be duplicated.
+  ort.env.wasm.wasmPaths = new URL(
+    "./node_modules/onnxruntime-web/dist/",
+    document.baseURI,
+  ).href;
   ort.env.logLevel = "error";
 }
 

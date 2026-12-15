@@ -2,7 +2,9 @@
 
 - **Status:** partial (the browser DSP half and the missing-model/error paths are
   measured; the ONNX separation and transcription path is blocked because model
-  weights and a licensed 30 s clip are not available in this environment)
+  weights and a licensed 30 s clip are not available in this environment. The
+  smoke test now fails when models are missing unless `--allow-missing-models`
+  is passed.)
 - **Owner / issue:** [r0w4n/drum-converter#87](https://github.com/r0w4n/drum-converter/issues/87)
 - **Date:** 2026-12-15
 - **Related decision:** [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)
@@ -38,7 +40,9 @@ The demo adds no new DSP. It copies the merged Open-Unmix DSP byte-identically
 picking and MIDI modules, then adds browser orchestration, WAV export, local
 model loading, staged progress, cancellation and error handling. The single
 integrated configuration is Open-Unmix drums-only with `niter=0`, as in the
-merged 30 s browser measurement.
+merged 30 s browser measurement. The ONNX Runtime Web asset prefix is resolved
+as an absolute URL from the page because the runtime resolves its `.mjs`/`.wasm`
+files relative to the loaded script.
 
 ## Dataset and model versions
 
@@ -81,7 +85,7 @@ demo README; the merged records above pin the model checksums they used.
 cd demo/drum-converter-browser
 npm install
 npm test
-CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
+CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-models \
   --json-out /tmp/opencode/drum-converter-browser-smoke.json
 ```
 
@@ -91,7 +95,7 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
 cd demo/drum-converter-browser
 npm install
 npm test
-CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
+CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-models \
   --json-out /tmp/opencode/drum-converter-browser-smoke.json
 ```
 
@@ -103,6 +107,8 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
 - Raw artifacts: the smoke report JSON was written outside the checkout at
   `/tmp/opencode/drum-converter-browser-smoke.json`; it is not committed.
 - Another agent can reproduce with the commands above after `npm install`.
+  Omitting `--allow-missing-models` runs the model-present branch instead, which
+  additionally requires both exported models and drives the full page.
 - Known nondeterminism: wall-clock timings vary with CI load; no numerical
   assertion depends on them. The DSP probe asserts 1292 frames, not a duration.
 
@@ -122,6 +128,8 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs \
 | WAV structural validity | Independent parser in `test/wav.test.mjs` | n/a | Pass (RIFF sizes, PCM fields, interleaving, clamping) | n/a |
 | DSP source identity | Byte comparison with the merged module | n/a | Pass | n/a |
 | End-to-end ONNX flow | Decode to drumless WAV and MIDI in the page | not measured | not measured: model weights and licensed audio unavailable | blocked |
+| Model-present browser smoke | Select WAV, separate, WAV/MIDI downloads, onset table | n/a | branch implemented; not executed with the real weights | blocked |
+| Model-free browser smoke | Page load, missing-model error, DSP probe | silently exited 0 without dependencies or models | fails with an actionable error unless `--allow-missing-models` | fixed |
 
 No precision/recall, onset error, SDR/SI-SDR or velocity metric is claimed for
 this demo: it adds integration code, not a new model or a new quality experiment.
@@ -145,6 +153,13 @@ noise.
   weights are not committed." No page error is thrown.
 - The merged DSP runs on a 30 s stereo signal in 2.29 s median (runs: 2.20 s and
   2.37 s), processing all 1292 frames. The JS heap after the run is 480.9 MiB.
+- The smoke test no longer passes silently: missing dependencies or models exit
+  non-zero with an actionable message. The model-free mode
+  (`--allow-missing-models`) reproduces the checks above. When both exported
+  models are present, the model-present branch selects a WAV, runs separation and
+  transcription, and asserts the drumless WAV (`RIFF`/`WAVE`), both MIDI
+  downloads (`MThd`), the onset table and the stage-timing text; it has not been
+  run with the real exported weights (see Limitations).
 - The Node suite covers multi-window Wiener completeness, ADTOF feature parity,
   MIDI and WAV structure, audio helpers and the DSP source-identity check.
 - The combined ONNX path (separation, drumless export, ADTOF on stem and
@@ -157,6 +172,8 @@ noise.
 - No model weights, no licensed 30 s audio and no full ONNX run: separation and
   transcription timings and WASM memory for this demo are **unmeasured**. The
   merged records' numbers are cited as baselines, not as this demo's results.
+  The model-present smoke branch is implemented but has not been executed with
+  the real exported weights.
 - The DSP probe uses a stub magnitude model, so it does not measure Open-Unmix
   quality or ONNX inference.
 - 480.9 MiB JS heap for 30 s shows the Float64 full-spectrogram pipeline does

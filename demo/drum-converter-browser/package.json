@@ -7,7 +7,8 @@
   "scripts": {
     "serve": "node tools/serve.mjs",
     "test": "node --test test/*.test.mjs",
-    "browser-smoke": "node tools/browser_smoke.mjs"
+    "browser-smoke": "node tools/browser_smoke.mjs",
+    "browser-smoke:partial": "node tools/browser_smoke.mjs --allow-missing-models"
   },
   "dependencies": {
     "onnxruntime-web": "1.23.2"

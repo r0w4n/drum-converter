@@ -30,6 +30,8 @@ Headline results from that record:
   here: the model weights are not in this repository and no licensed 30 s clip
   is available. The merged Open-Unmix browser record already measured 3.33 s
   and 184.8 MiB WASM for a 30 s drums-only run; ADTOF measured ~0.77 s for 30 s.
+  The smoke test now drives the full page when both models are exported and
+  fails when they are missing unless the model-free mode is requested.
 
 ## Layout
 
@@ -122,16 +124,25 @@ npm install
 npm test
 ```
 
-Headless browser smoke test (needs `node_modules` and Chromium; the ONNX flow is
-only exercised when both models exist):
+Headless browser smoke test (needs `node_modules` and Chromium; the full flow
+also needs both exported models):
 
 ```bash
+# Full page: separation, drumless WAV, ADTOF on stem and mixture, MIDI downloads.
+# Fails when either model is missing.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke
+
+# Model-free checks: missing-model state/error and the merged DSP probe.
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
 ```
 
-It checks the page's missing-model state and actionable error, then runs the
-merged DSP on a 30 s stereo signal in Chromium (`test/dsp-browser.html`) and
-reports timings and JS heap. Add `--json-out /tmp/smoke.json` to save the report.
+The full run selects a WAV file, waits for the page to separate and transcribe,
+then asserts the drumless WAV and both MIDI downloads have the expected RIFF/
+`MThd` signatures and that the onset table matches the summary. It also reports
+stage timings and WASM memory. The partial run checks the page's missing-model
+state and actionable error, then runs the merged DSP on a 30 s stereo signal in
+Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
+`--json-out /tmp/smoke.json` to save the report.
 
 ## Notes
 

@@ -1,24 +1,29 @@
 #!/usr/bin/env node
 // Headless browser smoke test for the end-to-end demo.
 //
-// Requires `npm install` (onnxruntime-web and puppeteer-core) and Chromium.
-// It checks the parts that need no model weights:
+// Prerequisites: `npm install` (onnxruntime-web and puppeteer-core), Chromium,
+// and both exported ONNX models in model/ (gitignored weights). Missing
+// prerequisites FAIL the run instead of silently passing. Pass
+// --allow-missing-models to run only the model-free checks:
 //   1. the page loads, reports both missing local models and disables Run;
 //   2. forcing a run with a missing model shows the actionable error;
 //   3. the merged DSP runs on a 30 s stereo signal in the browser
 //      (test/dsp-browser.html) and reports timings and JS heap.
-//
-// The model-dependent separation/transcription path is exercised only when
-// model/drums-core.onnx and model/adtof.onnx exist (gitignored weights); this
-// script does not pretend to run it otherwise.
+// With both models present it also drives the real page end to end: select a
+// WAV, run separation, check the drumless WAV download, run ADTOF on the drum
+// stem and the mixture, check the MIDI downloads and onset table, and record
+// stage timings and WASM memory.
 //
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
+//        [--json-out file] [--allow-missing-models]
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { downloadProblems, expectedOnsetRows, prerequisiteState } from "./smoke-config.mjs";
 
 function makeWav(seconds = 1, sampleRate = 44100) {
   const length = seconds * sampleRate;
@@ -56,11 +61,23 @@ const option = (name, fallback) => {
 const port = Number(option("port", 8099));
 const chrome = option("chrome", process.env.CHROME_PATH || "/usr/bin/chromium");
 const jsonOut = option("json-out", null);
+const allowMissingModels = args.includes("--allow-missing-models");
 
-if (!existsSync(join(here, "node_modules"))) {
-  console.log("skipped: run `npm install` in demo/drum-converter-browser first");
-  process.exit(0);
+const models = [
+  { label: "Open-Unmix drums core", path: join(here, "model", "drums-core.onnx") },
+  { label: "ADTOF", path: join(here, "model", "adtof.onnx") },
+].map((model) => ({ ...model, present: existsSync(model.path) }));
+const prerequisites = prerequisiteState({
+  nodeModules: existsSync(join(here, "node_modules")),
+  models,
+  allowMissingModels,
+});
+if (!prerequisites.ok) {
+  console.error(`error: ${prerequisites.error}`);
+  process.exit(1);
 }
+const missingModels = models.filter((model) => !model.present);
+
 const { default: puppeteer } = await import("puppeteer-core");
 
 const server = spawn(process.execPath, [join(here, "tools", "serve.mjs"), String(port)], {
@@ -74,7 +91,13 @@ const browser = await puppeteer.launch({
   args: ["--no-sandbox", "--disable-gpu", "--enable-precise-memory-info"],
 });
 
-const report = {};
+const report = {
+  prerequisites: {
+    nodeModules: true,
+    models: missingModels.length ? "missing" : "present",
+    mode: prerequisites.mode,
+  },
+};
 let failed = false;
 try {
   const page = await browser.newPage();
@@ -82,32 +105,98 @@ try {
   page.on("pageerror", (error) => pageErrors.push(String(error)));
   await page.goto(`http://localhost:${port}/index.html`, { waitUntil: "load" });
   await page.waitForFunction(
-    () => document.getElementById("model-status").textContent.includes("missing at"),
+    () => {
+      const text = document.getElementById("model-status").textContent;
+      return text.includes("missing at") || text.includes("found at");
+    },
     { timeout: 60000 },
   );
-  report.initial = await page.evaluate(() => ({
-    modelStatus: document.getElementById("model-status").textContent,
-    instructionsVisible: !document.getElementById("model-instructions").hidden,
-    runDisabled: document.getElementById("run-button").disabled,
-  }));
-  if (!report.initial.runDisabled || !report.initial.instructionsVisible) failed = true;
 
   const directory = mkdtempSync(join(tmpdir(), "drum-converter-demo-"));
   const wavPath = join(directory, "smoke.wav");
-  writeFileSync(wavPath, makeWav(1));
-  await (await page.$("#file-input")).uploadFile(wavPath);
-  // Run is disabled while models are missing; force it to exercise the error.
-  await page.$eval("#run-button", (button) => {
-    button.disabled = false;
-  });
-  await page.click("#run-button");
-  await page.waitForFunction(() => !document.getElementById("error").hidden, {
-    timeout: 60000,
-  });
-  report.missingModelError = await page.evaluate(
-    () => document.getElementById("error").textContent,
-  );
-  if (!/not found/.test(report.missingModelError)) failed = true;
+  writeFileSync(wavPath, makeWav(2));
+
+  if (missingModels.length) {
+    report.initial = await page.evaluate(() => ({
+      modelStatus: document.getElementById("model-status").textContent,
+      instructionsVisible: !document.getElementById("model-instructions").hidden,
+      runDisabled: document.getElementById("run-button").disabled,
+    }));
+    if (!report.initial.runDisabled || !report.initial.instructionsVisible) failed = true;
+
+    await (await page.$("#file-input")).uploadFile(wavPath);
+    // Run is disabled while models are missing; force it to exercise the error.
+    await page.$eval("#run-button", (button) => {
+      button.disabled = false;
+    });
+    await page.click("#run-button");
+    await page.waitForFunction(() => !document.getElementById("error").hidden, {
+      timeout: 60000,
+    });
+    report.missingModelError = await page.evaluate(
+      () => document.getElementById("error").textContent,
+    );
+    if (!/not found/.test(report.missingModelError)) failed = true;
+  } else {
+    await (await page.$("#file-input")).uploadFile(wavPath);
+    await page.waitForFunction(() => !document.getElementById("run-button").disabled, {
+      timeout: 60000,
+    });
+    await page.click("#run-button");
+    await page.waitForFunction(
+      () =>
+        !document.getElementById("results").hidden || !document.getElementById("error").hidden,
+      { timeout: 300000 },
+    );
+    report.fullRun = await page.evaluate(async () => {
+      const error = document.getElementById("error");
+      const result = {
+        error: error.hidden ? null : error.textContent,
+        timing: document.getElementById("timing").textContent,
+        separationSummary: document.getElementById("separation-summary").textContent,
+        onsetSummary: document.getElementById("onset-summary").textContent,
+        heap: document.getElementById("heap").textContent,
+        onsetRows: document.querySelectorAll("#onset-body tr").length,
+      };
+      if (result.error) return result;
+      const readDownload = async (id, headerOffset, headerLength) => {
+        const anchor = document.getElementById(id);
+        const response = await fetch(anchor.href);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const tag = (offset, length) =>
+          String.fromCharCode(...bytes.subarray(offset, offset + length));
+        return {
+          download: anchor.download,
+          bytes: bytes.length,
+          magic: tag(0, 4),
+          format: tag(headerOffset, headerLength),
+        };
+      };
+      result.downloads = {
+        drumless: await readDownload("download-drumless", 8, 4),
+        drumsMidi: await readDownload("download-drums-midi", 0, 4),
+        mixtureMidi: await readDownload("download-mixture-midi", 0, 4),
+      };
+      return result;
+    });
+
+    if (report.fullRun.error) {
+      failed = true;
+    } else {
+      const { drumless, drumsMidi, mixtureMidi } = report.fullRun.downloads;
+      report.fullRun.downloadProblems = [
+        ...downloadProblems(drumless, { extension: ".wav", magic: "RIFF", format: "WAVE" }),
+        ...downloadProblems(drumsMidi, { extension: ".mid", magic: "MThd" }),
+        ...downloadProblems(mixtureMidi, { extension: ".mid", magic: "MThd" }),
+      ];
+      if (report.fullRun.downloadProblems.length) failed = true;
+      if (!report.fullRun.timing.includes("End-to-end")) failed = true;
+      if (!report.fullRun.heap.includes("After the run")) failed = true;
+      const rows = expectedOnsetRows(report.fullRun.onsetSummary);
+      if (rows === null || report.fullRun.onsetRows !== rows) failed = true;
+    }
+  }
+
   report.pageErrors = pageErrors;
   if (pageErrors.length) failed = true;
 
