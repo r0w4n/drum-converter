@@ -19,11 +19,14 @@ instruments. Three estimators are compared per instrument:
 
 Held-out data is scored once with the selected model; it is never used to fit or
 choose anything. As a secondary view, the same estimators are also scored on
-onsets detected by the non-production ``reference-spectral-flux`` transcriber
-and matched one-to-one to held-out ground-truth onsets within a fixed tolerance.
-The transcriber supplies onset times only; the ground-truth instrument of the
-matched event is used for features and per-instrument metrics because the
-reference transcriber's instrument labels are a crude band-energy heuristic.
+onsets detected by a transcriber and matched one-to-one to held-out ground-truth
+onsets within a fixed tolerance. The detector is either the non-production
+``reference-spectral-flux`` model or pinned production event output supplied with
+``--transcriber-events`` (for example ADTOF). The transcriber supplies onset
+times only; the ground-truth instrument of the matched event is used for features
+and per-instrument metrics. Development onsets can optionally be re-extracted at
+jittered times (``--jitter-ms``) so the learned model sees the onset-time error a
+detector introduces, while validation and held-out onsets stay unchanged.
 Feature extraction, metrics and the exact commands are in the companion record
 under ``docs/research/records/``.
 """
@@ -63,6 +66,7 @@ MIN_PER_INSTRUMENT_VALIDATION = 10
 # One-to-one onset matching tolerance for the secondary matched-onset view.
 MATCH_TOLERANCE_S = 0.05
 TRANSCRIBER_ID = "reference-spectral-flux"
+ADTOF_TRANSCRIBER_ID = "adtof-Frame_RNN-adtofAll-fold0"
 # The production transcriber is kept explicit even when it cannot run here.
 PRODUCTION_TRANSCRIBER = {
     "id": "adtof-Frame_RNN-adtofAll-fold0",
@@ -158,8 +162,41 @@ def assign_groove_splits(recordings: list[dict]) -> dict[str, str]:
 # ----------------------------------------------------------------------- features
 
 
-def extract_recording(item: dict) -> list[tuple[str, np.ndarray, int]]:
-    """Return ``(instrument, feature_vector, velocity)`` for one recording."""
+def jitter_grid(magnitudes_ms: list[int]) -> list[int]:
+    """Symmetric onset-time offsets, e.g. [10, 20, 30] -> +/-10, +/-20, +/-30 ms."""
+
+    grid = {-abs(int(m)) for m in magnitudes_ms} | {abs(int(m)) for m in magnitudes_ms}
+    return sorted(grid - {0})
+
+
+def draw_jitter_offsets(
+    rng: np.random.Generator, magnitudes_ms: list[int], count: int
+) -> list[int]:
+    """Draw ``count`` offsets uniformly from the symmetric jitter grid.
+
+    The documented distribution is discrete uniform over
+    ``{-m, +m for m in magnitudes_ms}``; the seed and grid are recorded with
+    every result so the draw is reproducible.
+    """
+
+    grid = jitter_grid(magnitudes_ms)
+    if not grid or count <= 0:
+        return []
+    return [int(value) for value in rng.choice(grid, size=count, replace=True)]
+
+
+def extract_recording(
+    item: dict,
+    jitter_magnitudes_ms: list[int] | None = None,
+    jitter_replicates: int = 1,
+    rng: np.random.Generator | None = None,
+) -> list[tuple[str, np.ndarray, int, int]]:
+    """Return ``(instrument, feature_vector, velocity, jitter_ms)`` rows.
+
+    ``jitter_magnitudes_ms`` re-extracts each event at freshly drawn shifted
+    onset times; the caller only passes it for development recordings so
+    validation and held-out onsets stay unchanged.
+    """
 
     audio, sr = load_audio(str(item["audio_path"]))
     notes = load_drum_midi(item["midi_path"], velocity=True)
@@ -167,16 +204,52 @@ def extract_recording(item: dict) -> list[tuple[str, np.ndarray, int]]:
     context = build_recording_context(audio, sr, [(event.onset, event.instrument) for event in events])
     rows = []
     for event in events:
-        features = extract_onset_features(audio, sr, event.onset, event.instrument, context)
-        if np.isnan(features.values).any():
-            continue
-        rows.append((event.instrument, features.values, int(event.velocity)))
+        offsets = [0]
+        if jitter_magnitudes_ms and rng is not None:
+            offsets += draw_jitter_offsets(rng, jitter_magnitudes_ms, jitter_replicates)
+        for offset_ms in offsets:
+            onset = event.onset + offset_ms / 1000.0
+            if onset < 0:
+                continue
+            features = extract_onset_features(audio, sr, onset, event.instrument, context)
+            if np.isnan(features.values).any():
+                continue
+            rows.append((event.instrument, features.values, int(event.velocity), int(offset_ms)))
     return rows
 
 
-def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
+def _jitter_config(magnitudes_ms: list[int] | None, replicates: int, seed: int) -> dict:
+    if not magnitudes_ms:
+        return {"enabled": False}
+    return {
+        "enabled": True,
+        "magnitudes_ms": sorted(int(m) for m in magnitudes_ms),
+        "grid_ms": jitter_grid(magnitudes_ms),
+        "distribution": "discrete uniform over the symmetric grid",
+        "replicates": int(replicates),
+        "seed": int(seed),
+        "applies_to": "development split only",
+    }
+
+
+def build_feature_table(
+    recordings: list[dict],
+    cache: Path | None,
+    jitter_magnitudes_ms: list[int] | None = None,
+    jitter_replicates: int = 1,
+    jitter_seed: int = 0,
+) -> dict:
+    requested_jitter = _jitter_config(jitter_magnitudes_ms, jitter_replicates, jitter_seed)
     if cache is not None and cache.is_file():
         payload = json.loads(cache.read_text())
+        cached_jitter = payload.get("jitter", {"enabled": False})
+        if cached_jitter != requested_jitter:
+            raise SystemExit(
+                f"feature cache {cache} was built with jitter={cached_jitter} but this run "
+                f"requested jitter={requested_jitter}; rebuild the cache with a matching "
+                "--jitter-ms/--jitter-replicates/--jitter-seed combination or use another --cache"
+            )
+        jitter_ms = np.asarray(payload.get("jitter_ms", [0] * len(payload["y"])), dtype=np.int64)
         return {
             "X": np.asarray(payload["X"], dtype=np.float64),
             "y": np.asarray(payload["y"], dtype=np.int64),
@@ -184,20 +257,31 @@ def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
             "split": np.asarray(payload["split"]),
             "dataset": np.asarray(payload["dataset"]),
             "recording": np.asarray(payload["recording"]),
+            "jitter_ms": jitter_ms,
+            "jitter": cached_jitter,
             "feature_names": tuple(payload["feature_names"]),
         }
 
-    xs, ys, instruments, splits, datasets, recs = [], [], [], [], [], []
+    rng = np.random.default_rng(jitter_seed)
+    xs, ys, instruments, splits, datasets, recs, jitters = [], [], [], [], [], [], []
     for item in recordings:
-        rows = extract_recording(item)
-        for instrument, vector, velocity in rows:
+        jitter_magnitudes = None
+        if requested_jitter["enabled"] and item["split"] == "development":
+            jitter_magnitudes = jitter_magnitudes_ms
+        rows = extract_recording(item, jitter_magnitudes, jitter_replicates, rng)
+        for instrument, vector, velocity, jitter_ms in rows:
             xs.append(vector)
             ys.append(velocity)
             instruments.append(instrument)
             splits.append(item["split"])
             datasets.append(item["dataset"])
             recs.append(item["recording"])
-        print(f"  {item['dataset']}/{item['id']}: {len(rows)} onsets", flush=True)
+            jitters.append(jitter_ms)
+        print(
+            f"  {item['dataset']}/{item['id']}: {len(rows)} rows "
+            f"({sum(1 for row in rows if row[3] == 0)} unjittered)",
+            flush=True,
+        )
     table = {
         "X": np.asarray(xs, dtype=np.float64).reshape(len(xs), len(FEATURE_NAMES)),
         "y": np.asarray(ys, dtype=np.int64),
@@ -205,6 +289,8 @@ def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
         "split": np.asarray(splits),
         "dataset": np.asarray(datasets),
         "recording": np.asarray(recs),
+        "jitter_ms": np.asarray(jitters, dtype=np.int64),
+        "jitter": requested_jitter,
         "feature_names": FEATURE_NAMES,
     }
     if cache is not None:
@@ -218,6 +304,8 @@ def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
                     "split": table["split"].tolist(),
                     "dataset": table["dataset"].tolist(),
                     "recording": table["recording"].tolist(),
+                    "jitter_ms": table["jitter_ms"].tolist(),
+                    "jitter": requested_jitter,
                     "feature_names": list(FEATURE_NAMES),
                 }
             )
@@ -522,24 +610,86 @@ def match_onsets(
     return pairs
 
 
+def _normalise_events(events) -> list[dict]:
+    """Accept ADTOF events (dicts) or bare onset numbers."""
+
+    normalised = []
+    for event in events:
+        if isinstance(event, dict):
+            normalised.append(
+                {
+                    "onset": float(event["onset"]),
+                    "instrument": event.get("instrument"),
+                    "class": event.get("class"),
+                }
+            )
+        else:
+            normalised.append({"onset": float(event), "instrument": None, "class": None})
+    normalised.sort(key=lambda event: event["onset"])
+    return normalised
+
+
+def load_transcriber_events(path: Path) -> dict:
+    """Load production-transcriber onsets from a pinned ADTOF output JSON.
+
+    Two schemas are accepted: the native ``transcribe_adtof.py`` output
+    (``{"runs": [{"audio": ..., "events": [...]}]}``) and a compact
+    ``{"transcriber": ..., "recordings": {"<recording id>": [events]}}`` file.
+    Recordings are looked up by id, audio filename or filename stem.
+    """
+
+    payload = json.loads(path.read_text())
+    recordings: dict[str, list[dict]] = {}
+    if "recordings" in payload:
+        for key, events in payload["recordings"].items():
+            recordings[str(key)] = _normalise_events(events)
+    for run in payload.get("runs", []):
+        events = _normalise_events(run.get("events", []))
+        audio = run.get("audio") or ""
+        for key in {run.get("label"), audio, Path(audio).name, Path(audio).stem}:
+            if key:
+                recordings[str(key)] = events
+    if not recordings:
+        raise SystemExit(f"no transcriber events found in {path}")
+    return {
+        "meta": {
+            "id": payload.get("transcriber") or payload.get("model") or ADTOF_TRANSCRIBER_ID,
+            "non_production": bool(payload.get("non_production", False)),
+            "source": str(path),
+            "provenance": payload.get("provenance"),
+            "velocity_predicted": payload.get("velocity_predicted"),
+        },
+        "recordings": recordings,
+    }
+
+
+def _lookup_detected_onsets(item: dict, events: dict) -> list[float] | None:
+    audio = Path(item["audio_path"])
+    for key in (item["id"], item["recording"], audio.name, audio.stem):
+        if key and key in events:
+            return [event["onset"] for event in events[key]]
+    return None
+
+
 def evaluate_matched_onsets(
     recordings: list[dict],
     split: str,
     instruments: list[str],
     calibration: dict[str, tuple[float, float]],
     learned: dict,
+    transcriber_events: dict | None = None,
 ) -> dict:
-    """Score velocity on onsets detected by the reference transcriber.
+    """Score velocity on onsets detected by a transcriber.
 
-    The secondary view asks how the estimators fare when onsets are not oracle
-    onsets. The transcriber supplies onset times; the ground-truth instrument of
-    the matched event supplies the instrument label (the reference transcriber's
-    labels are a crude band-energy heuristic and are not used) and the velocity
-    truth. Detection precision/recall against the ground-truth onsets are
-    recorded alongside the velocity metrics.
+    With ``transcriber_events`` the onsets come from a pinned production
+    transcriber (ADTOF) output; otherwise the non-production reference detector
+    runs inline. The transcriber supplies onset times; the ground-truth
+    instrument of the matched event supplies the instrument label and the
+    velocity truth. Detection precision/recall against the ground-truth onsets
+    are recorded alongside the velocity metrics.
     """
 
-    transcriber = load_transcription(TRANSCRIBER_ID)
+    transcriber = None if transcriber_events else load_transcription(TRANSCRIBER_ID)
     selected = [item for item in recordings if item["split"] == split]
     xs, ys, insts = [], [], []
     truth_count = detected_count = matched_count = 0
@@ -547,18 +697,28 @@ def evaluate_matched_onsets(
         audio, sr = load_audio(str(item["audio_path"]))
         notes = load_drum_midi(item["midi_path"], velocity=True)
         events = [event for event in notes.events if event.velocity is not None]
-        detected = transcriber.transcribe(Audio(audio[None, :], sr))
-        pairs = match_onsets([event.onset for event in detected], [event.onset for event in events])
+        if transcriber_events:
+            detected_onsets = _lookup_detected_onsets(item, transcriber_events["recordings"])
+            if detected_onsets is None:
+                raise SystemExit(
+                    f"no transcriber events for recording {item['id']!r} "
+                    f"({Path(item['audio_path']).name}) in {transcriber_events['meta']['source']}"
+                )
+        else:
+            detected_onsets = [
+                event.onset for event in transcriber.transcribe(Audio(audio[None, :], sr))
+            ]
+        pairs = match_onsets(detected_onsets, [event.onset for event in events])
         context = build_recording_context(
             audio, sr, [(event.onset, event.instrument) for event in events]
         )
         truth_count += len(events)
-        detected_count += len(detected)
+        detected_count += len(detected_onsets)
         matched_count += len(pairs)
         for detected_index, truth_index in pairs:
             event = events[truth_index]
             features = extract_onset_features(
-                audio, sr, detected[detected_index].onset, event.instrument, context
+                audio, sr, detected_onsets[detected_index], event.instrument, context
             )
             if np.isnan(features.values).any():
                 continue
@@ -595,10 +755,23 @@ def evaluate_matched_onsets(
             pred.setdefault(instrument, []).append(float(value))
         scored[name] = evaluate_predictions(truth, pred)
 
+    if transcriber_events:
+        transcriber_id = transcriber_events["meta"]["id"]
+        non_production = transcriber_events["meta"]["non_production"]
+        production = {
+            "id": transcriber_id,
+            "status": "wired via pinned event output",
+            "source": transcriber_events["meta"]["source"],
+            "provenance": transcriber_events["meta"]["provenance"],
+        }
+    else:
+        transcriber_id = transcriber.model_id
+        non_production = True
+        production = PRODUCTION_TRANSCRIBER
     return {
-        "transcriber": transcriber.model_id,
-        "transcriber_non_production": True,
-        "production_transcriber": PRODUCTION_TRANSCRIBER,
+        "transcriber": transcriber_id,
+        "transcriber_non_production": non_production,
+        "production_transcriber": production,
         "learned_scope": learned["scope"],
         "tolerance_s": MATCH_TOLERANCE_S,
         "instrument_source": "ground truth of the matched event",
@@ -655,6 +828,31 @@ def main() -> int:
         default="both",
         help="which learned estimator(s) to fit (default: both when enabled)",
     )
+    parser.add_argument(
+        "--jitter-ms",
+        type=int,
+        nargs="+",
+        default=None,
+        help="train on development onsets re-extracted at +/- these millisecond offsets",
+    )
+    parser.add_argument(
+        "--jitter-replicates",
+        type=int,
+        default=1,
+        help="number of jittered rows drawn per development onset (default: 1)",
+    )
+    parser.add_argument(
+        "--jitter-seed",
+        type=int,
+        default=0,
+        help="seed for the discrete-uniform jitter draw (default: 0)",
+    )
+    parser.add_argument(
+        "--transcriber-events",
+        type=Path,
+        default=None,
+        help="ADTOF (or other production) onset events JSON for the matched-onset view",
+    )
     parser.add_argument("--heldout-reason", default=None)
     args = parser.parse_args()
     seeds = args.seeds if args.seeds else [args.seed]
@@ -680,9 +878,22 @@ def main() -> int:
         raise SystemExit(f"recording leakage across splits: {leaked}")
 
     print(f"extracting features for {len(recordings)} recordings", flush=True)
-    table = build_feature_table(recordings, args.cache)
+    table = build_feature_table(
+        recordings,
+        args.cache,
+        jitter_magnitudes_ms=args.jitter_ms,
+        jitter_replicates=args.jitter_replicates,
+        jitter_seed=args.jitter_seed,
+    )
+    transcriber_events = (
+        load_transcriber_events(args.transcriber_events) if args.transcriber_events else None
+    )
     instruments = sorted(set(table["instrument"]))
-    print(f"{len(table['y'])} onsets, instruments={instruments}", flush=True)
+    print(
+        f"{len(table['y'])} rows ({int((table['jitter_ms'] == 0).sum())} unjittered), "
+        f"instruments={instruments}",
+        flush=True,
+    )
     if args.cache_only:
         print(f"wrote feature cache {args.cache}")
         return 0
@@ -690,7 +901,10 @@ def main() -> int:
     per_dataset = {}
     for dataset in sorted(set(table["dataset"])):
         subset_mask = table["dataset"] == dataset
-        subset = {key: value[subset_mask] if key != "feature_names" else value for key, value in table.items()}
+        subset = {
+            key: value if key in ("feature_names", "jitter") else value[subset_mask]
+            for key, value in table.items()
+        }
         instruments_subset = sorted(set(subset["instrument"]))
         split_counts = {
             split: int((subset["split"] == split).sum()) for split in ("development", "validation", "held-out")
@@ -734,9 +948,13 @@ def main() -> int:
                 instruments_subset,
                 calibration,
                 learned_for_matched,
+                transcriber_events=transcriber_events,
             )
         payload = {
-            "onsets": int(subset_mask.sum()),
+            "onsets": int((subset_mask & (table["jitter_ms"] == 0)).sum()),
+            "rows": int(subset_mask.sum()),
+            "jitter": table["jitter"],
+            "jittered_rows": int((subset["jitter_ms"] != 0).sum()),
             "split_counts": split_counts,
             "recordings": sorted({rec for rec, ds in zip(table["recording"], table["dataset"]) if ds == dataset}),
             "constant": {
@@ -768,7 +986,7 @@ def main() -> int:
         print(line, flush=True)
 
     result = {
-        "schema_version": 2,
+        "schema_version": 3,
         "target": "per-onset MIDI velocity 1-127, per instrument",
         "velocity_source": "midi-derived (not acoustic dynamics)",
         "feature_names": list(FEATURE_NAMES),
@@ -786,9 +1004,13 @@ def main() -> int:
             "validation support is below the documented thresholds; fallbacks are recorded.",
             "Seed variance is population variance across the listed seeds; deterministic models "
             "can legitimately report zero variance.",
-            "The matched-onset view uses the non-production reference-spectral-flux onset detector; "
-            "its detection errors and the 50 ms matching tolerance bound the secondary scores, and "
-            "the matched subset is biased towards onsets the detector finds.",
+            "Onset-time jitter is applied to development onsets only and drawn from a discrete "
+            "uniform grid; validation and held-out onsets are unchanged. Jittered rows inflate "
+            "development support, so per-instrument support thresholds count them.",
+            "The matched-onset view is bounded by the detector's detection errors and the 50 ms "
+            "matching tolerance, and the matched subset is biased towards onsets the detector finds. "
+            "When --transcriber-events is not supplied it uses the non-production "
+            "reference-spectral-flux detector.",
             PRODUCTION_TRANSCRIBER["blocker"],
         ],
     }
@@ -816,10 +1038,19 @@ def render_markdown(result: dict) -> str:
         "",
     ]
     for dataset, payload in result["datasets"].items():
+        jitter = payload.get("jitter", {"enabled": False})
+        jitter_line = (
+            f" Jitter: {jitter.get('distribution')} over {jitter.get('grid_ms')} ms, "
+            f"{jitter.get('replicates')} replicate(s), seed {jitter.get('seed')}, "
+            f"{payload.get('jittered_rows', 0)} development rows."
+            if jitter.get("enabled")
+            else " Jitter: disabled."
+        )
         lines += [
             f"## {dataset}",
             "",
-            f"Onsets: {payload['onsets']}. Split counts: {payload['split_counts']}.",
+            f"Onsets: {payload['onsets']} ({payload.get('rows', payload['onsets'])} rows). "
+            f"Split counts: {payload['split_counts']}.{jitter_line}",
             "",
             "| Estimator | Validation MAE | Held-out MAE | Held-out RMSE | Held-out macro r |",
             "| --- | --- | --- | --- | --- |",

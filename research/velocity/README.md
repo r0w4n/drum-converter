@@ -123,6 +123,42 @@ stage outputs (`learned.shared`, `learned.per_instrument`, `matched_onsets`,
 expanded subset selection with per-file checksums is
 `research/velocity/results/groove-subset-expanded-selection.json`.
 
+## Production transcriber and onset-time jitter (issue #83)
+
+`--transcriber-events PATH` replaces the non-production reference detector in the
+matched-onset view with pre-computed production onsets. It accepts either the
+native `transcribe_adtof.py` output (`runs[].audio` + `runs[].events`) or a compact
+`{"transcriber": ..., "recordings": {"<recording id>": [{"onset": ..., "instrument": ...}]}}`
+file. Recordings are matched by id, audio filename or filename stem; a missing
+recording is an explicit error, never a silent skip.
+
+`--jitter-ms 10 20 30` re-extracts development onsets at shifted times so the
+learned model sees detector-like timing error. Offsets are drawn uniformly from the
+symmetric grid `±{magnitudes}` (`--jitter-replicates` per onset, `--jitter-seed`),
+and only development recordings are jittered: validation and held-out onsets stay
+unchanged. The jitter configuration and a per-row `jitter_ms` value are stored in
+the feature cache; reusing a cache with a different configuration fails with an
+explicit rebuild message.
+
+```bash
+BASE=$RUNNER_TEMP/velocity
+# Matched-onset view with pinned production onsets, plus jittered training.
+"$BASE/venv/bin/python" research/velocity/run_baseline.py \
+  --groove-dir "$BASE/data/groove-subset-expanded" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features-expanded-jitter.json" \
+  --jitter-ms 10 20 30 --jitter-replicates 1 --jitter-seed 0 \
+  --seeds 0 --learned-scope per-instrument --per-instrument-learned \
+  --transcriber-events "$BASE/work/adtof-events.json" \
+  --output "$BASE/work/probe-matched-adtof-jitter.json"
+```
+
+The production onsets are produced outside the pinned velocity environment with
+`research/baseline/transcribe_adtof.py` in the ADTOF environment (see
+[`research/baseline/README.md`](../baseline/README.md)). When the ADTOF checkout,
+checkpoint or TensorFlow is unavailable the run is blocked; the exact blocker is
+recorded rather than substituting the reference detector silently.
+
 ## Tests
 
 ```bash

@@ -1,0 +1,151 @@
+"""Tests for onset-time jitter training and production-transcriber event wiring."""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+
+from run_baseline import (
+    _jitter_config,
+    _lookup_detected_onsets,
+    _normalise_events,
+    build_feature_table,
+    draw_jitter_offsets,
+    jitter_grid,
+    load_transcriber_events,
+)
+
+
+def test_jitter_grid_is_symmetric_and_sorted():
+    assert jitter_grid([10, 20, 30]) == [-30, -20, -10, 10, 20, 30]
+    assert jitter_grid([20]) == [-20, 20]
+    assert jitter_grid([]) == []
+
+
+def test_jitter_draw_is_seeded_and_on_grid():
+    first = draw_jitter_offsets(np.random.default_rng(7), [10, 20, 30], 20)
+    second = draw_jitter_offsets(np.random.default_rng(7), [10, 20, 30], 20)
+    assert first == second
+    assert set(first) <= set(jitter_grid([10, 20, 30]))
+    other = draw_jitter_offsets(np.random.default_rng(8), [10, 20, 30], 20)
+    assert first != other
+
+
+def test_jitter_config_records_distribution():
+    config = _jitter_config([30, 10], replicates=2, seed=3)
+    assert config["enabled"] is True
+    assert config["magnitudes_ms"] == [10, 30]
+    assert config["grid_ms"] == [-30, -10, 10, 30]
+    assert config["replicates"] == 2
+    assert config["seed"] == 3
+    assert config["applies_to"] == "development split only"
+    assert _jitter_config(None, 1, 0) == {"enabled": False}
+
+
+def _cache_payload(jitter, jitter_ms):
+    return {
+        "X": [[0.0]],
+        "y": [100],
+        "instrument": ["kick"],
+        "split": ["development"],
+        "dataset": ["Groove MIDI"],
+        "recording": ["rec-1"],
+        "jitter_ms": jitter_ms,
+        "jitter": jitter,
+        "feature_names": ["peak_db"],
+    }
+
+
+def test_cache_round_trip_preserves_jitter_metadata(tmp_path):
+    cache = tmp_path / "features.json"
+    config = _jitter_config([10], 1, 0)
+    cache.write_text(json.dumps(_cache_payload(config, [0, -10])))
+    table = build_feature_table([], cache, jitter_magnitudes_ms=[10], jitter_replicates=1, jitter_seed=0)
+    assert table["jitter"] == config
+    assert table["jitter_ms"].tolist() == [0, -10]
+
+
+def test_cache_jitter_mismatch_is_explicit(tmp_path):
+    cache = tmp_path / "features.json"
+    cache.write_text(json.dumps(_cache_payload({"enabled": False}, [0])))
+    with pytest.raises(SystemExit, match="rebuild the cache"):
+        build_feature_table([], cache, jitter_magnitudes_ms=[10])
+
+
+def test_normalise_events_accepts_dicts_and_numbers():
+    events = _normalise_events([{"onset": 0.2, "instrument": "snare"}, 0.1])
+    assert [event["onset"] for event in events] == [0.1, 0.2]
+    assert events[1]["instrument"] == "snare"
+
+
+def test_load_native_adtof_output_keys_by_audio_name(tmp_path):
+    path = tmp_path / "adtof.json"
+    path.write_text(
+        json.dumps(
+            {
+                "model": "ADTOF Frame_RNN / adtofAll / fold 0",
+                "velocity_predicted": False,
+                "runs": [
+                    {
+                        "label": "drums",
+                        "audio": "rec-1.wav",
+                        "events": [
+                            {"onset": 1.5, "instrument": "kick"},
+                            {"onset": 0.5, "instrument": "snare"},
+                        ],
+                    }
+                ],
+            }
+        )
+    )
+    loaded = load_transcriber_events(path)
+    assert loaded["meta"]["id"] == "ADTOF Frame_RNN / adtofAll / fold 0"
+    assert loaded["meta"]["non_production"] is False
+    assert loaded["recordings"]["rec-1.wav"][0]["onset"] == 0.5
+    assert loaded["recordings"]["rec-1"][1]["instrument"] == "kick"
+
+
+def test_compact_recordings_schema(tmp_path):
+    path = tmp_path / "events.json"
+    path.write_text(
+        json.dumps(
+            {
+                "transcriber": "adtof-Frame_RNN-adtofAll-fold0",
+                "recordings": {"rec-1": [{"onset": 0.3, "instrument": "hihat"}]},
+            }
+        )
+    )
+    loaded = load_transcriber_events(path)
+    assert loaded["meta"]["id"] == "adtof-Frame_RNN-adtofAll-fold0"
+    assert loaded["recordings"]["rec-1"][0]["onset"] == 0.3
+
+
+def test_missing_recording_lookup_is_none():
+    item = {"id": "rec-1", "recording": "rec-1", "audio_path": "/tmp/rec-1.wav"}
+    assert _lookup_detected_onsets(item, {"rec-1.wav": [{"onset": 0.1}]}) == [0.1]
+    assert _lookup_detected_onsets(item, {"other": [{"onset": 0.1}]}) is None
+
+
+def test_jitter_offsets_are_only_passed_for_development(monkeypatch):
+    import run_baseline as rb
+
+    seen: dict[str, list[int] | None] = {}
+
+    def fake_extract(item, jitter_magnitudes_ms=None, jitter_replicates=1, rng=None):
+        seen[item["id"]] = jitter_magnitudes_ms
+        return [("kick", np.zeros(len(rb.FEATURE_NAMES)), 100, 0)]
+
+    monkeypatch.setattr(rb, "extract_recording", fake_extract)
+    recordings = [
+        {"dataset": "Groove MIDI", "id": "dev", "recording": "dev", "split": "development"},
+        {"dataset": "Groove MIDI", "id": "val", "recording": "val", "split": "validation"},
+        {"dataset": "Groove MIDI", "id": "held", "recording": "held", "split": "held-out"},
+    ]
+    rb.build_feature_table(
+        recordings, None, jitter_magnitudes_ms=[10], jitter_replicates=2, jitter_seed=0
+    )
+    assert seen["dev"] == [10]
+    assert seen["val"] is None
+    assert seen["held"] is None
