@@ -51,13 +51,29 @@ from velocity_features import (  # noqa: E402
     extract_onset_features,
     load_audio,
 )
-from velocity_metrics import evaluate_predictions  # noqa: E402
+from velocity_metrics import HISTOGRAM_EDGES, evaluate_predictions  # noqa: E402
 
 CONSTANT_VELOCITY = 100
 MIN_CALIBRATION_SAMPLES = 8
+# A per-instrument learned model is only trained when its development and
+# validation support can plausibly support it; otherwise it falls back to the
+# shared model and the fallback is reported.
+MIN_PER_INSTRUMENT_DEVELOPMENT = 30
+MIN_PER_INSTRUMENT_VALIDATION = 10
 # One-to-one onset matching tolerance for the secondary matched-onset view.
 MATCH_TOLERANCE_S = 0.05
 TRANSCRIBER_ID = "reference-spectral-flux"
+# The production transcriber is kept explicit even when it cannot run here.
+PRODUCTION_TRANSCRIBER = {
+    "id": "adtof-Frame_RNN-adtofAll-fold0",
+    "status": "blocked",
+    "blocker": (
+        "No pinned ADTOF checkout (MZehren/ADTOF b3968fb332f69b65ee07c089fc62f436503755db) "
+        "or Frame_RNN_adtofAll_0 checkpoint is present in this environment, and TensorFlow/"
+        "madmom are not part of the pinned velocity research environment. The reference "
+        "spectral-flux detector is used only as clearly-labelled plumbing."
+    ),
+}
 
 
 # --------------------------------------------------------------------------- data
@@ -102,7 +118,11 @@ def load_groove(directory: Path, midi_root: Path) -> list[dict]:
     selection = json.loads((directory / "selection.json").read_text())
     recordings = []
     for item in selection["recordings"]:
-        audio_path = directory / Path(item["audio_filename"]).name
+        # New selections keep the archive-relative path; the flat basename
+        # fallback keeps the earlier bounded subset reproducible.
+        audio_path = directory / item["audio_filename"]
+        if not audio_path.is_file():
+            audio_path = directory / Path(item["audio_filename"]).name
         midi_path = midi_root / item["midi_filename"]
         if not audio_path.is_file() or not midi_path.is_file():
             continue
@@ -262,16 +282,11 @@ def fit_heuristic(table, instruments):
     }
 
 
-def fit_learned(table, instruments, seed: int):
+def _fit_candidates(X_dev, y_dev, X_val, y_val, seed: int):
+    """Fit ridge and gradient boosting, selecting the lower validation MAE."""
+
     from sklearn.ensemble import GradientBoostingRegressor
     from sklearn.linear_model import Ridge
-
-    dev = table["split"] == "development"
-    val = table["split"] == "validation"
-    X_dev, mean, std = design_matrix(table, dev, instruments)
-    y_dev = table["y"][dev].astype(np.float64)
-    X_val, _, _ = design_matrix(table, val, instruments, mean, std)
-    y_val = table["y"][val].astype(np.float64)
 
     candidates = {
         "ridge": Ridge(alpha=1.0),
@@ -288,25 +303,184 @@ def fit_learned(table, instruments, seed: int):
         results[name] = {"model": model, "val_mae": mae}
         if mae < best_mae:
             best_name, best_mae = name, mae
+    if best_name is None:  # no validation support: keep the deterministic model
+        best_name = "ridge"
+    return (
+        best_name,
+        {name: value["val_mae"] for name, value in results.items()},
+        results[best_name]["model"],
+    )
 
-    chosen = results[best_name]["model"]
 
-    def predict(mask):
-        X, _, _ = design_matrix(table, mask, instruments, mean, std)
-        return np.clip(chosen.predict(X), 1, 127)
+def fit_learned(
+    table,
+    instruments,
+    seed: int,
+    per_instrument: bool = False,
+    min_development: int = MIN_PER_INSTRUMENT_DEVELOPMENT,
+    min_validation: int = MIN_PER_INSTRUMENT_VALIDATION,
+):
+    """Fit the shared learned model, and optionally per-instrument models.
 
-    return {
-        "selected": best_name,
-        "model": chosen,
-        "candidates": {name: value["val_mae"] for name, value in results.items()},
-        "predictions": {
-            "development": predict(dev),
-            "validation": predict(val),
-            "held-out": predict(table["split"] == "held-out"),
-        },
-        "mean": mean,
-        "std": std,
+    A per-instrument model is trained only when that instrument has at least
+    ``min_development`` development and ``min_validation`` validation onsets.
+    Otherwise it falls back to the shared model and the fallback, with both
+    supports, is recorded. Selection is always on validation data.
+    """
+
+    dev = table["split"] == "development"
+    val = table["split"] == "validation"
+    X_dev, mean, std = design_matrix(table, dev, instruments)
+    y_dev = table["y"][dev].astype(np.float64)
+    X_val, _, _ = design_matrix(table, val, instruments, mean, std)
+    y_val = table["y"][val].astype(np.float64)
+
+    best_name, candidate_maes, chosen = _fit_candidates(X_dev, y_dev, X_val, y_val, seed)
+
+    instrument_models: dict[str, dict] = {}
+    if per_instrument:
+        for name in instruments:
+            dev_mask = dev & (table["instrument"] == name)
+            val_mask = val & (table["instrument"] == name)
+            entry: dict[str, object] = {
+                "development_support": int(dev_mask.sum()),
+                "validation_support": int(val_mask.sum()),
+            }
+            if dev_mask.sum() < min_development or val_mask.sum() < min_validation:
+                entry.update(
+                    {
+                        "status": "shared-fallback",
+                        "selected": None,
+                        "candidate_validation_mae": {},
+                    }
+                )
+                instrument_models[name] = entry
+                continue
+            X_instrument = table["X"][dev_mask]
+            mean_i = X_instrument.mean(axis=0)
+            std_i = X_instrument.std(axis=0)
+            std_i[std_i == 0] = 1.0
+            X_dev_i = (X_instrument - mean_i) / std_i
+            X_val_i = (table["X"][val_mask] - mean_i) / std_i
+            name_best, candidates_i, model_i = _fit_candidates(
+                X_dev_i,
+                table["y"][dev_mask].astype(np.float64),
+                X_val_i,
+                table["y"][val_mask].astype(np.float64),
+                seed,
+            )
+            entry.update(
+                {
+                    "status": "per-instrument",
+                    "selected": name_best,
+                    "candidate_validation_mae": candidates_i,
+                    "mean": mean_i,
+                    "std": std_i,
+                    "model": model_i,
+                }
+            )
+            instrument_models[name] = entry
+
+    def predict(target, mask):
+        X, _, _ = design_matrix(target, mask, instruments, mean, std)
+        prediction = np.clip(chosen.predict(X), 1, 127)
+        if per_instrument:
+            labels = target["instrument"][mask]
+            for name, entry in instrument_models.items():
+                if entry.get("model") is None:
+                    continue
+                rows = labels == name
+                if not rows.any():
+                    continue
+                X_rows = (target["X"][mask][rows] - entry["mean"]) / entry["std"]
+                prediction[rows] = np.clip(entry["model"].predict(X_rows), 1, 127)
+        return prediction
+
+    report = {
+        name: {key: value for key, value in entry.items() if key not in ("model", "mean", "std")}
+        for name, entry in instrument_models.items()
     }
+    return {
+        "scope": "per-instrument" if per_instrument else "shared",
+        "selected": best_name,
+        "candidate_validation_mae": candidate_maes,
+        "instrument_models": report,
+        "predict": predict,
+        "predictions": {
+            "development": predict(table, dev),
+            "validation": predict(table, val),
+            "held-out": predict(table, table["split"] == "held-out"),
+        },
+    }
+
+
+def _summary_stats(values) -> dict:
+    """Mean and population variance (ddof=0) of the defined values."""
+
+    defined = [float(value) for value in values if value is not None]
+    if not defined:
+        return {"n": 0, "mean": None, "variance": None, "std": None}
+    array = np.asarray(defined, dtype=np.float64)
+    return {
+        "n": int(len(array)),
+        "mean": float(array.mean()),
+        "variance": float(array.var(ddof=0)),
+        "std": float(array.std(ddof=0)),
+    }
+
+
+def aggregate_seed_runs(runs: list[dict]) -> dict:
+    """Aggregate held-out metrics across seeds, per instrument and macro."""
+
+    instrument_names = sorted(
+        {name for run in runs for name in run["held_out"]["per_instrument"]}
+    )
+    per_instrument = {}
+    for name in instrument_names:
+        support = None
+        metrics = {}
+        for metric in ("mae", "rmse", "pearson"):
+            values = []
+            for run in runs:
+                item = run["held_out"]["per_instrument"].get(name)
+                if item and item["support"]:
+                    support = int(item["support"])
+                    if item[metric] is not None:
+                        values.append(item[metric])
+            metrics[metric] = _summary_stats(values)
+        per_instrument[name] = {"support": support, **metrics}
+    macro = {
+        metric: _summary_stats([run["held_out"]["summary"].get(metric) for run in runs])
+        for metric in ("mae", "rmse", "macro_pearson")
+    }
+    return {
+        "seeds": [run["seed"] for run in runs],
+        "variance_estimator": "population variance (ddof=0) across seeds",
+        "macro": macro,
+        "per_instrument": per_instrument,
+    }
+
+
+def run_learned_seeds(table, instruments, seeds, per_instrument: bool):
+    """Fit and score the learned estimator once per seed."""
+
+    runs = []
+    learned_objects = []
+    for seed in seeds:
+        learned = fit_learned(table, instruments, seed, per_instrument=per_instrument)
+        runs.append(
+            {
+                "seed": seed,
+                "scope": learned["scope"],
+                "selected": learned["selected"],
+                "candidate_validation_mae": learned["candidate_validation_mae"],
+                "instrument_models": learned["instrument_models"],
+                "validation_mae": score(table, learned["predictions"], "validation")["summary"]["mae"],
+                "held_out": score(table, learned["predictions"], "held-out"),
+            }
+        )
+        learned_objects.append(learned)
+    return runs, learned_objects
 
 
 def score(table, predictions: dict[str, np.ndarray], split: str) -> dict:
@@ -408,8 +582,7 @@ def evaluate_matched_onsets(
         heuristic[row] = slope * peak + intercept
     predictions["heuristic"] = np.clip(heuristic, 1, 127)
     if len(table["y"]):
-        X, _, _ = design_matrix(table, mask, instruments, learned["mean"], learned["std"])
-        predictions["learned"] = np.clip(learned["model"].predict(X), 1, 127)
+        predictions["learned"] = learned["predict"](table, mask)
     else:
         predictions["learned"] = np.empty(0, dtype=np.float64)
 
@@ -425,6 +598,8 @@ def evaluate_matched_onsets(
     return {
         "transcriber": transcriber.model_id,
         "transcriber_non_production": True,
+        "production_transcriber": PRODUCTION_TRANSCRIBER,
+        "learned_scope": learned["scope"],
         "tolerance_s": MATCH_TOLERANCE_S,
         "instrument_source": "ground truth of the matched event",
         "split": split,
@@ -449,13 +624,43 @@ def main() -> int:
     parser.add_argument("--groove-dir", type=Path)
     parser.add_argument("--groove-midi-root", type=Path)
     parser.add_argument("--cache", type=Path)
+    parser.add_argument(
+        "--cache-only",
+        action="store_true",
+        help="extract features into --cache and exit (useful for bounded runs)",
+    )
+    parser.add_argument(
+        "--skip-matched",
+        action="store_true",
+        help="skip the matched-onset secondary view",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--markdown", type=Path)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help="run the learned selection once per seed (defaults to --seed only)",
+    )
+    parser.add_argument(
+        "--per-instrument-learned",
+        action="store_true",
+        help="also train per-instrument learned models where support is sufficient",
+    )
+    parser.add_argument(
+        "--learned-scope",
+        choices=("both", "shared", "per-instrument"),
+        default="both",
+        help="which learned estimator(s) to fit (default: both when enabled)",
+    )
     parser.add_argument("--heldout-reason", default=None)
     args = parser.parse_args()
+    seeds = args.seeds if args.seeds else [args.seed]
 
     recordings: list[dict] = []
+    session_map = None
     if args.babyslakh_root and args.babyslakh_manifest:
         recordings.extend(load_babyslakh(args.babyslakh_root, args.babyslakh_manifest))
     if args.groove_dir and args.groove_midi_root:
@@ -478,6 +683,9 @@ def main() -> int:
     table = build_feature_table(recordings, args.cache)
     instruments = sorted(set(table["instrument"]))
     print(f"{len(table['y'])} onsets, instruments={instruments}", flush=True)
+    if args.cache_only:
+        print(f"wrote feature cache {args.cache}")
+        return 0
 
     per_dataset = {}
     for dataset in sorted(set(table["dataset"])):
@@ -493,15 +701,41 @@ def main() -> int:
             "held-out": np.full(int((subset["split"] == "held-out").sum()), CONSTANT_VELOCITY),
         }
         calibration, heuristic = fit_heuristic(subset, instruments_subset)
-        learned = fit_learned(subset, instruments_subset, args.seed)
-        matched = evaluate_matched_onsets(
-            [item for item in recordings if item["dataset"] == dataset],
-            "held-out",
-            instruments_subset,
-            calibration,
-            learned,
+        learned_payload: dict[str, dict] = {}
+        shared_objects: list[dict] = []
+        per_objects: list[dict] = []
+        if args.learned_scope in ("both", "shared"):
+            shared_runs, shared_objects = run_learned_seeds(
+                subset, instruments_subset, seeds, per_instrument=False
+            )
+            learned_payload["shared"] = {
+                "seed_runs": shared_runs,
+                "variance": aggregate_seed_runs(shared_runs),
+            }
+        run_per_instrument = args.learned_scope in ("both", "per-instrument") and (
+            args.per_instrument_learned or args.learned_scope == "per-instrument"
         )
-        per_dataset[dataset] = {
+        if run_per_instrument:
+            per_runs, per_objects = run_learned_seeds(
+                subset, instruments_subset, seeds, per_instrument=True
+            )
+            learned_payload["per_instrument"] = {
+                "min_development_support": MIN_PER_INSTRUMENT_DEVELOPMENT,
+                "min_validation_support": MIN_PER_INSTRUMENT_VALIDATION,
+                "seed_runs": per_runs,
+                "variance": aggregate_seed_runs(per_runs),
+            }
+        learned_for_matched = (per_objects or shared_objects)[0]
+        matched = None
+        if not args.skip_matched:
+            matched = evaluate_matched_onsets(
+                [item for item in recordings if item["dataset"] == dataset],
+                "held-out",
+                instruments_subset,
+                calibration,
+                learned_for_matched,
+            )
+        payload = {
             "onsets": int(subset_mask.sum()),
             "split_counts": split_counts,
             "recordings": sorted({rec for rec, ds in zip(table["recording"], table["dataset"]) if ds == dataset}),
@@ -515,35 +749,47 @@ def main() -> int:
                 "validation_mae": score(subset, heuristic, "validation")["summary"]["mae"],
                 "held_out": score(subset, heuristic, "held-out"),
             },
-            "learned": {
-                "selected": learned["selected"],
-                "candidate_validation_mae": learned["candidates"],
-                "validation_mae": score(subset, learned["predictions"], "validation")["summary"]["mae"],
-                "held_out": score(subset, learned["predictions"], "held-out"),
-            },
+            "learned": learned_payload,
             "matched_onsets": matched,
         }
-        print(f"{dataset}: validation MAE constant={per_dataset[dataset]['constant']['validation_mae']:.3f} "
-              f"heuristic={per_dataset[dataset]['heuristic']['validation_mae']:.3f} "
-              f"learned({learned['selected']})={per_dataset[dataset]['learned']['validation_mae']:.3f}", flush=True)
+        if dataset == "Groove MIDI" and session_map is not None:
+            payload["session_split"] = dict(sorted(session_map.items()))
+        per_dataset[dataset] = payload
+        line = (
+            f"{dataset}: validation MAE constant={payload['constant']['validation_mae']:.3f} "
+            f"heuristic={payload['heuristic']['validation_mae']:.3f}"
+        )
+        if "shared" in learned_payload:
+            shared_mae = learned_payload["shared"]["variance"]["macro"]["mae"]
+            line += f" shared learned held-out MAE mean={shared_mae['mean']:.3f} std={shared_mae['std']:.3f}"
+        if "per_instrument" in learned_payload:
+            per_mae = learned_payload["per_instrument"]["variance"]["macro"]["mae"]
+            line += f" per-instrument mean={per_mae['mean']:.3f} std={per_mae['std']:.3f}"
+        print(line, flush=True)
 
     result = {
-        "schema_version": 1,
+        "schema_version": 2,
         "target": "per-onset MIDI velocity 1-127, per instrument",
         "velocity_source": "midi-derived (not acoustic dynamics)",
         "feature_names": list(FEATURE_NAMES),
         "instruments": instruments,
         "seed": args.seed,
+        "seeds": seeds,
+        "histogram_edges": list(HISTOGRAM_EDGES),
+        "groove_session_split": session_map,
         "datasets": per_dataset,
         "limitations": [
             "BabySlakh audio is synthesised from MIDI, so velocity is partly a rendering artefact.",
             "Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.",
             "Overlapping simultaneous hits share one audio window, so per-onset amplitude is ambiguous.",
+            "Per-instrument learned models fall back to the shared model when development or "
+            "validation support is below the documented thresholds; fallbacks are recorded.",
+            "Seed variance is population variance across the listed seeds; deterministic models "
+            "can legitimately report zero variance.",
             "The matched-onset view uses the non-production reference-spectral-flux onset detector; "
             "its detection errors and the 50 ms matching tolerance bound the secondary scores, and "
             "the matched subset is biased towards onsets the detector finds.",
-            "ADTOF was not evaluated: its optional package is not part of the pinned research "
-            "environment and its adapter requires a pinned inference callable.",
+            PRODUCTION_TRANSCRIBER["blocker"],
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -555,11 +801,18 @@ def main() -> int:
     return 0
 
 
+def _mean_std(stat: dict) -> str:
+    if stat.get("mean") is None:
+        return "n/a"
+    return f"{stat['mean']:.2f} ± {stat['std']:.2f}"
+
+
 def render_markdown(result: dict) -> str:
     lines = [
         "# Velocity-estimation baseline",
         "",
         f"Target: {result['target']}. Velocity source: {result['velocity_source']}.",
+        f"Seeds: {result['seeds']}.",
         "",
     ]
     for dataset, payload in result["datasets"].items():
@@ -571,22 +824,37 @@ def render_markdown(result: dict) -> str:
             "| Estimator | Validation MAE | Held-out MAE | Held-out RMSE | Held-out macro r |",
             "| --- | --- | --- | --- | --- |",
         ]
-        for name in ("constant", "heuristic", "learned"):
+        for name in ("constant", "heuristic"):
             held = payload[name]["held_out"]["summary"]
-            label = name if name != "learned" else f"learned ({payload['learned']['selected']})"
             lines.append(
-                f"| {label} | {_fmt(payload[name]['validation_mae'])} | {_fmt(held['mae'])} | "
+                f"| {name} | {_fmt(payload[name]['validation_mae'])} | {_fmt(held['mae'])} | "
                 f"{_fmt(held['rmse'])} | {_fmt(held['macro_pearson'])} |"
             )
-        lines += ["", "Per-instrument held-out MAE (support):", ""]
-        for name in ("constant", "heuristic", "learned"):
-            per = payload[name]["held_out"]["per_instrument"]
-            cells = ", ".join(
-                f"{instrument} {_fmt(metrics['mae'])} (n={metrics['support']})"
-                for instrument, metrics in sorted(per.items())
-                if metrics["support"]
+        for scope, label in (("shared", "learned shared"), ("per_instrument", "learned per-instrument")):
+            if scope not in payload["learned"]:
+                continue
+            variance = payload["learned"][scope]["variance"]["macro"]
+            validation = payload["learned"][scope]["seed_runs"][0]["validation_mae"]
+            lines.append(
+                f"| {label} | {_fmt(validation)} | {_mean_std(variance['mae'])} | "
+                f"{_mean_std(variance['rmse'])} | {_mean_std(variance['macro_pearson'])} |"
             )
-            lines.append(f"- **{name}**: {cells or 'no support'}")
+        if "per_instrument" in payload["learned"]:
+            lines += [
+                "",
+                "Per-instrument held-out metrics for the per-instrument learned model "
+                "(mean ± std across seeds):",
+                "",
+                "| Instrument | Support | MAE | RMSE | Pearson r |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+            for instrument, metrics in sorted(
+                payload["learned"]["per_instrument"]["variance"]["per_instrument"].items()
+            ):
+                lines.append(
+                    f"| {instrument} | {metrics['support']} | {_mean_std(metrics['mae'])} | "
+                    f"{_mean_std(metrics['rmse'])} | {_mean_std(metrics['pearson'])} |"
+                )
         matched = payload.get("matched_onsets")
         if matched:
             lines += [
@@ -602,9 +870,8 @@ def render_markdown(result: dict) -> str:
             ]
             for name in ("constant", "heuristic", "learned"):
                 summary = matched["estimators"][name]["summary"]
-                label = name if name != "learned" else f"learned ({payload['learned']['selected']})"
                 lines.append(
-                    f"| {label} | {_fmt(summary['mae'])} | {_fmt(summary['rmse'])} | "
+                    f"| {name} | {_fmt(summary['mae'])} | {_fmt(summary['rmse'])} | "
                     f"{_fmt(summary['macro_pearson'])} |"
                 )
         lines.append("")
