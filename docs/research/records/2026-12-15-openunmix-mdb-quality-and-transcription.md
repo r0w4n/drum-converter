@@ -235,16 +235,42 @@ drums, but 2.62 dB better on non-drum LSD and close on drumless SI-SDR.
 The Demucs stem column is read from the recorded baseline; the mixture column is
 reproduced exactly by this run.
 
-### Pooled counts
+### Pooled counts and onset error
 
-| View | Separator | Macro F1 | TP | FP | Misses |
-| --- | --- | --- | --- | --- | --- |
-| native | mixture | 0.5116 | 2587 | 1314 | 1487 |
-| native | Open-Unmix stem | 0.5118 | 2595 | 1220 | 1479 |
-| native | Demucs stem | 0.5193 | 2741 | 1086 | 1333 |
-| collapsed | mixture | 0.7486 | 3169 | 732 | 905 |
-| collapsed | Open-Unmix stem | 0.7464 | 3152 | 663 | 922 |
-| collapsed | Demucs stem | 0.7555 | 3311 | 516 | 763 |
+| View | Separator | Macro F1 | TP | FP | Misses | Onset median | Onset p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| native | mixture | 0.5116 | 2587 | 1314 | 1487 | 10.0 ms | 20.0 ms |
+| native | Open-Unmix stem | 0.5118 | 2595 | 1220 | 1479 | 10.0 ms | 22.2 ms |
+| native | Demucs stem | 0.5193 | 2741 | 1086 | 1333 | not retained | not retained |
+| collapsed | mixture | 0.7486 | 3169 | 732 | 905 | 10.0 ms | 20.0 ms |
+| collapsed | Open-Unmix stem | 0.7464 | 3152 | 663 | 922 | 10.0 ms | 20.2 ms |
+| collapsed | Demucs stem | 0.7555 | 3311 | 516 | 763 | not retained | not retained |
+
+The Demucs baseline JSON kept pooled counts but not pooled onset errors, so
+its onset columns are genuinely unavailable rather than zero; the ±50 ms
+tolerance is far above every measured onset error.
+
+### Per-instrument, native taxonomy (pooled)
+
+Precision / recall / F1 over all 11 tracks. The reference has no ADTOF ride
+class (ADTOF emits the merged CY+RD), so ride is always a miss and is shown in
+the collapsed table instead.
+
+| Instrument | Mixture P/R/F1 | Open-Unmix stem P/R/F1 | Demucs stem P/R/F1 |
+| --- | --- | --- | --- |
+| crash | 0.098 / 0.862 / 0.176 | 0.094 / 0.787 / 0.168 | 0.101 / 0.872 / 0.181 |
+| hihat | 0.857 / 0.702 / 0.772 | 0.818 / 0.705 / 0.757 | 0.876 / 0.720 / 0.790 |
+| kick | 0.788 / 0.921 / 0.850 | 0.794 / 0.928 / 0.856 | 0.907 / 0.969 / 0.937 |
+| ride | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 |
+| snare | 0.828 / 0.690 / 0.752 | 0.902 / 0.696 / 0.786 | 0.897 / 0.766 / 0.826 |
+| tom | 0.520 / 0.520 / 0.520 | 0.529 / 0.480 / 0.503 | 0.389 / 0.373 / 0.381 |
+
+The Open-Unmix stem mostly reshuffles errors rather than adding information:
+crash false positives fall (746→713) and kick F1 rises slightly, snare
+precision rises (0.828→0.902) with recall flat (0.690→0.696), and tom F1 is
+essentially unchanged. The Demucs stem improves kick, snare and hihat F1 but is markedly
+worse on tom (0.381 vs 0.520), so the aggregate gap is not uniform per
+instrument.
 
 In the native taxonomy the Open-Unmix stem is flat versus the mixture
 (0.5116→0.5118) and 0.0075 behind the Demucs stem. In the collapsed view it is
