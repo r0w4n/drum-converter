@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Drum Converter browser demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // Capture every WebAssembly.Memory instance so the page can report the
+      // observable WASM linear memory, as research/separation-strategy does.
+      (() => {
+        window.__wasmMemories = [];
+        const OrigMemory = WebAssembly.Memory;
+        function WrappedMemory(...args) {
+          const memory = new OrigMemory(...args);
+          window.__wasmMemories.push(memory);
+          return memory;
+        }
+        WrappedMemory.prototype = OrigMemory.prototype;
+        WebAssembly.Memory = WrappedMemory;
+        const capture = (result) => {
+          try {
+            const instance = result && result.instance ? result.instance : result;
+            if (instance && instance.exports && instance.exports.memory instanceof WebAssembly.Memory) {
+              window.__wasmMemories.push(instance.exports.memory);
+            }
+          } catch {}
+          return result;
+        };
+        for (const name of ["instantiate", "instantiateStreaming"]) {
+          const original = WebAssembly[name];
+          if (!original) continue;
+          WebAssembly[name] = async function (...args) {
+            const result = await original.apply(this, args);
+            capture(result);
+            try {
+              const seen = new Set();
+              const walk = (value) => {
+                if (!value || typeof value !== "object" || seen.has(value)) return;
+                seen.add(value);
+                for (const key of Object.keys(value)) {
+                  const child = value[key];
+                  if (child instanceof WebAssembly.Memory) window.__wasmMemories.push(child);
+                  else walk(child);
+                }
+              };
+              if (args[1]) walk(args[1]);
+            } catch {}
+            return result;
+          };
+        }
+      })();
+    </script>
+    <script src="./node_modules/onnxruntime-web/dist/ort.min.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Drum Converter browser demo</h1>
+      <p class="subtitle">
+        Local-only pipeline: audio → Open-Unmix drums separation → drumless WAV + ADTOF MIDI.
+        No upload, no backend, no remote inference.
+      </p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>1. Audio</h2>
+        <input id="file-input" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a" />
+        <p id="file-name" class="muted">No file selected.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Local models</h2>
+        <ul id="model-status" class="model-status">
+          <li>Checking for local models…</li>
+        </ul>
+        <pre id="model-instructions" hidden>
+The demo needs two local ONNX models. They are not committed: the Open-Unmix
+weights are trained on MUSDB18-HQ (non-commercial terms) and ADTOF is
+CC BY-NC-SA 4.0.
+
+  1. Follow README.md in demo/drum-converter-browser to export them.
+  2. Place drums-core.onnx and adtof.onnx in model/.
+  3. Reload this page.
+
+Nothing is uploaded: both files are served from this static directory.</pre>
+      </section>
+
+      <section class="card">
+        <h2>3. Convert</h2>
+        <div class="row">
+          <button id="run-button" disabled>Separate, transcribe and export</button>
+          <button id="cancel-button" disabled>Cancel</button>
+        </div>
+        <div class="progress-wrap">
+          <progress id="progress" max="1" value="0"></progress>
+          <p id="progress-text" class="muted">Idle.</p>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="results" class="card" hidden>
+        <h2>4. Results</h2>
+        <p id="timing"></p>
+        <p id="separation-summary"></p>
+        <p id="heap" class="muted"></p>
+        <p id="onset-summary"></p>
+        <p class="downloads">
+          <a id="download-drumless" download="drumless.wav">Download drumless WAV</a>
+          <a id="download-drums-midi" download="drums.mid">Download drum-stem MIDI</a>
+          <a id="download-mixture-midi" download="mixture.mid">Download mixture MIDI</a>
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time (s)</th>
+                <th>Source</th>
+                <th>Instrument</th>
+                <th>GM pitch</th>
+                <th>Activation</th>
+              </tr>
+            </thead>
+            <tbody id="onset-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card limitations">
+        <h2>Limitations and licences</h2>
+        <ul>
+          <li>
+            <strong>Models are not adopted.</strong> Open-Unmix <code>umxhq</code> weights are
+            distributed under MIT terms but trained on MUSDB18-HQ, whose terms are
+            non-commercial; ADTOF code and weights are <strong>CC BY-NC-SA 4.0</strong>. This is
+            a research prototype, and no weights are distributed here.
+          </li>
+          <li>
+            <strong>No velocity prediction:</strong> ADTOF emits class activations only, so MIDI
+            notes use a fixed velocity of 100.
+          </li>
+          <li>
+            <strong>Quality is not benchmarked by this demo.</strong> It demonstrates integration;
+            separation and transcription accuracy come from the dated research records.
+          </li>
+          <li>
+            <strong>Single-thread WASM / WebGPU unvalidated:</strong> the page uses one WASM
+            thread. Threaded WASM needs COOP/COEP cross-origin isolation, which plain static
+            hosting does not provide; WebGPU is not used.
+          </li>
+          <li>
+            Peak picking is simplified compared with madmom's
+            <code>NotePeakPickingProcessor</code> (documented thresholds, local maximum, 20 ms
+            separation).
+          </li>
+          <li>
+            Cancellation is checked between stages; a synchronous WASM inference call cannot be
+            interrupted mid-run.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
