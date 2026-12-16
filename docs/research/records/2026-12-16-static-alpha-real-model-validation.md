@@ -114,7 +114,7 @@ the manifest size and SHA-256 above; it was extracted with
 | Metric | Definition | Baseline | Change | Delta |
 | --- | --- | --- | --- | --- |
 | Unit tests | `node --test test/*.test.mjs`, pass count | 66 at the packaging record | 72 pass, 0 fail | +6 later merged tests, 0 regressions |
-| Build inventory | Files and bytes in `build-manifest.json` | 42 files, 77,479,511 bytes without a model manifest | 43 files, 77,480,515 bytes with the real model manifest | +1 manifest file, runtime unchanged |
+| Build inventory | Files and bytes in `build-manifest.json` | 42 files, 77,479,722 bytes without a model manifest (measured on this checkout) | 43 files, 77,480,515 bytes with the real model manifest | +1 manifest file (793 bytes), runtime and source unchanged |
 | Build-manifest integrity | SHA-256 and byte size recomputed for every built file | 0 mismatches previously | 0 mismatches across 43 files | still reproducible |
 | Real model identities | Manifest SHA-256 versus exported file SHA-256 | synthetic identities only | drums `d62281c7` and ADTOF `9807008d` match the files and are accepted by the page | real entries verified |
 | Packaged smoke, 30 s WAV | Full page, real models, end to end | 5.69 s in the earlier source-tree demo | 6.21 s (decode 0.12, model load 0.84, separation 2.36, drumless 0.05, ADTOF 2.83, MIDI 0.01) | +0.52 s, within run-to-run variation |
