@@ -17,10 +17,20 @@ directory (default `demo/drum-converter-browser/dist/`, gitignored):
 | `src/**` | Application, worker and DSP modules (`.js`, `.mjs`, `.json`) |
 | `node_modules/onnxruntime-web/dist/ort*.mjs`, `ort*.wasm` | Vendored ONNX Runtime Web runtime |
 | `model/manifest.json` | Model identities and licence notes (never weights); required for inference |
-| `build-manifest.json` | Sorted inventory with byte sizes and SHA-256 per file |
+| `model/*.onnx` | Exported weights, only with `--include-models`; copied from the gitignored `model/` directory (or an external path) |
+| `build-manifest.json` | Sorted inventory with byte sizes and SHA-256 per file, plus `modelFiles` when weights are included |
 
-The build refuses to copy `*.onnx`, `*.wav`, `*.mp3`, `*.mid` and other model or
-audio extensions. Weights and audio stay outside the repository.
+By default the build refuses to copy `*.onnx`, `*.wav`, `*.mp3`, `*.mid` and
+other model or audio extensions. Weights and audio stay outside the repository.
+
+`--include-models` is the explicit opt-in for the owner-approved deployment
+artifact. It only accepts a model source that is the gitignored `model/`
+directory inside the source tree, or a directory outside the source tree. An
+in-tree source elsewhere (for example `weights/` or `src/models/`) is refused,
+as is any `model/` file that git actually tracks. Before writing, the build also
+checks that git would ignore the output path, so weights can never become
+committable. The default output `dist/` is gitignored. `build-static.test.mjs`
+covers the default refusal, the opt-in inclusion and the unsafe-path refusal.
 
 ## Build and local serve
 
@@ -35,7 +45,10 @@ node tools/model-manifest.mjs \
   --drums model/drums-core.onnx \
   --adtof model/adtof.onnx \
   --out model/manifest.json
+# Safe default (interface and manifest only, no weights):
 node tools/build-static.mjs --manifest model/manifest.json
+# Owner-approved deployment artifact (weights from the gitignored model/):
+node tools/build-static.mjs --manifest model/manifest.json --include-models
 node tools/serve.mjs --root dist 8080   # http://localhost:8080/
 ```
 
@@ -55,9 +68,10 @@ compares every file.
 
 ## Model loading without redistributing weights
 
-No ONNX weights are committed or shipped in the build. Export the models as
-described in `demo/drum-converter-browser/README.md`, then generate a local
-manifest of identities:
+No ONNX weights are committed to the repository, and the default build does not
+ship them. Export the models as described in
+`demo/drum-converter-browser/README.md`, then generate a local manifest of
+identities:
 
 ```bash
 cd demo/drum-converter-browser
@@ -77,9 +91,11 @@ entry is absent or the checksum does not match:
 - missing file: names the URL and the local export instructions.
 
 Models can be served from `model/` or selected with the page's file inputs. A
-selected file is read with `File.arrayBuffer()` and kept in memory as a blob URL;
-it is never uploaded. The worker receives the model URL and the expected SHA-256
-and repeats the check on the fetched bytes.
+deployment built with `--include-models` serves the exported ONNX files from
+`dist/model/` next to the manifest. A selected file is read with
+`File.arrayBuffer()` and kept in memory as a blob URL; it is never uploaded. The
+worker receives the model URL and the expected SHA-256 and repeats the check on
+the fetched bytes.
 
 ### Licence position
 
@@ -87,9 +103,11 @@ and repeats the check on the fetched bytes.
   whose terms are non-commercial.
 - ADTOF code and weights are CC BY-NC-SA 4.0.
 
-Neither model is adopted and redistribution is not approved. That is why the
-build ships the runtime and the interface but never the weights. Users supply
-them locally.
+Neither model is adopted as a product model. Redistribution is approved only
+for the free non-commercial research alpha under ADR-0001 (owner Option B). The
+default build therefore ships the runtime and interface but no weights; the
+owner-approved Pages artifact opts in with `--include-models` and carries the
+notices in `MODEL-LICENSES.md`. Users can still supply models locally.
 
 ## Alpha interface
 
@@ -123,7 +141,10 @@ by the owner or CI with `CHROME_PATH=/usr/bin/chromium npm run browser-smoke --
 --seconds 30`. Where the licensed weights are absent, `npm run browser-smoke --
 --synthetic-models` runs the same full page path with tiny Identity ONNX models:
 it proves the runtime plumbing and file-selection integrity checks, not
-Open-Unmix/ADTOF accuracy.
+Open-Unmix/ADTOF accuracy. Add `--root dist` after building a static artifact to
+run that path against the deployable layout (models served from `dist/model/`)
+rather than the source tree; the DSP-only probe is skipped when the served root
+does not contain `test/dsp-browser.html`.
 
 ## Owner-only deployment steps (documented, not executed)
 
@@ -137,9 +158,10 @@ by the repository owner:
    exported ONNX files from an owner-controlled location outside the repository
    (private artifact, secret store or self-hosted runner workspace), runs
    `npm ci`, generates `model/manifest.json` with `tools/model-manifest.mjs`, runs
-   `node tools/build-static.mjs --manifest model/manifest.json`, and publishes
-   `dist/` with `actions/upload-pages-artifact` and `actions/deploy-pages`. Never
-   commit the weights. The agent did not create or modify this workflow.
+   `node tools/build-static.mjs --manifest model/manifest.json --include-models`,
+   and publishes `dist/` with `actions/upload-pages-artifact` and
+   `actions/deploy-pages`. Never commit the weights. The agent did not create or
+   modify this workflow.
 3. **Branch protection:** require the build, unit-test and research-record lint
    checks before merge; restrict who can approve Pages deployments.
 4. **First deploy:** merge the workflow, run it once, and confirm the project
@@ -160,10 +182,14 @@ No data migration is involved. Local model files are not part of the deployment.
 
 ## Known limitations
 
-- No model weights are included, so a fresh deployment cannot run inference
-  until the user supplies local ONNX files that match the deployed manifest.
-  The manifest contains identities only; a bundle built without it cannot
-  verify or run any model.
+- The default build includes no model weights, so a fresh deployment from it
+  cannot run inference until the user supplies local ONNX files that match the
+  deployed manifest. The owner-approved Pages artifact uses `--include-models`
+  to ship them; the manifest contains identities only, and a bundle built
+  without it cannot verify or run any model.
+- `--include-models` is a deployment convenience, not a licence change: the
+  weights remain separately licensed and are only approved for the
+  non-commercial research alpha.
 - Full browser smoke and real-music validation are not run in this environment
   because the weights and licensed audio are absent; those remain CI/owner runs.
 - Accuracy, velocity estimation, multi-browser support and WebGPU are not
