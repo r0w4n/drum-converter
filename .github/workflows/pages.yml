@@ -18,7 +18,7 @@ jobs:
   build:
     name: Build static alpha
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +30,12 @@ jobs:
         working-directory: demo/drum-converter-browser
         run: |
           npm ci
-          node tools/build-static.mjs
+          ./tools/export-models.sh
+          node tools/model-manifest.mjs \
+            --drums model/drums-core.onnx \
+            --adtof model/adtof.onnx \
+            --out model/manifest.json
+          node tools/build-static.mjs --manifest model/manifest.json
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
