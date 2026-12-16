@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "issue": 83,
+  "date": "2026-12-15",
+  "target": "per-onset MIDI velocity 1-127, per instrument",
+  "velocity_source": "midi-derived (not acoustic dynamics)",
+  "dataset": {
+    "name": "Groove MIDI",
+    "selection": "research/velocity/results/groove-subset-expanded-selection.json",
+    "recordings": 177,
+    "splits": {"development": 107, "validation": 34, "held-out": 36},
+    "audio_committed": false
+  },
+  "production_transcriber": {
+    "id": "adtof-Frame_RNN-adtofAll-fold0",
+    "checkout_commit": "b3968fb332f69b65ee07c089fc62f436503755db",
+    "checkpoint": "Frame_RNN_adtofAll_0",
+    "checkpoint_data_sha256": "ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779",
+    "checkpoint_index_sha256": "3fe35e421c448c395984168cd3aa1f979def902df784b6766291e55bb9aa069f",
+    "tensorflow": "2.22.0",
+    "tf_keras": "2.22.0",
+    "madmom_commit": "27f032e8947204902c675e5e341a3faf5dc86dae",
+    "licence": "CC BY-NC-SA 4.0 research use under ADR-0001; not adopted",
+    "held_out_events": 31836,
+    "weights_committed": false
+  },
+  "matched_onsets": {
+    "held_out_recordings": 36,
+    "truth_onsets": 40900,
+    "detected_onsets": 31836,
+    "matched_onsets": 23074,
+    "feature_onsets": 23074,
+    "detection_precision": 0.7247769820329187,
+    "detection_recall": 0.5641564792176039,
+    "detection_f1": 0.6344,
+    "false_positives": 8762,
+    "misses": 17826,
+    "tolerance_ms": 50,
+    "instrument_source": "ground truth of the matched event",
+    "onset_attribution": {
+      "matched": 23074,
+      "onset_error_ms": {
+        "bias": -5.038747034361819,
+        "mean_abs": 10.953787999841987,
+        "median_abs": 7.74688958334302,
+        "p90_abs": 26.45833333332348,
+        "max_abs": 49.99999999999982
+      },
+      "instrument": {
+        "labelled": 23074,
+        "agreement": 0.5821270694287943,
+        "confusion_top": {
+          "crash->ride": 1855,
+          "kick->snare": 969,
+          "snare->kick": 767,
+          "kick->ride": 655,
+          "snare->hihat": 625,
+          "crash->hihat": 577,
+          "crash->snare": 562,
+          "kick->hihat": 484,
+          "crash->kick": 456,
+          "snare->ride": 431
+        }
+      }
+    },
+    "estimators": {
+      "constant": {
+        "support": 23074,
+        "mae": 37.86707983011181,
+        "rmse": 44.060935037281475,
+        "macro_pearson": null
+      },
+      "heuristic": {
+        "support": 23074,
+        "mae": 23.5683927514444,
+        "rmse": 29.491868185571075,
+        "macro_pearson": 0.3123761428548712
+      },
+      "per_instrument_learned_unjittered": {
+        "support": 23074,
+        "mae": 15.137943402261513,
+        "rmse": 21.03491554330192,
+        "macro_pearson": 0.706320182825731
+      },
+      "per_instrument_learned_jittered_seed0": {
+        "support": 23074,
+        "mae": 15.118726847701945,
+        "rmse": 20.94039993127875,
+        "macro_pearson": 0.7130657128901395
+      },
+      "per_instrument_learned_jittered_seed1": {
+        "support": 23074,
+        "mae": 15.185935506993129,
+        "rmse": 21.010900115889108,
+        "macro_pearson": 0.7065659973168997
+      }
+    },
+    "per_instrument_learned_unjittered": {
+      "crash": {"support": 333, "mae": 16.905376242536615, "rmse": 21.158653039495245, "pearson": 0.8596336424178251},
+      "hihat": {"support": 3863, "mae": 15.19003452215446, "rmse": 20.506363616022973, "pearson": 0.5293176621891565},
+      "kick": {"support": 5461, "mae": 9.222474606350033, "rmse": 14.571191889921296, "pearson": 0.8947353164749083},
+      "ride": {"support": 3074, "mae": 20.06585932413591, "rmse": 24.82311127653898, "pearson": 0.659249154196864},
+      "snare": {"support": 7848, "mae": 16.385956574025542, "rmse": 23.01510287476021, "pearson": 0.796208081052787},
+      "tom": {"support": 2495, "mae": 17.771919773671744, "rmse": 22.160853123914695, "pearson": 0.4987772406228452}
+    },
+    "per_instrument_learned_jittered_seed0": {
+      "crash": {"support": 333, "mae": 16.919900990954122, "rmse": 21.076312401482358, "pearson": 0.866970832608069},
+      "hihat": {"support": 3863, "mae": 15.200347570551905, "rmse": 20.31024545745384, "pearson": 0.5353854314647688},
+      "kick": {"support": 5461, "mae": 8.821496445023403, "rmse": 14.127716835728283, "pearson": 0.9010999034565224},
+      "ride": {"support": 3074, "mae": 20.466185692966857, "rmse": 25.051969539662043, "pearson": 0.6558310797811037},
+      "snare": {"support": 7848, "mae": 16.544106360338127, "rmse": 23.101264370129652, "pearson": 0.7966040767341719},
+      "tom": {"support": 2495, "mae": 17.463262511606576, "rmse": 21.646403389698058, "pearson": 0.5225029532962017}
+    }
+  },
+  "oracle_onsets": {
+    "per_instrument_learned_unjittered_seeds_0_1_2": {
+      "macro": {"mae": 17.620365267496137, "mae_std": 0.02687530719161836, "rmse": 24.475946086951794, "rmse_std": 0.02042697255269883, "macro_pearson": 0.6206827481743513, "macro_pearson_std": 0.0012602661606582945},
+      "per_instrument": {
+        "crash": {"support": 535, "mae": 20.180173348613042, "rmse": 24.753563856249304, "pearson": 0.829553292890406},
+        "hihat": {"support": 7654, "mae": 16.411485009590837, "rmse": 21.79470057060524, "pearson": 0.42631880315040016},
+        "kick": {"support": 8473, "mae": 12.49047902842677, "rmse": 20.295858686500534, "pearson": 0.8096258886797815},
+        "ride": {"support": 5055, "mae": 23.607841457897965, "rmse": 29.687322767547794, "pearson": 0.5223577790620642},
+        "snare": {"support": 14282, "mae": 18.464216627834066, "rmse": 25.710584843363915, "pearson": 0.7566038998508232},
+        "tom": {"support": 3458, "mae": 20.2317652106473, "rmse": 25.72108375202203, "pearson": 0.3796368254126325}
+      }
+    },
+    "per_instrument_learned_jittered": {
+      "seed0": {"mae": 17.69443771752831, "rmse": 24.36387558177609, "macro_pearson": 0.6250184443970616},
+      "seed1": {"mae": 17.754971989740863, "rmse": 24.405253953055293, "macro_pearson": 0.621568785893825}
+    }
+  },
+  "jitter": {
+    "grid_ms": [-30, -20, -10, 10, 20, 30],
+    "distribution": "discrete uniform over the symmetric grid",
+    "replicates": 1,
+    "seed": 0,
+    "scope": "development split only",
+    "rows_unjittered": 96224,
+    "rows_jittered_cache": 129679
+  },
+  "not_run": [
+    "shared learned estimator in the ADTOF matched view (bounded runtime exhausted)",
+    "jittered per-instrument matched view for seed 2 (exceeded the bounded command runtime; oracle seed 2 also not completed)"
+  ]
+}
