@@ -56,6 +56,13 @@ claims musical quality. The smoke test drives the full page when both
 models are exported and fails when they are missing unless the model-free mode
 is requested.
 
+Real-music evidence across all 11 MDB Drums MIREX test tracks is in
+[`docs/research/records/2026-12-15-browser-e2e-mdb-multi-track.md`](../../docs/research/records/2026-12-15-browser-e2e-mdb-multi-track.md):
+WASM memory plateaus at 184.8 MiB, every run stayed local, and the aggregate
+macro F1 is 0.5999 (drum stem) / 0.5915 (mixture), improving to 0.6808 / 0.6622
+with the auxiliary collapsed cymbal view. Drums SI-SDR remains negative on 9 of
+11 tracks, so the run validates the page, not musical quality.
+
 ## Layout
 
 | Path | Purpose |
@@ -78,6 +85,9 @@ is requested.
 | `tools/serve.mjs` | Static server with correct `.mjs`/`.wasm` MIME types |
 | `tools/browser_smoke.mjs` | Headless Chromium smoke test and DSP probe |
 | `tools/model_probe.mjs` | Headless Chromium real-model parity and memory probe |
+| `tools/e2e_mdb.mjs` | Full-page MDB run: keeps exports and records every request |
+| `tools/analyze_e2e.py` | Scores exports against MDB ground truth, native and collapsed views |
+| `tools/aggregate_e2e.py` | Cross-track mean/spread, pooled support, direction and taxonomy effects |
 | `model/` | Local ONNX models, **gitignored**, never committed |
 
 ## Reuse of merged code
@@ -191,11 +201,19 @@ PYTHONPATH=../../benchmark:../../research/mdb-drums \
   --class-file "/tmp/dc-mdb/MDB Drums/annotations/class/MusicDelta_Gospel_class.txt" \
   --subclass-file "/tmp/dc-mdb/MDB Drums/annotations/subclass/MusicDelta_Gospel_subclass.txt" \
   --output /tmp/dc-e2e/metrics.json
+
+# Repeat for each track (one subdirectory per track), then aggregate:
+# mean and spread, pooled per-instrument support, mixture-vs-stem direction and
+# taxonomy effects.
+python3 tools/aggregate_e2e.py /tmp/dc-e2e/*/metrics.json \
+  --json-out /tmp/dc-e2e/aggregate.json --markdown-out /tmp/dc-e2e/aggregate.md
 ```
 
 `--excerpt-seconds 60` trims the input in the page first, for the memory-plateau
 comparison. `e2e_mdb.mjs` exits non-zero when the page reports an error, a page
 error occurs, or any network request is non-local or carries a request body.
+`analyze_e2e.py` reports native taxonomy metrics as primary and a collapsed
+cymbal view (ride folded into crash) as an auxiliary ADTOF-observable view.
 
 ## Model setup (not committed)
 
