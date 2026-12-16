@@ -161,6 +161,20 @@ def midi_events(notes: list[dict]) -> list[DrumEvent]:
     return events
 
 
+def collapse_cymbals(events: list[DrumEvent]) -> list[DrumEvent]:
+    """Map ride to crash for the ADTOF-observable auxiliary view.
+
+    ADTOF predicts one merged CY+RD class, so a separate ride reference event
+    can never be matched natively. The collapsed view keeps the native scores
+    as primary and only removes that taxonomy artefact.
+    """
+
+    return [
+        DrumEvent(onset=event.onset, instrument="crash" if event.instrument == "ride" else event.instrument)
+        for event in events
+    ]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", required=True)
@@ -209,7 +223,15 @@ def main() -> int:
     for view, name in (("drumsMidi", "drum_stem"), ("mixtureMidi", "mixture")):
         midi = parse_midi(downloads[view]["path"])
         events = midi_events(midi["notes"])
-        metrics = evaluate_transcription(events, reference_events).to_dict()
+        native = evaluate_transcription(events, reference_events)
+        collapsed = evaluate_transcription(
+            collapse_cymbals(events), collapse_cymbals(reference_events)
+        )
+        metrics = native.to_dict()
+        metrics["collapsed_cymbal_view"] = {
+            "note": "auxiliary only: ADTOF merges crash and ride into CY+RD, so ride reference events are mapped to crash",
+            "metrics": collapsed.to_dict(),
+        }
         velocities = sorted({note["velocity"] for note in midi["notes"]})
         metrics["midi"] = {
             "format": midi["format"],
