@@ -136,18 +136,26 @@ Without both models the page explains what is missing and disables the button.
 
 For static hosting, generate the local model manifest (identities only, no
 weights) so the page can verify models before inference, then build the
-project-site-safe bundle (it vendors ONNX Runtime Web and never copies weights):
+project-site-safe bundle (it vendors ONNX Runtime Web):
 
 ```bash
 node tools/model-manifest.mjs \
   --drums model/drums-core.onnx --adtof model/adtof.onnx \
   --out model/manifest.json
+# Safe default: no weights in the artifact.
 node tools/build-static.mjs --manifest model/manifest.json   # writes dist/
+# Owner-approved Pages deployment: explicitly copy the exported ONNX files
+# from the gitignored model/ directory into dist/model/.
+node tools/build-static.mjs --manifest model/manifest.json --include-models
 node tools/serve.mjs --root dist 8080                         # http://localhost:8080/
 ```
 
-A build without `--manifest` cannot verify any model, so the page will refuse to
-run inference from it; use that only to inspect the interface.
+`--include-models` is refused unless the model source is the gitignored
+`model/` directory (or a path outside the source tree), and the build refuses to
+write weights to an output directory git does not ignore. The default build
+never copies ONNX or audio. A build without `--manifest` cannot verify any
+model, so the page will refuse to run inference from it; use that only to
+inspect the interface.
 
 See [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md)
 for the full build, model-loading, owner-only Pages and rollback procedure.
@@ -274,9 +282,11 @@ read that one file.
 ## Model setup and export (not committed)
 
 Weights are not distributed in this repository. `model/` is gitignored, and the
-static build refuses to copy any `.onnx` file. The owner-approved hosting for the
-non-commercial research alpha is described in [`MODEL-LICENSES.md`](MODEL-LICENSES.md);
-model assets stay separately licensed from the application source.
+static build refuses to copy any `.onnx` file unless `--include-models` is
+passed explicitly for the owner-approved deployment artifact. The
+owner-approved hosting for the non-commercial research alpha is described in
+[`MODEL-LICENSES.md`](MODEL-LICENSES.md); model assets stay separately licensed
+from the application source.
 
 ### Reproducible export script
 
@@ -320,7 +330,7 @@ demo/drum-converter-browser/tools/export-models.sh \
 cd demo/drum-converter-browser
 node tools/model-manifest.mjs \
   --drums model/drums-core.onnx --adtof model/adtof.onnx --out model/manifest.json
-node tools/build-static.mjs --manifest model/manifest.json
+node tools/build-static.mjs --manifest model/manifest.json --include-models
 ```
 
 Expected model file names: `drums-core.onnx`, `adtof.onnx` and `manifest.json`.

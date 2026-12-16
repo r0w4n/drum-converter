@@ -2,10 +2,17 @@
 // Reproducible static build for the Drum Converter alpha.
 //
 // Assembles a deployable directory for a GitHub Pages project site
-// (https://r0w4n.github.io/drum-converter/) using only relative paths. The
-// build never copies model weights or audio: ONNX files are gitignored and are
-// supplied locally by the user at runtime. An optional model manifest (hashes
-// and licence notes only) can be included.
+// (https://r0w4n.github.io/drum-converter/) using only relative paths. By
+// default the build never copies model weights or audio: ONNX files are
+// gitignored and are supplied locally by the user at runtime. An optional model
+// manifest (hashes and licence notes only) can be included.
+//
+// --include-models is the explicit opt-in used to build the owner-approved
+// deployment artifact. It copies ONNX files from the gitignored model/
+// directory (or a path outside the source tree) into dist/model/ and records
+// them in build-manifest.json. The build refuses a model source inside the
+// source tree that is not the gitignored model/ directory, and refuses to write
+// weights to a location git does not ignore.
 //
 // Two builds from the same inputs are byte-identical: files are copied
 // verbatim in sorted order and the generated manifest contains no timestamps.
@@ -13,9 +20,11 @@
 // Usage:
 //   node tools/build-static.mjs [--out dist] [--runtime-dir DIR]
 //        [--manifest model/manifest.json] [--source .]
+//        [--include-models [--models-dir model]]
 //
 // Exit codes: 0 success, 1 build/config error.
 
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   copyFileSync,
@@ -27,7 +36,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SOURCE_FILES = ["index.html", "styles.css", "MODEL-LICENSES.md"];
@@ -35,6 +44,8 @@ const SOURCE_DIRS = ["src"];
 const SOURCE_EXTENSIONS = new Set([".js", ".mjs", ".json"]);
 const RUNTIME_RE = /^ort.*\.(mjs|wasm)$/;
 const FORBIDDEN_EXTENSIONS = new Set([".onnx", ".wav", ".mp3", ".mid", ".midi", ".flac", ".ogg", ".m4a"]);
+const MODEL_EXTENSIONS = new Set([".onnx"]);
+const MODEL_DIR = "model";
 const MANIFEST_NAME = "build-manifest.json";
 
 function parseArgs(argv) {
@@ -43,9 +54,15 @@ function parseArgs(argv) {
     runtimeDir: "node_modules/onnxruntime-web/dist",
     manifest: null,
     source: ".",
+    includeModels: false,
+    modelsDir: MODEL_DIR,
   };
   for (let i = 0; i < argv.length; i++) {
     const name = argv[i];
+    if (name === "--include-models") {
+      options.includeModels = true;
+      continue;
+    }
     if (!name.startsWith("--")) throw new Error(`unexpected argument ${JSON.stringify(name)}`);
     const value = argv[++i];
     if (value === undefined) throw new Error(`--${name.slice(2)} needs a value`);
@@ -54,11 +71,111 @@ function parseArgs(argv) {
       "--runtime-dir": "runtimeDir",
       "--manifest": "manifest",
       "--source": "source",
+      "--models-dir": "modelsDir",
     }[name];
     if (!key) throw new Error(`unknown option ${name}`);
     options[key] = value;
   }
   return options;
+}
+
+// True when child is parent itself or lives below it.
+function isWithin(parent, child) {
+  const rel = relative(parent, child);
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+}
+
+// "ignored" | "not-ignored" | "not-a-repository" | "unknown"
+function gitIgnoreStatus(root, target) {
+  try {
+    execFileSync("git", ["-C", root, "check-ignore", "-q", "--", target], { stdio: "ignore" });
+    return "ignored";
+  } catch (error) {
+    if (error.status === 1) return "not-ignored";
+    if (error.status === 128) return "not-a-repository";
+    return "unknown";
+  }
+}
+
+function gitTrackedFiles(root, target) {
+  try {
+    const output = execFileSync("git", ["-C", root, "ls-files", "-z", "--", target], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return output.split("\0").filter(Boolean);
+  } catch {
+    // Not a git repository (or git unavailable): nothing is tracked there.
+    return [];
+  }
+}
+
+/**
+ * Why a model source may not be used, or an empty array when it is safe.
+ *
+ * Weights may come from the gitignored model/ directory inside the source tree,
+ * or from a path outside the source tree. Any other in-tree location is
+ * refused, as is a model/ file that git actually tracks.
+ *
+ * @param {string} source resolved source directory
+ * @param {string} modelsDir resolved model directory
+ * @param {{tracked?: (root: string, target: string) => string[], ignoreStatus?: (root: string, target: string) => string}} [git]
+ * @returns {string[]}
+ */
+export function modelSourceProblems(source, modelsDir, git = {}) {
+  const tracked = git.tracked ?? gitTrackedFiles;
+  const ignoreStatus = git.ignoreStatus ?? gitIgnoreStatus;
+  const problems = [];
+  if (!isWithin(source, modelsDir)) return problems;
+
+  const rel = relative(source, modelsDir).split(sep).join("/");
+  const top = rel.split("/")[0];
+  if (top !== MODEL_DIR) {
+    problems.push(
+      `model source ${modelsDir} is inside the source tree at ${rel || "."}; ` +
+        `only the gitignored ${MODEL_DIR}/ directory (or a path outside the source tree) may hold weights`,
+    );
+    return problems;
+  }
+  if (ignoreStatus(source, rel) === "not-ignored") {
+    problems.push(`model source ${modelsDir} is not gitignored; weights must never be committable`);
+  }
+  const trackedFiles = tracked(source, rel);
+  if (trackedFiles.length) {
+    problems.push(
+      `model source ${modelsDir} contains files tracked by git: ${trackedFiles.join(", ")}; ` +
+        "weights must never be committed",
+    );
+  }
+  return problems;
+}
+
+/**
+ * Why model weights may not be written to this output, or an empty array.
+ *
+ * Weights must never land in a directory git would track. Outside the source
+ * tree this build cannot make that judgment, so it only checks in-tree output.
+ *
+ * @param {string} source resolved source directory
+ * @param {string} out resolved output directory
+ * @param {string[]} modelNames ONNX file names that will be written to model/
+ * @param {(root: string, target: string) => string} [ignoreStatus]
+ * @returns {string[]}
+ */
+export function weightDestinationProblems(source, out, modelNames, ignoreStatus = gitIgnoreStatus) {
+  const problems = [];
+  if (!isWithin(source, out)) return problems;
+  for (const name of modelNames) {
+    const destination = join(out, MODEL_DIR, name);
+    const status = ignoreStatus(source, relative(source, destination));
+    if (status === "not-ignored" || status === "unknown") {
+      problems.push(
+        `refusing to write model weights to ${destination}: git does not ignore it. ` +
+          "Add the build output directory to .gitignore or choose an output outside the source tree.",
+      );
+    }
+  }
+  return problems;
 }
 
 function walk(root, directory, extensions) {
@@ -151,16 +268,45 @@ function main() {
     );
   }
 
+  const modelsDir = resolve(source, options.modelsDir);
+  const modelFiles = [];
+  if (options.includeModels) {
+    if (!existsSync(modelsDir) || !statSync(modelsDir).isDirectory()) {
+      throw new Error(`--include-models was given but the model directory does not exist: ${modelsDir}`);
+    }
+    const problems = modelSourceProblems(source, modelsDir);
+    if (problems.length) throw new Error(problems.join("\n"));
+    for (const name of readdirSync(modelsDir).sort()) {
+      const full = join(modelsDir, name);
+      if (MODEL_EXTENSIONS.has(extname(name).toLowerCase()) && statSync(full).isFile()) {
+        modelFiles.push(name);
+      }
+    }
+    if (!modelFiles.length) {
+      throw new Error(`--include-models was given but no ONNX files were found in ${modelsDir}`);
+    }
+    if (isWithin(out, modelsDir)) {
+      throw new Error(`refusing to include models from ${modelsDir}: it is inside the build output ${out}`);
+    }
+    const destinationProblems = weightDestinationProblems(source, out, modelFiles);
+    if (destinationProblems.length) throw new Error(destinationProblems.join("\n"));
+    if (!existsSync(join(source, "MODEL-LICENSES.md"))) {
+      throw new Error("refusing to include models without MODEL-LICENSES.md in the source tree");
+    }
+  }
+
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
   const inventory = [];
-  const copy = (from, to) => {
-    assertNoWeights(to);
+  const copy = (from, to, { allowModel = false } = {}) => {
+    if (!allowModel) assertNoWeights(to);
     mkdirSync(dirname(join(out, to)), { recursive: true });
     copyFileSync(from, join(out, to));
     const bytes = readFileSync(join(out, to));
-    inventory.push({ path: to, bytes: bytes.byteLength, sha256: sha256(bytes) });
+    const entry = { path: to, bytes: bytes.byteLength, sha256: sha256(bytes) };
+    inventory.push(entry);
+    return entry;
   };
 
   for (const file of sourceFiles) copy(join(source, file), file);
@@ -169,7 +315,13 @@ function main() {
   }
   if (manifestPath) copy(manifestPath, "model/manifest.json");
 
+  const modelEntries = [];
+  for (const name of modelFiles) {
+    modelEntries.push(copy(join(modelsDir, name), `${MODEL_DIR}/${name}`, { allowModel: true }));
+  }
+
   inventory.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  modelEntries.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   const basePathSafe = basePathProblems(out, inventory.map((entry) => entry.path));
   if (basePathSafe.length) {
     throw new Error(`root-relative asset paths would break the project site:\n${basePathSafe.join("\n")}`);
@@ -180,15 +332,19 @@ function main() {
     format: 1,
     basePath: "./",
     projectSite: "https://r0w4n.github.io/drum-converter/",
-    weightsIncluded: false,
+    weightsIncluded: modelEntries.length > 0,
     modelManifestIncluded: Boolean(manifestPath),
+    modelFiles: modelEntries,
     files: inventory,
   };
   writeFileSync(join(out, MANIFEST_NAME), JSON.stringify(manifest, null, 2) + "\n");
 
   const total = inventory.reduce((sum, entry) => sum + entry.bytes, 0);
+  const weightSummary = modelEntries.length
+    ? `${modelEntries.length} model file(s) included`
+    : "no weights";
   console.log(
-    `built ${out}: ${inventory.length} files, ${total} bytes, base path safe, no weights`,
+    `built ${out}: ${inventory.length} files, ${total} bytes, base path safe, ${weightSummary}`,
   );
 }
 
