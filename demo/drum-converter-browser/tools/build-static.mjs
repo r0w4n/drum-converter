@@ -30,7 +30,7 @@ import {
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SOURCE_FILES = ["index.html", "styles.css"];
+const SOURCE_FILES = ["index.html", "styles.css", "MODEL-LICENSES.md"];
 const SOURCE_DIRS = ["src"];
 const SOURCE_EXTENSIONS = new Set([".js", ".mjs", ".json"]);
 const RUNTIME_RE = /^ort.*\.(mjs|wasm)$/;

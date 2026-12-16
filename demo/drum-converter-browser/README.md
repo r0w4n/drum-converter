@@ -1,8 +1,11 @@
 # Drum Converter end-to-end browser demo
 
 Fully local prototype of the Drum Converter pipeline. The page is an
-**experimental alpha**: it demonstrates the integrated path, not product
-accuracy.
+**experimental alpha** and **non-commercial research software**: it demonstrates
+the integrated path, not product accuracy. It is not a commercial service.
+
+Model assets are licensed separately from the application source; see
+[`MODEL-LICENSES.md`](MODEL-LICENSES.md).
 
 > Static alpha packaging, project-site base paths, the model-integrity manifest
 > and the owner-only Pages runbook are documented in
@@ -103,6 +106,9 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `tools/aggregate_e2e.py` | Cross-track mean/spread, pooled support, direction and taxonomy effects |
 | `src/adtof/taxonomy.json` | Canonical ADTOF-class to product-class and GM-pitch table |
 | `src/adtof/taxonomy.js` | Browser-side taxonomy accessors used by peak picking and the MIDI writer |
+| `tools/model-manifest.mjs` | Builds the identity, licence, attribution and conversion-provenance manifest |
+| `tools/export-models.sh` | Reproducible in-CI export of both ONNX models with checkpoint verification |
+| `MODEL-LICENSES.md` | Verified model licence terms, attribution, provenance and separation from source licensing |
 | `model/` | Local ONNX models, **gitignored**, never committed |
 
 ## Reuse of merged code
@@ -265,44 +271,76 @@ Tom predictions stay a distinct generic class and are never suppressed. The
 table lives in `src/adtof/taxonomy.json`; the browser and the Python tools both
 read that one file.
 
-## Model setup (not committed)
+## Model setup and export (not committed)
 
-Weights are not distributed in this repository. `model/` is gitignored.
+Weights are not distributed in this repository. `model/` is gitignored, and the
+static build refuses to copy any `.onnx` file. The owner-approved hosting for the
+non-commercial research alpha is described in [`MODEL-LICENSES.md`](MODEL-LICENSES.md);
+model assets stay separately licensed from the application source.
 
-### Open-Unmix drums core
+### Reproducible export script
 
-Follow `research/separation-strategy/README.md` to create the pinned Python
-environment, then export the drums core graph:
+[`tools/export-models.sh`](tools/export-models.sh) is the in-CI export path. It:
 
-```bash
-cd research/separation-strategy
-python3 -m venv venv
-venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0+cpu torchaudio==2.11.1+cpu
-venv/bin/pip install numpy==2.5.5 onnx==1.23.2 onnxruntime==1.32.0 soundfile==0.14.0 tqdm==4.70.1
-venv/bin/pip install --no-deps openunmix==1.3.0
-
-venv/bin/python make_test_signal.py --out-dir /tmp/dc-model/signal
-TORCH_HOME=/tmp/dc-model/torch-home venv/bin/python reference_pipeline.py \
-  --signal-dir /tmp/dc-model/signal --work-dir /tmp/dc-model/fixtures-drums0 \
-  --targets drums --niter 0 --export-onnx
-mkdir -p ../../demo/drum-converter-browser/model
-cp /tmp/dc-model/fixtures-drums0/drums-core.onnx ../../demo/drum-converter-browser/model/
-```
-
-The export rewrites the traced frame constants so one graph runs at any frame
-count.
-
-### ADTOF
-
-Follow `demo/adtof-browser/README.md` for the pinned ADTOF checkout and Python
-environment, then:
+- bootstraps the pinned ADTOF environment with `research/adtof/bootstrap_env.sh`
+  and exports `adtof.onnx` with `research/adtof/export_onnx.py` (opset 17);
+- creates the pinned Open-Unmix environment and exports `drums-core.onnx` with
+  `research/separation-strategy/reference_pipeline.py --targets drums --niter 0 --export-onnx`;
+- verifies the Open-Unmix drums checkpoint (`drums-9619578f.pth`, 35,637,796 B,
+  SHA-256 `9619578f…`) and the ADTOF checkpoint data/index SHA-256 values against
+  the research records;
+- writes only into the gitignored `model/` directory or an external `--out`/`--work-dir`,
+  reuses verified caches, and fails clearly if a checkpoint cannot be obtained.
 
 ```bash
-cd demo/adtof-browser
-mkdir -p model
-PYTHONPATH=/path/to/ADTOF TF_USE_LEGACY_KERAS=1 python tools/export_model.py model/adtof.onnx
-cp model/adtof.onnx ../drum-converter-browser/model/adtof.onnx
+# From the repository root. Needs network access, Python 3.14, a C compiler and
+# roughly 10-20 minutes for the ADTOF bootstrap plus the torch install.
+demo/drum-converter-browser/tools/export-models.sh
+
+# Verify existing outputs and cached checkpoints without installing anything.
+demo/drum-converter-browser/tools/export-models.sh --check
+
+# External work/output directory instead of model/.
+DRUM_MODEL_WORK_DIR=/tmp/dc-models demo/drum-converter-browser/tools/export-models.sh \
+  --out /tmp/dc-models/out
 ```
+
+Useful environment overrides: `DRUM_ASSETS_CACHE` (pinned payload cache),
+`ADTOF_CACHE`, `TORCH_HOME` and `DRUM_UNMIX_VENV`. None may live inside the
+checkout except the gitignored `model/` output.
+
+### Owner Pages workflow command
+
+The owner-controlled Pages workflow (not modified by this repository's agents)
+should call, from the repository root:
+
+```bash
+demo/drum-converter-browser/tools/export-models.sh \
+  --out demo/drum-converter-browser/model
+cd demo/drum-converter-browser
+node tools/model-manifest.mjs \
+  --drums model/drums-core.onnx --adtof model/adtof.onnx --out model/manifest.json
+node tools/build-static.mjs --manifest model/manifest.json
+```
+
+Expected model file names: `drums-core.onnx`, `adtof.onnx` and `manifest.json`.
+The manifest records each model's label, source URL, upstream licence and licence
+URL, attribution, training-data caveat, conversion details (source checkpoint
+SHA-256, ONNX SHA-256 and size, tool and versions) and the bounded
+`redistribution: "approved-noncommercial-alpha"` status. It contains no weights.
+
+### Manual fallback
+
+The individual steps are documented in
+[`research/separation-strategy/README.md`](../../research/separation-strategy/README.md)
+and [`research/adtof/README.md`](../../research/adtof/README.md). Pinned
+Open-Unmix packages are torch 2.15.0+cpu, torchaudio 2.11.1+cpu, numpy 2.5.5,
+onnx 1.23.2, onnxruntime 1.32.0, soundfile 0.14.0, tqdm 4.70.1 and openunmix
+1.3.0. Pinned ADTOF packages come from `research/adtof/requirements.lock.txt`.
+
+The ADTOF ONNX serialisation is not byte-deterministic (several sizes and
+checksums are numerically equivalent), so a manifest checksum identifies one
+export rather than a reproducible upstream constant.
 
 ## Tests
 
@@ -381,9 +419,15 @@ Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
 
 ## Licences and limitations
 
+- The application is **non-commercial research software**. Model assets are
+  licensed separately from the application source; see
+  [`MODEL-LICENSES.md`](MODEL-LICENSES.md).
 - Open-Unmix `umxhq` weights are MIT-distributed but trained on MUSDB18-HQ,
-  which is non-commercial. **The model is not adopted.**
-- ADTOF code and weights are **CC BY-NC-SA 4.0**.
+  which is non-commercial. **The model is not adopted as a product model.**
+  Hosting is approved only for the non-commercial research alpha.
+- ADTOF code and weights are **CC BY-NC-SA 4.0**; the derived ONNX is
+  share-alike and non-commercial.
+- Neither model licence resolves third-party training-data rights.
 - No velocity prediction: ADTOF emits class activations only, so MIDI velocity
   is fixed at 100.
 - Peak picking is simplified compared with madmom's
