@@ -126,6 +126,7 @@ python research/velocity/run_adtof_events.py \
 - Number of runs and aggregation: one seed. No variance estimate is reported for the learned estimators because only one seed ran; constant and heuristic have no seed variance by construction.
 - Raw artifacts and logs location: `$RUNNER_TEMP/velocity` (feature cache, ADTOF event JSON, logs) and `$RUNNER_TEMP/adtof-cache` (ADTOF weights and virtualenv), outside the checkout. Committed artifacts are [`velocity-adtof-matched.json`](../../../research/velocity/results/velocity-adtof-matched.json) and [`velocity-adtof-matched.md`](../../../research/velocity/results/velocity-adtof-matched.md).
 - Steps for another agent to reproduce: run the commands above in order; the ADTOF bootstrap and subset fetch are resumable. A three-seed run needs a longer allowance than five minutes or a machine where the learned fits complete within it.
+- Re-run confirmation: the seed-0 matched command was re-run on the final source (2 min 10 s) and reproduced the committed JSON and Markdown exactly, so the reported tables are not from stale inputs.
 - Known nondeterminism: ADTOF inference is deterministic given the weights; the learned gradient-boosting candidate is seeded; CPU timing is not a claimed metric.
 
 ## Metrics
