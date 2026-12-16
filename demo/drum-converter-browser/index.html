@@ -56,12 +56,13 @@
     <header>
       <h1>Drum Converter browser demo <span class="alpha-badge">experimental alpha</span></h1>
       <p class="subtitle">
-        Local-only pipeline: audio → Open-Unmix drums separation → drumless WAV + ADTOF MIDI.
-        No upload, no backend, no remote inference.
+        Non-commercial research software: local-only pipeline, audio → Open-Unmix drums
+        separation → drumless WAV + ADTOF MIDI. No upload, no backend, no remote inference.
       </p>
       <p class="alpha-note">
         Experimental alpha: accuracy is limited, MIDI velocity is fixed, and this is not a
-        finished product. Known limitations are listed at the bottom of the page.
+        finished product. This is free non-commercial research software, not a commercial
+        service. Known limitations are listed at the bottom of the page.
       </p>
     </header>
 
@@ -82,6 +83,14 @@
           they stay in this browser tab and are never uploaded. The SHA-256 of each file is
           checked against the local manifest before inference starts.
         </p>
+        <p class="muted">
+          Model licences, attribution and provenance:
+          <a href="./MODEL-LICENSES.md">MODEL-LICENSES.md</a>. The Open-Unmix drums core is
+          MIT-distributed (<a href="https://zenodo.org/records/3370489">Zenodo 3370489</a>)
+          but trained on non-commercial MUSDB18-HQ; ADTOF is
+          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
+          Model assets are licensed separately from the application source.
+        </p>
         <div class="row model-inputs">
           <label>
             Open-Unmix drums core
@@ -95,10 +104,11 @@
         <pre id="model-instructions" hidden>
 The page needs two local ONNX models. They are not committed: the Open-Unmix
 weights are trained on MUSDB18-HQ (non-commercial terms) and ADTOF is
-CC BY-NC-SA 4.0. Redistribution is not approved.
+CC BY-NC-SA 4.0. Hosting is approved only for the non-commercial research
+alpha; see MODEL-LICENSES.md. No weights are bundled in this repository.
 
   1. Follow README.md in demo/drum-converter-browser to export them.
-  2. Generate a local manifest (hashes only, no weights):
+  2. Generate a local manifest (hashes and provenance, no weights):
        node tools/model-manifest.mjs --drums model/drums-core.onnx \
          --adtof model/adtof.onnx --out model/manifest.json
   3. Either place the files in model/ and reload, or choose them with the
@@ -152,10 +162,14 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
         <h2>Limitations and licences</h2>
         <ul>
           <li>
-            <strong>Models are not adopted.</strong> Open-Unmix <code>umxhq</code> weights are
-            distributed under MIT terms but trained on MUSDB18-HQ, whose terms are
-            non-commercial; ADTOF code and weights are <strong>CC BY-NC-SA 4.0</strong>. This is
-            a research prototype, and no weights are distributed here.
+            <strong>Model licences are separate from the application source.</strong>
+            Open-Unmix <code>umxhq</code> weights are distributed under MIT terms but trained
+            on MUSDB18-HQ, whose terms are non-commercial; ADTOF code and weights are
+            <strong>CC BY-NC-SA 4.0</strong>. Hosting is approved only for this
+            non-commercial research alpha, and no weights are committed here. Neither
+            licence resolves third-party training-data rights. See
+            <a href="./MODEL-LICENSES.md">MODEL-LICENSES.md</a> for the full notices,
+            attribution and provenance.
           </li>
           <li>
             <strong>No velocity prediction:</strong> ADTOF emits class activations only, so MIDI
