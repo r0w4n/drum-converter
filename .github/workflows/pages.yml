@@ -35,7 +35,7 @@ jobs:
             --drums model/drums-core.onnx \
             --adtof model/adtof.onnx \
             --out model/manifest.json
-          node tools/build-static.mjs --manifest model/manifest.json
+          node tools/build-static.mjs --manifest model/manifest.json --include-models
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
