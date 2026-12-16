@@ -57,11 +57,24 @@ async function runJob(id, payload) {
   const timings = {};
   let mark = performance.now();
 
-  const { separationUrl, adtofUrl, samples, channels, nSamples, monoMixture, chunking = {} } =
-    payload;
+  const {
+    separationUrl,
+    adtofUrl,
+    separationSha256,
+    adtofSha256,
+    samples,
+    channels,
+    nSamples,
+    monoMixture,
+    chunking = {},
+  } = payload;
 
   postProgress(id, STAGE.LOAD_SEPARATION, 0.03);
-  const separation = await loadSeparationModel(ort, { modelUrl: separationUrl, signal });
+  const separation = await loadSeparationModel(ort, {
+    modelUrl: separationUrl,
+    signal,
+    expectedSha256: separationSha256,
+  });
   throwIfAborted(signal);
   timings.separationLoad = performance.now() - mark;
   mark = performance.now();
@@ -114,7 +127,11 @@ async function runJob(id, payload) {
   const extractor = new FeatureExtractor();
 
   postProgress(id, STAGE.LOAD_ADTOF, 0.6);
-  const adtof = await loadAdtofModel(ort, { modelUrl: adtofUrl, signal });
+  const adtof = await loadAdtofModel(ort, {
+    modelUrl: adtofUrl,
+    signal,
+    expectedSha256: adtofSha256,
+  });
   throwIfAborted(signal);
   timings.adtofLoad = performance.now() - mark;
   mark = performance.now();

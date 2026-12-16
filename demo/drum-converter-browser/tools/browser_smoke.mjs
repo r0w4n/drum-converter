@@ -16,7 +16,7 @@
 //
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
 //        [--seconds 30] [--audio clip.wav] [--json-out file]
-//        [--allow-missing-models]
+//        [--allow-missing-models] [--synthetic-models]
 //
 // --seconds sets the length of the deterministic, licence-free synthetic WAV
 // used for the end-to-end run (default 2). Use 30 to reproduce the recorded
@@ -25,12 +25,14 @@
 // clip itself stays outside the repository.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { downloadProblems, expectedOnsetRows, prerequisiteState } from "./smoke-config.mjs";
+import { syntheticModels } from "./synthetic-models.mjs";
 
 function makeWav(seconds = 1, sampleRate = 44100) {
   const length = seconds * sampleRate;
@@ -72,15 +74,30 @@ const seconds = Number(option("seconds", 2));
 const audioOption = option("audio", null);
 const audioPath = audioOption ? resolve(audioOption) : null;
 const allowMissingModels = args.includes("--allow-missing-models");
+// --synthetic-models materialises tiny Identity ONNX models when the real
+// weights are absent. They exercise the runtime plumbing, not musical accuracy.
+const useSyntheticModels = args.includes("--synthetic-models");
 if (audioPath && !existsSync(audioPath)) {
   console.error(`error: --audio file not found: ${audioPath}`);
   process.exit(1);
 }
 
-const models = [
-  { label: "Open-Unmix drums core", path: join(here, "model", "drums-core.onnx") },
-  { label: "ADTOF", path: join(here, "model", "adtof.onnx") },
-].map((model) => ({ ...model, present: existsSync(model.path) }));
+const modelDir = join(here, "model");
+const createdModelFiles = [];
+const modelDefs = [
+  { label: "Open-Unmix drums core", name: "drums-core.onnx" },
+  { label: "ADTOF", name: "adtof.onnx" },
+].map((model) => ({ ...model, path: join(modelDir, model.name) }));
+if (useSyntheticModels) {
+  const synthetic = syntheticModels();
+  mkdirSync(modelDir, { recursive: true });
+  for (const def of modelDefs) {
+    if (existsSync(def.path)) continue;
+    writeFileSync(def.path, synthetic[def.name === "drums-core.onnx" ? "drums" : "adtof"]);
+    createdModelFiles.push(def.path);
+  }
+}
+const models = modelDefs.map((model) => ({ ...model, present: existsSync(model.path) }));
 const prerequisites = prerequisiteState({
   nodeModules: existsSync(join(here, "node_modules")),
   models,
@@ -91,6 +108,29 @@ if (!prerequisites.ok) {
   process.exit(1);
 }
 const missingModels = models.filter((model) => !model.present);
+
+// The page refuses to create an inference session without expected checksums.
+// For the smoke test, derive a temporary manifest from the local exported
+// weights (the file is gitignored and removed afterwards). This proves the
+// integrity plumbing, not the provenance of the weights.
+const manifestPath = join(here, "model", "manifest.json");
+let createdManifest = false;
+if (!missingModels.length && !existsSync(manifestPath)) {
+  const entries = {};
+  for (const [role, file] of [
+    ["drums", "drums-core.onnx"],
+    ["adtof", "adtof.onnx"],
+  ]) {
+    const bytes = readFileSync(join(here, "model", file));
+    entries[role] = {
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      bytes: bytes.byteLength,
+      redistribution: "not-approved",
+    };
+  }
+  writeFileSync(manifestPath, JSON.stringify({ version: 1, models: entries }, null, 2) + "\n");
+  createdManifest = true;
+}
 
 const { default: puppeteer } = await import("puppeteer-core");
 
@@ -110,6 +150,7 @@ const report = {
     nodeModules: true,
     models: missingModels.length ? "missing" : "present",
     mode: prerequisites.mode,
+    syntheticModels: useSyntheticModels,
     seconds,
     audio: audioOption ? "file" : "synthetic",
   },
@@ -119,6 +160,14 @@ try {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
+  const requests = [];
+  page.on("request", (request) => {
+    requests.push({
+      url: request.url(),
+      method: request.method(),
+      hasBody: Boolean(request.postData()),
+    });
+  });
   await page.goto(`http://localhost:${port}/index.html`, { waitUntil: "load" });
   await page.waitForFunction(
     () => {
@@ -127,6 +176,23 @@ try {
     },
     { timeout: 60000 },
   );
+
+  if (useSyntheticModels && !missingModels.length) {
+    // The page found the served models. Now feed the same bytes through the
+    // local file inputs so the no-upload, integrity-checked selection path is
+    // exercised before the run.
+    await (await page.$("#drums-model-input")).uploadFile(join(modelDir, "drums-core.onnx"));
+    await (await page.$("#adtof-model-input")).uploadFile(join(modelDir, "adtof.onnx"));
+    await page.waitForFunction(
+      () => document.getElementById("model-status").textContent.includes("found locally"),
+      { timeout: 60000 },
+    );
+    report.syntheticModels = {
+      note: "Identity ONNX models: runtime plumbing only, not Open-Unmix/ADTOF accuracy.",
+      servedDetected: true,
+      fileSelected: true,
+    };
+  }
 
   const directory = mkdtempSync(join(tmpdir(), "drum-converter-demo-"));
   let wavPath = audioPath;
@@ -223,6 +289,25 @@ try {
   report.pageErrors = pageErrors;
   if (pageErrors.length) failed = true;
 
+  // Network evidence: user audio and models are local. Every request must be
+  // same-origin, a blob/data URL, and carry no request body.
+  const localOrigin = `http://localhost:${port}/`;
+  report.network = {
+    requests,
+    problems: requests
+      .filter(
+        (request) =>
+          request.hasBody ||
+          !(
+            request.url.startsWith(localOrigin) ||
+            request.url.startsWith("blob:") ||
+            request.url.startsWith("data:")
+          ),
+      )
+      .map((request) => `${request.method} ${request.url}${request.hasBody ? " (with body)" : ""}`),
+  };
+  if (report.network.problems.length) failed = true;
+
   const dspPage = await browser.newPage();
   const dspErrors = [];
   dspPage.on("pageerror", (error) => dspErrors.push(String(error)));
@@ -238,6 +323,8 @@ try {
 } finally {
   await browser.close();
   server.kill();
+  if (createdManifest) rmSync(manifestPath, { force: true });
+  for (const file of createdModelFiles) rmSync(file, { force: true });
 }
 
 const text = JSON.stringify(report, null, 2);

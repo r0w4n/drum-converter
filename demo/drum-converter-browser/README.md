@@ -1,6 +1,14 @@
 # Drum Converter end-to-end browser demo
 
-Fully local prototype of the Drum Converter pipeline:
+Fully local prototype of the Drum Converter pipeline. The page is an
+**experimental alpha**: it demonstrates the integrated path, not product
+accuracy.
+
+> Static alpha packaging, project-site base paths, the model-integrity manifest
+> and the owner-only Pages runbook are documented in
+> [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md).
+
+Pipeline:
 
 ```
 WAV/MP3 ──Web Audio──▶ stereo + mono 44.1 kHz
@@ -120,10 +128,23 @@ node tools/serve.mjs   # http://localhost:8080
 Open the page, choose a WAV/MP3, and press **Separate, transcribe and export**.
 Without both models the page explains what is missing and disables the button.
 
-For static hosting, vendor the ONNX Runtime Web bundle: the worker imports
-`node_modules/onnxruntime-web/dist/ort.min.mjs` (and the runtime loads its `.wasm`
-files from the same directory) from the served tree, and `node_modules/` is not
-committed.
+For static hosting, generate the local model manifest (identities only, no
+weights) so the page can verify models before inference, then build the
+project-site-safe bundle (it vendors ONNX Runtime Web and never copies weights):
+
+```bash
+node tools/model-manifest.mjs \
+  --drums model/drums-core.onnx --adtof model/adtof.onnx \
+  --out model/manifest.json
+node tools/build-static.mjs --manifest model/manifest.json   # writes dist/
+node tools/serve.mjs --root dist 8080                         # http://localhost:8080/
+```
+
+A build without `--manifest` cannot verify any model, so the page will refuse to
+run inference from it; use that only to inspect the interface.
+
+See [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md)
+for the full build, model-loading, owner-only Pages and rollback procedure.
 
 ## Chunking and worker parameters
 
@@ -180,7 +201,9 @@ ADTOF frames. `--seconds` is ignored when `--audio` is given.
 ## Reproducing the real-music MDB Drums validation
 
 With both models exported, the end-to-end validator keeps the page's actual
-drumless WAV and MIDI on disk and records every network request:
+drumless WAV and MIDI on disk and records every network request. Generate
+`model/manifest.json` first (see the static build section), because the page
+refuses to create an inference session without expected checksums:
 
 ```bash
 cd demo/drum-converter-browser
@@ -310,6 +333,12 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 # stays outside the repository; use a licensed multi-minute track for the long
 # run (needs both models).
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --audio /path/to/clip.wav
+
+# Full plumbing run without the licensed weights: generates tiny deterministic
+# Identity ONNX models, serves them, then re-selects them through the local file
+# inputs. It exercises integrity checks, the worker, WAV/MIDI downloads and the
+# network log, but says nothing about Open-Unmix/ADTOF accuracy.
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --synthetic-models
 
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial

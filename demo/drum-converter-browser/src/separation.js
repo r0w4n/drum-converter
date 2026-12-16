@@ -7,6 +7,7 @@
 
 import { processChunked } from "./chunking.js";
 import { separate } from "./dsp.mjs";
+import { verifyModelIdentity } from "./model-manifest.js";
 
 export const DRUMS_MODEL_URL = "./model/drums-core.onnx";
 export const N_FFT = 4096;
@@ -30,11 +31,16 @@ export class ModelUnavailableError extends Error {
 
 /**
  * Fetch a local ONNX model and create a WASM inference session.
+ *
+ * `expectedSha256` is mandatory: the bytes are verified before any session is
+ * created, so a missing manifest entry fails with an actionable error instead
+ * of silently running an unverified model.
+ *
  * @param {object} ort onnxruntime-web namespace
  */
 export async function loadModel(
   ort,
-  { modelUrl = DRUMS_MODEL_URL, fetchImpl = fetch, signal } = {},
+  { modelUrl = DRUMS_MODEL_URL, fetchImpl = fetch, signal, expectedSha256 } = {},
 ) {
   if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
   const response = await fetchImpl(modelUrl, { signal });
@@ -47,6 +53,11 @@ export async function loadModel(
   }
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
+  await verifyModelIdentity(
+    bytes,
+    { sha256: expectedSha256 },
+    { role: "drums", label: "Open-Unmix drums core" },
+  );
   const session = await ort.InferenceSession.create(bytes, {
     executionProviders: ["wasm"],
     graphOptimizationLevel: "all",
