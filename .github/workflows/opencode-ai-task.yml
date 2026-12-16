@@ -1,0 +1,126 @@
+name: OpenCode AI task
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' && inputs.task_mode == 'remediation' &&
+      inputs.remediation_event == 'checks-passed' && !inputs.dry_run &&
+      format('Close AI CI remediation for PR #{0}', inputs.pr_number) || 'OpenCode AI task' }}
+
+on:
+  # The owner explicitly authorises implementation by applying ai-task.
+  # Status changes are lifecycle reporting only and never start an agent.
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      task_mode:
+        description: Implementation, PR revision, or CI-failure remediation
+        required: true
+        default: implementation
+        type: choice
+        options: [implementation, revision, remediation]
+      issue_number:
+        description: Issue number (implementation mode)
+        required: false
+        type: string
+      pr_number:
+        description: Existing PR number (revision or remediation mode)
+        required: false
+        type: string
+      comment_id:
+        description: Feedback comment ID (revision retry)
+        required: false
+        type: string
+      remediation_event:
+        description: Remediation trigger outcome
+        required: false
+        default: checks-failed
+        type: choice
+        options: [checks-failed, checks-passed]
+      remediation_max_attempts:
+        description: Maximum remediation attempts per failure episode
+        required: false
+        default: '3'
+        type: string
+      conflict_head:
+        description: Exact PR head for a confirmed sync conflict
+        required: false
+        type: string
+      conflict_base:
+        description: Exact target head for a confirmed sync conflict
+        required: false
+        type: string
+      dry_run:
+        description: Run authorisation checks only
+        required: false
+        default: true
+        type: boolean
+      proposal_paths:
+        description: Comma-separated exact workflow filenames for an owner-dispatched protected proposal
+        required: false
+        default: ''
+        type: string
+      apply_proposal:
+        description: Owner approval comment ID applying one presented protected proposal
+        required: false
+        default: ''
+        type: string
+
+# actions: write is required in remediation mode: the reusable workflow's
+# notify job dispatches bounded retries, and a nested job may never request
+# more than its caller grants (write also covers the failed-check log reads).
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  # checks: read verifies failing checks (Checks API); actions: write covers
+  # job-log reads and lets Central dispatch bounded remediation retries. A
+  # called workflow may never elevate beyond these grants.
+  checks: read
+  actions: write
+
+jobs:
+  ai-task:
+    # The central workflow owns all classification and authorisation; this
+    # caller only routes events (an ai-task label, PR feedback comments
+    # and manual dispatch).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' && github.event.action == 'labeled' &&
+       github.event.label.name == 'ai-task') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request)
+    uses: r0w4n/central-ai-workflow/.github/workflows/opencode-ai-task.yml@main
+    with:
+      task_mode: ${{ github.event_name == 'issue_comment' && 'revision' || inputs.task_mode || 'implementation' }}
+      issue_number: ${{ format('{0}', github.event_name == 'issues' && github.event.issue.number || inputs.issue_number) }}
+      pr_number: ${{ format('{0}', github.event_name == 'issue_comment' && github.event.issue.number || inputs.pr_number) }}
+      comment_id: ${{ format('{0}', github.event_name == 'issue_comment' && github.event.comment.id || inputs.comment_id) }}
+      remediation_event: ${{ inputs.remediation_event || 'checks-failed' }}
+      remediation_max_attempts: ${{ inputs.remediation_max_attempts || '3' }}
+      conflict_head: ${{ inputs.conflict_head || '' }}
+      conflict_base: ${{ inputs.conflict_base || '' }}
+      proposal_paths: ${{ inputs.proposal_paths || '' }}
+      apply_proposal: ${{ inputs.apply_proposal || '' }}
+      # Used to dispatch bounded automatic retries after a failed attempt.
+      caller_workflow: opencode-ai-task.yml
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      # Set this to the App bot login when initial PRs use App publication.
+      automation_pr_author: central-ai-publisher[bot]
+      # If this repository needs project-specific preparation, add a local
+      # .github/actions/setup-ai-task/action.yml and opt in here.
+      # setup: true
+      # Optional fresh code graph for coding agents (default false).
+      # graphify: true
+      # Optional: bound automatic implementation checkpoint continuations
+      # (default 3; the caller's workflow_dispatch inputs are reused).
+      # implementation_max_attempts: '3'
+      # Initial PRs always start in draft. The bounded review chain marks
+      # successful work ready after required checks and review pass.
+    secrets:
+      OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+      # Required for revision and remediation modes so branch pushes trigger
+      # pull_request checks and preview workflows. Also recommended for
+      # initial PRs. The App must be installed on this repository with
+      # contents: write and pull requests: write.
+      APP_ID: ${{ secrets.APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
