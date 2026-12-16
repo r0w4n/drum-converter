@@ -388,6 +388,12 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --audio /path/to/clip.wav
 # network log, but says nothing about Open-Unmix/ADTOF accuracy.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --synthetic-models
 
+# Same full page path against a built static artifact instead of the source tree
+# (build it first, e.g. with --include-models), so what is exercised is exactly
+# the deployable layout. --root defaults to this demo directory; the DSP-only
+# probe is skipped when the served root does not contain test/dsp-browser.html.
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --synthetic-models --root dist
+
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
 

@@ -270,6 +270,34 @@ test("modelSourceProblems refuses tracked or non-ignored model files", () => {
   assert.match(notIgnored.join("\n"), /not gitignored/);
 });
 
+test("modelSourceProblems refuses tracked weights in a real git repository", (t) => {
+  if (spawnSync("git", ["--version"]).status !== 0) {
+    t.skip("git is not available");
+    return;
+  }
+  const root = mkdtempSync(join(tmpdir(), "drum-build-"));
+  try {
+    const source = makeSource(root);
+    const modelDir = join(source, "model");
+    mkdirSync(modelDir, { recursive: true });
+    writeFileSync(join(modelDir, "drums-core.onnx"), Buffer.from("synthetic onnx"));
+    writeFileSync(join(source, ".gitignore"), "model/\n");
+    const git = (...args) => {
+      const result = spawnSync("git", ["-C", source, ...args], { encoding: "utf8" });
+      assert.equal(result.status, 0, result.stderr);
+    };
+    git("init", "-q");
+    git("add", ".gitignore");
+    // Force-add despite the ignore rule: the source guard must still refuse it.
+    git("add", "-f", "model/drums-core.onnx");
+
+    const problems = modelSourceProblems(source, modelDir);
+    assert.match(problems.join("\n"), /tracked by git: model\/drums-core\.onnx/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("weightDestinationProblems refuses an in-tree output git does not ignore", () => {
   const problems = weightDestinationProblems(
     demo,

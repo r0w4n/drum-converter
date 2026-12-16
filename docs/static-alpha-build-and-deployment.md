@@ -141,7 +141,10 @@ by the owner or CI with `CHROME_PATH=/usr/bin/chromium npm run browser-smoke --
 --seconds 30`. Where the licensed weights are absent, `npm run browser-smoke --
 --synthetic-models` runs the same full page path with tiny Identity ONNX models:
 it proves the runtime plumbing and file-selection integrity checks, not
-Open-Unmix/ADTOF accuracy.
+Open-Unmix/ADTOF accuracy. Add `--root dist` after building a static artifact to
+run that path against the deployable layout (models served from `dist/model/`)
+rather than the source tree; the DSP-only probe is skipped when the served root
+does not contain `test/dsp-browser.html`.
 
 ## Owner-only deployment steps (documented, not executed)
 

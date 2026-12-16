@@ -16,7 +16,12 @@
 //
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
 //        [--seconds 30] [--audio clip.wav] [--json-out file]
-//        [--allow-missing-models] [--synthetic-models]
+//        [--root DIR] [--allow-missing-models] [--synthetic-models]
+//
+// --root serves another directory (for example a static build artifact from
+// `tools/build-static.mjs --include-models`) instead of this demo directory.
+// The page and model-loading path are then exactly what would be deployed; the
+// DSP-only probe is skipped when the served root does not contain it.
 //
 // --seconds sets the length of the deterministic, licence-free synthetic WAV
 // used for the end-to-end run (default 2). Use 30 to reproduce the recorded
@@ -67,6 +72,10 @@ const option = (name, fallback) => {
   const index = args.indexOf(`--${name}`);
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback;
 };
+// --root serves another directory, for example a static build artifact from
+// `tools/build-static.mjs --include-models`, so the same page path is exercised
+// against exactly what would be deployed. The tool itself still runs from here.
+const root = resolve(option("root", here));
 const port = Number(option("port", 8099));
 const chrome = option("chrome", process.env.CHROME_PATH || "/usr/bin/chromium");
 const jsonOut = option("json-out", null);
@@ -82,7 +91,7 @@ if (audioPath && !existsSync(audioPath)) {
   process.exit(1);
 }
 
-const modelDir = join(here, "model");
+const modelDir = join(root, "model");
 const createdModelFiles = [];
 const modelDefs = [
   { label: "Open-Unmix drums core", name: "drums-core.onnx" },
@@ -113,7 +122,7 @@ const missingModels = models.filter((model) => !model.present);
 // For the smoke test, derive a temporary manifest from the local exported
 // weights (the file is gitignored and removed afterwards). This proves the
 // integrity plumbing, not the provenance of the weights.
-const manifestPath = join(here, "model", "manifest.json");
+const manifestPath = join(modelDir, "manifest.json");
 let createdManifest = false;
 if (!missingModels.length && !existsSync(manifestPath)) {
   const entries = {};
@@ -121,7 +130,7 @@ if (!missingModels.length && !existsSync(manifestPath)) {
     ["drums", "drums-core.onnx"],
     ["adtof", "adtof.onnx"],
   ]) {
-    const bytes = readFileSync(join(here, "model", file));
+    const bytes = readFileSync(join(modelDir, file));
     entries[role] = {
       sha256: createHash("sha256").update(bytes).digest("hex"),
       bytes: bytes.byteLength,
@@ -134,9 +143,15 @@ if (!missingModels.length && !existsSync(manifestPath)) {
 
 const { default: puppeteer } = await import("puppeteer-core");
 
-const server = spawn(process.execPath, [join(here, "tools", "serve.mjs"), String(port)], {
-  stdio: ["ignore", "pipe", "inherit"],
-});
+const server = spawn(
+  process.execPath,
+  [
+    join(here, "tools", "serve.mjs"),
+    ...(root === here ? [] : ["--root", root]),
+    String(port),
+  ],
+  { stdio: ["ignore", "pipe", "inherit"] },
+);
 await new Promise((resolve) => server.stdout.once("data", resolve));
 
 const browser = await puppeteer.launch({
@@ -146,6 +161,7 @@ const browser = await puppeteer.launch({
 });
 
 const report = {
+  root,
   prerequisites: {
     nodeModules: true,
     models: missingModels.length ? "missing" : "present",
@@ -308,17 +324,21 @@ try {
   };
   if (report.network.problems.length) failed = true;
 
-  const dspPage = await browser.newPage();
-  const dspErrors = [];
-  dspPage.on("pageerror", (error) => dspErrors.push(String(error)));
-  await dspPage.goto(`http://localhost:${port}/test/dsp-browser.html?seconds=30`, {
-    waitUntil: "load",
-  });
-  await dspPage.waitForFunction(() => window.__result !== undefined, { timeout: 300000 });
-  report.dsp = await dspPage.evaluate(() => window.__result);
-  report.dsp.pageErrors = dspErrors;
-  if (dspErrors.length || report.dsp.runs.length !== 2 || report.dsp.runs[0].frames !== 1292) {
-    failed = true;
+  if (existsSync(join(root, "test", "dsp-browser.html"))) {
+    const dspPage = await browser.newPage();
+    const dspErrors = [];
+    dspPage.on("pageerror", (error) => dspErrors.push(String(error)));
+    await dspPage.goto(`http://localhost:${port}/test/dsp-browser.html?seconds=30`, {
+      waitUntil: "load",
+    });
+    await dspPage.waitForFunction(() => window.__result !== undefined, { timeout: 300000 });
+    report.dsp = await dspPage.evaluate(() => window.__result);
+    report.dsp.pageErrors = dspErrors;
+    if (dspErrors.length || report.dsp.runs.length !== 2 || report.dsp.runs[0].frames !== 1292) {
+      failed = true;
+    }
+  } else {
+    report.dsp = { skipped: "test/dsp-browser.html is not part of the served root" };
   }
 } finally {
   await browser.close();
