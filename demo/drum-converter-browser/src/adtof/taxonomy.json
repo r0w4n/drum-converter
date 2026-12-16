@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "decision": "explicit-merged-cymbal",
+  "summary": "ADTOF emits one CY+RD activation with no ride/crash split. The product and evaluation taxonomy therefore expose one explicit merged cymbal class instead of silently relabelling CY+RD as crash. The same table drives MIDI output and the e2e evaluation tools.",
+  "product_classes": ["kick", "snare", "hihat", "tom", "cymbal"],
+  "adtof_classes": [
+    {
+      "index": 0,
+      "label": "BD",
+      "product": "kick",
+      "gm_pitch": 35,
+      "gm_name": "Acoustic Bass Drum"
+    },
+    {
+      "index": 1,
+      "label": "SD",
+      "product": "snare",
+      "gm_pitch": 38,
+      "gm_name": "Acoustic Snare"
+    },
+    {
+      "index": 2,
+      "label": "TT",
+      "product": "tom",
+      "gm_pitch": 47,
+      "gm_name": "Low-Mid Tom"
+    },
+    {
+      "index": 3,
+      "label": "HH",
+      "product": "hihat",
+      "gm_pitch": 42,
+      "gm_name": "Closed Hi-Hat"
+    },
+    {
+      "index": 4,
+      "label": "CY+RD",
+      "product": "cymbal",
+      "gm_pitch": 49,
+      "gm_name": "Crash Cymbal 1"
+    }
+  ],
+  "reference_aliases": {
+    "kick": "kick",
+    "snare": "snare",
+    "hihat": "hihat",
+    "tom": "tom",
+    "crash": "cymbal",
+    "ride": "cymbal"
+  },
+  "scoring_buckets": {
+    "cymbal": "crash"
+  },
+  "cymbal_policy": "CY+RD is one class. GM has no merged-cymbal key, so MIDI writes GM 49 (Crash Cymbal 1) as the documented merged-cymbal key. Evaluation folds both reference crash and reference ride into the same cymbal class, so a ride is neither an automatic miss nor a crash false positive.",
+  "tom_policy": "ADTOF has one generic TT class with no tom tier and no merged class. Its predictions are kept as the distinct generic 'tom' class in MIDI and in evaluation; they are never suppressed or folded into another instrument. No confidence-based suppression rule is applied because that would be threshold tuning outside this task.",
+  "scoring_bucket_note": "The benchmark DrumEvent vocabulary has no 'cymbal' member. The cymbal product class is therefore scored in the existing 'crash' bucket and renamed back to 'cymbal' in the reported metrics; this alias is the only internal mapping and is documented, not silent."
+}

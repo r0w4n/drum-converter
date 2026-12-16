@@ -59,9 +59,11 @@ is requested.
 Real-music evidence across all 11 MDB Drums MIREX test tracks is in
 [`docs/research/records/2026-12-15-browser-e2e-mdb-multi-track.md`](../../docs/research/records/2026-12-15-browser-e2e-mdb-multi-track.md):
 WASM memory plateaus at 184.8 MiB, every run stayed local, and the aggregate
-macro F1 is 0.5999 (drum stem) / 0.5915 (mixture), improving to 0.6808 / 0.6622
-with the auxiliary collapsed cymbal view. Drums SI-SDR remains negative on 9 of
-11 tracks, so the run validates the page, not musical quality.
+native macro F1 is 0.5999 (drum stem) / 0.5915 (mixture), improving to
+0.6808 / 0.6622 with the explicit merged cymbal product taxonomy described
+below. Drums SI-SDR remains negative on 9 of 11 tracks, so the run validates the
+page, not musical quality. The taxonomy decision and its evidence are in
+[`2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md`](../../docs/research/records/2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md).
 
 ## Layout
 
@@ -86,8 +88,11 @@ with the auxiliary collapsed cymbal view. Drums SI-SDR remains negative on 9 of
 | `tools/browser_smoke.mjs` | Headless Chromium smoke test and DSP probe |
 | `tools/model_probe.mjs` | Headless Chromium real-model parity and memory probe |
 | `tools/e2e_mdb.mjs` | Full-page MDB run: keeps exports and records every request |
-| `tools/analyze_e2e.py` | Scores exports against MDB ground truth, native and collapsed views |
+| `tools/analyze_e2e.py` | Scores exports against MDB ground truth, product and native views |
+| `tools/product_taxonomy.py` | Single Python reader of the shared product taxonomy table |
 | `tools/aggregate_e2e.py` | Cross-track mean/spread, pooled support, direction and taxonomy effects |
+| `src/adtof/taxonomy.json` | Canonical ADTOF-class to product-class and GM-pitch table |
+| `src/adtof/taxonomy.js` | Browser-side taxonomy accessors used by peak picking and the MIDI writer |
 | `model/` | Local ONNX models, **gitignored**, never committed |
 
 ## Reuse of merged code
@@ -212,8 +217,28 @@ python3 tools/aggregate_e2e.py /tmp/dc-e2e/*/metrics.json \
 `--excerpt-seconds 60` trims the input in the page first, for the memory-plateau
 comparison. `e2e_mdb.mjs` exits non-zero when the page reports an error, a page
 error occurs, or any network request is non-local or carries a request body.
-`analyze_e2e.py` reports native taxonomy metrics as primary and a collapsed
-cymbal view (ride folded into crash) as an auxiliary ADTOF-observable view.
+`analyze_e2e.py` reports the product taxonomy as primary and keeps the native
+crash/ride view as the documented before comparison.
+
+## Output semantics: MIDI and evaluation taxonomy
+
+ADTOF predicts five classes: BD, SD, TT, HH and CY+RD. It cannot distinguish
+crash from ride, and its TT class has no tom tier. The product semantics are:
+
+| ADTOF class | Product class | GM pitch | GM name | Evaluation reference |
+| --- | --- | ---: | --- | --- |
+| BD | kick | 35 | Acoustic Bass Drum | kick |
+| SD | snare | 38 | Acoustic Snare | snare |
+| TT | tom (generic) | 47 | Low-Mid Tom | tom |
+| HH | hihat | 42 | Closed Hi-Hat | hihat |
+| CY+RD | cymbal (merged) | 49 | Crash Cymbal 1 | crash and ride |
+
+GM has no merged-cymbal key, so GM 49 is the documented merged key: a MIDI
+consumer of this pipeline must read it as `cymbal`, not as `crash`. The
+evaluation folds both reference crash and reference ride into the same class.
+Tom predictions stay a distinct generic class and are never suppressed. The
+table lives in `src/adtof/taxonomy.json`; the browser and the Python tools both
+read that one file.
 
 ## Model setup (not committed)
 
