@@ -1,6 +1,6 @@
 # Experiment: package the Drum Converter alpha for static hosting
 
-- **Status:** complete for the agent deliverable: reproducible static build, project-site base path, model-integrity manifest, alpha interface and model-free browser smoke. Full browser smoke with weights and Pages deployment are deferred to an owner or CI run with models.
+- **Status:** complete for the agent deliverable: reproducible static build, project-site base path, model-integrity manifest, alpha interface, model-free browser smoke and a full browser smoke with synthetic Identity ONNX models. A full smoke with the real licensed weights and Pages deployment are deferred to an owner or CI run with those weights.
 - **Owner / issue:** [r0w4n/drum-converter#113](https://github.com/r0w4n/drum-converter/issues/113) (agent-deliverable part of [#106](https://github.com/r0w4n/drum-converter/issues/106))
 - **Date:** 2026-12-16
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model is adopted and no deployment is executed.
@@ -85,11 +85,14 @@ node tools/build-static.mjs --out /tmp/dc-dist-a
 node tools/build-static.mjs --out /tmp/dc-dist-b
 diff -r /tmp/dc-dist-a /tmp/dc-dist-b
 CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-models --json-out /tmp/dc-smoke-partial.json
+CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --synthetic-models --seconds 2 --json-out /tmp/dc-smoke-synthetic.json
 ```
 
 The recorded build commands ran without weights, so they did not include a model
 manifest. A runnable bundle adds `--manifest model/manifest.json`, generated with
-`tools/model-manifest.mjs` from the exported ONNX files; that full run is still deferred.
+`tools/model-manifest.mjs` from the exported ONNX files. The `--synthetic-models`
+smoke derives a temporary manifest from the generated Identity models, so it validates
+the integrity plumbing without claiming the real weights were present.
 
 ## Metrics
 
@@ -101,6 +104,7 @@ manifest. A runnable bundle adds `--manifest model/manifest.json`, generated wit
 | Weights/audio in bundle | Forbidden extension scan | unchecked | 0 ONNX/WAV/MP3/MIDI files; `weightsIncluded: false` | no redistribution |
 | Manifest integrity | Match, mismatch, size mismatch, missing entry, unknown role | no verification | all rejected/accepted as specified; mismatch reports expected and actual | enforced |
 | Browser smoke (model-free) | Page load, missing-model error, 30 s merged DSP probe, request log | prior recorded run | pass; no page errors; no network problems | pass |
+| Browser smoke (full, synthetic) | Page load, served models, local-file re-selection, separation, drumless WAV, ADTOF, MIDI, request log | no full run without weights | pass; `fullRun.error` null, all downloads valid, 44 requests and 0 with a body, no page errors | plumbing validated, accuracy not |
 | Network requests | Every browser request logged for origin and body | not asserted in smoke before | all same-origin/blob/data, no request body; `problems: []` | no upload observed |
 | DSP latency / JS heap | 30 s stereo synthetic signal, merged DSP, median of 2 | 2330.5 ms / 449.4 MiB recorded earlier | 2960.0 ms / 408.3 MiB this run | within run-to-run hardware variation |
 
@@ -130,16 +134,25 @@ browser inference was not run, so a runtime regression there is unverified, not 
 - Model-free browser smoke passed: the page reported missing models, the forced run
   produced the expected not-found error, the 30 s DSP probe ran twice at 1292 frames
   and 2049 bins, and the request log had no non-local request and no request body.
+- Full-page browser smoke with synthetic Identity ONNX models passed
+  (`tools/synthetic-models.mjs`, deterministic bytes, deleted afterwards). The page
+  detected the served models, the same files were re-selected through the local file
+  inputs and accepted after SHA-256 verification, and the run produced a drumless WAV
+  (RIFF/WAVE, 352844 bytes) and two MIDI files (`MThd`). The 44 logged requests were
+  all same-origin/blob/data and none carried a body; there were no page errors. These
+  models have the real tensor shapes but no trained behaviour, so this is plumbing
+  evidence only.
 - Owner-only Pages settings and workflow were documented in
   [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md)
   and were not executed.
 
 ## Limitations
 
-- No ONNX weights were available, so the full browser path (real inference, WAV/MIDI
-  downloads with real models) and the model-integrity check against the actual exported
-  files were not run. Only synthetic integrity fixtures and the recorded model hashes
-  are evidence. The local-file-selection path is likewise not exercised in a browser.
+- The real Open-Unmix and ADTOF weights were not available, so the full browser path
+  was run with synthetic Identity ONNX models instead. That exercises file selection,
+  integrity verification, session creation, the worker, WAV/MIDI downloads and the
+  network log, but not trained inference, musical output or the recorded model hashes.
+  Accuracy and real-model parity remain unverified.
 - A manifest-free build is interface-only: the page rejects every model without an
   expected checksum. The documented build and owner workflow now include the manifest,
   but no deployed Pages bundle was produced or visited here.

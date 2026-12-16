@@ -334,6 +334,12 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 # run (needs both models).
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --audio /path/to/clip.wav
 
+# Full plumbing run without the licensed weights: generates tiny deterministic
+# Identity ONNX models, serves them, then re-selects them through the local file
+# inputs. It exercises integrity checks, the worker, WAV/MIDI downloads and the
+# network log, but says nothing about Open-Unmix/ADTOF accuracy.
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --synthetic-models
+
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
 

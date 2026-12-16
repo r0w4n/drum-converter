@@ -16,7 +16,7 @@
 //
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
 //        [--seconds 30] [--audio clip.wav] [--json-out file]
-//        [--allow-missing-models]
+//        [--allow-missing-models] [--synthetic-models]
 //
 // --seconds sets the length of the deterministic, licence-free synthetic WAV
 // used for the end-to-end run (default 2). Use 30 to reproduce the recorded
@@ -26,12 +26,13 @@
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { downloadProblems, expectedOnsetRows, prerequisiteState } from "./smoke-config.mjs";
+import { syntheticModels } from "./synthetic-models.mjs";
 
 function makeWav(seconds = 1, sampleRate = 44100) {
   const length = seconds * sampleRate;
@@ -73,15 +74,30 @@ const seconds = Number(option("seconds", 2));
 const audioOption = option("audio", null);
 const audioPath = audioOption ? resolve(audioOption) : null;
 const allowMissingModels = args.includes("--allow-missing-models");
+// --synthetic-models materialises tiny Identity ONNX models when the real
+// weights are absent. They exercise the runtime plumbing, not musical accuracy.
+const useSyntheticModels = args.includes("--synthetic-models");
 if (audioPath && !existsSync(audioPath)) {
   console.error(`error: --audio file not found: ${audioPath}`);
   process.exit(1);
 }
 
-const models = [
-  { label: "Open-Unmix drums core", path: join(here, "model", "drums-core.onnx") },
-  { label: "ADTOF", path: join(here, "model", "adtof.onnx") },
-].map((model) => ({ ...model, present: existsSync(model.path) }));
+const modelDir = join(here, "model");
+const createdModelFiles = [];
+const modelDefs = [
+  { label: "Open-Unmix drums core", name: "drums-core.onnx" },
+  { label: "ADTOF", name: "adtof.onnx" },
+].map((model) => ({ ...model, path: join(modelDir, model.name) }));
+if (useSyntheticModels) {
+  const synthetic = syntheticModels();
+  mkdirSync(modelDir, { recursive: true });
+  for (const def of modelDefs) {
+    if (existsSync(def.path)) continue;
+    writeFileSync(def.path, synthetic[def.name === "drums-core.onnx" ? "drums" : "adtof"]);
+    createdModelFiles.push(def.path);
+  }
+}
+const models = modelDefs.map((model) => ({ ...model, present: existsSync(model.path) }));
 const prerequisites = prerequisiteState({
   nodeModules: existsSync(join(here, "node_modules")),
   models,
@@ -134,6 +150,7 @@ const report = {
     nodeModules: true,
     models: missingModels.length ? "missing" : "present",
     mode: prerequisites.mode,
+    syntheticModels: useSyntheticModels,
     seconds,
     audio: audioOption ? "file" : "synthetic",
   },
@@ -159,6 +176,23 @@ try {
     },
     { timeout: 60000 },
   );
+
+  if (useSyntheticModels && !missingModels.length) {
+    // The page found the served models. Now feed the same bytes through the
+    // local file inputs so the no-upload, integrity-checked selection path is
+    // exercised before the run.
+    await (await page.$("#drums-model-input")).uploadFile(join(modelDir, "drums-core.onnx"));
+    await (await page.$("#adtof-model-input")).uploadFile(join(modelDir, "adtof.onnx"));
+    await page.waitForFunction(
+      () => document.getElementById("model-status").textContent.includes("found locally"),
+      { timeout: 60000 },
+    );
+    report.syntheticModels = {
+      note: "Identity ONNX models: runtime plumbing only, not Open-Unmix/ADTOF accuracy.",
+      servedDetected: true,
+      fileSelected: true,
+    };
+  }
 
   const directory = mkdtempSync(join(tmpdir(), "drum-converter-demo-"));
   let wavPath = audioPath;
@@ -290,6 +324,7 @@ try {
   await browser.close();
   server.kill();
   if (createdManifest) rmSync(manifestPath, { force: true });
+  for (const file of createdModelFiles) rmSync(file, { force: true });
 }
 
 const text = JSON.stringify(report, null, 2);

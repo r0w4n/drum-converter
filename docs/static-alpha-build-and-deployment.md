@@ -120,7 +120,10 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
 non-local request or any request with a body, which is the network evidence that
 user audio is not uploaded. The full browser smoke needs both models and is run
 by the owner or CI with `CHROME_PATH=/usr/bin/chromium npm run browser-smoke --
---seconds 30`.
+--seconds 30`. Where the licensed weights are absent, `npm run browser-smoke --
+--synthetic-models` runs the same full page path with tiny Identity ONNX models:
+it proves the runtime plumbing and file-selection integrity checks, not
+Open-Unmix/ADTOF accuracy.
 
 ## Owner-only deployment steps (documented, not executed)
 
