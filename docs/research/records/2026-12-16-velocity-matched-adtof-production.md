@@ -269,7 +269,7 @@ selection.
 
 ## Limitations
 
-- Only seed 0 ran. The three-seed invocation exceeded the five-minute command guard, so no seed variance is reported for the learned estimators; the earlier record's 0.03 MAE standard deviation is the only variance evidence and is not re-measured here.
+- Only seed 0 ran. The three-seed invocation exceeded the five-minute command guard, so no seed variance is reported for the learned estimators; the earlier record's 0.03 MAE standard deviation is the only variance evidence and is not re-measured here. The results Markdown still prints `± 0.00` for the learned estimators because the population spread of a single seed is zero by construction; that is not a measured variance estimate.
 - Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.
 - ADTOF has no velocity head. It supplies onset time and instrument class only; the matched ground-truth event supplies the velocity target.
 - ADTOF merges crash and ride into CY+RD. Agreement collapses them, but the per-instrument velocity view still groups by the six native truth classes, so a ride truth event can be predicted by the crash model.
