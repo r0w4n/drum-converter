@@ -20,3 +20,36 @@ jobs:
         run: |
           test -s README.md
           git diff --check HEAD^ HEAD
+
+  benchmark:
+    name: Benchmark QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: benchmark/requirements.lock.txt
+      - name: Install benchmark dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r benchmark/requirements.lock.txt
+          pip install -e benchmark
+      - name: Benchmark tests
+        run: |
+          cd benchmark
+          python -m pytest -q
+      - name: Research record lint
+        run: python scripts/lint_research_records.py
+      - name: QA protocol guard
+        if: github.event_name == 'pull_request'
+        run: |
+          python scripts/check_qa_protocol_guard.py \
+            --base "${{ github.event.pull_request.base.sha }}" \
+            --head "${{ github.event.pull_request.head.sha }}"
+      - name: Committed artifact schema
+        run: python benchmark/scripts/check_artifacts.py

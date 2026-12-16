@@ -55,6 +55,16 @@ on:
         required: false
         default: true
         type: boolean
+      proposal_paths:
+        description: Comma-separated exact workflow filenames for an owner-dispatched protected proposal
+        required: false
+        default: ''
+        type: string
+      apply_proposal:
+        description: Owner approval comment ID applying one presented protected proposal
+        required: false
+        default: ''
+        type: string
 
 # actions: write is required in remediation mode: the reusable workflow's
 # notify job dispatches bounded retries, and a nested job may never request
@@ -89,6 +99,8 @@ jobs:
       remediation_max_attempts: ${{ inputs.remediation_max_attempts || '3' }}
       conflict_head: ${{ inputs.conflict_head || '' }}
       conflict_base: ${{ inputs.conflict_base || '' }}
+      proposal_paths: ${{ inputs.proposal_paths || '' }}
+      apply_proposal: ${{ inputs.apply_proposal || '' }}
       # Used to dispatch bounded automatic retries after a failed attempt.
       caller_workflow: opencode-ai-task.yml
       dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
