@@ -21,9 +21,11 @@ export class ModelUnavailableError extends Error {
   }
 }
 
+// `expectedSha256` is mandatory: the model bytes are verified before any
+// inference session is created.
 export async function loadModel(
   ort,
-  { modelUrl = ADTOF_MODEL_URL, fetchImpl = fetch, signal, expectedSha256 = null } = {},
+  { modelUrl = ADTOF_MODEL_URL, fetchImpl = fetch, signal, expectedSha256 } = {},
 ) {
   if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
   const response = await fetchImpl(modelUrl, { signal });
@@ -36,13 +38,11 @@ export async function loadModel(
   }
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
-  if (expectedSha256) {
-    await verifyModelIdentity(
-      bytes,
-      { sha256: expectedSha256 },
-      { role: "adtof", label: "ADTOF" },
-    );
-  }
+  await verifyModelIdentity(
+    bytes,
+    { sha256: expectedSha256 },
+    { role: "adtof", label: "ADTOF" },
+  );
   const session = await ort.InferenceSession.create(bytes, {
     executionProviders: ["wasm"],
     graphOptimizationLevel: "all",

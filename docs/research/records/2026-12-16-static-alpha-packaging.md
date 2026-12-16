@@ -33,9 +33,11 @@ checking, without changing DSP, model, thresholds, chunking or the worker pipeli
 `ort*.mjs`/`ort*.wasm` files, optionally a model manifest, and writes a sorted
 `build-manifest.json`. It rejects model/audio extensions and root-relative URLs.
 `src/model-manifest.js` parses the manifest and verifies byte size and SHA-256 with Web
-Crypto before `InferenceSession.create`; both model loaders accept the expected hash and
-the worker forwards it. The page can read user-selected ONNX files locally (never
-uploaded) when `model/` is absent.
+Crypto before `InferenceSession.create`; both model loaders require the expected hash and
+the worker forwards it, so an omitted hash is rejected with the missing-entry error
+instead of creating an unverified session. The page can read user-selected ONNX files
+locally (never uploaded) when `model/` is absent, and the documented static build includes
+the manifest because a bundle without it cannot verify or run any model.
 
 ## Dataset and model versions
 
@@ -57,8 +59,9 @@ only, and each entry carries `redistribution: "not-approved"`.
 - Runtime copy filter: `^ort.*\.(mjs|wasm)$` from `onnxruntime-web/dist`; all matching
   variants are kept so the runtime cannot request a missing file. Profile pruning is
   left for a future full browser run.
-- Integrity: SHA-256 over the exact fetched or selected bytes; optional byte-size check;
-  no model is passed to ONNX Runtime before the check succeeds.
+- Integrity: SHA-256 over the exact fetched or selected bytes is mandatory; a missing
+  expected hash is rejected before `InferenceSession.create`. The byte-size check is
+  optional. No model is passed to ONNX Runtime before the check succeeds.
 - Base-path patterns rejected: root-relative HTML `src`/`href`/`action`, module imports,
   dynamic imports and CSS `url()`.
 - Unchanged defaults: 30 s separation chunks with 2 s overlap, 3000 ADTOF frames with
@@ -83,6 +86,10 @@ node tools/build-static.mjs --out /tmp/dc-dist-b
 diff -r /tmp/dc-dist-a /tmp/dc-dist-b
 CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-models --json-out /tmp/dc-smoke-partial.json
 ```
+
+The recorded build commands ran without weights, so they did not include a model
+manifest. A runnable bundle adds `--manifest model/manifest.json`, generated with
+`tools/model-manifest.mjs` from the exported ONNX files; that full run is still deferred.
 
 ## Metrics
 
@@ -132,7 +139,10 @@ browser inference was not run, so a runtime regression there is unverified, not 
 - No ONNX weights were available, so the full browser path (real inference, WAV/MIDI
   downloads with real models) and the model-integrity check against the actual exported
   files were not run. Only synthetic integrity fixtures and the recorded model hashes
-  are evidence.
+  are evidence. The local-file-selection path is likewise not exercised in a browser.
+- A manifest-free build is interface-only: the page rejects every model without an
+  expected checksum. The documented build and owner workflow now include the manifest,
+  but no deployed Pages bundle was produced or visited here.
 - No Pages deployment was executed; repository settings and `.github/` workflows remain
   owner-only. The documented runbook is unverified against a live Pages deployment.
 - The 77 MB runtime bundle is dominated by ONNX Runtime Web WASM variants. Pruning to

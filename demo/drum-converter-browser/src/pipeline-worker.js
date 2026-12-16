@@ -60,8 +60,8 @@ async function runJob(id, payload) {
   const {
     separationUrl,
     adtofUrl,
-    separationSha256 = null,
-    adtofSha256 = null,
+    separationSha256,
+    adtofSha256,
     samples,
     channels,
     nSamples,

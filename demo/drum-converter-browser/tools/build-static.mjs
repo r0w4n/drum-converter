@@ -144,6 +144,12 @@ function main() {
   if (manifestPath && !existsSync(manifestPath)) {
     throw new Error(`model manifest not found: ${manifestPath}`);
   }
+  if (!manifestPath) {
+    console.warn(
+      "warning: no --manifest supplied; the built page has no model identities and " +
+        "will refuse to run inference. Use it only for UI inspection.",
+    );
+  }
 
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });

@@ -16,7 +16,7 @@ directory (default `demo/drum-converter-browser/dist/`, gitignored):
 | `index.html`, `styles.css` | The alpha interface |
 | `src/**` | Application, worker and DSP modules (`.js`, `.mjs`, `.json`) |
 | `node_modules/onnxruntime-web/dist/ort*.mjs`, `ort*.wasm` | Vendored ONNX Runtime Web runtime |
-| `model/manifest.json` | Optional model identities and licence notes (never weights) |
+| `model/manifest.json` | Model identities and licence notes (never weights); required for inference |
 | `build-manifest.json` | Sorted inventory with byte sizes and SHA-256 per file |
 
 The build refuses to copy `*.onnx`, `*.wav`, `*.mp3`, `*.mid` and other model or
@@ -24,10 +24,18 @@ audio extensions. Weights and audio stay outside the repository.
 
 ## Build and local serve
 
+Export the two ONNX models first (see
+`demo/drum-converter-browser/README.md`), then generate the identity manifest and
+build with it:
+
 ```bash
 cd demo/drum-converter-browser
 npm ci
-node tools/build-static.mjs
+node tools/model-manifest.mjs \
+  --drums model/drums-core.onnx \
+  --adtof model/adtof.onnx \
+  --out model/manifest.json
+node tools/build-static.mjs --manifest model/manifest.json
 node tools/serve.mjs --root dist 8080   # http://localhost:8080/
 ```
 
@@ -35,6 +43,10 @@ Open the page, choose audio, and supply the two ONNX models as described below.
 A project-site deployment is served from `/drum-converter/`, so every asset
 reference in the built tree is relative (`./`). The build fails if it finds a
 root-relative `src="/..."`, `href="/..."`, module import or CSS `url(/...)`.
+
+A build without `--manifest` contains no model identities. The page then cannot
+verify any model and refuses to run inference, so a manifest-free bundle is only
+useful for inspecting the interface. The build prints a warning in that case.
 
 Two builds from the same commit and inputs are byte-identical: files are copied
 verbatim in sorted order and `build-manifest.json` contains no timestamps. The
@@ -118,15 +130,19 @@ by the repository owner:
 1. **Pages settings:** Settings → Pages → Source: *GitHub Actions* (or *Deploy
    from a branch* with the chosen branch and `/` folder). Project site URL:
    `https://r0w4n.github.io/drum-converter/`.
-2. **Deployment workflow:** add a `.github/workflows/pages.yml` that runs the
-   build (`npm ci`, `node tools/build-static.mjs`) and publishes `dist/` with
-   `actions/upload-pages-artifact` and `actions/deploy-pages`. The agent did not
-   create or modify this workflow.
+2. **Deployment workflow:** add a `.github/workflows/pages.yml` that provides the
+   exported ONNX files from an owner-controlled location outside the repository
+   (private artifact, secret store or self-hosted runner workspace), runs
+   `npm ci`, generates `model/manifest.json` with `tools/model-manifest.mjs`, runs
+   `node tools/build-static.mjs --manifest model/manifest.json`, and publishes
+   `dist/` with `actions/upload-pages-artifact` and `actions/deploy-pages`. Never
+   commit the weights. The agent did not create or modify this workflow.
 3. **Branch protection:** require the build, unit-test and research-record lint
    checks before merge; restrict who can approve Pages deployments.
 4. **First deploy:** merge the workflow, run it once, and confirm the project
-   URL serves `index.html` and the vendored runtime with the correct
-   `text/javascript` / `application/wasm` MIME types.
+   URL serves `index.html`, `model/manifest.json` and the vendored runtime with
+   the correct `text/javascript` / `application/wasm` MIME types. A visitor can
+   only run inference with ONNX files whose checksums match that manifest.
 
 ## Rollback
 
@@ -142,7 +158,9 @@ No data migration is involved. Local model files are not part of the deployment.
 ## Known limitations
 
 - No model weights are included, so a fresh deployment cannot run inference
-  until the user supplies local models and a manifest.
+  until the user supplies local ONNX files that match the deployed manifest.
+  The manifest contains identities only; a bundle built without it cannot
+  verify or run any model.
 - Full browser smoke and real-music validation are not run in this environment
   because the weights and licensed audio are absent; those remain CI/owner runs.
 - Accuracy, velocity estimation, multi-browser support and WebGPU are not

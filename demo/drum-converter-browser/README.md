@@ -128,22 +128,20 @@ node tools/serve.mjs   # http://localhost:8080
 Open the page, choose a WAV/MP3, and press **Separate, transcribe and export**.
 Without both models the page explains what is missing and disables the button.
 
-For static hosting, build the project-site-safe bundle (it vendors ONNX Runtime
-Web and never copies weights):
-
-```bash
-node tools/build-static.mjs                  # writes dist/
-node tools/serve.mjs --root dist 8080        # serve at http://localhost:8080/
-```
-
-Generate the local model manifest (identities only, no weights) so the page can
-verify models before inference:
+For static hosting, generate the local model manifest (identities only, no
+weights) so the page can verify models before inference, then build the
+project-site-safe bundle (it vendors ONNX Runtime Web and never copies weights):
 
 ```bash
 node tools/model-manifest.mjs \
   --drums model/drums-core.onnx --adtof model/adtof.onnx \
   --out model/manifest.json
+node tools/build-static.mjs --manifest model/manifest.json   # writes dist/
+node tools/serve.mjs --root dist 8080                         # http://localhost:8080/
 ```
+
+A build without `--manifest` cannot verify any model, so the page will refuse to
+run inference from it; use that only to inspect the interface.
 
 See [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md)
 for the full build, model-loading, owner-only Pages and rollback procedure.
