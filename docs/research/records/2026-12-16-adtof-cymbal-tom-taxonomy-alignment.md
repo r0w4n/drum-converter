@@ -1,6 +1,6 @@
 # Experiment: align ADTOF cymbal and tom taxonomy in browser output and evaluation
 
-- **Status:** complete for the taxonomy implementation and tests; the 11-track re-run is deferred because this environment has no dataset, models or prior run artifacts
+- **Status:** complete for the taxonomy implementation, the JavaScript tests and the executed Python mapping test; the 11-track re-run is deferred because this environment has no dataset, models or prior run artifacts
 - **Owner / issue:** [r0w4n/drum-converter#111](https://github.com/r0w4n/drum-converter/issues/111)
 - **Date:** 2026-12-16
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model or dataset is adopted here.
@@ -58,7 +58,9 @@ repeated here so the comparison is auditable.
 ## Execution environment
 
 - This task: Central AI Workflow CI runner, Linux x86_64; Node 24.22.3 for the unit tests;
-  Python 3.14.4 for syntax checks and record linting. The MDB audio, annotations, both ONNX
+  Python 3.14.4 with numpy 2.5.5 (installed outside the checkout from
+  `benchmark/requirements.lock.txt`) for the executed Python mapping test, syntax checks and
+  record linting. The MDB audio, annotations, both ONNX
   models and the #109 per-track artifacts are not present in this checkout, so the browser
   protocol could not be re-run here. No browser run is claimed.
 - The measured numbers come from the #109 environment: headless Chromium 158.0.8127.0 via
@@ -81,11 +83,17 @@ node --test test/chunking.test.mjs test/wav.test.mjs test/audio.test.mjs \
   test/dsp.test.mjs test/features.test.mjs test/source-identity.test.mjs \
   test/memory.test.mjs
 
-# Python tool syntax (run here; numpy is absent so the tools cannot execute).
+# Python tool syntax (run here).
 python3 -m py_compile tools/analyze_e2e.py tools/aggregate_e2e.py tools/product_taxonomy.py
 
+# Executed Python mapping test (run here, 5 passed). numpy 2.5.5 from
+# benchmark/requirements.lock.txt is installed outside the checkout; the
+# benchmark package is on PYTHONPATH.
+cd tools
+PYTHONPATH=../../../benchmark python3 -m unittest test_product_taxonomy -v
+
 # Research record lint (run here, must exit 0).
-cd ../..
+cd ../../..
 python3 scripts/lint_research_records.py --strict \
   docs/research/records/2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md
 ```
@@ -108,7 +116,8 @@ which are absent here.
 ## Regressions
 
 - No model or audio path changed. The 10 focused Node tests for the taxonomy and MIDI writer
-  pass, and the 37 model-free demo tests that do not need `node_modules` pass.
+  pass, the 5 Python mapping tests pass, and the 37 model-free demo tests that do not need
+  `node_modules` pass.
 - `test/separation.test.mjs` needs `onnxruntime-web`, which is not installed in this checkout,
   so the full `npm test` command was not run here. That is an environment gap, not a pass.
 - No browser smoke or e2e run was possible without the models and dataset. Those checks are
@@ -225,6 +234,24 @@ ticks. The taxonomy only fixes the pitch source. New tests assert that class 4 w
 and class 2 writes GM 47, that a mismatched class/pitch pair is rejected, and that the parsed
 file contains both note-ons. The existing structural parser test still passes.
 
+### Python evaluation mapping test
+
+`tools/test_product_taxonomy.py` exercises the Python path that the browser record cannot:
+`product_taxonomy.project_events` and `evaluate_product_transcription` on synthetic
+`DrumEvent` fixtures. It ran here against the pinned benchmark package with numpy 2.5.5 and
+5 tests passed:
+
+| Assertion | Observed |
+| --- | --- |
+| Reference crash + 2 ride pool into `cymbal` | support 3, predicted 2, TP 2, FP 0, misses 1 |
+| Predicted GM 49 events match pooled cymbal | 2 TP, including the ride at 0.5 matched by the 0.52 prediction |
+| Tom stays distinct | support 1, predicted 1, TP 1, FP 0 |
+| Native view unchanged | crash support 1 / predicted 2 / TP 1 / FP 1; ride support 2 / predicted 0 / misses 2 |
+| Projection uses scoring buckets | output instruments `crash, crash, crash, tom, kick`; no `cymbal` event |
+
+The reported `cymbal` entry carries `scoring_bucket: crash`, which is the documented alias,
+not a silent relabel.
+
 ## Limitations
 
 - The 11-track protocol was not re-run in this environment: the MDB audio and annotations, the
@@ -232,7 +259,9 @@ file contains both note-ons. The existing structural parser test still passes.
   values are the #109 collapsed-view measurements, which are mathematically identical to the
   product view because folding ride into crash is the only change. No per-track absolute after
   F1 or per-track after per-instrument table exists in the published #109 record, so those are
-  not reported rather than reconstructed approximately.
+  not reported rather than reconstructed approximately. `aggregate_e2e.py` already emits
+  per-track product stem and mixture macro F1 in its `## Per track` markdown table, so filling
+  the table needs the pinned dataset, models and a re-run, not another code change.
 - The #109 material is 11 tracks from one dataset and one official test split, all validation
   material. The spread is descriptive, not a confidence interval.
 - The merged cymbal class cannot distinguish crash from ride. A future split would need
