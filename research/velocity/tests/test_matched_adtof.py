@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pytest
 
 from matched import (
@@ -65,6 +66,20 @@ def test_instrument_agreement_uses_collapsed_labels():
     assert result["agreement"] == pytest.approx(0.5)
     assert result["confusion_truth_by_detected"]["cymbal"]["cymbal"] == 1
     assert result["confusion_truth_by_detected"]["tom"]["snare"] == 1
+
+
+def test_score_table_masks_predictions_to_the_requested_split():
+    from run_matched import _score_table
+
+    table = {
+        "split": np.asarray(["development", "held-out", "held-out"]),
+        "instrument": np.asarray(["kick", "kick", "snare"]),
+        "y": np.asarray([100, 40, 80]),
+    }
+    # The development prediction is deliberately wrong: if it leaks into the
+    # held-out pairing the MAE becomes 40 instead of 0.
+    predictions = np.asarray([0.0, 40.0, 80.0])
+    assert _score_table(table, predictions)["summary"]["mae"] == pytest.approx(0.0)
 
 
 def test_decompose_mae_is_additive():

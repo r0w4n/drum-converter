@@ -94,7 +94,14 @@ def _subset(table: dict, mask: np.ndarray) -> dict:
 
 
 def _score_table(target: dict, predictions: np.ndarray) -> dict:
-    return score(target, {"held-out": predictions}, "held-out")
+    # ``score`` masks truth and instrument to the requested split, so the
+    # predictions must be masked the same way. Passing a full-length array for
+    # a table that also contains development/validation rows would pair masked
+    # truth with the first N predictions and silently mis-score every
+    # non-uniform estimator. Matched tables are entirely held-out, so this is a
+    # no-op for them.
+    mask = target["split"] == "held-out"
+    return score(target, {"held-out": predictions[mask]}, "held-out")
 
 
 def _aggregate_scores(scores: list[dict]) -> dict:

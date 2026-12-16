@@ -9,7 +9,7 @@ Detector: 23074 matched of 31836 detected and 40900 truth onsets (precision 0.72
 | Estimator | Oracle MAE | Matched, truth label MAE | Matched, ADTOF label MAE | Selection | Timing | Labelling | Residual |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | constant | 44.05 | 37.87 | 37.87 | 6.18 | 0.00 | 0.00 | 0.00 |
-| heuristic | 33.20 | 23.57 | 23.57 | 9.63 | 0.01 | 0.00 | 0.00 |
+| heuristic | 25.35 | 23.57 | 23.57 | 1.78 | 0.01 | 0.00 | 0.00 |
 | learned_shared | 19.59 | 16.86 | 17.17 | 2.85 | -0.13 | -0.31 | 0.00 |
 | learned_per_instrument | 17.65 | 15.14 | 15.43 | 2.68 | -0.16 | -0.29 | 0.00 |
 

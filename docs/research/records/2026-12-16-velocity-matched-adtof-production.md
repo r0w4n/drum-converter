@@ -1,6 +1,6 @@
 # Experiment: velocity estimation on ADTOF-detected onsets
 
-- **Status:** complete for seed 0; the three-seed variance run is deferred (it exceeded the five-minute command guard)
+- **Status:** complete for seed 0 (the heuristic oracle discrepancy is resolved as a scoring-path bug); the three-seed variance run is deferred (it exceeded the five-minute command guard)
 - **Owner / issue:** [#117](https://github.com/r0w4n/drum-converter/issues/117), bounded follow-up to [#83](https://github.com/r0w4n/drum-converter/issues/83)
 - **Date:** 2026-12-16
 - **Related decision:** [ADR-0001](../decisions/ADR-0001-noncommercial-distribution-policy.md) (research use only; ADTOF is not adopted)
@@ -158,11 +158,15 @@ mixture-versus-stem transcription comparison does not apply to this record.
 - No guard metric was weakened. The learned per-instrument model remains better
   than the shared model, the heuristic and the constant on both oracle and
   matched views.
-- Anomaly, not a regression: the oracle heuristic MAE in this run is 33.20,
-  whereas the committed expanded record and a direct re-fit in this environment
-  both give 25.35, while constant and learned oracle values agree (44.05, 19.59,
-  17.65). The cause is not identified, so the heuristic attribution is reported
-  but not used for the adoption decision.
+- Resolved during review: the first seed-0 run reported oracle heuristic MAE
+  33.20 against 25.35 in the expanded record while constant and learned agreed.
+  The cause was `_score_table` in `run_matched.py`: `score` masks truth and
+  instrument to the requested split, but the helper passed a full-length
+  prediction array, so held-out truth was paired with the first N predictions.
+  Only the non-uniform heuristic oracle view was affected; constant is uniform
+  and the learned oracle path calls `score` directly. The helper now masks
+  predictions to the same split, a regression test pins the behaviour, and the
+  regenerated oracle heuristic MAE is 25.35, matching the expanded record.
 - The three-seed run was attempted first and exceeded the five-minute guard; it
   is reported as not run rather than as passed.
 
@@ -192,7 +196,7 @@ Oracle versus matched (seed 0; MAE in velocity units):
 | Estimator | Oracle MAE | Matched, truth label MAE | Matched, ADTOF label MAE | Selection | Timing | Labelling | Residual |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | constant | 44.05 | 37.87 | 37.87 | 6.18 | 0.00 | 0.00 | 0.00 |
-| heuristic | 33.20 | 23.57 | 23.57 | 9.63 | 0.01 | 0.00 | 0.00 |
+| heuristic | 25.35 | 23.57 | 23.57 | 1.78 | 0.01 | 0.00 | 0.00 |
 | learned shared | 19.59 | 16.86 | 17.17 | 2.85 | -0.13 | -0.31 | 0.00 |
 | learned per-instrument | 17.65 | 15.14 | 15.43 | 2.68 | -0.16 | -0.29 | 0.00 |
 
@@ -200,9 +204,11 @@ The oracle-onset ranking survives: per-instrument learned is best, then shared
 learned, then heuristic, then constant, in both the oracle and the matched
 views. The matched MAE is lower than the oracle MAE because ADTOF matches are
 biased towards loud, easy onsets; the selection component is positive for every
-estimator. Onset timing and instrument labelling each change MAE by less than
-0.4 velocity units, so they do not explain the oracle-versus-matched difference.
-The production-label penalty is small (0.2 to 0.3 MAE).
+estimator (6.18 constant, 1.78 heuristic, 2.85 shared learned, 2.68
+per-instrument learned). Onset timing and instrument labelling each change MAE by
+less than 0.4 velocity units, so they do not explain the oracle-versus-matched
+difference. The production-label penalty is small (0.0 for the heuristic and
+about 0.3 for the learned models).
 
 Per-instrument matched metrics with the ADTOF label (seed 0; support is the same
 for every estimator):
@@ -263,7 +269,6 @@ selection.
 ## Limitations
 
 - Only seed 0 ran. The three-seed invocation exceeded the five-minute command guard, so no seed variance is reported for the learned estimators; the earlier record's 0.03 MAE standard deviation is the only variance evidence and is not re-measured here.
-- The oracle heuristic MAE disagrees with the committed expanded record and a direct re-fit (33.20 versus 25.35) even though constant and learned oracle values agree. The cause is unexplained; the heuristic attribution is therefore treated as unreliable.
 - Groove MIDI velocity is the performer's MIDI velocity, not a measured acoustic force.
 - ADTOF has no velocity head. It supplies onset time and instrument class only; the matched ground-truth event supplies the velocity target.
 - ADTOF merges crash and ride into CY+RD. Agreement collapses them, but the per-instrument velocity view still groups by the six native truth classes, so a ride truth event can be predicted by the crash model.
@@ -278,4 +283,4 @@ selection.
 
 **ADTOF is not adopted.** It is CC BY-NC-SA 4.0 research use under ADTOF-0001, it has no velocity head, and its instrument set merges crash and ride. The velocity conclusion should be re-checked with a permissively licensed production transcriber before product integration.
 
-**Next experiment:** repeat with seeds 1 and 2 under a longer allowance, resolve the heuristic oracle discrepancy, and add onset-time-jittered training features to see whether the residual timing cost can be reduced further.
+**Next experiment:** repeat with seeds 1 and 2 under a longer allowance, and add onset-time-jittered training features to see whether the residual timing cost can be reduced further.
