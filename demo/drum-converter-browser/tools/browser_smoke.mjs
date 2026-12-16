@@ -16,12 +16,23 @@
 //
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
 //        [--seconds 30] [--audio clip.wav] [--json-out file]
-//        [--root DIR] [--allow-missing-models] [--synthetic-models]
+//        [--root DIR] [--base-url URL]
+//        [--allow-missing-models] [--synthetic-models]
 //
 // --root serves another directory (for example a static build artifact from
 // `tools/build-static.mjs --include-models`) instead of this demo directory.
 // The page and model-loading path are then exactly what would be deployed; the
 // DSP-only probe is skipped when the served root does not contain it.
+//
+// --base-url drives an already deployed site (for example
+// https://r0w4n.github.io/drum-converter/) instead of a local server. No local
+// server or local model directory is used: the harness fetches the deployed
+// model manifest and both ONNX files over HTTP, checks their SHA-256 and size
+// against the manifest, and fails on a missing or mismatched file. The page must
+// detect the models automatically (no file selection), and every request is
+// checked against the deployed origin. The DSP-only probe is not part of the
+// deployed artifact and is skipped. --root, --allow-missing-models and
+// --synthetic-models cannot be combined with --base-url.
 //
 // --seconds sets the length of the deterministic, licence-free synthetic WAV
 // used for the end-to-end run (default 2). Use 30 to reproduce the recorded
@@ -36,7 +47,14 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { downloadProblems, expectedOnsetRows, prerequisiteState } from "./smoke-config.mjs";
+import {
+  downloadProblems,
+  expectedOnsetRows,
+  networkProblems,
+  prerequisiteState,
+  resolveBaseUrl,
+} from "./smoke-config.mjs";
+import { parseModelManifest } from "../src/model-manifest.js";
 import { syntheticModels } from "./synthetic-models.mjs";
 
 function makeWav(seconds = 1, sampleRate = 44100) {
@@ -66,16 +84,104 @@ function makeWav(seconds = 1, sampleRate = 44100) {
   return Buffer.concat([header, data]);
 }
 
+// Verify what the deployed site actually serves before driving it: the manifest
+// must be reachable and both ONNX files must match its SHA-256 and byte size.
+// A missing or mismatched model is a deployment/caching/integrity failure, not
+// something to skip.
+async function checkLiveModels({ baseUrl }) {
+  const manifestUrl = new URL("model/manifest.json", baseUrl).href;
+  const report = { manifestUrl, manifestStatus: null, models: [] };
+  const problems = [];
+  let manifest = null;
+  try {
+    const response = await fetch(manifestUrl, { cache: "no-store" });
+    report.manifestStatus = response.status;
+    if (!response.ok) {
+      problems.push(`model manifest ${manifestUrl} returned HTTP ${response.status}`);
+    } else {
+      manifest = parseModelManifest(await response.text());
+    }
+  } catch (error) {
+    problems.push(`model manifest ${manifestUrl} could not be fetched: ${error.message}`);
+  }
+  for (const [role, file, label] of [
+    ["drums", "drums-core.onnx", "Open-Unmix drums core"],
+    ["adtof", "adtof.onnx", "ADTOF"],
+  ]) {
+    const url = new URL(`model/${file}`, baseUrl).href;
+    const expected = manifest?.models?.[role];
+    if (!expected?.sha256) {
+      problems.push(`${label}: no integrity entry for ${role} in ${manifestUrl}`);
+      report.models.push({ role, label, url, ok: false });
+      continue;
+    }
+    try {
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) {
+        problems.push(`${label}: ${url} returned HTTP ${response.status}`);
+        report.models.push({ role, label, url, status: response.status, ok: false });
+        continue;
+      }
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const sha256 = createHash("sha256").update(bytes).digest("hex");
+      const sizeOk = expected.bytes === undefined || expected.bytes === bytes.byteLength;
+      const shaOk = expected.sha256 === sha256;
+      report.models.push({
+        role,
+        label,
+        url,
+        status: response.status,
+        bytes: bytes.byteLength,
+        expectedBytes: expected.bytes ?? null,
+        sha256,
+        expectedSha256: expected.sha256,
+        sizeOk,
+        shaOk,
+        ok: sizeOk && shaOk,
+      });
+      if (!sizeOk) {
+        problems.push(`${label}: ${bytes.byteLength} bytes but the manifest expects ${expected.bytes}`);
+      }
+      if (!shaOk) {
+        problems.push(`${label}: sha256 ${sha256} does not match the manifest ${expected.sha256}`);
+      }
+    } catch (error) {
+      problems.push(`${label}: ${url} could not be fetched: ${error.message}`);
+      report.models.push({ role, label, url, ok: false });
+    }
+  }
+  return { ...report, problems, ok: problems.length === 0 };
+}
+
 const here = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
   const index = args.indexOf(`--${name}`);
   return index >= 0 && args[index + 1] ? args[index + 1] : fallback;
 };
-// --root serves another directory, for example a static build artifact from
+// --base-url drives an already deployed site. --root serves another directory,
+// for example a static build artifact from
 // `tools/build-static.mjs --include-models`, so the same page path is exercised
 // against exactly what would be deployed. The tool itself still runs from here.
-const root = resolve(option("root", here));
+const baseUrlOption = option("base-url", null);
+if (args.includes("--base-url") && !baseUrlOption) {
+  console.error("error: --base-url needs a URL");
+  process.exit(1);
+}
+let base = null;
+if (baseUrlOption) {
+  try {
+    base = resolveBaseUrl(baseUrlOption);
+  } catch (error) {
+    console.error(`error: invalid --base-url ${JSON.stringify(baseUrlOption)}: ${error.message}`);
+    process.exit(1);
+  }
+}
+if (base && args.includes("--root")) {
+  console.error("error: --base-url and --root are mutually exclusive");
+  process.exit(1);
+}
+const root = base ? null : resolve(option("root", here));
 const port = Number(option("port", 8099));
 const chrome = option("chrome", process.env.CHROME_PATH || "/usr/bin/chromium");
 const jsonOut = option("json-out", null);
@@ -90,14 +196,24 @@ if (audioPath && !existsSync(audioPath)) {
   console.error(`error: --audio file not found: ${audioPath}`);
   process.exit(1);
 }
+if (base && useSyntheticModels) {
+  console.error("error: --synthetic-models cannot be combined with --base-url");
+  process.exit(1);
+}
+if (base && allowMissingModels) {
+  console.error("error: --allow-missing-models cannot be combined with --base-url: the deployed models must be verified");
+  process.exit(1);
+}
 
-const modelDir = join(root, "model");
+const modelDir = base ? null : join(root, "model");
 const createdModelFiles = [];
-const modelDefs = [
-  { label: "Open-Unmix drums core", name: "drums-core.onnx" },
-  { label: "ADTOF", name: "adtof.onnx" },
-].map((model) => ({ ...model, path: join(modelDir, model.name) }));
-if (useSyntheticModels) {
+const modelDefs = base
+  ? []
+  : [
+      { label: "Open-Unmix drums core", name: "drums-core.onnx" },
+      { label: "ADTOF", name: "adtof.onnx" },
+    ].map((model) => ({ ...model, path: join(modelDir, model.name) }));
+if (!base && useSyntheticModels) {
   const synthetic = syntheticModels();
   mkdirSync(modelDir, { recursive: true });
   for (const def of modelDefs) {
@@ -122,9 +238,9 @@ const missingModels = models.filter((model) => !model.present);
 // For the smoke test, derive a temporary manifest from the local exported
 // weights (the file is gitignored and removed afterwards). This proves the
 // integrity plumbing, not the provenance of the weights.
-const manifestPath = join(modelDir, "manifest.json");
+const manifestPath = base ? null : join(modelDir, "manifest.json");
 let createdManifest = false;
-if (!missingModels.length && !existsSync(manifestPath)) {
+if (!base && !missingModels.length && !existsSync(manifestPath)) {
   const entries = {};
   for (const [role, file] of [
     ["drums", "drums-core.onnx"],
@@ -141,18 +257,28 @@ if (!missingModels.length && !existsSync(manifestPath)) {
   createdManifest = true;
 }
 
+const liveModels = base ? await checkLiveModels(base) : null;
+if (liveModels && !liveModels.ok) {
+  console.error(`error: deployed models failed verification at ${base.baseUrl}`);
+  for (const problem of liveModels.problems) console.error(`  - ${problem}`);
+  process.exit(1);
+}
+
 const { default: puppeteer } = await import("puppeteer-core");
 
-const server = spawn(
-  process.execPath,
-  [
-    join(here, "tools", "serve.mjs"),
-    ...(root === here ? [] : ["--root", root]),
-    String(port),
-  ],
-  { stdio: ["ignore", "pipe", "inherit"] },
-);
-await new Promise((resolve) => server.stdout.once("data", resolve));
+let server = null;
+if (!base) {
+  server = spawn(
+    process.execPath,
+    [
+      join(here, "tools", "serve.mjs"),
+      ...(root === here ? [] : ["--root", root]),
+      String(port),
+    ],
+    { stdio: ["ignore", "pipe", "inherit"] },
+  );
+  await new Promise((resolve) => server.stdout.once("data", resolve));
+}
 
 const browser = await puppeteer.launch({
   executablePath: chrome,
@@ -161,15 +287,18 @@ const browser = await puppeteer.launch({
 });
 
 const report = {
-  root,
+  target: base
+    ? { kind: "deployed", baseUrl: base.baseUrl, origin: base.origin }
+    : { kind: "local", root, port },
   prerequisites: {
     nodeModules: true,
-    models: missingModels.length ? "missing" : "present",
+    models: base ? "deployed (HTTP)" : missingModels.length ? "missing" : "present",
     mode: prerequisites.mode,
     syntheticModels: useSyntheticModels,
     seconds,
     audio: audioOption ? "file" : "synthetic",
   },
+  liveModels,
 };
 let failed = false;
 try {
@@ -181,10 +310,17 @@ try {
     requests.push({
       url: request.url(),
       method: request.method(),
+      resourceType: request.resourceType(),
       hasBody: Boolean(request.postData()),
     });
   });
-  await page.goto(`http://localhost:${port}/index.html`, { waitUntil: "load" });
+  const pageUrl = base
+    ? new URL("index.html", base.baseUrl).href
+    : `http://localhost:${port}/index.html`;
+  const loadStarted = Date.now();
+  await page.goto(pageUrl, { waitUntil: "load" });
+  const loadMs = Date.now() - loadStarted;
+  const detectionStarted = Date.now();
   await page.waitForFunction(
     () => {
       const text = document.getElementById("model-status").textContent;
@@ -192,6 +328,28 @@ try {
     },
     { timeout: 60000 },
   );
+  const modelDetectionMs = Date.now() - detectionStarted;
+  const modelStatus = await page.$eval("#model-status", (element) => element.textContent);
+  const modelsReady = !missingModels.length && modelStatus.includes("found at");
+  report.pageLoad = {
+    url: pageUrl,
+    loadMs,
+    modelDetectionMs,
+    modelStatus,
+    navigation: await page.evaluate(() => {
+      const navigation = performance.getEntriesByType("navigation")[0];
+      return navigation
+        ? {
+            domContentLoadedMs: navigation.domContentLoadedEventEnd,
+            loadMs: navigation.loadEventEnd,
+            transferSize: navigation.transferSize,
+          }
+        : null;
+    }),
+  };
+  // On a deployed site the page itself must detect both models automatically;
+  // manual file selection would hide a broken deployment.
+  if (base && !modelsReady) failed = true;
 
   if (useSyntheticModels && !missingModels.length) {
     // The page found the served models. Now feed the same bytes through the
@@ -238,7 +396,7 @@ try {
       () => document.getElementById("error").textContent,
     );
     if (!/not found/.test(report.missingModelError)) failed = true;
-  } else {
+  } else if (modelsReady) {
     await (await page.$("#file-input")).uploadFile(wavPath);
     await page.waitForFunction(() => !document.getElementById("run-button").disabled, {
       timeout: 60000,
@@ -300,31 +458,27 @@ try {
       const rows = expectedOnsetRows(report.fullRun.onsetSummary);
       if (rows === null || report.fullRun.onsetRows !== rows) failed = true;
     }
+  } else {
+    report.modelDetection = {
+      status: modelStatus,
+      error: "the page did not detect both models automatically",
+    };
   }
 
   report.pageErrors = pageErrors;
   if (pageErrors.length) failed = true;
 
   // Network evidence: user audio and models are local. Every request must be
-  // same-origin, a blob/data URL, and carry no request body.
-  const localOrigin = `http://localhost:${port}/`;
+  // same-origin, a blob/data URL, a plain GET/HEAD, and carry no request body.
+  const pageOrigin = base ? base.origin : `http://localhost:${port}/`;
   report.network = {
+    origin: pageOrigin,
     requests,
-    problems: requests
-      .filter(
-        (request) =>
-          request.hasBody ||
-          !(
-            request.url.startsWith(localOrigin) ||
-            request.url.startsWith("blob:") ||
-            request.url.startsWith("data:")
-          ),
-      )
-      .map((request) => `${request.method} ${request.url}${request.hasBody ? " (with body)" : ""}`),
+    problems: networkProblems(requests, pageOrigin),
   };
   if (report.network.problems.length) failed = true;
 
-  if (existsSync(join(root, "test", "dsp-browser.html"))) {
+  if (!base && existsSync(join(root, "test", "dsp-browser.html"))) {
     const dspPage = await browser.newPage();
     const dspErrors = [];
     dspPage.on("pageerror", (error) => dspErrors.push(String(error)));
@@ -338,11 +492,15 @@ try {
       failed = true;
     }
   } else {
-    report.dsp = { skipped: "test/dsp-browser.html is not part of the served root" };
+    report.dsp = {
+      skipped: base
+        ? "the deployed artifact does not include test/dsp-browser.html"
+        : "test/dsp-browser.html is not part of the served root",
+    };
   }
 } finally {
   await browser.close();
-  server.kill();
+  server?.kill();
   if (createdManifest) rmSync(manifestPath, { force: true });
   for (const file of createdModelFiles) rmSync(file, { force: true });
 }

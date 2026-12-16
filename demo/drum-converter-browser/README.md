@@ -394,6 +394,15 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --synthetic-models
 # probe is skipped when the served root does not contain test/dsp-browser.html.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --synthetic-models --root dist
 
+# Drive the deployed Pages alpha instead of a local server. The harness checks
+# model/manifest.json and both ONNX SHA-256 values over HTTP, requires automatic
+# model detection (no file selection), records page load time, and checks every
+# request against the deployed origin. The DSP-only probe is skipped because the
+# static artifact does not include it. Pass a licensed clip; it stays outside
+# the repository.
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- \
+  --base-url https://r0w4n.github.io/drum-converter/ --audio /path/to/clip.wav
+
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial
 

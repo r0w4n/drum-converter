@@ -4,7 +4,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { downloadProblems, expectedOnsetRows, prerequisiteState } from "../tools/smoke-config.mjs";
+import {
+  downloadProblems,
+  expectedOnsetRows,
+  networkProblems,
+  prerequisiteState,
+  resolveBaseUrl,
+} from "../tools/smoke-config.mjs";
 
 const models = (drums, adtof) => [
   { label: "Open-Unmix drums core", path: "model/drums-core.onnx", present: drums },
@@ -44,6 +50,46 @@ test("both models present selects the full run", () => {
   assert.equal(state.ok, true);
   assert.equal(state.mode, "full");
   assert.deepEqual(state.missing, []);
+});
+
+test("base URL normalisation keeps the project path and adds a slash", () => {
+  assert.deepEqual(resolveBaseUrl("https://r0w4n.github.io/drum-converter"), {
+    baseUrl: "https://r0w4n.github.io/drum-converter/",
+    origin: "https://r0w4n.github.io/",
+  });
+  assert.equal(
+    resolveBaseUrl("https://r0w4n.github.io/drum-converter/?cache=1#x").baseUrl,
+    "https://r0w4n.github.io/drum-converter/",
+  );
+  assert.throws(() => resolveBaseUrl("file:///tmp/site/"), /http\(s\)/);
+});
+
+test("network problems flag uploads, bodies, non-GET methods and foreign origins", () => {
+  const origin = "https://r0w4n.github.io/";
+  assert.deepEqual(
+    networkProblems(
+      [
+        { url: "https://r0w4n.github.io/drum-converter/index.html", method: "GET" },
+        { url: "https://r0w4n.github.io/drum-converter/model/adtof.onnx", method: "HEAD" },
+        { url: "blob:https://r0w4n.github.io/1234", method: "GET" },
+        { url: "data:audio/wav;base64,AAAA", method: "GET" },
+      ],
+      origin,
+    ),
+    [],
+  );
+  const problems = networkProblems(
+    [
+      { url: "https://example.com/infer", method: "POST", hasBody: true },
+      { url: "https://r0w4n.github.io/drum-converter/upload", method: "POST" },
+      { url: "https://r0w4n.github.io/drum-converter/audio.wav", method: "GET", hasBody: true },
+    ],
+    origin,
+  );
+  assert.equal(problems.length, 3);
+  assert.match(problems[0], /not same-origin.*request body.*method POST/);
+  assert.match(problems[1], /method POST/);
+  assert.match(problems[2], /request body/);
 });
 
 test("download validation accepts WAV and MIDI signatures", () => {
