@@ -5,8 +5,9 @@ The single-track analyzer treats each run as evidence on its own. This tool
 keeps that per-track evidence and adds the cross-track summary an MVP decision
 needs: mean and spread for separation, transcription and browser cost, the
 mixture-vs-stem direction per track and in aggregate, pooled support counts, and
-the quantified taxonomy effects (ADTOF's merged crash/ride and tom false
-positives).
+the before/after taxonomy comparison (native crash/ride labels versus the
+explicit merged cymbal product class, with tom kept as a distinct generic
+class).
 
 Usage:
     python tools/aggregate_e2e.py /tmp/e2e/*/metrics.json \
@@ -128,10 +129,10 @@ def aggregate(files: list[Path]) -> dict:
         }
         for view in ("drum_stem", "mixture"):
             entry = transcription[view]
-            collapsed = entry.get("collapsed_cymbal_view", {}).get("metrics", {})
+            native = entry.get("native_taxonomy_view", {})
             row["transcription"][view] = {
                 "macro_f1": entry["macro_f1"],
-                "macro_f1_collapsed": collapsed.get("macro_f1"),
+                "macro_f1_native": native.get("macro_f1"),
                 "true_positives": entry["true_positives"],
                 "false_positives": entry["false_positives"],
                 "misses": entry["misses"],
@@ -140,11 +141,11 @@ def aggregate(files: list[Path]) -> dict:
             }
         stem = row["transcription"]["drum_stem"]["macro_f1"]
         mixture = row["transcription"]["mixture"]["macro_f1"]
-        stem_c = row["transcription"]["drum_stem"]["macro_f1_collapsed"]
-        mixture_c = row["transcription"]["mixture"]["macro_f1_collapsed"]
+        stem_n = row["transcription"]["drum_stem"]["macro_f1_native"]
+        mixture_n = row["transcription"]["mixture"]["macro_f1_native"]
         row["mixture_minus_stem_f1"] = mixture - stem
-        row["mixture_minus_stem_f1_collapsed"] = (
-            mixture_c - stem_c if mixture_c is not None and stem_c is not None else None
+        row["mixture_minus_stem_f1_native"] = (
+            mixture_n - stem_n if mixture_n is not None and stem_n is not None else None
         )
         tracks.append(row)
 
@@ -164,10 +165,10 @@ def aggregate(files: list[Path]) -> dict:
         "separation.alignment_lag_ms",
         "transcription.drum_stem.macro_f1",
         "transcription.mixture.macro_f1",
-        "transcription.drum_stem.macro_f1_collapsed",
-        "transcription.mixture.macro_f1_collapsed",
+        "transcription.drum_stem.macro_f1_native",
+        "transcription.mixture.macro_f1_native",
         "mixture_minus_stem_f1",
-        "mixture_minus_stem_f1_collapsed",
+        "mixture_minus_stem_f1_native",
         "browser.end_to_end_seconds",
         "browser.separation_seconds",
         "browser.adtof_seconds",
@@ -177,37 +178,47 @@ def aggregate(files: list[Path]) -> dict:
     ]
     aggregate_summary = {path: _summary(values(path)) for path in metric_paths}
 
-    views_native = {
-        view: [json.loads(path.read_text())["transcription"][view] for path in sorted(files)]
+    payloads = {path: json.loads(path.read_text()) for path in sorted(files)}
+    views_product = {
+        view: [payload["transcription"][view] for payload in payloads.values()]
         for view in ("drum_stem", "mixture")
     }
-    views_collapsed = {
+    views_native = {
         view: [
-            json.loads(path.read_text())["transcription"][view]["collapsed_cymbal_view"]["metrics"]
-            for path in sorted(files)
+            payload["transcription"][view]["native_taxonomy_view"]
+            for payload in payloads.values()
         ]
         for view in ("drum_stem", "mixture")
     }
 
-    native_direction = [_direction(row, "macro_f1") for row in tracks]
-    collapsed_direction = [_direction(row, "macro_f1_collapsed") for row in tracks]
+    native_direction = [_direction(row, "macro_f1_native") for row in tracks]
+    product_direction = [_direction(row, "macro_f1") for row in tracks]
     taxonomy = {
-        "note": "ADTOF emits one merged CY+RD class and has no ride output; the collapsed view maps reference ride to crash. Tom has no merged class, so its false positives are kept.",
-        "native": {
+        "note": (
+            "Product view is primary: ADTOF's CY+RD activation is one explicit merged cymbal class, "
+            "so reference crash and ride are pooled. Tom is a distinct generic class and is never "
+            "suppressed. The native view is the before comparison and keeps crash/ride separate."
+        ),
+        "product": {
+            view: {
+                "pooled_per_instrument": _pool_per_instrument(views_product[view]),
+                "macro_f1_mean": _summary([view_metrics["macro_f1"] for view_metrics in views_product[view]]),
+            }
+            for view in views_product
+        },
+        "native_before": {
             view: {
                 "pooled_per_instrument": _pool_per_instrument(views_native[view]),
                 "macro_f1_mean": _summary([view_metrics["macro_f1"] for view_metrics in views_native[view]]),
             }
             for view in views_native
         },
-        "collapsed_cymbal_view": {
-            view: {
-                "pooled_per_instrument": _pool_per_instrument(views_collapsed[view]),
-                "macro_f1_mean": _summary([view_metrics["macro_f1"] for view_metrics in views_collapsed[view]]),
-            }
-            for view in views_collapsed
-        },
-        "ride_support_total": sum(
+        "cymbal_support_total_product": sum(
+            view_metrics.get("per_instrument", {}).get("cymbal", {}).get("support", 0)
+            for view in views_product.values()
+            for view_metrics in view
+        ),
+        "ride_support_total_native": sum(
             view_metrics.get("per_instrument", {}).get("ride", {}).get("support", 0)
             for view in views_native.values()
             for view_metrics in view
@@ -215,6 +226,11 @@ def aggregate(files: list[Path]) -> dict:
         "crash_false_positives_native": sum(
             view_metrics.get("per_instrument", {}).get("crash", {}).get("false_positives", 0)
             for view in views_native.values()
+            for view_metrics in view
+        ),
+        "tom_false_positives_product": sum(
+            view_metrics.get("per_instrument", {}).get("tom", {}).get("false_positives", 0)
+            for view in views_product.values()
             for view_metrics in view
         ),
     }
@@ -225,12 +241,12 @@ def aggregate(files: list[Path]) -> dict:
         "aggregate": aggregate_summary,
         "direction": {
             "definition": "mixture minus drum stem macro F1; positive is mixture better",
+            "per_track_product": product_direction,
             "per_track_native": native_direction,
-            "per_track_collapsed": collapsed_direction,
+            "product_mean": _summary([value for value in product_direction if value is not None]),
             "native_mean": _summary([value for value in native_direction if value is not None]),
-            "collapsed_mean": _summary([value for value in collapsed_direction if value is not None]),
+            "product_consistent": len({value > 0 for value in product_direction if value is not None}) == 1,
             "native_consistent": len({value > 0 for value in native_direction if value is not None}) == 1,
-            "collapsed_consistent": len({value > 0 for value in collapsed_direction if value is not None}) == 1,
         },
         "taxonomy": taxonomy,
     }
@@ -268,12 +284,12 @@ def markdown(result: dict) -> str:
         "separation.drums_si_sdr_aligned_aux": "Drums SI-SDR, aligned aux (dB)",
         "separation.drumless_si_sdr_aligned_aux": "Drumless SI-SDR, aligned aux (dB)",
         "separation.alignment_lag_ms": "Alignment lag (ms)",
-        "transcription.drum_stem.macro_f1": "Macro F1, drum stem",
-        "transcription.mixture.macro_f1": "Macro F1, mixture",
-        "transcription.drum_stem.macro_f1_collapsed": "Macro F1, stem, collapsed",
-        "transcription.mixture.macro_f1_collapsed": "Macro F1, mixture, collapsed",
-        "mixture_minus_stem_f1": "Mixture − stem F1",
-        "mixture_minus_stem_f1_collapsed": "Mixture − stem F1, collapsed",
+        "transcription.drum_stem.macro_f1": "Macro F1, drum stem, product cymbal",
+        "transcription.mixture.macro_f1": "Macro F1, mixture, product cymbal",
+        "transcription.drum_stem.macro_f1_native": "Macro F1, drum stem, native (before)",
+        "transcription.mixture.macro_f1_native": "Macro F1, mixture, native (before)",
+        "mixture_minus_stem_f1": "Mixture − stem F1, product",
+        "mixture_minus_stem_f1_native": "Mixture − stem F1, native",
         "browser.end_to_end_seconds": "End-to-end (s)",
         "browser.separation_seconds": "Separation (s)",
         "browser.adtof_seconds": "ADTOF, both views (s)",
@@ -288,23 +304,29 @@ def markdown(result: dict) -> str:
         "",
         "## Per track",
         "",
-        "| Track | Seconds | Drums SI-SDR | Drumless SI-SDR | Stem F1 | Mixture F1 | Mix−stem | Collapsed mix−stem | E2E s | WASM MiB |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "Native is the before view (crash and ride separate); product is the after view "
+        "(merged cymbal, generic tom). Absolute macro F1 is shown for both views.",
+        "",
+        "| Track | Seconds | Drums SI-SDR | Drumless SI-SDR | Native stem F1 | Native mixture F1 | Product stem F1 | Product mixture F1 | Native mix−stem | Product mix−stem | E2E s | WASM MiB |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in result["tracks"]:
         def number(value: float | None, digits: int = 2) -> str:
             return "n/a" if value is None else f"{value:.{digits}f}"
 
+        transcription = row["transcription"]
         lines.append(
-            "| {track} | {audio:.1f} | {drums} | {drumless} | {stem} | {mix} | {delta} | {delta_c} | {e2e} | {wasm} |".format(
+            "| {track} | {audio:.1f} | {drums} | {drumless} | {stem_before} | {mix_before} | {stem_after} | {mix_after} | {delta_before} | {delta_after} | {e2e} | {wasm} |".format(
                 track=row["track"],
                 audio=row["audio_seconds"],
                 drums=number(row["separation"]["drums_si_sdr"]),
                 drumless=number(row["separation"]["drumless_si_sdr"]),
-                stem=number(row["transcription"]["drum_stem"]["macro_f1"], 4),
-                mix=number(row["transcription"]["mixture"]["macro_f1"], 4),
-                delta=number(row["mixture_minus_stem_f1"], 4),
-                delta_c=number(row["mixture_minus_stem_f1_collapsed"], 4),
+                stem_before=number(transcription["drum_stem"]["macro_f1_native"], 4),
+                mix_before=number(transcription["mixture"]["macro_f1_native"], 4),
+                stem_after=number(transcription["drum_stem"]["macro_f1"], 4),
+                mix_after=number(transcription["mixture"]["macro_f1"], 4),
+                delta_before=number(row["mixture_minus_stem_f1_native"], 4),
+                delta_after=number(row["mixture_minus_stem_f1"], 4),
                 e2e=number(row["browser"]["end_to_end_seconds"]),
                 wasm=number(row["browser"].get("wasm_mib"), 1),
             )
@@ -314,10 +336,10 @@ def markdown(result: dict) -> str:
         "",
         "## Mixture-vs-stem direction",
         "",
+        f"- Product per track: {direction['per_track_product']}",
+        f"- Product mean: {_format(direction['product_mean'], 4)}; consistent sign: {direction['product_consistent']}",
         f"- Native per track: {direction['per_track_native']}",
         f"- Native mean: {_format(direction['native_mean'], 4)}; consistent sign: {direction['native_consistent']}",
-        f"- Collapsed per track: {direction['per_track_collapsed']}",
-        f"- Collapsed mean: {_format(direction['collapsed_mean'], 4)}; consistent sign: {direction['collapsed_consistent']}",
         "",
         "## Taxonomy effects",
         "",
@@ -326,7 +348,7 @@ def markdown(result: dict) -> str:
         "| View | Instrument | Support | Predicted | TP | FP | Misses | Precision | Recall | F1 |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for group in ("native", "collapsed_cymbal_view"):
+    for group in ("product", "native_before"):
         for view in ("drum_stem", "mixture"):
             for name, score in result["taxonomy"][group][view]["pooled_per_instrument"].items():
                 lines.append(

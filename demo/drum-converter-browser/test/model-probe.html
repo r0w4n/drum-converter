@@ -30,6 +30,9 @@ const mode = params.get("mode") || "parity";
 const seconds = Number(params.get("seconds") || 30);
 const chunkSeconds = Number(params.get("chunk") || 10);
 const overlapSeconds = Number(params.get("overlap") || 2);
+// tools/model_probe.mjs hashes the local exported model and passes it here; the
+// loader refuses to create a session without an expected checksum.
+const modelSha256 = params.get("sha256");
 const out = document.getElementById("out");
 
 function makeSignal(lengthSeconds) {
@@ -70,7 +73,10 @@ try {
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = new URL("../node_modules/onnxruntime-web/dist/", import.meta.url).href;
   ort.env.logLevel = "error";
-  const { session, modelBytes } = await loadModel(ort, { modelUrl: "../model/drums-core.onnx" });
+  const { session, modelBytes } = await loadModel(ort, {
+    modelUrl: "../model/drums-core.onnx",
+    expectedSha256: modelSha256,
+  });
 
   if (mode === "memory") {
     const { samples, nSamples } = makeSignal(seconds);

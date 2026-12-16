@@ -6,8 +6,9 @@
 // not use madmom's moving-average normalisation or note combination, so onset
 // counts can differ from the Python reference.
 
-export const CLASS_LABELS = ["BD", "SD", "TT", "HH", "CY+RD"];
-export const CLASS_PITCHES = [35, 38, 47, 42, 49]; // General MIDI drum notes
+import { CLASS_INSTRUMENTS, CLASS_LABELS, CLASS_PITCHES } from "./taxonomy.js";
+
+export { CLASS_INSTRUMENTS, CLASS_LABELS, CLASS_PITCHES };
 export const CLASS_THRESHOLDS = [0.22, 0.24, 0.32, 0.22, 0.3];
 export const FIXED_VELOCITY = 100; // ADTOF has no velocity head
 export const MIN_SEPARATION_FRAMES = 2; // 20 ms at 100 fps
@@ -38,6 +39,7 @@ export function pickOnsets(
           time: t / 100,
           classIndex: c,
           label: CLASS_LABELS[c],
+          instrument: CLASS_INSTRUMENTS[c],
           pitch: CLASS_PITCHES[c],
           activation: value,
         });

@@ -54,10 +54,14 @@
   </head>
   <body>
     <header>
-      <h1>Drum Converter browser demo</h1>
+      <h1>Drum Converter browser demo <span class="alpha-badge">experimental alpha</span></h1>
       <p class="subtitle">
         Local-only pipeline: audio → Open-Unmix drums separation → drumless WAV + ADTOF MIDI.
         No upload, no backend, no remote inference.
+      </p>
+      <p class="alpha-note">
+        Experimental alpha: accuracy is limited, MIDI velocity is fixed, and this is not a
+        finished product. Known limitations are listed at the bottom of the page.
       </p>
     </header>
 
@@ -73,16 +77,35 @@
         <ul id="model-status" class="model-status">
           <li>Checking for local models…</li>
         </ul>
+        <p class="muted">
+          Weights are not distributed with this page. Load your exported ONNX files below;
+          they stay in this browser tab and are never uploaded. The SHA-256 of each file is
+          checked against the local manifest before inference starts.
+        </p>
+        <div class="row model-inputs">
+          <label>
+            Open-Unmix drums core
+            <input id="drums-model-input" type="file" accept=".onnx,application/octet-stream" />
+          </label>
+          <label>
+            ADTOF
+            <input id="adtof-model-input" type="file" accept=".onnx,application/octet-stream" />
+          </label>
+        </div>
         <pre id="model-instructions" hidden>
-The demo needs two local ONNX models. They are not committed: the Open-Unmix
+The page needs two local ONNX models. They are not committed: the Open-Unmix
 weights are trained on MUSDB18-HQ (non-commercial terms) and ADTOF is
-CC BY-NC-SA 4.0.
+CC BY-NC-SA 4.0. Redistribution is not approved.
 
   1. Follow README.md in demo/drum-converter-browser to export them.
-  2. Place drums-core.onnx and adtof.onnx in model/.
-  3. Reload this page.
+  2. Generate a local manifest (hashes only, no weights):
+       node tools/model-manifest.mjs --drums model/drums-core.onnx \
+         --adtof model/adtof.onnx --out model/manifest.json
+  3. Either place the files in model/ and reload, or choose them with the
+     file inputs above.
+  4. Reload this page.
 
-Nothing is uploaded: both files are served from this static directory.</pre>
+Nothing is uploaded: model files are read locally in this tab.</pre>
       </section>
 
       <section class="card">

@@ -1,6 +1,14 @@
 # Drum Converter end-to-end browser demo
 
-Fully local prototype of the Drum Converter pipeline:
+Fully local prototype of the Drum Converter pipeline. The page is an
+**experimental alpha**: it demonstrates the integrated path, not product
+accuracy.
+
+> Static alpha packaging, project-site base paths, the model-integrity manifest
+> and the owner-only Pages runbook are documented in
+> [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md).
+
+Pipeline:
 
 ```
 WAV/MP3 ──Web Audio──▶ stereo + mono 44.1 kHz
@@ -59,9 +67,11 @@ is requested.
 Real-music evidence across all 11 MDB Drums MIREX test tracks is in
 [`docs/research/records/2026-12-15-browser-e2e-mdb-multi-track.md`](../../docs/research/records/2026-12-15-browser-e2e-mdb-multi-track.md):
 WASM memory plateaus at 184.8 MiB, every run stayed local, and the aggregate
-macro F1 is 0.5999 (drum stem) / 0.5915 (mixture), improving to 0.6808 / 0.6622
-with the auxiliary collapsed cymbal view. Drums SI-SDR remains negative on 9 of
-11 tracks, so the run validates the page, not musical quality.
+native macro F1 is 0.5999 (drum stem) / 0.5915 (mixture), improving to
+0.6808 / 0.6622 with the explicit merged cymbal product taxonomy described
+below. Drums SI-SDR remains negative on 9 of 11 tracks, so the run validates the
+page, not musical quality. The taxonomy decision and its evidence are in
+[`2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md`](../../docs/research/records/2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md).
 
 ## Layout
 
@@ -86,8 +96,13 @@ with the auxiliary collapsed cymbal view. Drums SI-SDR remains negative on 9 of
 | `tools/browser_smoke.mjs` | Headless Chromium smoke test and DSP probe |
 | `tools/model_probe.mjs` | Headless Chromium real-model parity and memory probe |
 | `tools/e2e_mdb.mjs` | Full-page MDB run: keeps exports and records every request |
-| `tools/analyze_e2e.py` | Scores exports against MDB ground truth, native and collapsed views |
+| `tools/analyze_e2e.py` | Scores exports against MDB ground truth, product and native views |
+| `tools/product_taxonomy.py` | Single Python reader of the shared product taxonomy table |
+| `tools/test_product_taxonomy.py` | Python unit tests for the product projection and evaluation mapping |
+| `tools/test_aggregate_e2e.py` | Unit tests for the per-track native/product (before/after) F1 table in the aggregate tool |
 | `tools/aggregate_e2e.py` | Cross-track mean/spread, pooled support, direction and taxonomy effects |
+| `src/adtof/taxonomy.json` | Canonical ADTOF-class to product-class and GM-pitch table |
+| `src/adtof/taxonomy.js` | Browser-side taxonomy accessors used by peak picking and the MIDI writer |
 | `model/` | Local ONNX models, **gitignored**, never committed |
 
 ## Reuse of merged code
@@ -113,10 +128,23 @@ node tools/serve.mjs   # http://localhost:8080
 Open the page, choose a WAV/MP3, and press **Separate, transcribe and export**.
 Without both models the page explains what is missing and disables the button.
 
-For static hosting, vendor the ONNX Runtime Web bundle: the worker imports
-`node_modules/onnxruntime-web/dist/ort.min.mjs` (and the runtime loads its `.wasm`
-files from the same directory) from the served tree, and `node_modules/` is not
-committed.
+For static hosting, generate the local model manifest (identities only, no
+weights) so the page can verify models before inference, then build the
+project-site-safe bundle (it vendors ONNX Runtime Web and never copies weights):
+
+```bash
+node tools/model-manifest.mjs \
+  --drums model/drums-core.onnx --adtof model/adtof.onnx \
+  --out model/manifest.json
+node tools/build-static.mjs --manifest model/manifest.json   # writes dist/
+node tools/serve.mjs --root dist 8080                         # http://localhost:8080/
+```
+
+A build without `--manifest` cannot verify any model, so the page will refuse to
+run inference from it; use that only to inspect the interface.
+
+See [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md)
+for the full build, model-loading, owner-only Pages and rollback procedure.
 
 ## Chunking and worker parameters
 
@@ -173,7 +201,9 @@ ADTOF frames. `--seconds` is ignored when `--audio` is given.
 ## Reproducing the real-music MDB Drums validation
 
 With both models exported, the end-to-end validator keeps the page's actual
-drumless WAV and MIDI on disk and records every network request:
+drumless WAV and MIDI on disk and records every network request. Generate
+`model/manifest.json` first (see the static build section), because the page
+refuses to create an inference session without expected checksums:
 
 ```bash
 cd demo/drum-converter-browser
@@ -212,8 +242,28 @@ python3 tools/aggregate_e2e.py /tmp/dc-e2e/*/metrics.json \
 `--excerpt-seconds 60` trims the input in the page first, for the memory-plateau
 comparison. `e2e_mdb.mjs` exits non-zero when the page reports an error, a page
 error occurs, or any network request is non-local or carries a request body.
-`analyze_e2e.py` reports native taxonomy metrics as primary and a collapsed
-cymbal view (ride folded into crash) as an auxiliary ADTOF-observable view.
+`analyze_e2e.py` reports the product taxonomy as primary and keeps the native
+crash/ride view as the documented before comparison.
+
+## Output semantics: MIDI and evaluation taxonomy
+
+ADTOF predicts five classes: BD, SD, TT, HH and CY+RD. It cannot distinguish
+crash from ride, and its TT class has no tom tier. The product semantics are:
+
+| ADTOF class | Product class | GM pitch | GM name | Evaluation reference |
+| --- | --- | ---: | --- | --- |
+| BD | kick | 35 | Acoustic Bass Drum | kick |
+| SD | snare | 38 | Acoustic Snare | snare |
+| TT | tom (generic) | 47 | Low-Mid Tom | tom |
+| HH | hihat | 42 | Closed Hi-Hat | hihat |
+| CY+RD | cymbal (merged) | 49 | Crash Cymbal 1 | crash and ride |
+
+GM has no merged-cymbal key, so GM 49 is the documented merged key: a MIDI
+consumer of this pipeline must read it as `cymbal`, not as `crash`. The
+evaluation folds both reference crash and reference ride into the same class.
+Tom predictions stay a distinct generic class and are never suppressed. The
+table lives in `src/adtof/taxonomy.json`; the browser and the Python tools both
+read that one file.
 
 ## Model setup (not committed)
 
@@ -262,6 +312,14 @@ npm install
 npm test
 ```
 
+The Python evaluation mapping is tested separately. It needs the benchmark
+package and the pinned benchmark dependencies (`numpy`):
+
+```bash
+cd demo/drum-converter-browser/tools
+PYTHONPATH=../../../benchmark python3 -m unittest test_product_taxonomy -v
+```
+
 Headless browser smoke test (needs `node_modules` and Chromium; the full flow
 also needs both exported models):
 
@@ -275,6 +333,12 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 # stays outside the repository; use a licensed multi-minute track for the long
 # run (needs both models).
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --audio /path/to/clip.wav
+
+# Full plumbing run without the licensed weights: generates tiny deterministic
+# Identity ONNX models, serves them, then re-selects them through the local file
+# inputs. It exercises integrity checks, the worker, WAV/MIDI downloads and the
+# network log, but says nothing about Open-Unmix/ADTOF accuracy.
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --synthetic-models
 
 # Model-free checks: missing-model state/error and the merged DSP probe.
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke:partial

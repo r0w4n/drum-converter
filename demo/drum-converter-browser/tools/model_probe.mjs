@@ -13,7 +13,8 @@
 // Exit status is non-zero when parity falls outside the documented tolerance
 // (SI-SDR >= 30 dB and max abs error <= 0.02 for multi-chunk separation).
 import { spawn } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,6 +45,8 @@ if (!existsSync(modelPath)) {
   process.exit(1);
 }
 
+const modelSha256 = createHash("sha256").update(readFileSync(modelPath)).digest("hex");
+
 const server = spawn(process.execPath, [join(here, "tools", "serve.mjs"), String(port)], {
   stdio: ["ignore", "pipe", "inherit"],
 });
@@ -60,7 +63,7 @@ let failed = false;
 try {
   const page = await browser.newPage();
   page.on("pageerror", (error) => console.error("pageerror:", String(error)));
-  const query = `mode=${mode}&seconds=${seconds}&chunk=${chunk}&overlap=${overlap}`;
+  const query = `mode=${mode}&seconds=${seconds}&chunk=${chunk}&overlap=${overlap}&sha256=${modelSha256}`;
   await page.goto(`http://localhost:${port}/test/model-probe.html?${query}`, { waitUntil: "load" });
   await page.waitForFunction(
     () => window.__modelProbeResult || window.__modelProbeError,

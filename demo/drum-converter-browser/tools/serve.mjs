@@ -8,8 +8,15 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const port = Number(process.env.PORT || process.argv[2] || 8080);
+const args = process.argv.slice(2);
+const rootArgIndex = args.indexOf("--root");
+const root = resolve(
+  rootArgIndex >= 0
+    ? args[rootArgIndex + 1]
+    : process.env.SERVE_ROOT || fileURLToPath(new URL("..", import.meta.url)),
+);
+const portArg = args.find((arg, index) => !arg.startsWith("--") && args[index - 1] !== "--root");
+const port = Number(process.env.PORT || portArg || 8080);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",

@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { BINS, separateDrums, separateDrumsChunked } from "../src/separation.js";
+import { BINS, loadModel, separateDrums, separateDrumsChunked } from "../src/separation.js";
+import { sha256Hex } from "../src/model-manifest.js";
 
 class FakeTensor {
   constructor(type, data, dims) {
@@ -42,6 +43,52 @@ function makeSession(seen) {
     },
   };
 }
+
+function modelFixture() {
+  const bytes = new TextEncoder().encode("synthetic-onnx-bytes");
+  const created = [];
+  const ort = {
+    Tensor: FakeTensor,
+    InferenceSession: {
+      async create(modelBytes) {
+        created.push(modelBytes);
+        return { inputNames: ["spectrogram"], outputNames: ["output"] };
+      },
+    },
+  };
+  const fetchImpl = async () => ({
+    ok: true,
+    status: 200,
+    arrayBuffer: async () => bytes.slice().buffer,
+  });
+  return { bytes, created, ort, fetchImpl };
+}
+
+test("loadModel refuses to create a session without an expected checksum", async () => {
+  const { created, ort, fetchImpl } = modelFixture();
+  await assert.rejects(
+    () => loadModel(ort, { modelUrl: "./model/drums-core.onnx", fetchImpl }),
+    (error) => error.code === "missing-entry" && /model-manifest\.mjs --drums/.test(error.message),
+  );
+  assert.equal(created.length, 0, "no session is created for an unverified model");
+});
+
+test("loadModel verifies a matching checksum before creating a session", async () => {
+  const { bytes, created, ort, fetchImpl } = modelFixture();
+  const expectedSha256 = await sha256Hex(bytes);
+  const result = await loadModel(ort, { fetchImpl, expectedSha256 });
+  assert.equal(created.length, 1);
+  assert.equal(result.modelBytes, bytes.byteLength);
+});
+
+test("loadModel rejects a mismatched checksum without creating a session", async () => {
+  const { created, ort, fetchImpl } = modelFixture();
+  await assert.rejects(
+    () => loadModel(ort, { fetchImpl, expectedSha256: "0".repeat(64) }),
+    (error) => error.code === "mismatch",
+  );
+  assert.equal(created.length, 0);
+});
 
 test("separateDrums passes the expected tensor and subtracts the stem", async () => {
   const nSamples = 8192;
