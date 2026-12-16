@@ -1,11 +1,11 @@
 # Experiment: align ADTOF cymbal and tom taxonomy in browser output and evaluation
 
-- **Status:** complete for the taxonomy implementation, the JavaScript tests and the executed Python mapping test; the 11-track re-run is deferred because this environment has no dataset, models or prior run artifacts
+- **Status:** complete: taxonomy implementation, JavaScript and Python mapping tests, and the 11-track MDB browser protocol re-run (11 of 11 tracks) with the per-track before/after table
 - **Owner / issue:** [r0w4n/drum-converter#111](https://github.com/r0w4n/drum-converter/issues/111)
 - **Date:** 2026-12-16
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model or dataset is adopted here.
 - **Code:** [`demo/drum-converter-browser/`](../../../demo/drum-converter-browser/)
-- **Evidence base:** [`2026-12-15-browser-e2e-mdb-multi-track.md`](2026-12-15-browser-e2e-mdb-multi-track.md) (issue #109) supplies every measured number below; this record re-derives the product taxonomy from its published tables and does not claim a new run.
+- **Evidence base:** [`2026-12-15-browser-e2e-mdb-multi-track.md`](2026-12-15-browser-e2e-mdb-multi-track.md) (issue #109) is the before view. This record re-runs the same protocol on the same pinned 11 tracks with the product taxonomy and reports both views from the new run.
 
 ## Hypothesis
 
@@ -31,8 +31,9 @@ scored as `crash`, while reference crash and ride stay separate.
 
 ## Dataset and model versions
 
-Nothing new was downloaded or run. The measured evidence is the pinned material of issue #109,
-repeated here so the comparison is auditable.
+The pinned MDB files and model weights were fetched with the merged asset tooling, the two
+ONNX models were exported locally, and the browser protocol was re-run. Audio, weights and
+exports stayed outside the checkout and nothing new is committed.
 
 | Item | Name | Version / checksum | Licence | Split |
 | --- | --- | --- | --- | --- |
@@ -57,55 +58,87 @@ repeated here so the comparison is auditable.
 
 ## Execution environment
 
-- This task: Central AI Workflow CI runner, Linux x86_64; Node 24.22.3 for the unit tests;
-  Python 3.14.4 with numpy 2.5.5 (installed outside the checkout from
-  `benchmark/requirements.lock.txt`) for the executed Python mapping test, syntax checks and
-  record linting. The MDB audio, annotations, both ONNX
-  models and the #109 per-track artifacts are not present in this checkout, so the browser
-  protocol could not be re-run here. No browser run is claimed.
-- The measured numbers come from the #109 environment: headless Chromium 158.0.8127.0 via
-  `puppeteer-core` 24.34.0, `onnxruntime-web` 1.23.2 WebAssembly single-thread, Node 24.22.3,
-  Python 3.11.18 for analysis.
+- This task: Central AI Workflow CI runner, Linux x86_64, 4 vCPU, 15 GiB RAM. Headless
+  Chromium 158.0.8127.0 via `puppeteer-core` 24.34.0, `onnxruntime-web` 1.23.2 WebAssembly
+  single-thread, Node 24.22.3, plain HTTP without COOP/COEP. Python 3.14.4: Open-Unmix export
+  with torch 2.15.0+cpu, openunmix 1.3.0, numpy 2.5.5, onnx 1.23.2, soundfile 0.14.0; ADTOF
+  export with TensorFlow 2.22.0, tf_keras 2.22.0, tf2onnx 1.17.0; analysis with numpy 2.5.5,
+  soundfile 0.14.0 and PyYAML 6.0.5.
+- The MDB files were fetched from the pinned upstream commit with
+  `fetch_mdb_pinned.py`, which verifies every manifest SHA-256. All 11 tracks ran, with no page
+  error and no failed run. The native values reproduce the #109 record exactly, which is the
+  cross-record determinism check; the browser version is the same.
+- The exported Open-Unmix ONNX is byte-identical to the recorded model
+  (SHA-256 `d62281c7…`). The ADTOF ONNX export is 1,817,494 B with 87 nodes and opset 17; its
+  serialisation hash differs from #109 (`540a9b94…` versus `e76c1f78…`) because tf2onnx
+  serialisation is not byte-deterministic. The checkpoint SHA-256 values identify the weights.
 
 ## Exact commands
 
-Run from the repository root unless stated otherwise.
+Run from the repository root unless stated otherwise. Paths under `/tmp/opencode` are scratch
+space outside the checkout; the dataset, weights and exports are not committed.
 
 ```bash
-# Focused JavaScript mapping and MIDI tests (run here, 10 passed).
+# Pinned MDB files (every SHA-256 verified against the manifest) and model weights.
+python3 research/separation-strategy/fetch_mdb_pinned.py \
+  --manifest research/mdb-drums/output/mdb-manifest.json --root /tmp/opencode/mdb/root
+DRUM_ASSETS_CACHE=/tmp/opencode/assets python3 research/assets/assets.py fetch \
+  openunmix-umxhq-drums adtof-source adtof-checkpoint-data adtof-checkpoint-index
+
+# Model export (not committed), following demo/drum-converter-browser/README.md.
+cd research/separation-strategy
+/tmp/opencode/venv-ou/bin/python make_test_signal.py --out-dir /tmp/opencode/signal
+TORCH_HOME=/tmp/opencode/torch-home /tmp/opencode/venv-ou/bin/python reference_pipeline.py \
+  --signal-dir /tmp/opencode/signal --work-dir /tmp/opencode/fixtures-drums0 \
+  --targets drums --niter 0 --export-onnx
+cd ../../demo/adtof-browser
+PYTHONPATH=/tmp/opencode/adtof-src/ADTOF-b3968fb332f69b65ee07c089fc62f436503755db \
+  TF_USE_LEGACY_KERAS=1 /tmp/opencode/venv-adtof/bin/python tools/export_model.py model/adtof.onnx
+cp model/adtof.onnx ../drum-converter-browser/model/
+cp /tmp/opencode/fixtures-drums0/drums-core.onnx ../drum-converter-browser/model/
+
+# 11-track browser protocol: one full-page run per track.
+cd ../drum-converter-browser
+for mix in "/tmp/opencode/mdb/root/MDB Drums/audio/full_mix/"*_MIX.wav; do
+  track=$(basename "$mix" _MIX.wav)
+  mkdir -p "/tmp/opencode/e2e/$track"
+  CHROME_PATH=/usr/bin/chromium node tools/e2e_mdb.mjs --audio "$mix" \
+    --out-dir "/tmp/opencode/e2e/$track" --json-out "/tmp/opencode/e2e/$track/report.json"
+done
+
+# Ground-truth scoring per track, then the cross-track summary.
+cd ../..
+for mix in "/tmp/opencode/mdb/root/MDB Drums/audio/full_mix/"*_MIX.wav; do
+  track=$(basename "$mix" _MIX.wav)
+  PYTHONPATH=benchmark:research/mdb-drums /tmp/opencode/venv-ou/bin/python \
+    demo/drum-converter-browser/tools/analyze_e2e.py \
+    --report "/tmp/opencode/e2e/$track/report.json" --mixture "$mix" \
+    --drums "/tmp/opencode/mdb/root/MDB Drums/audio/drum_only/${track}_Drum.wav" \
+    --class-file "/tmp/opencode/mdb/root/MDB Drums/annotations/class/${track}_class.txt" \
+    --subclass-file "/tmp/opencode/mdb/root/MDB Drums/annotations/subclass/${track}_subclass.txt" \
+    --output "/tmp/opencode/e2e/$track/metrics.json"
+done
+/tmp/opencode/venv-ou/bin/python demo/drum-converter-browser/tools/aggregate_e2e.py \
+  /tmp/opencode/e2e/*/metrics.json \
+  --json-out /tmp/opencode/e2e/aggregate.json --markdown-out /tmp/opencode/e2e/aggregate.md
+
+# Focused checks (10 Node tests and 7 Python tests passed here).
 cd demo/drum-converter-browser
 node --test test/taxonomy.test.mjs test/midi.test.mjs
-
-# Model-free demo tests (run here, 37 passed). The separation test needs
-# node_modules and is left to CI.
-node --test test/chunking.test.mjs test/wav.test.mjs test/audio.test.mjs \
-  test/worker-protocol.test.mjs test/job-runner.test.mjs test/smoke-config.test.mjs \
-  test/dsp.test.mjs test/features.test.mjs test/source-identity.test.mjs \
-  test/memory.test.mjs
-
-# Python tool syntax (run here).
-python3 -m py_compile tools/analyze_e2e.py tools/aggregate_e2e.py tools/product_taxonomy.py
-
-# Executed Python mapping test (run here, 5 passed). numpy 2.5.5 from
-# benchmark/requirements.lock.txt is installed outside the checkout; the
-# benchmark package is on PYTHONPATH.
 cd tools
-PYTHONPATH=../../../benchmark python3 -m unittest test_product_taxonomy -v
-
-# Per-track before/after table test (run here, 2 passed).
-python3 -m unittest test_aggregate_e2e -v
-
-# Research record lint (run here, must exit 0).
+PYTHONPATH=../../../benchmark /tmp/opencode/venv-ou/bin/python \
+  -m unittest test_product_taxonomy test_aggregate_e2e -v
+python3 -m py_compile analyze_e2e.py aggregate_e2e.py product_taxonomy.py
 cd ../../..
 python3 scripts/lint_research_records.py --strict \
   docs/research/records/2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md
 ```
 
-The deferred browser protocol is exactly the 11-track loop in
+The full 11-track loop is the protocol of
 [`2026-12-15-browser-e2e-mdb-multi-track.md`](2026-12-15-browser-e2e-mdb-multi-track.md):
-`tools/e2e_mdb.mjs`, then `tools/analyze_e2e.py`, then `tools/aggregate_e2e.py`.
-It requires the pinned MDB audio and annotations plus both exported ONNX models,
-which are absent here.
+`tools/e2e_mdb.mjs`, then `tools/analyze_e2e.py`, then `tools/aggregate_e2e.py`. The aggregate
+tool emits absolute native and product stem and mixture macro F1 per track in its
+`## Per track` table, which is reproduced below.
 
 ## Metrics
 
@@ -118,13 +151,12 @@ which are absent here.
 
 ## Regressions
 
-- No model or audio path changed. The 10 focused Node tests for the taxonomy and MIDI writer
-  pass, the 5 Python mapping tests pass, and the 37 model-free demo tests that do not need
-  `node_modules` pass.
-- `test/separation.test.mjs` needs `onnxruntime-web`, which is not installed in this checkout,
-  so the full `npm test` command was not run here. That is an environment gap, not a pass.
-- No browser smoke or e2e run was possible without the models and dataset. Those checks are
-  deferred to PR CI, not reported as passed.
+- No model or audio path changed. All 11 runs completed with no page error, no failed run,
+  zero external network requests and zero requests carrying a body. The 10 focused Node tests
+  for the taxonomy and MIDI writer pass, and the 7 Python mapping and per-track-table tests
+  pass.
+- `npm test` (the full demo suite including `test/separation.test.mjs`) is left to PR CI;
+  the focused taxonomy, MIDI and Python tests cover this change.
 
 ## Results
 
@@ -165,9 +197,9 @@ excludes, and there is no calibrated tom confidence to justify one.
 
 ### Before/after per instrument, pooled across tracks
 
-Before rows are the native view; after rows are the product view. Non-cymbal instruments are
-identical before and after by construction, so their after values are the same measured rows,
-not a new run. Cymbal support 735 is the sum of native crash support 94 and ride support 641.
+Before rows are the native view; after rows are the product view, both from the 11-track
+re-run. Non-cymbal instruments are identical before and after by construction. Cymbal support
+735 is the sum of native crash support 94 and ride support 641.
 
 | View | Instrument | Support | Predicted | TP | FP | Misses | Precision | Recall | F1 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -198,32 +230,33 @@ not a new run. Cymbal support 735 is the sum of native crash support 94 and ride
 
 | View | Before (native) | After (product cymbal) | Delta |
 | --- | ---: | ---: | ---: |
-| Drum stem | 0.5999 | 0.6808 | +0.0809 |
-| Mixture | 0.5915 | 0.6622 | +0.0707 |
+| Drum stem | 0.5999 ± 0.2374 | 0.6808 ± 0.1686 | +0.0809 |
+| Mixture | 0.5915 ± 0.2318 | 0.6622 ± 0.1659 | +0.0707 |
 
-The gain is a measurement and taxonomy effect, not a model improvement. It is large because
-ride was 641 of the 735 cymbal reference events and could never match a separate ride class
-that ADTOF does not predict.
+These are the re-run means ± population SD across the 11 tracks, and they reproduce the #109
+collapsed-view values exactly. The gain is a measurement and taxonomy effect, not a model
+improvement. It is large because ride was 641 of the 735 cymbal reference events and could
+never match a separate ride class that ADTOF does not predict.
 
 ### Per-track evidence
 
-These are the #109 per-track native counts and the per-track mixture-minus-stem macro F1
-before and after. The after delta is the product taxonomy delta published in #109. Absolute
-per-track after macro F1 is not published there, so it is not inferred here.
+Absolute macro F1 for the before (native) and after (product) views from the 11-track re-run,
+one row per track. Reference support is the `Ref events` column (4,074 events in each view);
+per-instrument support is in the pooled table above.
 
-| Track | Audio s | Ref events | Stem TP | Stem FP | Stem miss | Mix TP | Mix FP | Mix miss | Before mix−stem | After mix−stem |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| MusicDelta_Beatles | 36.4 | 122 | 95 | 68 | 27 | 96 | 70 | 26 | -0.0033 | -0.0033 |
-| MusicDelta_Country1 | 34.7 | 69 | 68 | 67 | 1 | 68 | 96 | 1 | -0.0198 | -0.0198 |
-| MusicDelta_FreeJazz | 104.3 | 699 | 329 | 317 | 370 | 368 | 405 | 331 | +0.0063 | +0.0039 |
-| MusicDelta_Gospel | 75.7 | 500 | 469 | 55 | 31 | 472 | 45 | 28 | +0.0274 | +0.0274 |
-| MusicDelta_Grunge | 41.9 | 280 | 262 | 12 | 18 | 271 | 17 | 9 | -0.0460 | -0.0460 |
-| MusicDelta_Hendrix | 19.8 | 128 | 126 | 10 | 2 | 124 | 20 | 4 | -0.0398 | -0.0398 |
-| MusicDelta_LatinJazz | 67.0 | 593 | 410 | 202 | 183 | 401 | 219 | 192 | -0.0063 | -0.0086 |
-| MusicDelta_ModalJazz | 103.8 | 816 | 240 | 599 | 576 | 245 | 652 | 571 | -0.0144 | -0.0193 |
-| MusicDelta_Punk | 28.8 | 206 | 185 | 20 | 21 | 187 | 28 | 19 | +0.0029 | +0.0029 |
-| MusicDelta_SpeedMetal | 36.0 | 290 | 282 | 11 | 8 | 281 | 12 | 9 | -0.0024 | -0.0024 |
-| MusicDelta_SwingJazz | 89.5 | 371 | 259 | 87 | 112 | 249 | 57 | 122 | +0.0025 | -0.1000 |
+| Track | Audio s | Ref events | Native stem F1 | Product stem F1 | Native mix F1 | Product mix F1 | Native mix−stem | Product mix−stem |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| MusicDelta_Beatles | 36.4 | 122 | 0.5853 | 0.5853 | 0.5820 | 0.5820 | -0.0033 | -0.0033 |
+| MusicDelta_Country1 | 34.7 | 69 | 0.4052 | 0.4052 | 0.3853 | 0.3853 | -0.0198 | -0.0198 |
+| MusicDelta_FreeJazz | 104.3 | 699 | 0.3292 | 0.5238 | 0.3356 | 0.5277 | +0.0063 | +0.0039 |
+| MusicDelta_Gospel | 75.7 | 500 | 0.6831 | 0.6831 | 0.7105 | 0.7105 | +0.0274 | +0.0274 |
+| MusicDelta_Grunge | 41.9 | 280 | 0.8852 | 0.8852 | 0.8392 | 0.8392 | -0.0460 | -0.0460 |
+| MusicDelta_Hendrix | 19.8 | 128 | 0.9677 | 0.9677 | 0.9280 | 0.9280 | -0.0398 | -0.0398 |
+| MusicDelta_LatinJazz | 67.0 | 593 | 0.4315 | 0.6368 | 0.4252 | 0.6282 | -0.0063 | -0.0086 |
+| MusicDelta_ModalJazz | 103.8 | 816 | 0.2323 | 0.5074 | 0.2179 | 0.4882 | -0.0144 | -0.0193 |
+| MusicDelta_Punk | 28.8 | 206 | 0.8913 | 0.8913 | 0.8942 | 0.8942 | +0.0029 | +0.0029 |
+| MusicDelta_SpeedMetal | 36.0 | 290 | 0.7295 | 0.7295 | 0.7270 | 0.7270 | -0.0024 | -0.0024 |
+| MusicDelta_SwingJazz | 89.5 | 371 | 0.4591 | 0.6739 | 0.4616 | 0.5739 | +0.0025 | -0.1000 |
 
 The mixture is better on 4 of 11 tracks before and 3 of 11 after. The SwingJazz after value
 is partly a macro-F1 denominator artefact: the mixture product view has a zero-support tom
@@ -231,18 +264,20 @@ prediction that enters the mean as F1 0. The sign is not consistent in either vi
 
 ### MIDI validity
 
-The MIDI writer is unchanged structurally: format 1, one drum track on channel 10, 480 ticks
-per quarter, 120 bpm, GM drum kit program, fixed velocity 100, note-off before note-on at equal
-ticks. The taxonomy only fixes the pitch source. New tests assert that class 4 writes GM 49
-and class 2 writes GM 47, that a mismatched class/pitch pair is rejected, and that the parsed
-file contains both note-ons. The existing structural parser test still passes.
+All 22 MIDI exports from the 11-track re-run (drum stem and mixture) parsed as format 1 with
+one drum track, 480 ticks per quarter, tempo 500,000 µs, fixed velocity 100 and pitches drawn
+only from `{35, 38, 42, 47, 49}` (the documented GM keys). No invalid note was found. The MIDI
+writer is structurally unchanged: one drum track on channel 10, GM drum kit program, note-off
+before note-on at equal ticks. The taxonomy only fixes the pitch source. Tests assert that
+class 4 writes GM 49 and class 2 writes GM 47, that a mismatched class/pitch pair is rejected,
+and that the parsed file contains both note-ons. The existing structural parser test passes.
 
 ### Python evaluation mapping test
 
 `tools/test_product_taxonomy.py` exercises the Python path that the browser record cannot:
 `product_taxonomy.project_events` and `evaluate_product_transcription` on synthetic
-`DrumEvent` fixtures. It ran here against the pinned benchmark package with numpy 2.5.5 and
-5 tests passed:
+`DrumEvent` fixtures. It ran here against the pinned benchmark package with numpy 2.5.5, and
+its 5 tests plus the 2 per-track table tests in `tools/test_aggregate_e2e.py` passed:
 
 | Assertion | Observed |
 | --- | --- |
@@ -257,16 +292,12 @@ not a silent relabel.
 
 ## Limitations
 
-- The 11-track protocol was not re-run in this environment: the MDB audio and annotations, the
-  two ONNX models and the #109 per-track metrics artifacts are absent. The aggregate after
-  values are the #109 collapsed-view measurements, which are mathematically identical to the
-  product view because folding ride into crash is the only change. No per-track absolute after
-  F1 or per-track after per-instrument table exists in the published #109 record, so those are
-  not reported rather than reconstructed approximately. `aggregate_e2e.py` now emits
-  absolute native (before) and product (after) stem and mixture macro F1 per track in its
-  `## Per track` markdown table (`tools/test_aggregate_e2e.py` covers the table), so filling
-  it needs the pinned dataset, models and a re-run, not another code change.
-- The #109 material is 11 tracks from one dataset and one official test split, all validation
+- The re-run is one run per track on the 11-track MIREX test split; timings are single-run and
+  vary with CI load. F1 is deterministic and the native values reproduce #109 exactly. The
+  per-track table reports macro F1 and total reference support; per-instrument support is in
+  the pooled table, and per-track per-instrument details stay in the scratch aggregate JSON
+  outside the checkout.
+- The 11-track material is from one dataset and one official test split, all validation
   material. The spread is descriptive, not a confidence interval.
 - The merged cymbal class cannot distinguish crash from ride. A future split would need
   measurable evidence, for example spectral or temporal features validated against ride and
@@ -285,10 +316,10 @@ not a silent relabel.
 Adopt the explicit merged `cymbal` product class and the generic `tom` class for the demo and
 its evaluation tools. The taxonomy is now one shared table, the MIDI output uses documented GM
 keys, and the before/after effect is +0.0809 macro F1 on the stem and +0.0707 on the mixture
-from #109's measurements.
+from the 11-track re-run.
 
 Next step: **separation quality**, not UI or streaming. Drums SI-SDR was negative on 9 of 11
-tracks in #109, while WASM memory already plateaus and the exports are structurally valid.
-When the pinned models and dataset are available, the deferred work is to re-run the 11-track
-protocol with the updated tools and fill the per-track after table; that run needs no code
-change beyond the tools in this task.
+tracks in this re-run as well, while WASM memory already plateaus and the exports are
+structurally valid. The 11-track protocol has now been re-run with these tools (11 of 11
+tracks) and the per-track before/after table is filled above; no further code change was
+needed.
