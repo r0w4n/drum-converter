@@ -36,6 +36,8 @@ from drum_bench.events import GM_DRUM_MAP, DrumEvent
 from drum_bench.metrics import evaluate_separation, evaluate_transcription, si_sdr
 from mdb_annotations import events_from_annotations, load_mapping
 
+from product_taxonomy import evaluate_product_transcription, load_taxonomy
+
 
 def load_audio(path: str | Path) -> np.ndarray:
     data, rate = sf.read(str(path), always_2d=True, dtype="float32")
@@ -161,19 +163,6 @@ def midi_events(notes: list[dict]) -> list[DrumEvent]:
     return events
 
 
-def collapse_cymbals(events: list[DrumEvent]) -> list[DrumEvent]:
-    """Map ride to crash for the ADTOF-observable auxiliary view.
-
-    ADTOF predicts one merged CY+RD class, so a separate ride reference event
-    can never be matched natively. The collapsed view keeps the native scores
-    as primary and only removes that taxonomy artefact.
-    """
-
-    return [
-        DrumEvent(onset=event.onset, instrument="crash" if event.instrument == "ride" else event.instrument)
-        for event in events
-    ]
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -219,19 +208,18 @@ def main() -> int:
         args.class_file, args.subclass_file, load_mapping()
     )
 
+    taxonomy = load_taxonomy()
     transcription = {}
     for view, name in (("drumsMidi", "drum_stem"), ("mixtureMidi", "mixture")):
         midi = parse_midi(downloads[view]["path"])
         events = midi_events(midi["notes"])
-        native = evaluate_transcription(events, reference_events)
-        collapsed = evaluate_transcription(
-            collapse_cymbals(events), collapse_cymbals(reference_events)
-        )
-        metrics = native.to_dict()
-        metrics["collapsed_cymbal_view"] = {
-            "note": "auxiliary only: ADTOF merges crash and ride into CY+RD, so ride reference events are mapped to crash",
-            "metrics": collapsed.to_dict(),
-        }
+        # Product view is primary: ADTOF's merged CY+RD is scored as one
+        # explicit cymbal class and tom stays a distinct generic class. The
+        # native view is retained as the documented before/after comparison.
+        metrics = evaluate_product_transcription(events, reference_events, taxonomy=taxonomy)
+        metrics["native_taxonomy_view"] = evaluate_transcription(
+            events, reference_events
+        ).to_dict()
         velocities = sorted({note["velocity"] for note in midi["notes"]})
         metrics["midi"] = {
             "format": midi["format"],

@@ -1,6 +1,8 @@
 // Small Standard MIDI File writer (format 1, one drum track on channel 10).
 // Pinned, dependency-free and structurally tested; see test/midi.test.mjs.
 
+import { classForIndex, instrumentForPitch } from "./taxonomy.js";
+
 export const TICKS_PER_QUARTER = 480;
 export const TEMPO_MICROSECONDS = 500000; // 120 bpm
 export const TICKS_PER_SECOND = (TICKS_PER_QUARTER * 1e6) / TEMPO_MICROSECONDS; // 960
@@ -31,8 +33,34 @@ export function secondsToTicks(seconds) {
 }
 
 /**
+ * Resolve the GM pitch an onset is written as.
+ *
+ * When the onset carries an ADTOF ``classIndex`` the taxonomy owns the pitch,
+ * so a picker change cannot silently change the MIDI semantics. A supplied
+ * pitch must agree with it. An onset without a class is a generic MIDI note and
+ * is passed through unchanged.
+ * @param {{pitch?:number,classIndex?:number}} onset
+ * @returns {number}
+ */
+export function resolveOnsetPitch(onset) {
+  if (Number.isInteger(onset.classIndex)) {
+    const entry = classForIndex(onset.classIndex);
+    if (onset.pitch !== undefined && onset.pitch !== entry.gm_pitch) {
+      throw new Error(
+        `onset pitch ${onset.pitch} disagrees with taxonomy pitch ${entry.gm_pitch} for ${entry.label}`,
+      );
+    }
+    return entry.gm_pitch;
+  }
+  if (!Number.isInteger(onset.pitch) || onset.pitch < 0 || onset.pitch > 127) {
+    throw new Error(`invalid MIDI pitch ${onset.pitch}`);
+  }
+  return onset.pitch;
+}
+
+/**
  * Serialise detected onsets to a Standard MIDI File.
- * @param {Array<{time:number,pitch:number}>} onsets
+ * @param {Array<{time:number,pitch?:number,classIndex?:number}>} onsets
  * @param {{velocity?:number, durationSeconds?:number, trackName?:string}} [options]
  * @returns {Uint8Array}
  */
@@ -47,16 +75,21 @@ export function writeMidi(
   const seen = new Set();
   for (const onset of onsets) {
     if (!Number.isFinite(onset.time) || onset.time < 0) throw new Error("onset time must be >= 0");
-    if (!Number.isInteger(onset.pitch) || onset.pitch < 0 || onset.pitch > 127) {
-      throw new Error(`invalid MIDI pitch ${onset.pitch}`);
+    const pitch = resolveOnsetPitch(onset);
+    // The merged cymbal class is documented as GM 49; every other product
+    // class has its own GM key. Keep the reverse lookup exercised so an
+    // accidental pitch change in taxonomy.json is caught here.
+    const instrument = instrumentForPitch(pitch);
+    if (instrument !== undefined && onset.instrument !== undefined && onset.instrument !== instrument) {
+      throw new Error(`onset instrument ${onset.instrument} disagrees with pitch ${pitch}`);
     }
     const start = secondsToTicks(onset.time);
-    const key = `${start}:${onset.pitch}`;
+    const key = `${start}:${pitch}`;
     if (seen.has(key)) continue; // identical simultaneous hits are one note
     seen.add(key);
     const length = Math.max(1, secondsToTicks(durationSeconds));
-    events.push({ tick: start, order: 1, bytes: [0x90 | DRUM_CHANNEL, onset.pitch, velocity] });
-    events.push({ tick: start + length, order: 0, bytes: [0x80 | DRUM_CHANNEL, onset.pitch, 0] });
+    events.push({ tick: start, order: 1, bytes: [0x90 | DRUM_CHANNEL, pitch, velocity] });
+    events.push({ tick: start + length, order: 0, bytes: [0x80 | DRUM_CHANNEL, pitch, 0] });
   }
   // At equal ticks note-offs come first so repeated pitches never overlap.
   events.sort((a, b) => a.tick - b.tick || a.order - b.order || a.bytes[1] - b.bytes[1]);
