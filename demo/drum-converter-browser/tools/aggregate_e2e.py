@@ -304,23 +304,29 @@ def markdown(result: dict) -> str:
         "",
         "## Per track",
         "",
-        "| Track | Seconds | Drums SI-SDR | Drumless SI-SDR | Stem F1 | Mixture F1 | Mix−stem | Native mix−stem | E2E s | WASM MiB |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "Native is the before view (crash and ride separate); product is the after view "
+        "(merged cymbal, generic tom). Absolute macro F1 is shown for both views.",
+        "",
+        "| Track | Seconds | Drums SI-SDR | Drumless SI-SDR | Native stem F1 | Native mixture F1 | Product stem F1 | Product mixture F1 | Native mix−stem | Product mix−stem | E2E s | WASM MiB |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in result["tracks"]:
         def number(value: float | None, digits: int = 2) -> str:
             return "n/a" if value is None else f"{value:.{digits}f}"
 
+        transcription = row["transcription"]
         lines.append(
-            "| {track} | {audio:.1f} | {drums} | {drumless} | {stem} | {mix} | {delta} | {delta_c} | {e2e} | {wasm} |".format(
+            "| {track} | {audio:.1f} | {drums} | {drumless} | {stem_before} | {mix_before} | {stem_after} | {mix_after} | {delta_before} | {delta_after} | {e2e} | {wasm} |".format(
                 track=row["track"],
                 audio=row["audio_seconds"],
                 drums=number(row["separation"]["drums_si_sdr"]),
                 drumless=number(row["separation"]["drumless_si_sdr"]),
-                stem=number(row["transcription"]["drum_stem"]["macro_f1"], 4),
-                mix=number(row["transcription"]["mixture"]["macro_f1"], 4),
-                delta=number(row["mixture_minus_stem_f1"], 4),
-                delta_c=number(row["mixture_minus_stem_f1_native"], 4),
+                stem_before=number(transcription["drum_stem"]["macro_f1_native"], 4),
+                mix_before=number(transcription["mixture"]["macro_f1_native"], 4),
+                stem_after=number(transcription["drum_stem"]["macro_f1"], 4),
+                mix_after=number(transcription["mixture"]["macro_f1"], 4),
+                delta_before=number(row["mixture_minus_stem_f1_native"], 4),
+                delta_after=number(row["mixture_minus_stem_f1"], 4),
                 e2e=number(row["browser"]["end_to_end_seconds"]),
                 wasm=number(row["browser"].get("wasm_mib"), 1),
             )

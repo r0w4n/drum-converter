@@ -92,6 +92,9 @@ python3 -m py_compile tools/analyze_e2e.py tools/aggregate_e2e.py tools/product_
 cd tools
 PYTHONPATH=../../../benchmark python3 -m unittest test_product_taxonomy -v
 
+# Per-track before/after table test (run here, 2 passed).
+python3 -m unittest test_aggregate_e2e -v
+
 # Research record lint (run here, must exit 0).
 cd ../../..
 python3 scripts/lint_research_records.py --strict \
@@ -259,9 +262,10 @@ not a silent relabel.
   values are the #109 collapsed-view measurements, which are mathematically identical to the
   product view because folding ride into crash is the only change. No per-track absolute after
   F1 or per-track after per-instrument table exists in the published #109 record, so those are
-  not reported rather than reconstructed approximately. `aggregate_e2e.py` already emits
-  per-track product stem and mixture macro F1 in its `## Per track` markdown table, so filling
-  the table needs the pinned dataset, models and a re-run, not another code change.
+  not reported rather than reconstructed approximately. `aggregate_e2e.py` now emits
+  absolute native (before) and product (after) stem and mixture macro F1 per track in its
+  `## Per track` markdown table (`tools/test_aggregate_e2e.py` covers the table), so filling
+  it needs the pinned dataset, models and a re-run, not another code change.
 - The #109 material is 11 tracks from one dataset and one official test split, all validation
   material. The spread is descriptive, not a confidence interval.
 - The merged cymbal class cannot distinguish crash from ride. A future split would need

@@ -91,6 +91,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `tools/analyze_e2e.py` | Scores exports against MDB ground truth, product and native views |
 | `tools/product_taxonomy.py` | Single Python reader of the shared product taxonomy table |
 | `tools/test_product_taxonomy.py` | Python unit tests for the product projection and evaluation mapping |
+| `tools/test_aggregate_e2e.py` | Unit tests for the per-track native/product (before/after) F1 table in the aggregate tool |
 | `tools/aggregate_e2e.py` | Cross-track mean/spread, pooled support, direction and taxonomy effects |
 | `src/adtof/taxonomy.json` | Canonical ADTOF-class to product-class and GM-pitch table |
 | `src/adtof/taxonomy.js` | Browser-side taxonomy accessors used by peak picking and the MIDI writer |
