@@ -123,6 +123,37 @@ stage outputs (`learned.shared`, `learned.per_instrument`, `matched_onsets`,
 expanded subset selection with per-file checksums is
 `research/velocity/results/groove-subset-expanded-selection.json`.
 
+## Production ADTOF matched view (issue #117)
+
+The matched-onset view can use the production ADTOF `Frame_RNN` transcriber
+instead of the reference spectral-flux detector. Run the ADTOF event generator
+inside the pinned environment from `research/adtof/` and the scoring script in the
+velocity environment. The feature cache must include the onset column written by
+the current `run_baseline.py`.
+
+```bash
+source "${ADTOF_CACHE:-$HOME/.cache/adtof}/env.sh"
+python research/velocity/run_adtof_events.py \
+  --adtof-root "$ADTOF_ROOT" \
+  --selection-json research/velocity/results/groove-subset-expanded-selection.json \
+  --audio-dir "$BASE/data/groove-subset-expanded" \
+  --output-dir "$BASE/work/adtof-events" --split held-out --resume
+
+"$BASE/venv/bin/python" research/velocity/run_matched.py \
+  --groove-dir "$BASE/data/groove-subset-expanded" \
+  --groove-midi-root "$BASE/data/groove-midi/groove" \
+  --cache "$BASE/work/features-expanded.json" \
+  --adtof-events-dir "$BASE/work/adtof-events" --seeds 0 \
+  --output research/velocity/results/velocity-adtof-matched.json \
+  --markdown research/velocity/results/velocity-adtof-matched.md
+```
+
+`run_matched.py` reports per-instrument MAE/RMSE/Pearson with support for the
+constant, heuristic, shared learned and per-instrument learned estimators, the
+detector precision/recall, onset-time error, instrument agreement, and an
+additive attribution of the oracle-versus-matched MAE gap. See
+`docs/research/records/2026-12-16-velocity-matched-adtof-production.md`.
+
 ## Tests
 
 ```bash

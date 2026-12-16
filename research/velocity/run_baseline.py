@@ -158,8 +158,8 @@ def assign_groove_splits(recordings: list[dict]) -> dict[str, str]:
 # ----------------------------------------------------------------------- features
 
 
-def extract_recording(item: dict) -> list[tuple[str, np.ndarray, int]]:
-    """Return ``(instrument, feature_vector, velocity)`` for one recording."""
+def extract_recording(item: dict) -> list[tuple[str, np.ndarray, int, float]]:
+    """Return ``(instrument, feature_vector, velocity, onset)`` for one recording."""
 
     audio, sr = load_audio(str(item["audio_path"]))
     notes = load_drum_midi(item["midi_path"], velocity=True)
@@ -170,7 +170,7 @@ def extract_recording(item: dict) -> list[tuple[str, np.ndarray, int]]:
         features = extract_onset_features(audio, sr, event.onset, event.instrument, context)
         if np.isnan(features.values).any():
             continue
-        rows.append((event.instrument, features.values, int(event.velocity)))
+        rows.append((event.instrument, features.values, int(event.velocity), float(event.onset)))
     return rows
 
 
@@ -184,19 +184,23 @@ def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
             "split": np.asarray(payload["split"]),
             "dataset": np.asarray(payload["dataset"]),
             "recording": np.asarray(payload["recording"]),
+            # Older caches predate the onset column; the matched-onset view
+            # requires it and rejects NaN rather than silently mis-joining.
+            "onset": np.asarray(payload.get("onset", [np.nan] * len(payload["y"])), dtype=np.float64),
             "feature_names": tuple(payload["feature_names"]),
         }
 
-    xs, ys, instruments, splits, datasets, recs = [], [], [], [], [], []
+    xs, ys, instruments, splits, datasets, recs, onsets = [], [], [], [], [], [], []
     for item in recordings:
         rows = extract_recording(item)
-        for instrument, vector, velocity in rows:
+        for instrument, vector, velocity, onset in rows:
             xs.append(vector)
             ys.append(velocity)
             instruments.append(instrument)
             splits.append(item["split"])
             datasets.append(item["dataset"])
             recs.append(item["recording"])
+            onsets.append(onset)
         print(f"  {item['dataset']}/{item['id']}: {len(rows)} onsets", flush=True)
     table = {
         "X": np.asarray(xs, dtype=np.float64).reshape(len(xs), len(FEATURE_NAMES)),
@@ -205,6 +209,7 @@ def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
         "split": np.asarray(splits),
         "dataset": np.asarray(datasets),
         "recording": np.asarray(recs),
+        "onset": np.asarray(onsets, dtype=np.float64),
         "feature_names": FEATURE_NAMES,
     }
     if cache is not None:
@@ -218,6 +223,7 @@ def build_feature_table(recordings: list[dict], cache: Path | None) -> dict:
                     "split": table["split"].tolist(),
                     "dataset": table["dataset"].tolist(),
                     "recording": table["recording"].tolist(),
+                    "onset": table["onset"].tolist(),
                     "feature_names": list(FEATURE_NAMES),
                 }
             )
