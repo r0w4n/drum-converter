@@ -126,8 +126,8 @@ material would be share-alike, but none is redistributed by this record.
 
 ## Execution environment
 
-- Code commit: `87299630b130d288edc2c0f70496f83590dc6b62` (task base; the
-  analyzer and aggregate tool are the uncommitted changes under review).
+- Code commit: `87299630b130d288edc2c0f70496f83590dc6b62` (task base); the
+  analyzer and aggregate tool changes are part of this task's pull request.
 - OS / hardware: Central AI Workflow CI runner, Linux x86_64, 4 vCPU, 15 GiB RAM.
 - Browser and version: headless Chromium 158.0.8127.0 via `puppeteer-core` 24.34.0.
 - Runtime: `onnxruntime-web` 1.23.2, WebAssembly, one thread, plain HTTP without
@@ -246,7 +246,7 @@ differs.
 | Macro F1, mixture, collapsed | Same with ride folded into crash | not measured | 0.6622 ± 0.1659 | new aux view |
 | Mixture minus stem F1 | Positive means mixture better | +0.0274 (Gospel) | -0.0084 ± 0.0199 | sign not consistent |
 | Onset absolute error | Median / p95 of matched pairs | 10.2 / 20.1 ms stem; 9.8 / 19.8 ms mixture | 9.69 / 22.17 ms mean across both views | n/a |
-| TP / FP / misses | ±50 ms matching, pooled across tracks | 469 / 55 / 31 stem; 472 / 45 / 28 mixture (Gospel) | 3,161 / 1,448 / 1,148 stem; 3,271 / 1,642 / 1,038 mixture | not controlled |
+| TP / FP / misses | ±50 ms matching, pooled across tracks | 469 / 55 / 31 stem; 472 / 45 / 28 mixture (Gospel) | 2,725 / 1,448 / 1,349 stem; 2,762 / 1,621 / 1,312 mixture | not controlled |
 | Velocity error | Only with reliable truth | fixed 100, no truth | fixed 100, no truth | not measurable |
 | Latency | Decode to MIDI download | 19.31 s for 75.74 s audio | 15.12 ± 6.86 s for 19.8-104.3 s audio | not controlled |
 | WASM memory | Observable `WebAssembly.Memory` high-water mark | 184.8 MiB | 179.18 ± 11.92 MiB; plateau 184.8 | plateau confirmed |
