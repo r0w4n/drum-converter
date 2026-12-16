@@ -59,6 +59,56 @@ export function downloadProblems(entry, { extension, magic, format }) {
 }
 
 /**
+ * Normalise a deployed base URL (for example the GitHub Pages project site).
+ *
+ * The returned `origin` always ends with "/" so it can be used as a prefix for
+ * same-origin request checks. A path without a trailing slash is treated as a
+ * directory, matching how the page is served.
+ *
+ * @param {string} value
+ * @returns {{baseUrl: string, origin: string}}
+ */
+export function resolveBaseUrl(value) {
+  const url = new URL(value);
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error(`base URL must be http(s), got ${url.protocol}`);
+  }
+  url.hash = "";
+  url.search = "";
+  if (!url.pathname.endsWith("/")) url.pathname += "/";
+  return { baseUrl: url.href, origin: `${url.origin}/` };
+}
+
+/**
+ * Network privacy problems for one browser run.
+ *
+ * Every request must stay on the origin that served the page (or be a blob/data
+ * URL created in the page), must not carry a request body, and must be a plain
+ * GET or HEAD. That is the evidence that audio and models were not uploaded and
+ * that no remote inference service was contacted.
+ *
+ * @param {Array<{url: string, method?: string, hasBody?: boolean}>} requests
+ * @param {string} origin page origin, with a trailing slash
+ * @returns {string[]}
+ */
+export function networkProblems(requests, origin) {
+  const problems = [];
+  for (const request of requests) {
+    const local =
+      request.url.startsWith(origin) ||
+      request.url.startsWith("blob:") ||
+      request.url.startsWith("data:");
+    const method = request.method || "GET";
+    const reasons = [];
+    if (!local) reasons.push("not same-origin");
+    if (request.hasBody) reasons.push("has a request body");
+    if (method !== "GET" && method !== "HEAD") reasons.push(`method ${method}`);
+    if (reasons.length) problems.push(`${method} ${request.url} (${reasons.join(", ")})`);
+  }
+  return problems;
+}
+
+/**
  * The onset table renders at most 500 rows. Return the expected row count from
  * the summary text, or null when the summary cannot be parsed.
  */
