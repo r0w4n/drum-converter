@@ -21,6 +21,30 @@ header h1 {
   color: var(--muted);
 }
 
+.alpha-badge {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.15em 0.6em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.alpha-note {
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+  padding-left: 0.75rem;
+}
+
+.model-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
 .card {
   border: 1px solid var(--border);
   border-radius: 0.5rem;

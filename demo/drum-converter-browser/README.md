@@ -1,6 +1,14 @@
 # Drum Converter end-to-end browser demo
 
-Fully local prototype of the Drum Converter pipeline:
+Fully local prototype of the Drum Converter pipeline. The page is an
+**experimental alpha**: it demonstrates the integrated path, not product
+accuracy.
+
+> Static alpha packaging, project-site base paths, the model-integrity manifest
+> and the owner-only Pages runbook are documented in
+> [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md).
+
+Pipeline:
 
 ```
 WAV/MP3 ──Web Audio──▶ stereo + mono 44.1 kHz
@@ -120,10 +128,25 @@ node tools/serve.mjs   # http://localhost:8080
 Open the page, choose a WAV/MP3, and press **Separate, transcribe and export**.
 Without both models the page explains what is missing and disables the button.
 
-For static hosting, vendor the ONNX Runtime Web bundle: the worker imports
-`node_modules/onnxruntime-web/dist/ort.min.mjs` (and the runtime loads its `.wasm`
-files from the same directory) from the served tree, and `node_modules/` is not
-committed.
+For static hosting, build the project-site-safe bundle (it vendors ONNX Runtime
+Web and never copies weights):
+
+```bash
+node tools/build-static.mjs                  # writes dist/
+node tools/serve.mjs --root dist 8080        # serve at http://localhost:8080/
+```
+
+Generate the local model manifest (identities only, no weights) so the page can
+verify models before inference:
+
+```bash
+node tools/model-manifest.mjs \
+  --drums model/drums-core.onnx --adtof model/adtof.onnx \
+  --out model/manifest.json
+```
+
+See [`docs/static-alpha-build-and-deployment.md`](../../docs/static-alpha-build-and-deployment.md)
+for the full build, model-loading, owner-only Pages and rollback procedure.
 
 ## Chunking and worker parameters
 
@@ -180,7 +203,9 @@ ADTOF frames. `--seconds` is ignored when `--audio` is given.
 ## Reproducing the real-music MDB Drums validation
 
 With both models exported, the end-to-end validator keeps the page's actual
-drumless WAV and MIDI on disk and records every network request:
+drumless WAV and MIDI on disk and records every network request. Generate
+`model/manifest.json` first (see the static build section), because the page
+refuses to create an inference session without expected checksums:
 
 ```bash
 cd demo/drum-converter-browser

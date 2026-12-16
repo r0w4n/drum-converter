@@ -25,7 +25,8 @@
 // clip itself stays outside the repository.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,6 +93,29 @@ if (!prerequisites.ok) {
 }
 const missingModels = models.filter((model) => !model.present);
 
+// The page refuses to create an inference session without expected checksums.
+// For the smoke test, derive a temporary manifest from the local exported
+// weights (the file is gitignored and removed afterwards). This proves the
+// integrity plumbing, not the provenance of the weights.
+const manifestPath = join(here, "model", "manifest.json");
+let createdManifest = false;
+if (!missingModels.length && !existsSync(manifestPath)) {
+  const entries = {};
+  for (const [role, file] of [
+    ["drums", "drums-core.onnx"],
+    ["adtof", "adtof.onnx"],
+  ]) {
+    const bytes = readFileSync(join(here, "model", file));
+    entries[role] = {
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      bytes: bytes.byteLength,
+      redistribution: "not-approved",
+    };
+  }
+  writeFileSync(manifestPath, JSON.stringify({ version: 1, models: entries }, null, 2) + "\n");
+  createdManifest = true;
+}
+
 const { default: puppeteer } = await import("puppeteer-core");
 
 const server = spawn(process.execPath, [join(here, "tools", "serve.mjs"), String(port)], {
@@ -119,6 +143,14 @@ try {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
+  const requests = [];
+  page.on("request", (request) => {
+    requests.push({
+      url: request.url(),
+      method: request.method(),
+      hasBody: Boolean(request.postData()),
+    });
+  });
   await page.goto(`http://localhost:${port}/index.html`, { waitUntil: "load" });
   await page.waitForFunction(
     () => {
@@ -223,6 +255,25 @@ try {
   report.pageErrors = pageErrors;
   if (pageErrors.length) failed = true;
 
+  // Network evidence: user audio and models are local. Every request must be
+  // same-origin, a blob/data URL, and carry no request body.
+  const localOrigin = `http://localhost:${port}/`;
+  report.network = {
+    requests,
+    problems: requests
+      .filter(
+        (request) =>
+          request.hasBody ||
+          !(
+            request.url.startsWith(localOrigin) ||
+            request.url.startsWith("blob:") ||
+            request.url.startsWith("data:")
+          ),
+      )
+      .map((request) => `${request.method} ${request.url}${request.hasBody ? " (with body)" : ""}`),
+  };
+  if (report.network.problems.length) failed = true;
+
   const dspPage = await browser.newPage();
   const dspErrors = [];
   dspPage.on("pageerror", (error) => dspErrors.push(String(error)));
@@ -238,6 +289,7 @@ try {
 } finally {
   await browser.close();
   server.kill();
+  if (createdManifest) rmSync(manifestPath, { force: true });
 }
 
 const text = JSON.stringify(report, null, 2);

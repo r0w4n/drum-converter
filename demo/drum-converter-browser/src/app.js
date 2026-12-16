@@ -23,6 +23,11 @@ import {
 } from "./adtof/inference.js";
 import { FIXED_VELOCITY } from "./adtof/peak-picking.js";
 import { createJobRunner } from "./job-runner.js";
+import {
+  MODEL_MANIFEST_URL,
+  loadModelManifest,
+  verifyModelIdentity,
+} from "./model-manifest.js";
 import { stageLabel } from "./worker-protocol.js";
 
 const elements = {
@@ -30,6 +35,8 @@ const elements = {
   fileName: document.getElementById("file-name"),
   modelStatus: document.getElementById("model-status"),
   modelInstructions: document.getElementById("model-instructions"),
+  drumsModelInput: document.getElementById("drums-model-input"),
+  adtofModelInput: document.getElementById("adtof-model-input"),
   runButton: document.getElementById("run-button"),
   cancelButton: document.getElementById("cancel-button"),
   progress: document.getElementById("progress"),
@@ -46,6 +53,16 @@ const elements = {
   heap: document.getElementById("heap"),
 };
 
+const MODEL_DEFS = [
+  {
+    role: "drums",
+    label: "Open-Unmix drums core",
+    servedUrl: DRUMS_MODEL_URL,
+    input: elements.drumsModelInput,
+  },
+  { role: "adtof", label: "ADTOF", servedUrl: ADTOF_MODEL_URL, input: elements.adtofModelInput },
+];
+
 const state = {
   file: null,
   controller: null,
@@ -54,7 +71,16 @@ const state = {
   decodeMs: 0,
   partial: null,
   modelAvailable: false,
+  manifest: null,
+  manifestStatus: "not loaded",
+  models: Object.fromEntries(
+    MODEL_DEFS.map((def) => [
+      def.role,
+      { ...def, url: def.servedUrl, sha256: null, origin: "served" },
+    ]),
+  ),
   urls: [],
+  modelUrls: [],
 };
 
 function setStage(label, fraction = null, detail = "") {
@@ -105,36 +131,109 @@ function baseName() {
   return (state.file?.name || "audio").replace(/\.[^.]+$/, "");
 }
 
+async function loadManifest() {
+  try {
+    const { manifest, status, url } = await loadModelManifest({ url: MODEL_MANIFEST_URL });
+    state.manifest = manifest;
+    state.manifestStatus = manifest ? `loaded from ${url}` : `not found at ${url} (HTTP ${status})`;
+  } catch (error) {
+    state.manifest = null;
+    state.manifestStatus = `invalid at ${MODEL_MANIFEST_URL}: ${error.message}`;
+    showError(state.manifestStatus);
+  }
+}
+
+function manifestEntry(role) {
+  return state.manifest?.models?.[role] || null;
+}
+
 async function probeModels() {
   elements.modelStatus.replaceChildren();
-  const checks = [
-    ["Open-Unmix drums core", DRUMS_MODEL_URL],
-    ["ADTOF", ADTOF_MODEL_URL],
-  ];
   let allAvailable = true;
-  for (const [label, url] of checks) {
+  for (const def of MODEL_DEFS) {
+    const model = state.models[def.role];
+    const entry = manifestEntry(def.role);
     let available = false;
-    try {
-      available = (await fetch(url, { method: "HEAD" })).ok;
-    } catch {
-      available = false;
+    let detail = "";
+    if (model.origin !== "served") {
+      available = Boolean(model.sha256);
+      detail = available
+        ? `found locally (${model.origin}), sha256 ${model.sha256.slice(0, 12)}…`
+        : `local file ${model.origin} was not accepted`;
+    } else {
+      try {
+        available = (await fetch(def.servedUrl, { method: "HEAD" })).ok;
+      } catch {
+        available = false;
+      }
+      if (available && !entry?.sha256) {
+        available = false;
+        detail =
+          `found at ${def.servedUrl}, but no integrity entry in ${MODEL_MANIFEST_URL}; ` +
+          "generate it with tools/model-manifest.mjs";
+      } else if (available) {
+        model.sha256 = entry.sha256;
+        detail = `found at ${def.servedUrl}, sha256 ${entry.sha256.slice(0, 12)}… from the manifest`;
+      } else {
+        detail = `missing at ${def.servedUrl}`;
+      }
     }
     allAvailable &&= available;
     const row = document.createElement("li");
-    row.textContent = `${label}: ${available ? `found at ${url}` : `missing at ${url}`}`;
+    row.textContent = `${def.label}: ${detail}`;
     elements.modelStatus.append(row);
   }
   state.modelAvailable = allAvailable;
   elements.modelInstructions.hidden = allAvailable;
+  if (!state.manifest) {
+    elements.modelStatus.append(
+      Object.assign(document.createElement("li"), {
+        textContent:
+          `No usable model manifest (${state.manifestStatus}). The page will not run inference ` +
+          "without expected checksums; model weights are never redistributed.",
+      }),
+    );
+  }
   if (!allAvailable) {
     elements.modelStatus.append(
       Object.assign(document.createElement("li"), {
         textContent:
-          "The demo can still decode audio, but separation and transcription need both local models.",
+          "Choose locally exported ONNX files below, or place them in model/ with a manifest.",
       }),
     );
   }
   setBusy(false);
+}
+
+async function acceptModelFile(def, file) {
+  if (!file) return;
+  clearError();
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const entry = manifestEntry(def.role);
+    const { sha256 } = await verifyModelIdentity(bytes, entry, {
+      role: def.role,
+      label: def.label,
+      manifestUrl: MODEL_MANIFEST_URL,
+    });
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+    state.modelUrls.push(url);
+    state.models[def.role] = {
+      ...def,
+      url,
+      sha256,
+      origin: file.name,
+    };
+  } catch (error) {
+    state.models[def.role] = {
+      ...def,
+      url: def.servedUrl,
+      sha256: null,
+      origin: "served",
+    };
+    showError(error?.message || String(error));
+  }
+  await probeModels();
 }
 
 function renderOnsets(drumOnsets, mixtureOnsets, frames) {
@@ -285,8 +384,10 @@ async function run() {
       jobId,
       {
         // onnxruntime-web is imported by the worker itself.
-        separationUrl: new URL(DRUMS_MODEL_URL, document.baseURI).href,
-        adtofUrl: new URL(ADTOF_MODEL_URL, document.baseURI).href,
+        separationUrl: new URL(state.models.drums.url, document.baseURI).href,
+        adtofUrl: new URL(state.models.adtof.url, document.baseURI).href,
+        separationSha256: state.models.drums.sha256,
+        adtofSha256: state.models.adtof.sha256,
         samples: stereo.samples,
         channels: stereo.channels,
         nSamples: stereo.nSamples,
@@ -329,6 +430,14 @@ elements.cancelButton.addEventListener("click", () => {
   setStage("Cancelled", 0);
   setBusy(false);
 });
+for (const def of MODEL_DEFS) {
+  def.input?.addEventListener("change", () => {
+    acceptModelFile(def, def.input.files?.[0] || null);
+  });
+}
 
 setBusy(false);
-probeModels();
+(async () => {
+  await loadManifest();
+  await probeModels();
+})();
