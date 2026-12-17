@@ -34,7 +34,7 @@ The candidate separation-model family is SCNet instead of Open-Unmix or Demucs. 
 | Dataset | MDB Drums (MedleyDB subset, MIREX 2017 test) | Not used here: no audio was processed in this task; the manifest is pinned in the existing MDB records | CC BY-NC-SA 4.0 | held-out evaluation |
 | Dataset | MUSDB18-HQ | Used upstream for SCNet training; not accessed here | Non-commercial / educational per the existing dataset survey | upstream training only |
 | Separation code | `starrytong/SCNet` official implementation | Commit `5d95bf96b19c3eede63248d171efeca8e3abb948` (2025-09-08) | MIT (`LICENSE`, copyright 2024 starrytong) | not applicable |
-| Separation model | SCNet base checkpoint | Google Drive file ID `1CdEIIqsoRfHn1SJ7rccPfyYioW3BlXcW` from the official README; the checkpoint SHA-256 was not downloaded or verified here | MIT for the released weights per the author's written statement; trained on MUSDB18-HQ | pretrained |
+| Separation model | SCNet base checkpoint | Google Drive file ID `1CdEIIqsoRfHn1SJ7rccPfyYioW3BlXcW` from the official README; downloaded here, 42,434,545 B, SHA-256 `f8aff3bc8dd816aad392800d9d69519add719a2fbd22550af6f8cb2138d25ff5` | MIT for the released weights per the author's written statement; trained on MUSDB18-HQ | pretrained |
 | Separation model | SCNet-large checkpoint | Google Drive link in the official README; no checksum is published there | MIT for the released weights per the author's written statement; trained on MUSDB18-HQ | pretrained |
 | Runtime | `onnxruntime-web` | 1.23.2, pinned by the browser demo's `package-lock.json` | Apache-2.0 | not applicable |
 | ONNX export | None official | Upstream publishes no ONNX file; third-party exports exist but were not validated here | Not verified for those exports | not applicable |
@@ -71,6 +71,9 @@ curl -s https://api.github.com/repos/starrytong/SCNet/issues/35
 curl -s https://api.github.com/repos/starrytong/SCNet/issues/35/comments
 curl -s https://arxiv.org/abs/2401.13276
 curl -s https://ar5iv.labs.arxiv.org/html/2401.13276
+# Checkpoint provenance (downloaded to RUNNER_TEMP, never committed).
+gdown 1CdEIIqsoRfHn1SJ7rccPfyYioW3BlXcW -O scnet-base.th
+sha256sum scnet-base.th
 # Record lint.
 python3 scripts/lint_research_records.py
 python3 scripts/lint_research_records.py --strict docs/research/records/2026-12-17-scnet-separation-model-exploration.md
@@ -82,7 +85,7 @@ python3 scripts/lint_research_records.py --strict docs/research/records/2026-12-
 - Number of runs and aggregation: one documentary review; no measurements to aggregate.
 - Raw artifacts and logs location: the primary-source text is public at the URLs above. No artifact was generated.
 - Steps for another agent to reproduce: fetch the URLs with the commands above and confirm the `LICENSE`, the README checkpoint links and the author's 2026-07-17 comment in issue #35. Then run the prototype commands listed under [Adoption recommendation](#adoption-recommendation).
-- Known nondeterminism: upstream issue comments and Google Drive files can change; the commit hash pins the code, but the checkpoint has no verified checksum in this record.
+- Known nondeterminism: upstream issue comments and Google Drive files can change; the commit hash pins the code, and the base checkpoint is pinned by the recorded SHA-256.
 
 ## Metrics
 
@@ -92,7 +95,7 @@ python3 scripts/lint_research_records.py --strict docs/research/records/2026-12-
 | Weight licence | Written statement by the weights' copyright holder | Not recorded for SCNet | MIT for SCNet and SCNet-large, including ONNX conversions, with attribution | Verified in issue #35 on 2026-07-17 |
 | Training-data terms | Terms of the dataset named by the authors | MUSDB18-HQ is non-commercial / educational | SCNet was trained on MUSDB18-HQ (README and paper) | Unresolved; no change |
 | Published separation quality | museval SDR on MUSDB18-HQ test | Open-Unmix `umxhq` drums 6.04 dB | SCNet drums 10.51 dB; SCNet-large drums 10.98 dB (paper Table 2) | +4.47 dB for SCNet vs the Open-Unmix published value; different models, benchmark and evaluation code |
-| Model size | Parameter count, then serialized ONNX bytes | Open-Unmix drums core 35,637,614 B ONNX | 10.08 M parameters (SCNet), 41.2 M (SCNet-large) | ONNX byte sizes, including the claimed int8 sizes, were not measured here |
+| Model size | Parameter count, then serialized ONNX bytes | Open-Unmix drums core 35,637,614 B ONNX | 10.08 M parameters (SCNet), 41.2 M (SCNet-large); base checkpoint 42,434,545 B | ONNX byte sizes, including the claimed int8 sizes, were not measured here |
 | Browser latency / memory | WASM inference time and `WebAssembly.Memory` after the run | Open-Unmix 87.8 ms / 134.5 MB | Not measured | Unverified |
 | MDB Drums quality | Same metric code and manifest as the baselines | Open-Unmix drums SI-SDR -12.22 dB | Not measured | No comparison |
 | iPad envelope | Whether conversion completes without a tab crash on iPad-class memory | Not measured | Not measured | Unverified |
@@ -106,6 +109,7 @@ None observed. No code, model or pipeline changed, so there is no guard metric t
 **Verified from primary sources:**
 
 - The official SCNet implementation is `starrytong/SCNet`, MIT-licensed in its `LICENSE` file (copyright 2024 starrytong), at commit `5d95bf96b19c3eede63248d171efeca8e3abb948`.
+- The base checkpoint downloaded from the README's Google Drive link is 42,434,545 B with SHA-256 `f8aff3bc8dd816aad392800d9d69519add719a2fbd22550af6f8cb2138d25ff5`, confirming the value third parties reported in issue #35. The file was kept in the runner temp directory and was not committed.
 - The README distributes the base checkpoint and the SCNet-large checkpoint through Google Drive links. It states the checkpoint was trained on the MUSDB dataset.
 - In [issue #35](https://github.com/starrytong/SCNet/issues/35), the repository owner `starrytong` wrote on 2026-07-17: "I confirm that the released SCNet and SCNet-large pretrained weights are distributed under the MIT License, consistent with the source code. You are welcome to redistribute the original checkpoints and format-converted versions, including ONNX exports, as part of your MIT-licensed tool, with appropriate attribution." This is the primary evidence behind the issue's "author-confirmed 2026" claim.
 - The paper ([arXiv:2401.13276](https://arxiv.org/abs/2401.13276), ICASSP 2024) reports 9.0 dB mean SDR on MUSDB18-HQ without extra data, with drums SDR 10.51 dB; SCNet-large reaches 9.69 dB mean and 10.98 dB drums (Table 2). It also reports CPU RTF 0.669 for SCNet against 1.38 for HT Demucs, and 10.08 M parameters (41.2 M for the large version).
@@ -124,7 +128,7 @@ None observed. No code, model or pipeline changed, so there is no guard metric t
 - This is a documentary review. It measures no separation quality, latency, memory or compatibility, so it cannot by itself justify replacing Open-Unmix.
 - The paper's SDR values are on MUSDB18-HQ, the same corpus SCNet trained on (its official test split, but still the same dataset), and use museval SDR rather than the repository's SI-SDR-based drum metrics. They are not comparable to the MDB Drums numbers.
 - MIT on the weights does not resolve the training-data rights. MUSDB18-HQ is non-commercial / educational, and the author has not answered the downstream questions about it. This is the same class of unresolved legal question recorded for Open-Unmix's MUSDB-derived weights, so SCNet does not remove that risk.
-- The checkpoint checksum was not verified: the files were not downloaded. A third party in issue #35 reported SHA-256 `f8aff3bc8dd816aad392800d9d69519add719a2fbd22550af6f8cb2138d25ff5` for the base checkpoint, but that is not primary evidence.
+- The checkpoint checksum is now verified (see [Results](#results)), but the claimed int8 ONNX size and quality were not reproduced because no export or inference was run.
 - Third-party ONNX exports (for example the MIT `demixr/scnet-executorch` release and the Hugging Face `nero23123/tymbra-scnet` file) exist, but their weights provenance and numerical parity were not validated here.
 - The issue's browser and iPad claims are about ONNX Runtime Web and Safari support, which change over time and were not checked against current vendor documentation or hardware in this task.
 - Only one checkpoint family and one paper revision were reviewed.
