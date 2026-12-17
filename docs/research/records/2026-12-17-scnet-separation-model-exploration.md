@@ -1,6 +1,6 @@
 # Experiment: SCNet as an in-browser separation candidate
 
-- **Status:** partial - the licence and provenance question is answered from primary sources; the browser prototype, MDB Drums quality, runtime, memory and iPad envelope were not run in this environment.
+- **Status:** partial - the licence and provenance question is answered from primary sources; an ONNX export attempt was made and did not produce an ONNX file, so the browser prototype, MDB Drums quality, runtime, memory and iPad envelope remain unmeasured.
 - **Owner / issue:** [r0w4n/drum-converter#132](https://github.com/r0w4n/drum-converter/issues/132)
 - **Date:** 2026-12-17
 - **Related decision:** [`ADR-0004-separation-model-strategy.md`](../decisions/ADR-0004-separation-model-strategy.md) (proposed), [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) (accepted), [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed)
@@ -54,10 +54,10 @@ Proposed browser prototype parameters for the follow-up (not run here): fp32 and
 
 ## Execution environment
 
-- Code commit: `014298e` (this task's checkout; the trusted workflow owns branches and commits).
+- Code commit: `46c395e` (this task's checkout; the trusted workflow owns branches and commits).
 - OS / hardware: Linux x86_64, 4 vCPU, 15 GiB RAM, Central AI Workflow runner.
 - Browser and version: none - no browser test ran in this task.
-- Runtime: documentation and primary-source retrieval only. Python `onnx`, `onnxruntime`, `torch`, `numpy` and `soundfile` are not installed in this environment, so the model could not be exported or executed, and no audio was processed.
+- Runtime: a later revision attempt installed `torch` 2.16.0+cpu (CPU wheel), `onnx`, `onnxruntime`, `onnxscript`, `numpy`, `soundfile`, `einops`, `pyyaml` and `gdown` in a virtual environment under the runner temp directory, fetched the pinned SCNet commit, and re-downloaded the base checkpoint (SHA-256 matched the value above). The ONNX export did not complete (see [Results](#results)); no audio was processed.
 - Dependencies and versions: no ML dependency was installed. The browser demo pins `onnxruntime-web` 1.23.2.
 - Exact command(s): the primary-source retrieval and record-lint commands are listed in the code block below.
 
@@ -77,6 +77,19 @@ sha256sum scnet-base.th
 # Record lint.
 python3 scripts/lint_research_records.py
 python3 scripts/lint_research_records.py --strict docs/research/records/2026-12-17-scnet-separation-model-exploration.md
+```
+
+The revision's export attempt used this environment (all under the runner temp directory, none committed):
+
+```bash
+python3 -m venv scnet-venv
+scnet-venv/bin/pip install torch==2.16.0+cpu onnx onnxruntime onnxscript numpy soundfile einops pyyaml gdown
+curl -sL https://codeload.github.com/starrytong/SCNet/tar.gz/5d95bf96b19c3eede63248d171efeca8e3abb948 -o scnet.tar.gz && tar xzf scnet.tar.gz
+scnet-venv/bin/gdown 1CdEIIqsoRfHn1SJ7rccPfyYioW3BlXcW -O scnet-base.th
+# Load SCNet() with the official config defaults, load best_state, then:
+torch.onnx.export(model, (torch.randn(1, 2, 132300),), "scnet-base-fp32.onnx",
+                  opset_version=17, input_names=["mixture"], output_names=["stems"],
+                  do_constant_folding=True, dynamo=False)  # and separately dynamo=True
 ```
 
 ## Reproducibility
@@ -119,16 +132,23 @@ None observed. No code, model or pipeline changed, so there is no guard metric t
 
 - The int8 ONNX size (~12.9 MB), the drums SDR ~9.44 dB and the SCNet-large ~45 MB / 10.27 dB figures have no primary source recorded here. The parameter counts make the int8 size arithmetically plausible (roughly one byte per parameter plus overhead), and the lower SDR could be a quantised measurement, but neither was reproduced. The paper's float drums SDR is 10.51 dB, not 9.44 dB.
 
+**Export attempt (revision, negative result):**
+
+- With the pinned SCNet code and base checkpoint loaded (`missing 0 unexpected 0`), the PyTorch forward pass produced `(1, 4, 2, 132300)` for a 3 s stereo input.
+- The TorchScript ONNX exporter (`torch.onnx.export(..., dynamo=False, opset_version=17)`) failed with `torch.onnx.errors.SymbolicValueError: STFT does not currently support complex types`, raised at the model's `torch.stft(..., return_complex=True)` path. No ONNX file was written.
+- The dynamo exporter (`dynamo=True`, `onnxscript` installed) did not finish within the 5-minute command budget and was killed (exit 124). No ONNX file was written.
+- Because no fp32 ONNX file existed, int8 dynamic quantization and any `onnxruntime-web` session were not attempted. The export needs model-code changes (a real-valued STFT/ISTFT representation or an exporter-compatible rewrite) before it can be measured.
+
 **Not run:**
 
-- No ONNX export, no `onnxruntime-web` session, no WebGPU probe, no MDB Drums separation, no drumless play-along judgement and no iPad/Safari test. This record makes no claim about them.
+- No `onnxruntime-web` session, no WebGPU probe, no MDB Drums separation, no drumless play-along judgement and no iPad/Safari test. This record makes no claim about them.
 
 ## Limitations
 
 - This is a documentary review. It measures no separation quality, latency, memory or compatibility, so it cannot by itself justify replacing Open-Unmix.
 - The paper's SDR values are on MUSDB18-HQ, the same corpus SCNet trained on (its official test split, but still the same dataset), and use museval SDR rather than the repository's SI-SDR-based drum metrics. They are not comparable to the MDB Drums numbers.
 - MIT on the weights does not resolve the training-data rights. MUSDB18-HQ is non-commercial / educational, and the author has not answered the downstream questions about it. This is the same class of unresolved legal question recorded for Open-Unmix's MUSDB-derived weights, so SCNet does not remove that risk.
-- The checkpoint checksum is now verified (see [Results](#results)), but the claimed int8 ONNX size and quality were not reproduced because no export or inference was run.
+- The checkpoint checksum is now verified (see [Results](#results)), but the claimed int8 ONNX size and quality were not reproduced: the export attempt failed before an ONNX file existed, so no browser, latency, memory or MDB measurement could follow.
 - Third-party ONNX exports (for example the MIT `demixr/scnet-executorch` release and the Hugging Face `nero23123/tymbra-scnet` file) exist, but their weights provenance and numerical parity were not validated here.
 - The issue's browser and iPad claims are about ONNX Runtime Web and Safari support, which change over time and were not checked against current vendor documentation or hardware in this task.
 - Only one checkpoint family and one paper revision were reviewed.
