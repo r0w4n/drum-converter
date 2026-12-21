@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "issue": 139,
+  "description": "Pinned upstream source, checkpoint and ONNX export contract for the SCNet base separation model. Metadata only: no weights or exported models are stored in the repository.",
+  "model": {
+    "name": "SCNet",
+    "variant": "base",
+    "sources": ["drums", "bass", "other", "vocals"],
+    "audio_channels": 2,
+    "sample_rate": 44100,
+    "parameters": 10578768,
+    "config": {
+      "sources": ["drums", "bass", "other", "vocals"],
+      "audio_channels": 2,
+      "dims": [4, 32, 64, 128],
+      "nfft": 4096,
+      "hop_size": 1024,
+      "win_size": 4096,
+      "normalized": true,
+      "band_SR": [0.175, 0.392, 0.433],
+      "band_stride": [1, 4, 16],
+      "band_kernel": [3, 4, 16],
+      "conv_depths": [3, 2, 1],
+      "compress": 4,
+      "conv_kernel": 3,
+      "num_dplayer": 6,
+      "expand": 1
+    }
+  },
+  "upstream": {
+    "repository": "https://github.com/starrytong/SCNet",
+    "commit": "5d95bf96b19c3eede63248d171efeca8e3abb948",
+    "archive_url": "https://codeload.github.com/starrytong/SCNet/tar.gz/5d95bf96b19c3eede63248d171efeca8e3abb948",
+    "licence": "MIT",
+    "licence_url": "https://github.com/starrytong/SCNet/blob/5d95bf96b19c3eede63248d171efeca8e3abb948/LICENSE",
+    "source_sha256": {
+      "conf/config.yaml": "bc16895f69551cd8becbba384ae33e6e615a4792649b866036884f4a9a4bb4b0",
+      "scnet/SCNet.py": "85a15ea5d28285a0cf0a24d6266a28d043c5a655d47aa41684ef256d84e7bc4a",
+      "scnet/separation.py": "43402dc6579436d3b5abb921990572684beed8fa10b377a112892b438f40713b",
+      "scnet/utils.py": "03a6311760dad60d7ccbd1a5416a3c10f613c8b9eb9f08691019589a2f692fdf"
+    }
+  },
+  "checkpoint": {
+    "filename": "scnet-base.th",
+    "google_drive_file_id": "1CdEIIqsoRfHn1SJ7rccPfyYioW3BlXcW",
+    "download_url": "https://drive.usercontent.google.com/download?id=1CdEIIqsoRfHn1SJ7rccPfyYioW3BlXcW&export=download&confirm=t",
+    "size_bytes": 42434545,
+    "sha256": "f8aff3bc8dd816aad392800d9d69519add719a2fbd22550af6f8cb2138d25ff5",
+    "state_dict_key": "best_state",
+    "licence": "MIT for the released weights per the author's written statement in starrytong/SCNet#35; trained on MUSDB18-HQ, whose terms remain unresolved",
+    "licence_evidence": "https://github.com/starrytong/SCNet/issues/35"
+  },
+  "export": {
+    "opset": 18,
+    "exporter": "torch.onnx.export(dynamo=False) with a real-valued STFT/FFT export wrapper",
+    "input_name": "mix",
+    "output_name": "stems",
+    "input_shape": [1, 2, "samples"],
+    "output_shape": [1, 4, 2, "samples"],
+    "fixture_seconds": 3,
+    "sample_rate": 44100,
+    "fixed_length": true,
+    "variants": ["fp32", "int8"],
+    "int8": {
+      "method": "onnxruntime.quantization.quantize_dynamic",
+      "weight_type": "QInt8",
+      "per_channel": true
+    },
+    "parity": {
+      "atol": 0.001,
+      "rtol": 0.001,
+      "note": "fp32 ONNX Runtime output against the PyTorch reference on the deterministic fixture input; the real-valued STFT/FFT rewrite is numerically equivalent, not bit-exact"
+    }
+  }
+}

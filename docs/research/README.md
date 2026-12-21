@@ -117,6 +117,7 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-14 | [MDB Drums separation + transcription baseline](records/2026-12-14-mdb-drums-separation-transcription-baseline.md) | complete | On the first real-acoustic three-track baseline, drums SI-SDR is negative (-10.58 dB) and stem transcription beats mixture transcription, reversing BabySlakh. |
 | 2026-12-14 | [MDB Drums full test split, alignment and production](records/2026-12-14-mdb-drums-full-test-split-alignment-production.md) | complete with erratum | Across all 11 test tracks, alignment explains much but not all of the negative drums SI-SDR, production differences are real, and aligned auxiliary values are withdrawn pending regeneration. |
 | 2026-12-17 | [SCNet separation candidate exploration](records/2026-12-17-scnet-separation-model-exploration.md) | partial (metadata-only) | SCNet code and author-confirmed weights are MIT, but the MUSDB18-HQ training-data terms remain unresolved and the model was not run here, so Open-Unmix is not replaced. |
+| 2026-12-21 | [SCNet base ONNX export](records/2026-12-21-scnet-onnx-export.md) | complete | The pinned checkpoint and source export to fp32 and partial-int8 ONNX with an exact `[1, 4, 2, L]` shape contract and 5.5e-4 fp32 parity; no quality, latency or browser claim is made. |
 
 ### Transcription
 

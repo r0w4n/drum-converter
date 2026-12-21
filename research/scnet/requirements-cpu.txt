@@ -1,0 +1,12 @@
+# Pinned Python environment for the SCNet ONNX export (CPU only).
+# Python 3.14.4 in the Central AI Workflow runner. Torch comes from the CPU wheel index:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0+cpu
+# Upstream pins torch==2.8.0 (requirements.txt at the pinned commit), but the
+# export is pinned by the source/checkpoint hashes plus the shape and parity
+# checks in export_onnx.py, and 2.16.0+cpu is the available Python 3.14 wheel.
+torch==2.16.0+cpu
+numpy==2.5.5
+PyYAML==6.0.4
+julius==0.2.8
+onnx==1.23.2
+onnxruntime==1.32.0
