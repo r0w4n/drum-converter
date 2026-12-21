@@ -89,6 +89,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/wasm-memory.js` | Observable WASM linear-memory capture for the worker |
 | `src/audio.js` | Decode at 44.1 kHz, stereo/mono conversion, drumless subtraction |
 | `src/separation.js` | Local Open-Unmix ONNX session, unchunked and chunked drums-only separation |
+| `src/scnet.js` | SCNet ONNX WASM inference harness: 3 s synthetic clip, shape/duration/finiteness assertions, CI-run measurement labels |
 | `src/dsp.mjs` | Merged Open-Unmix DSP, copied byte-identically (see below) |
 | `src/wav.js` | 16-bit PCM WAV encoder |
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
@@ -98,6 +99,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `tools/serve.mjs` | Static server with correct `.mjs`/`.wasm` MIME types |
 | `tools/browser_smoke.mjs` | Headless Chromium smoke test and DSP probe |
 | `tools/model_probe.mjs` | Headless Chromium real-model parity and memory probe |
+| `tools/scnet_probe.mjs` | Headless WASM probe for an exported SCNet ONNX graph |
 | `tools/e2e_mdb.mjs` | Full-page MDB run: keeps exports and records every request |
 | `tools/analyze_e2e.py` | Scores exports against MDB ground truth, product and native views |
 | `tools/product_taxonomy.py` | Single Python reader of the shared product taxonomy table |
@@ -367,6 +369,29 @@ package and the pinned benchmark dependencies (`numpy`):
 cd demo/drum-converter-browser/tools
 PYTHONPATH=../../../benchmark python3 -m unittest test_product_taxonomy -v
 ```
+
+### SCNet WASM inference harness
+
+`src/scnet.js` loads an exported SCNet graph through the same checksum-verified
+session seam as the other models, runs one deterministic 3 s stereo clip and
+asserts the finite `[1, 4, 2, 132300]` output shape and 3 s duration. It needs
+`node_modules` and an exported ONNX file from
+[`research/scnet`](../../research/scnet/README.md); weights are not committed.
+
+```bash
+cd demo/drum-converter-browser
+node --test test/scnet.test.mjs        # contract, seam and real WASM tests
+
+# Real exported graph (opt-in).
+SCNET_ONNX=/path/to/scnet-base-3s-fp32.onnx \
+  node --test --test-name-pattern="exported SCNet model" test/scnet.test.mjs
+
+# JSON report with timings and WASM memory.
+node tools/scnet_probe.mjs --model /path/to/scnet-base-3s-fp32.onnx
+```
+
+Latency and WASM memory in the report are numbers from that run only. Every
+report carries `deviceClaim: false`: they are not device performance claims.
 
 Headless browser smoke test (needs `node_modules` and Chromium; the full flow
 also needs both exported models):

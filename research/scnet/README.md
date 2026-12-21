@@ -97,6 +97,22 @@ amplified the error further. The exported int8 graph therefore has fp32
 convolutions and fp32 FFT matrices; it is a partial int8 export, and its parity
 is recorded in the manifest rather than claimed as a quality result.
 
+## Web inference harness
+
+The ONNX Runtime Web harness lives in the browser demo:
+[`demo/drum-converter-browser/src/scnet.js`](../../demo/drum-converter-browser/src/scnet.js),
+with the probe at `tools/scnet_probe.mjs` and regression tests at
+`test/scnet.test.mjs`. It reuses the demo's checksum-verified session seam, runs a
+deterministic 3 s stereo clip and asserts the finite `[1, 4, 2, 132300]` output
+and 3 s duration in WASM. Latency and memory are CI-run numbers, explicitly not
+device claims. The evidence is
+[`docs/research/records/2026-12-21-scnet-web-inference-harness.md`](../../docs/research/records/2026-12-21-scnet-web-inference-harness.md).
+
+```bash
+cd demo/drum-converter-browser
+node tools/scnet_probe.mjs --model "$RUNNER_TEMP/scnet-export/scnet-base-3s-fp32.onnx"
+```
+
 ## Not claimed
 
 No separation quality, latency, browser compatibility or device envelope is

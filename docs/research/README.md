@@ -118,6 +118,7 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-14 | [MDB Drums full test split, alignment and production](records/2026-12-14-mdb-drums-full-test-split-alignment-production.md) | complete with erratum | Across all 11 test tracks, alignment explains much but not all of the negative drums SI-SDR, production differences are real, and aligned auxiliary values are withdrawn pending regeneration. |
 | 2026-12-17 | [SCNet separation candidate exploration](records/2026-12-17-scnet-separation-model-exploration.md) | partial (metadata-only) | SCNet code and author-confirmed weights are MIT, but the MUSDB18-HQ training-data terms remain unresolved and the model was not run here, so Open-Unmix is not replaced. |
 | 2026-12-21 | [SCNet base ONNX export](records/2026-12-21-scnet-onnx-export.md) | complete | The pinned checkpoint and source export to fp32 and partial-int8 ONNX with an exact `[1, 4, 2, L]` shape contract and 5.5e-4 fp32 parity; no quality, latency or browser claim is made. |
+| 2026-12-21 | [SCNet ONNX Runtime Web inference harness](records/2026-12-21-scnet-web-inference-harness.md) | complete | The exported SCNet graph runs in onnxruntime-web WASM on a 3 s synthetic clip with a finite `[1, 4, 2, 132300]` output; latency and memory are single CI-run numbers, not device claims. |
 
 ### Transcription
 
