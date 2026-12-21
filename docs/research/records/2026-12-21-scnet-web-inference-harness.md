@@ -12,7 +12,7 @@ The SCNet base ONNX export from
 through the existing integrity-checked ONNX session seam in the browser demo and
 run in `onnxruntime-web` on a deterministic 3 s stereo synthetic clip, producing a
 finite `[1, 4, 2, 132300]` output whose implied duration is exactly 3 s. Latency
-and WASM memory can be recorded from that run as CI numbers, without claiming
+and WASM memory can be recorded from that run as runner numbers, without claiming
 anything about a device.
 
 ## Baseline
@@ -80,6 +80,7 @@ scratch artifacts under `$RUNNER_TEMP`/`/tmp` and are never committed.
 - Code commit: `956b754` base checkout plus this task's working-tree changes
   (the trusted workflow owns branches and commits)
 - OS / hardware: Linux x86_64, 4 vCPU, 15 GiB RAM, Central AI Workflow runner
+  (CI infrastructure; no checked-in repository workflow job ran the probe)
 - Browser and version: none - headless Node.js, no browser
 - Runtime: WebAssembly, single thread (CPU execution provider inside WASM)
 - Dependencies and versions: Node.js v24.24.0, `onnxruntime-web` 1.23.2; export
@@ -136,9 +137,11 @@ node tools/scnet_probe.mjs \
 
 ## Metrics
 
-All latency and memory values below are numbers from this one CI run on the
-runner above. They are not device claims and must not be quoted as phone,
-laptop or browser performance.
+All latency and memory values below are numbers from this one run on the
+runner above. The run happened in CI infrastructure, but no checked-in workflow
+job reproduces or publishes it, so these are not checkout-provable CI numbers.
+They are not device claims and must not be quoted as phone, laptop or browser
+performance.
 
 | Metric | Definition | Baseline | Change | Delta |
 | --- | --- | --- | --- | --- |
@@ -148,18 +151,19 @@ laptop or browser performance.
 | Finiteness | Every output element `Number.isFinite` | No prior SCNet web run | All 1,058,400 values finite | Pass |
 | Output range | Min / max over the output | No prior SCNet web run | fp32 -0.3923 / 0.3645; int8 -0.3915 / 0.3633 | Recorded, not a quality metric |
 | Model size | ONNX bytes | No prior SCNet web run | 110,999,670 B fp32; 108,433,532 B int8 | From the export record |
-| Session load | `performance.now()` around the seam + session creation | No prior SCNet web run | 960.6 ms fp32; 1003.7 ms int8 | Single CI sample |
-| Inference | `performance.now()` around one `session.run` | No prior SCNet web run | 4800.9 ms fp32; 4531.3 ms int8 | Single CI sample |
-| WASM linear memory | High-water `WebAssembly.Memory.buffer.byteLength` | No prior SCNet web run | 823,394,304 B (785.3 MiB) fp32; 504,627,200 B (481.3 MiB) int8 | Single CI sample, not RSS |
+| Session load | `performance.now()` around the seam + session creation | No prior SCNet web run | 960.6 ms fp32; 1003.7 ms int8 | Single runner sample |
+| Inference | `performance.now()` around one `session.run` | No prior SCNet web run | 4800.9 ms fp32; 4531.3 ms int8 | Single runner sample |
+| WASM linear memory | High-water `WebAssembly.Memory.buffer.byteLength` | No prior SCNet web run | 823,394,304 B (785.3 MiB) fp32; 504,627,200 B (481.3 MiB) int8 | Single runner sample, not RSS |
 | Separation quality | SI-SDR / SDR on MDB Drums | Open-Unmix and Demucs baselines in earlier records | Not measured | No comparison |
 | Browser / device compatibility | Chrome/Firefox/Safari, mobile, GPU | Existing browser records for other models | Not measured | No claim |
 
 ## Regressions
 
 None observed. `npm test` in `demo/drum-converter-browser` ran 92 tests: 91
-passed, 1 was skipped (the opt-in real-model test when `SCNET_ONNX` is unset),
-0 failed. The `loadModel` change only adds optional `role`/`label` parameters with
-the previous values as defaults, and the existing separation tests still pass.
+passed, 1 was skipped (the opt-in real-model test when `SCNET_ONNX` is unset and
+`SCNET_REQUIRE_ONNX` is not `1`), 0 failed. The `loadModel` change only adds
+optional `role`/`label` parameters with the previous values as defaults, and the
+existing separation tests still pass.
 
 ## Results
 
@@ -192,10 +196,14 @@ the previous values as defaults, and the existing separation tests still pass.
 - No separation quality, residual-drums or non-drum damage was measured. The
   four stems are only checked for shape, duration and finiteness.
 - The checkpoint's MUSDB18-HQ training-data terms remain unresolved.
-- The repository CI workflow was not changed in this task, so the harness runs
-  under the documented `npm test`/probe commands rather than as a new workflow
-  job; the path-filtered SCNet export job remains the producer of the artifact.
+- No checked-in repository workflow job runs the harness or publishes these
+  numbers, and adding one is a `.github/` change outside this task's authority.
+  The real-model assertion is therefore opt-in (`SCNET_ONNX`, with
+  `SCNET_REQUIRE_ONNX=1` available to fail rather than skip), and the
+  latency/memory figures are a single runner sample rather than
+  checkout-provable CI numbers. The path-filtered SCNet export job remains the
+  producer of the artifact.
 
 ## Adoption recommendation
 
-Keep this as a research harness, not a product runtime. It proves the exported graph executes in ONNX Runtime Web WASM with the expected finite output contract and gives a reproducible place to record CI numbers. Do not quote the latency or memory figures as device performance. The next SCNet step (4/4) should measure separation quality on MDB Drums and compare it with Open-Unmix before any product integration decision.
+Keep this as a research harness, not a product runtime. It proves the exported graph executes in ONNX Runtime Web WASM with the expected finite output contract and gives a reproducible place to record runner numbers once a workflow job is wired. Do not quote the latency or memory figures as device performance. The next SCNet step (4/4) should measure separation quality on MDB Drums and compare it with Open-Unmix before any product integration decision.

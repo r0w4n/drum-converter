@@ -104,8 +104,9 @@ The ONNX Runtime Web harness lives in the browser demo:
 with the probe at `tools/scnet_probe.mjs` and regression tests at
 `test/scnet.test.mjs`. It reuses the demo's checksum-verified session seam, runs a
 deterministic 3 s stereo clip and asserts the finite `[1, 4, 2, 132300]` output
-and 3 s duration in WASM. Latency and memory are CI-run numbers, explicitly not
-device claims. The evidence is
+and 3 s duration in WASM. Latency and memory are single runner numbers from CI
+infrastructure, explicitly not device claims; no checked-in workflow job
+currently runs the harness. The evidence is
 [`docs/research/records/2026-12-21-scnet-web-inference-harness.md`](../../docs/research/records/2026-12-21-scnet-web-inference-harness.md).
 
 ```bash

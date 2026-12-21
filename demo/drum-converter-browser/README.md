@@ -391,7 +391,8 @@ node tools/scnet_probe.mjs --model /path/to/scnet-base-3s-fp32.onnx
 ```
 
 Latency and WASM memory in the report are numbers from that run only. Every
-report carries `deviceClaim: false`: they are not device performance claims.
+report carries `deviceClaim: false`: they are not device performance claims. The
+harness is opt-in; no checked-in workflow job currently runs it.
 
 Headless browser smoke test (needs `node_modules` and Chromium; the full flow
 also needs both exported models):

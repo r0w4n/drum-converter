@@ -169,6 +169,8 @@ test("onnxruntime-web WASM runs the SCNet shape contract headlessly", async () =
 
 // The real exported SCNet weights are not committed. When the export job (or a
 // developer) provides them, the same harness runs against the actual graph.
+// SCNET_REQUIRE_ONNX makes that expectation explicit: a missing artifact fails
+// the test instead of silently skipping it.
 function exportedModelPath() {
   if (process.env.SCNET_ONNX) return process.env.SCNET_ONNX;
   const runnerTemp = process.env.RUNNER_TEMP;
@@ -177,14 +179,24 @@ function exportedModelPath() {
   return existsSync(candidate) ? candidate : null;
 }
 
+function exportedModelSkipReason() {
+  if (exportedModelPath()) return false;
+  if (process.env.SCNET_REQUIRE_ONNX === "1") return false;
+  return "set SCNET_ONNX to the exported SCNet ONNX file (or SCNET_REQUIRE_ONNX=1 to fail)";
+}
+
 test(
   "the exported SCNet model produces a finite 3 s [1,4,2,132300] output",
-  { skip: exportedModelPath() ? false : "set SCNET_ONNX to the exported SCNet ONNX file" },
+  { skip: exportedModelSkipReason() },
   async () => {
     const ort = await import("onnxruntime-web");
     ort.env.wasm.numThreads = 1;
     ort.env.logLevel = "error";
     const path = exportedModelPath();
+    assert.ok(
+      path,
+      "SCNET_REQUIRE_ONNX=1 but no exported SCNet ONNX file was found; set SCNET_ONNX",
+    );
     const model = readFileSync(path);
     const fetchImpl = async () => ({
       ok: true,
