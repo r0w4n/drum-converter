@@ -1,0 +1,12 @@
+# Never commit weights, exported models, audio or installed dependencies.
+*.th
+*.pt
+*.pth
+*.onnx
+*.onnx.data
+*.wav
+*.mp3
+*.npz
+node_modules/
+venv/
+__pycache__/
