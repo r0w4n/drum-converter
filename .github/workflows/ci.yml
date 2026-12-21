@@ -53,3 +53,62 @@ jobs:
             --head "${{ github.event.pull_request.head.sha }}"
       - name: Committed artifact schema
         run: python benchmark/scripts/check_artifacts.py
+
+  scnet-changes:
+    name: SCNet path filter
+    runs-on: ubuntu-latest
+    outputs:
+      scnet: ${{ steps.filter.outputs.scnet }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        name: Detect SCNet changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "scnet=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # HEAD is the pull request merge commit; three-dot compares against
+          # its merge base so unrelated main-branch changes do not trigger it.
+          if git diff --name-only "$BASE_SHA...HEAD" -- \
+            research/scnet .github/workflows/ci.yml | grep -q .; then
+            echo "scnet=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "scnet=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  scnet:
+    name: SCNet export
+    needs: scnet-changes
+    if: needs.scnet-changes.outputs.scnet == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: research/scnet/requirements-cpu.txt
+      - name: Restore pinned SCNet assets
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/scnet-assets
+          key: scnet-assets-${{ hashFiles('research/scnet/metadata.json') }}
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0+cpu
+          pip install -r research/scnet/requirements-cpu.txt
+      - name: Contract tests
+        run: python -m unittest discover -s research/scnet/tests -v
+      - name: Export and verify shape/parity
+        run: |
+          python research/scnet/export_onnx.py \
+            --out-dir "$RUNNER_TEMP/scnet-export" \
+            --cache-dir "$RUNNER_TEMP/scnet-assets"
