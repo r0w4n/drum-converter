@@ -64,7 +64,7 @@ python3 -m venv "$RUNNER_TEMP/scnet-venv"
 ## Reproducibility
 
 - Random seeds: fixture input from `numpy.random.default_rng(0)`; no training or stochastic inference.
-- Number of runs and aggregation: one export run per variant; no aggregation needed.
+- Number of runs and aggregation: two export runs per variant on the same pinned environment; the second reproduced both ONNX SHA-256 values exactly. No aggregation needed.
 - Raw artifacts and logs location: `$RUNNER_TEMP/scnet-export/` (about 219 MB of ONNX files plus `scnet-base-3s-export.json`). The manifest is the machine-readable evidence; the ONNX payloads are not committed.
 - Steps for another agent to reproduce: run the commands above. The script re-downloads the checkpoint and pinned source into `$RUNNER_TEMP/scnet-assets` if they are absent, verifies both against `metadata.json`, exports, and fails if the shapes or fp32 parity gate do not match.
 - Known nondeterminism: ONNX serialization and dynamic quantization are not byte-deterministic across dependency versions, so the recorded ONNX SHA-256 values are evidence from this run, not a pin. The checkpoint and source file hashes are the stable pins. Google Drive content can change, but the checkpoint hash check fails closed if it does.
@@ -80,7 +80,7 @@ python3 -m venv "$RUNNER_TEMP/scnet-venv"
 | Input shape | ONNX graph input | PyTorch `[1, 2, 132300]` | `mix` `[1, 2, 132300]` | Exact match |
 | Output shape | ONNX Runtime output | PyTorch `[1, 4, 2, 132300]` | `stems` `[1, 4, 2, 132300]` for fp32 and int8 | Exact match |
 | fp32 parity | ONNX Runtime vs PyTorch on the fixture | Same model | Max abs 5.5e-4, mean abs 3.0e-5 | Passes the 1e-3 gate |
-| int8 parity | int8 vs fp32 ONNX Runtime | fp32 export | Max abs 0.229, mean abs 0.00744, max relative to fp32 peak 6.35% | Recorded; not a quality claim |
+| int8 parity | int8 vs fp32 ONNX Runtime | fp32 export | Max abs 0.146, mean abs 0.00498, max relative to fp32 peak 4.05% | Recorded; not a quality claim |
 | Separation quality | SI-SDR / SDR on MDB Drums | Open-Unmix and Demucs baselines in earlier records | Not measured | No comparison |
 | Latency / peak memory | Browser or CPU inference time and memory | Open-Unmix browser baseline | Not measured | No comparison |
 
@@ -93,13 +93,14 @@ None observed. No product code, model or pipeline changed; this task adds resear
 - The checkpoint verifies at 42,434,545 B with the pinned SHA-256, and the pinned source files verify against the hashes in `metadata.json`.
 - The upstream PyTorch model produced `[1, 4, 2, 132300]` for the 3 s fixture.
 - The fp32 ONNX export produced the same output shape in ONNX Runtime with max abs error 5.5e-4 and mean abs error 3.0e-5 against PyTorch, within the recorded tolerance.
-- The int8 export ran and produced the same output shape, with max abs error 0.229 against the fp32 export (6.35% of the fp32 peak). This is recorded, not presented as acceptable separation quality.
+- The int8 export ran and produced the same output shape, with max abs error 0.146 against the fp32 export (4.05% of the fp32 peak). This is recorded, not presented as acceptable separation quality.
 - The legacy exporter required a real-valued rewrite: `torch.stft(return_complex=True)`, `torch.istft` and `rfft`/`irfft` are not supported by the TorchScript ONNX exporter. The dynamo exporter was attempted three times (3 s and 1 s fixtures) and did not finish within the runner's five-minute project-check budget, so it is not the recorded path.
 - Full-operator int8 quantization was measured to be numerically unusable (relative error in the thousands for the default scope) and quantizing the DFT MatMul constants worsened the error. The recorded int8 scope therefore stays conservative and partial.
 
 ## Limitations
 
 - Only the 3 s fixed-length graph was exported. The upstream padding and sparse-band splits are traced from the input length, so another chunk length needs a new export; this record does not claim the 30 s product chunk.
+- The export is reproducible in an Actions runner with the recorded commands, but the `research/scnet` contract tests are not wired into `.github/workflows/ci.yml` (CI runs the research-record lint only). Wiring that job is a CI configuration change owned by the trusted workflow.
 - No browser, `onnxruntime-web`, WebGPU, memory or latency measurement was made.
 - No separation quality was measured. The int8 parity number says nothing about perceptual or SI-SDR quality, and the int8 artifact is only partially quantized (convolutions and FFT matrices remain fp32).
 - The export used `torch==2.16.0+cpu`, while upstream pins `torch==2.8.0`. The graph is guarded by shape and parity checks, but byte-level output can differ with the PyTorch version.
