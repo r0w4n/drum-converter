@@ -47,6 +47,9 @@ python3 -m venv "$RUNNER_TEMP/scnet-venv"
   -s research/scnet/tests -v
 ```
 
+The same contract tests and full export run in the path-filtered `SCNet export`
+job in `.github/workflows/ci.yml` for changes under `research/scnet/`.
+
 Reusing already downloaded inputs:
 
 ```bash
