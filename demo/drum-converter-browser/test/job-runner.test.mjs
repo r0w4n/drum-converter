@@ -171,3 +171,46 @@ test("a second job cannot start while one is active", () => {
   runner.start("job-7", {});
   assert.throws(() => runner.start("job-8", {}), /already running/);
 });
+
+test("retry supersedes the active run and its late messages never replace the new output", () => {
+  const results = [];
+  const progress = [];
+  const { runner, workers } = setup({
+    onResult: (message) => results.push(message.payload.exports.drumsMidi),
+    onProgress: (message) => progress.push(message.id),
+  });
+  runner.start("job-old", {});
+  const oldWorker = workers.at(-1);
+
+  runner.retry("job-new", {});
+  const newWorker = workers.at(-1);
+  assert.notEqual(oldWorker, newWorker);
+  assert.equal(oldWorker.terminated, true, "the superseded worker is terminated before the retry");
+  assert.equal(runner.jobId, "job-new");
+
+  // A late message from the superseded worker must not reach the callbacks.
+  oldWorker.emit(progressMessage("job-old", STAGE.SEPARATION, 0.5));
+  oldWorker.emit(resultMessage("job-old", { exports: { drumsMidi: new Uint8Array([1]) } }));
+  assert.deepEqual(progress, []);
+  assert.deepEqual(results, []);
+
+  newWorker.emit(progressMessage("job-new", STAGE.SEPARATION, 0.5));
+  newWorker.emit(resultMessage("job-new", { exports: { drumsMidi: new Uint8Array([2]) } }));
+  assert.deepEqual(progress, ["job-new"]);
+  assert.equal(results.length, 1);
+  assert.deepEqual([...results[0]], [2]);
+});
+
+test("a worker that dies can be retried without keeping the failed worker", () => {
+  const errors = [];
+  const { runner, workers } = setup({ onError: (message) => errors.push(message) });
+  runner.start("job-dead", {});
+  workers.at(-1).onerror?.({ message: "worker crashed" });
+  assert.equal(runner.active, false);
+  assert.equal(errors.length, 1);
+
+  runner.retry("job-recovered", {});
+  assert.equal(runner.jobId, "job-recovered");
+  assert.equal(runner.active, true);
+  assert.equal(workers.length, 2);
+});

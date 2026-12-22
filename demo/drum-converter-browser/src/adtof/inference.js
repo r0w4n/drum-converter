@@ -28,6 +28,7 @@ export async function loadModel(
   { modelUrl = ADTOF_MODEL_URL, fetchImpl = fetch, signal, expectedSha256 } = {},
 ) {
   if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
+  const startedAt = performance.now();
   const response = await fetchImpl(modelUrl, { signal });
   if (!response.ok) {
     throw new ModelUnavailableError(
@@ -37,17 +38,28 @@ export async function loadModel(
     );
   }
   const bytes = new Uint8Array(await response.arrayBuffer());
+  const transferredAt = performance.now();
   if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
   await verifyModelIdentity(
     bytes,
     { sha256: expectedSha256 },
     { role: "adtof", label: "ADTOF" },
   );
+  const verifiedAt = performance.now();
   const session = await ort.InferenceSession.create(bytes, {
     executionProviders: ["wasm"],
     graphOptimizationLevel: "all",
   });
-  return { session, modelBytes: bytes.byteLength };
+  const createdAt = performance.now();
+  return {
+    session,
+    modelBytes: bytes.byteLength,
+    timings: {
+      transferMs: transferredAt - startedAt,
+      verifyMs: verifiedAt - transferredAt,
+      createMs: createdAt - verifiedAt,
+    },
+  };
 }
 
 /**

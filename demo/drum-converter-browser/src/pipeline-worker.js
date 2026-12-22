@@ -6,6 +6,7 @@
 
 import * as ort from "../node_modules/onnxruntime-web/dist/ort.min.mjs";
 import { installWasmMemoryCapture, wasmMemoryBytes } from "./wasm-memory.js";
+import { createResourceRecorder } from "./resource-report.js";
 import { SAMPLE_RATE, deinterleaveToArrays, stereoToMono, throwIfAborted } from "./audio.js";
 import { encodeWav } from "./wav.js";
 import { loadModel as loadSeparationModel, separateDrumsChunked } from "./separation.js";
@@ -76,7 +77,15 @@ async function runJob(id, payload) {
   const signal = controller.signal;
   const started = performance.now();
   const timings = {};
+  const recorder = createResourceRecorder({ clock: "worker" });
+  let firstPlayableMs = null;
   let mark = performance.now();
+
+  const notePlayable = () => {
+    if (firstPlayableMs !== null) return;
+    firstPlayableMs = performance.now() - started;
+    recorder.timing("firstPlayable", firstPlayableMs);
+  };
 
   const {
     separationUrl,
@@ -100,6 +109,15 @@ async function runJob(id, payload) {
   throwIfAborted(signal);
   timings.separationLoad = performance.now() - mark;
   mark = performance.now();
+  // A fresh worker is created per run, so the model is always cold here; a
+  // warm load (same session reused) cannot be observed in this design.
+  recorder.model({
+    role: "drums",
+    bytes: separation.modelBytes,
+    ...separation.timings,
+    cold: true,
+  });
+  recorder.note("worker-per-run-so-warm-load-not-observable");
 
   // Focused preview: separate the excerpt together with its surrounding
   // context, then trim back to the exact excerpt. This runs before the full
@@ -156,6 +174,7 @@ async function runJob(id, payload) {
         }),
         [excerptBacking.buffer],
       );
+      notePlayable();
       timings.audition = performance.now() - mark;
       mark = performance.now();
     }
@@ -189,6 +208,8 @@ async function runJob(id, payload) {
   const drumlessWav = encodeWav(drumlessChannels, SAMPLE_RATE);
   timings.drumlessExport = performance.now() - mark;
   mark = performance.now();
+  recorder.set("outputWavBytes", drumlessWav.byteLength);
+  recorder.set("inputSamples", nSamples);
 
   self.postMessage(
     partialMessage(id, STAGE.SEPARATION, {
@@ -201,9 +222,11 @@ async function runJob(id, payload) {
         drumlessExport: timings.drumlessExport,
       },
       drumlessWav,
+      resources: recorder.snapshot(),
     }),
     [transferable(drumlessWav)],
   );
+  notePlayable();
 
   const drumsMono = stereoToMono(separated.drums, channels, nSamples);
   const extractor = new FeatureExtractor();
@@ -217,6 +240,7 @@ async function runJob(id, payload) {
   throwIfAborted(signal);
   timings.adtofLoad = performance.now() - mark;
   mark = performance.now();
+  recorder.model({ role: "adtof", bytes: adtof.modelBytes, ...adtof.timings, cold: true });
 
   postProgress(id, STAGE.DRUM_FEATURES, within(ADTOF_FRACTION, 0));
   const drumFeatures = await extractor.extractAsync(drumsMono, {
@@ -284,11 +308,27 @@ async function runJob(id, payload) {
   timings.midi = performance.now() - mark;
   timings.total = performance.now() - started;
 
+  for (const [name, value] of Object.entries(timings)) {
+    if (typeof value === "number") recorder.timing(name, value);
+  }
+  // The chart and the exported WAV are the two user-visible products; keep
+  // them explicit even though they are also part of the stage totals.
+  recorder.timing("chart", timings.midi);
+  recorder.timing("export", timings.drumlessExport);
+  recorder.setMemory({
+    wasmHighWaterBytes: wasmMemoryBytes(),
+    jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
+    gpuBytes: null,
+    wasmMemoryCount: wasmMemories.length,
+  });
+  const resources = recorder.snapshot();
+
   self.postMessage(
     resultMessage(id, {
       frames: separated.frames,
       nSamples,
       timings,
+      resources,
       onsets: {
         drums: drumOnsets,
         mixture: mixtureOnsets,
