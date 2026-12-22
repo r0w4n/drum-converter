@@ -208,6 +208,13 @@ function objectUrl(blob) {
   return url;
 }
 
+// Release every object URL the page owns when it is left or replaced.
+globalThis.addEventListener?.("pagehide", () => {
+  revokeUrls();
+  for (const url of state.modelUrls) URL.revokeObjectURL(url);
+  state.modelUrls = [];
+});
+
 function clearDownloads() {
   for (const link of [
     elements.downloadDrumless,
@@ -309,10 +316,18 @@ async function acceptModelFile(def, file) {
       manifestUrl: MODEL_MANIFEST_URL,
     });
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+    // A replacement model releases the URL it supersedes; otherwise every
+    // re-pick would keep the old model bytes alive for the page's lifetime.
+    const previous = state.models[def.role]?.objectUrl;
+    if (previous) {
+      URL.revokeObjectURL(previous);
+      state.modelUrls = state.modelUrls.filter((item) => item !== previous);
+    }
     state.modelUrls.push(url);
     state.models[def.role] = {
       ...def,
       url,
+      objectUrl: url,
       sha256,
       origin: file.name,
     };

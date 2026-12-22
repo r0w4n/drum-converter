@@ -89,6 +89,8 @@ test("progress, partial and result flow through the runner and terminate the wor
     ["result", 1],
   ]);
   assert.equal(fake.terminated, true);
+  assert.equal(fake.onmessage, null, "late worker messages have no listener after termination");
+  assert.equal(fake.onerror, null);
   assert.equal(runner.active, false);
   assert.equal(runner.jobId, null);
 });
@@ -172,11 +174,32 @@ test("a second job cannot start while one is active", () => {
   assert.throws(() => runner.start("job-8", {}), /already running/);
 });
 
+test("a partial backing survives a later worker failure", () => {
+  const partials = [];
+  const errors = [];
+  const { runner, worker } = setup({
+    onPartial: (message) => partials.push(message.payload.drumlessWav),
+    onError: (message) => errors.push(message.message),
+  });
+  runner.start("job-partial", {});
+  const fake = worker();
+
+  fake.emit(partialMessage("job-partial", STAGE.SEPARATION, { drumlessWav: new Uint8Array([7, 8]) }));
+  fake.emit(errorMessage("job-partial", new Error("transcription failed")));
+
+  assert.equal(partials.length, 1, "the already delivered backing is not retracted");
+  assert.deepEqual([...partials[0]], [7, 8]);
+  assert.deepEqual(errors, ["transcription failed"]);
+  assert.equal(runner.active, false);
+});
+
 test("retry supersedes the active run and its late messages never replace the new output", () => {
   const results = [];
+  const partials = [];
   const progress = [];
   const { runner, workers } = setup({
     onResult: (message) => results.push(message.payload.exports.drumsMidi),
+    onPartial: (message) => partials.push(message.payload.drumlessWav),
     onProgress: (message) => progress.push(message.id),
   });
   runner.start("job-old", {});
@@ -190,13 +213,17 @@ test("retry supersedes the active run and its late messages never replace the ne
 
   // A late message from the superseded worker must not reach the callbacks.
   oldWorker.emit(progressMessage("job-old", STAGE.SEPARATION, 0.5));
+  oldWorker.emit(partialMessage("job-old", STAGE.SEPARATION, { drumlessWav: new Uint8Array([9]) }));
   oldWorker.emit(resultMessage("job-old", { exports: { drumsMidi: new Uint8Array([1]) } }));
   assert.deepEqual(progress, []);
+  assert.deepEqual(partials, []);
   assert.deepEqual(results, []);
 
   newWorker.emit(progressMessage("job-new", STAGE.SEPARATION, 0.5));
+  newWorker.emit(partialMessage("job-new", STAGE.SEPARATION, { drumlessWav: new Uint8Array([4]) }));
   newWorker.emit(resultMessage("job-new", { exports: { drumsMidi: new Uint8Array([2]) } }));
   assert.deepEqual(progress, ["job-new"]);
+  assert.deepEqual(partials.map((bytes) => [...bytes]), [[4]]);
   assert.equal(results.length, 1);
   assert.deepEqual([...results[0]], [2]);
 });
