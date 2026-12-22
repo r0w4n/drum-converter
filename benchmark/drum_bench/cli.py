@@ -202,6 +202,20 @@ def _cmd_list_gated(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_separation_controls(args: argparse.Namespace) -> int:
+    from .separation_controls import run_controls
+
+    report = run_controls(raise_on_failure=args.check)
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        print(f"wrote {output}", file=sys.stderr)
+    else:
+        _print_json(report)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="drum-bench", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -254,6 +268,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     gated = sub.add_parser("list-gated", help="list gated datasets")
     gated.set_defaults(func=_cmd_list_gated)
+
+    controls = sub.add_parser(
+        "separation-controls",
+        help="score the deterministic additive-mix ground-truth controls",
+    )
+    controls.add_argument("--output", default=None)
+    controls.add_argument(
+        "--check", action="store_true", help="exit 1 when a control assertion fails"
+    )
+    controls.set_defaults(func=_cmd_separation_controls)
     return parser
 
 

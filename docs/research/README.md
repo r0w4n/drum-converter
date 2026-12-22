@@ -170,6 +170,7 @@ SCNet remains **evaluation-only**: its records establish licence/provenance and 
 | 2026-12-14 | [Research-record linter legacy allowlist](records/2026-12-14-research-record-linter-legacy-allowlist.md) | complete | The legacy allowlist is frozen by content hash with written reasons, so editing a listed record makes it strict rather than silently exempt. |
 | 2026-12-15 | [Research-record lint before submission](records/2026-12-15-research-record-lint-pre-submission.md) | complete | The current set lints with 0 errors and the pre-submission lint command is documented; owner CI wiring remains. |
 | 2026-12-22 | [Evaluation protocol freeze](records/2026-12-22-evaluation-protocol-freeze.md) | complete (offline contract) | Protocol `dc02-v1` freezes ancestry-safe splits, predeclared metrics, the fixed pilot and release thresholds, and its validator rejects cross-split relatives and unlicensed fixtures while treating missing proof as unknown. |
+| 2026-12-22 | [Separation-metric ground-truth controls](records/2026-12-22-separation-metric-ground-truth-controls.md) | complete (offline synthetic controls) | On exact additive stereo mixes the oracle backing wins, silence is explicitly unscored, and low residual drums cannot hide delayed or damaged backing; a mono fold-down conceals anti-phase channel damage. |
 
 ### Browser and runtime
 
