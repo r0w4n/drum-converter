@@ -92,6 +92,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/dsp.mjs` | Merged Open-Unmix DSP, copied byte-identically (see below) |
 | `src/wav.js` | 16-bit PCM WAV encoder |
 | `src/song-package.js` | Versioned `.rudimentsong` ZIP reader/writer: manifest, events, tempo, edits and safety limits |
+| `src/backing-session.js` | Offline backing session: WAV decode, exact sample clock, package reopen, chart-optional state and resource release |
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
 | `test/dsp-browser.html` | Browser DSP-only timing/heap probe (no ONNX) |
@@ -419,6 +420,34 @@ Focused verification:
 ```bash
 cd demo/drum-converter-browser
 node --test test/song-package.test.mjs
+```
+
+## Reopening a backing without a chart
+
+`src/backing-session.js` connects the package codec to the audition view. The
+page's **Backing without a chart** card accepts a saved `.rudimentsong` package
+or a plain WAV backing even when the models are unavailable; nothing is
+separated and nothing leaves the browser. A package with no `drums.mid` still
+plays, seeks and loops, and an invalid file leaves the previous backing intact
+because the session only replaces audio after a complete successful read.
+
+The session reports the exact sample clock (frame count, channels, sample rate,
+audible first/last markers and leading/trailing silence). Replacing a backing
+releases the previous player and samples through the page's release hook, and a
+finished run exports the backing WAV, the optional chart and the package as
+separate downloads. When ADTOF is unavailable, transcription is cancelled or
+the package export is interrupted, the separated audio stays usable and the
+failure is recorded rather than hidden.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node --test test/backing-session.test.mjs
+# Full export -> fresh session -> offline reopen -> play/seek/loop/restart,
+# including a three-minute stereo song:
+CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- \
+  --synthetic-models --backing --seconds 180
 ```
 
 ## Tests
