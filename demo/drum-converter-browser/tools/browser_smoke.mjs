@@ -64,15 +64,25 @@ import { parseModelManifest } from "../src/model-manifest.js";
 import { encodeWav } from "../src/wav.js";
 import { syntheticModels } from "./synthetic-models.mjs";
 
+// Deterministic stereo fixture: distinct left/right content proves the page
+// keeps both channels instead of up-mixing a mono file.
 function makeWav(seconds = 1, sampleRate = 44100) {
-  const length = seconds * sampleRate;
-  const data = Buffer.alloc(length * 2);
-  for (let n = 0; n < length; n++) {
-    let value =
+  const channels = 2;
+  const frames = Math.floor(seconds * sampleRate);
+  const data = Buffer.alloc(frames * channels * 2);
+  const write = (offset, value) =>
+    data.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(value * 32767))), offset);
+  for (let n = 0; n < frames; n++) {
+    const left =
       0.4 * Math.sin((2 * Math.PI * 220 * n) / sampleRate) +
-      0.25 * Math.sin((2 * Math.PI * 1234.5 * n) / sampleRate);
-    if (n % 1500 === 0) value += 0.8;
-    data.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(value * 32767))), n * 2);
+      0.25 * Math.sin((2 * Math.PI * 1234.5 * n) / sampleRate) +
+      (n % 1500 === 0 ? 0.8 : 0);
+    const right =
+      0.4 * Math.sin((2 * Math.PI * 330 * n) / sampleRate) +
+      0.25 * Math.sin((2 * Math.PI * 987.5 * n) / sampleRate) +
+      (n % 1500 === 0 ? 0.6 : 0);
+    write(n * 4, left);
+    write(n * 4 + 2, right);
   }
   const header = Buffer.alloc(44);
   header.write("RIFF", 0);
@@ -81,14 +91,20 @@ function makeWav(seconds = 1, sampleRate = 44100) {
   header.write("fmt ", 12);
   header.writeUInt32LE(16, 16);
   header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(1, 22);
+  header.writeUInt16LE(channels, 22);
   header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(sampleRate * 2, 28);
-  header.writeUInt16LE(2, 32);
+  header.writeUInt32LE(sampleRate * channels * 2, 28);
+  header.writeUInt16LE(channels * 2, 32);
   header.writeUInt16LE(16, 34);
   header.write("data", 36);
   header.writeUInt32LE(data.length, 40);
   return Buffer.concat([header, data]);
+}
+
+// Parse the audition clock text ("12.34 s / 180.00 s") back into seconds.
+function auditionPosition(text) {
+  const match = /^(\d+(?:\.\d+)?) s \//.exec(text || "");
+  return match ? Number(match[1]) : null;
 }
 
 // Verify what the deployed site actually serves before driving it: the manifest
@@ -496,11 +512,18 @@ try {
             backing.error = "the package download did not finish";
           } else {
             backing.packageBytes = readFileSync(packagePath).byteLength;
-            // A synthetic-model run is disposable: remove the models so the
-            // reopen proves the backing needs neither models nor inference.
-            if (useSyntheticModels) rmSync(modelDir, { recursive: true, force: true });
-            await page.reload({ waitUntil: "load" });
+            // A synthetic-model run can prove the model-free reopen, but only
+            // remove files this invocation created: a checkout may hold real
+            // (gitignored) weights and unrelated files under model/.
             if (useSyntheticModels) {
+              for (const file of createdModelFiles) rmSync(file, { force: true });
+              if (createdManifest) rmSync(manifestPath, { force: true });
+            }
+            backing.removedSyntheticModels = createdModelFiles.length;
+            await page.reload({ waitUntil: "load" });
+            const modelFree = modelDefs.every((def) => !existsSync(def.path));
+            backing.modelFreeReopen = modelFree;
+            if (modelFree) {
               await page.waitForFunction(
                 () => document.getElementById("model-status").textContent.includes("missing at"),
                 { timeout: 60000 },
@@ -513,6 +536,19 @@ try {
             );
             backing.packageFacts = await page.$eval("#backing-facts", (element) => element.textContent);
             backing.packageStatus = await page.$eval("#backing-status", (element) => element.textContent);
+
+            // The reopened package must be playable on its own, before any
+            // other backing replaces it: play and watch the sample clock move.
+            await page.click("#audition-play");
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            backing.packageTimeAfterPlay = await page.$eval(
+              "#audition-time",
+              (element) => element.textContent,
+            );
+            await page.click("#audition-pause");
+            const packagePosition = auditionPosition(backing.packageTimeAfterPlay);
+            backing.packagePlayed = packagePosition !== null && packagePosition > 0;
+            if (!backing.packagePlayed) failed = true;
 
             // A plain backing WAV with known leading/trailing silence verifies
             // the audible first/last markers against the sample clock (an
@@ -537,36 +573,75 @@ try {
             backing.status = await page.$eval("#backing-status", (element) => element.textContent);
             backing.playEnabled = await page.$eval("#audition-play", (button) => !button.disabled);
             backing.seekEnabled = await page.$eval("#audition-seek", (input) => !input.disabled);
-            // Seek to the middle of the passage on the shared sample clock.
+            // Seek to the middle of the passage and check the clock itself, not
+            // just that some time text exists.
             await page.$eval("#audition-seek", (input) => {
               input.value = "500";
               input.dispatchEvent(new Event("input", { bubbles: true }));
             });
             backing.timeAfterSeek = await page.$eval("#audition-time", (element) => element.textContent);
+            backing.seekPosition = auditionPosition(backing.timeAfterSeek);
+            if (backing.seekPosition === null || Math.abs(backing.seekPosition - 0.5) > 0.01) {
+              failed = true;
+            }
+
+            // Play advances the clock from a known position.
+            await page.$eval("#audition-seek", (input) => {
+              input.value = "200";
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+            backing.playFrom = auditionPosition(
+              await page.$eval("#audition-time", (element) => element.textContent),
+            );
+            await page.click("#audition-play");
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            backing.timeAfterPlay = await page.$eval("#audition-time", (element) => element.textContent);
+            backing.playLabel = await page.$eval("#audition-play", (element) => element.textContent);
+            const playedPosition = auditionPosition(backing.timeAfterPlay);
+            backing.playAdvanced =
+              playedPosition !== null &&
+              backing.playFrom !== null &&
+              playedPosition > backing.playFrom + 0.05 &&
+              playedPosition < 0.95;
+            if (!backing.playAdvanced) failed = true;
+            await page.click("#audition-pause");
+
+            // With loop on, playback wraps at the excerpt end instead of
+            // stopping there.
+            await page.$eval("#audition-seek", (input) => {
+              input.value = "900";
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            });
             backing.loopBefore = await page.$eval("#audition-loop", (element) =>
               element.getAttribute("aria-pressed"),
             );
+            await page.click("#audition-play");
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            backing.timeAfterLoop = await page.$eval("#audition-time", (element) => element.textContent);
+            const loopPosition = auditionPosition(backing.timeAfterLoop);
+            backing.loopWrapped = loopPosition !== null && loopPosition < 0.6;
+            if (!backing.loopWrapped) failed = true;
+            await page.click("#audition-pause");
+
+            // The loop control toggles both its label and pressed state.
             await page.click("#audition-loop");
             backing.loopAfter = await page.$eval("#audition-loop", (element) =>
               element.getAttribute("aria-pressed"),
             );
-            await page.click("#audition-play");
-            await new Promise((resolve) => setTimeout(resolve, 400));
-            backing.playLabel = await page.$eval("#audition-play", (element) => element.textContent);
-            backing.timeAfterPlay = await page.$eval("#audition-time", (element) => element.textContent);
+            if (backing.loopBefore === backing.loopAfter) failed = true;
+            await page.click("#audition-loop");
+
             // Pause, then restart from the first marker.
-            await page.click("#audition-pause");
             await page.$eval("#audition-seek", (input) => {
               input.value = "0";
               input.dispatchEvent(new Event("input", { bubbles: true }));
             });
             backing.timeAfterRestart = await page.$eval("#audition-time", (element) => element.textContent);
             if (!backing.playEnabled || !backing.seekEnabled) failed = true;
-            if (backing.loopBefore === backing.loopAfter) failed = true;
             if (!/first marker/.test(backing.facts) || !/last marker/.test(backing.facts)) failed = true;
             if (!/1000 leading silent samples/.test(backing.facts)) failed = true;
             if (!/2000 trailing silent samples/.test(backing.facts)) failed = true;
-            if (!backing.timeAfterSeek || !backing.timeAfterRestart.startsWith("0.00 s")) failed = true;
+            if (!backing.timeAfterRestart.startsWith("0.00 s")) failed = true;
           }
         }
         report.backing = backing;
