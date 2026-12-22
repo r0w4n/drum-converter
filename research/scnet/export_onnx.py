@@ -74,11 +74,11 @@ def load_metadata(path: Path = DEFAULT_METADATA) -> dict[str, Any]:
     return metadata
 
 
-def fixture_samples(seconds: int, sample_rate: int) -> int:
-    return seconds * sample_rate
+def fixture_samples(seconds: float, sample_rate: int) -> int:
+    return int(round(seconds * sample_rate))
 
 
-def fixture_frames(seconds: int, sample_rate: int, hop_length: int) -> int:
+def fixture_frames(seconds: float, sample_rate: int, hop_length: int) -> int:
     """Frames produced by the upstream STFT after its even-frame padding."""
     length = fixture_samples(seconds, sample_rate)
     padding = hop_length - length % hop_length
@@ -206,7 +206,7 @@ def _matrix_pair(size: int, inverse: bool):
     return (cosine * scale).float(), (-sine * scale).float()
 
 
-def build_wrapper(model, seconds: int, sample_rate: int, hop_length: int):
+def build_wrapper(model, seconds: float, sample_rate: int, hop_length: int):
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
@@ -365,7 +365,7 @@ def _session(path: Path):
     )
 
 
-def assert_io_contract(path: Path, metadata: dict[str, Any], seconds: int) -> dict:
+def assert_io_contract(path: Path, metadata: dict[str, Any], seconds: float) -> dict:
     import onnx
 
     model = onnx.load(str(path), load_external_data=False)
@@ -411,7 +411,7 @@ def export_variants(
     wrapper,
     out_dir: Path,
     metadata: dict[str, Any],
-    seconds: int,
+    seconds: float,
 ) -> dict[str, Any]:
     import numpy as np
     import torch
@@ -430,7 +430,12 @@ def export_variants(
             f"PyTorch output shape {list(reference.shape)} != expected {expected_output}"
         )
 
-    stem = f"scnet-base-{seconds}s"
+    label = (
+        f"{int(seconds)}s"
+        if float(seconds).is_integer()
+        else f"{fixture_samples(seconds, export['sample_rate'])}samples"
+    )
+    stem = f"scnet-base-{label}"
     fp32_path = out_dir / f"{stem}-fp32.onnx"
     torch.onnx.export(
         wrapper,
@@ -521,12 +526,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--seconds", type=int)
+    parser.add_argument(
+        "--samples",
+        type=int,
+        help="exact input length in samples (for a song-length native-context graph)",
+    )
     parser.add_argument("--opset", type=int)
     args = parser.parse_args(argv)
 
     metadata = load_metadata(args.metadata)
     export = metadata["export"]
-    seconds = args.seconds or export["fixture_seconds"]
+    if args.seconds is not None and args.samples is not None:
+        parser.error("use --seconds or --samples, not both")
+    if args.samples is not None:
+        if args.samples <= 0:
+            parser.error("--samples must be positive")
+        seconds = args.samples / export["sample_rate"]
+        if fixture_samples(seconds, export["sample_rate"]) != args.samples:
+            parser.error("--samples does not round-trip at the pinned sample rate")
+    else:
+        seconds = args.seconds or export["fixture_seconds"]
     if args.opset:
         export["opset"] = args.opset
     out_dir = ensure_outside_repo(args.out_dir)
@@ -569,9 +588,14 @@ def main(argv: list[str] | None = None) -> int:
         "checkpoint": checkpoint,
         "fixture": {
             "seconds": seconds,
+            "samples": fixture_samples(seconds, export["sample_rate"]),
             "sample_rate": export["sample_rate"],
             "seed": 0,
-            "input_shape": [1, metadata["model"]["audio_channels"], fixture_samples(seconds, export["sample_rate"])],
+            "input_shape": [
+                1,
+                metadata["model"]["audio_channels"],
+                fixture_samples(seconds, export["sample_rate"]),
+            ],
         },
         "opset": export["opset"],
         "exporter": export["exporter"],
@@ -585,7 +609,12 @@ def main(argv: list[str] | None = None) -> int:
         "byte_deterministic": False,
         "byte_determinism_note": "ONNX serialization and quantization are not guaranteed byte-identical across dependency versions; the pinned checkpoint/source hashes and the shape/parity checks are the reproducibility contract.",
     }
-    manifest_path = out_dir / f"scnet-base-{seconds}s-export.json"
+    label = (
+        f"{int(seconds)}s"
+        if float(seconds).is_integer()
+        else f"{fixture_samples(seconds, export['sample_rate'])}samples"
+    )
+    manifest_path = out_dir / f"scnet-base-{label}-export.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
     print(f"checkpoint: {checkpoint['size_bytes']} B {checkpoint['sha256']}")

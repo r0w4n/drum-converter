@@ -1,0 +1,364 @@
+{
+  "aggregate": {
+    "note": "SCNet aggregate is stereo primary; Open-Unmix is the recorded mono baseline.",
+    "openunmix_drums_only_mono": {
+      "drumless_si_sdr": null,
+      "drums_si_sdr": null,
+      "non_drum_damage_lsd_db": null,
+      "residual_drums_db": null
+    },
+    "scnet_stereo_primary": {
+      "drumless_si_sdr": 4.000386,
+      "drums_si_sdr": -4.086412,
+      "mixture_reconstruction_relative_error_db": -147.132292,
+      "non_drum_damage_lsd_db": 50.981167,
+      "residual_drums_db": -6.082391,
+      "seam_max_step_ratio_db": 2.460683
+    },
+    "tracks_ok": 1,
+    "tracks_runtime_failure": 0,
+    "tracks_total": 1,
+    "tracks_unmeasured": 0
+  },
+  "complete": true,
+  "configuration": {
+    "hop_samples": 1024,
+    "mode": "fixture",
+    "model_sha256": null,
+    "note": "Deterministic synthetic fixture; no model weights or audio files.",
+    "openunmix_baseline_sha256": null,
+    "sample_rate": 8000,
+    "source_order": [
+      "drums",
+      "bass",
+      "other",
+      "vocals"
+    ],
+    "window_samples": 2048
+  },
+  "inputs": {
+    "model": null,
+    "openunmix_baseline": null,
+    "songs": {
+      "fixture": {
+        "mixture": "09f238778bcf34678a642616ef7918e88b9e3851dfba241700370dfc4574e096",
+        "reference_drums": "e0fed98859e7de1b039a10026a8c3281de228cb19e15b41dbe17e870f74b9610",
+        "sources": "84930ccf43b8d2b1579823129737e1b6f4f57d968c087f191219781b30a0cc37"
+      }
+    }
+  },
+  "kind": "scnet-full-song-comparison",
+  "limitations": [
+    "One deterministic run per input; no confidence interval or listening test.",
+    "The synthetic fixture validates the harness, not SCNet separation quality.",
+    "Native-context comparison is secondary and requires a graph exported for the song length.",
+    "MDB Drums is gated, non-commercial research data; no audio is committed.",
+    "Open-Unmix values are the recorded drums-only baseline, not a rerun in this task."
+  ],
+  "schema_version": 1,
+  "songs": [
+    {
+      "backing_from_other_sources": {
+        "estimate": "sum of non-drum estimated sources",
+        "lsd_db": 0.206122,
+        "max_abs_error": 0.0,
+        "reference": "mixture - estimated drums",
+        "sdr": "inf",
+        "si_sdr": "inf"
+      },
+      "clipping": {
+        "bass": {
+          "peak_abs": 0.161053,
+          "samples_abs_ge_1": 0,
+          "samples_abs_gt_1": 0
+        },
+        "drums": {
+          "peak_abs": 0.322105,
+          "samples_abs_ge_1": 0,
+          "samples_abs_gt_1": 0
+        },
+        "mixture": {
+          "peak_abs": 0.644211,
+          "samples_abs_ge_1": 0,
+          "samples_abs_gt_1": 0
+        },
+        "other": {
+          "peak_abs": 0.096632,
+          "samples_abs_ge_1": 0,
+          "samples_abs_gt_1": 0
+        },
+        "reconstruction": {
+          "peak_abs": 0.644211,
+          "samples_abs_ge_1": 0,
+          "samples_abs_gt_1": 0
+        },
+        "vocals": {
+          "peak_abs": 0.064421,
+          "samples_abs_ge_1": 0,
+          "samples_abs_gt_1": 0
+        }
+      },
+      "duration_seconds": 0.625,
+      "failure": null,
+      "input_hashes": {
+        "mixture": "09f238778bcf34678a642616ef7918e88b9e3851dfba241700370dfc4574e096",
+        "reference_drums": "e0fed98859e7de1b039a10026a8c3281de228cb19e15b41dbe17e870f74b9610",
+        "sources": "84930ccf43b8d2b1579823129737e1b6f4f57d968c087f191219781b30a0cc37"
+      },
+      "mixture_reconstruction": {
+        "estimated_sum_vs_mixture_si_sdr": "inf",
+        "gain_sum_vs_mixture": 1.0,
+        "max_abs_error": 0.0,
+        "relative_error_db": -147.132292,
+        "rms_error": 0.0
+      },
+      "native_context": {
+        "max_abs_error": 0.721931,
+        "note": "Secondary diagnostic only: native-context graph versus segmented overlap-add.",
+        "per_source": {
+          "bass": {
+            "gain_segmented_vs_native": 0.220962,
+            "lsd_db": 12.882686,
+            "max_abs_error": 0.6253,
+            "rms_error": 0.122881,
+            "sdr": 2.167288,
+            "si_sdr": 23.545528
+          },
+          "drums": {
+            "gain_segmented_vs_native": 0.441925,
+            "lsd_db": 6.935055,
+            "max_abs_error": 0.464247,
+            "rms_error": 0.088134,
+            "sdr": 5.054126,
+            "si_sdr": 23.545528
+          },
+          "other": {
+            "gain_segmented_vs_native": 0.132577,
+            "lsd_db": 17.241897,
+            "max_abs_error": 0.689721,
+            "rms_error": 0.136805,
+            "sdr": 1.234938,
+            "si_sdr": 23.545528
+          },
+          "vocals": {
+            "gain_segmented_vs_native": 0.088385,
+            "lsd_db": 20.69732,
+            "max_abs_error": 0.721931,
+            "rms_error": 0.14377,
+            "sdr": 0.80359,
+            "si_sdr": 23.545528
+          }
+        }
+      },
+      "openunmix_comparison": {
+        "reason": "the deterministic fixture does not run Open-Unmix",
+        "status": "unmeasured"
+      },
+      "samples": 5000,
+      "seams": {
+        "max_step_abs": 0.017137,
+        "max_step_ratio_db": 2.460683,
+        "mean_step_ratio_db": -5.140134,
+        "note": "Step at each segment boundary relative to the local median step.",
+        "seam_starts": [
+          1024,
+          2048,
+          2952
+        ],
+        "seams": 3
+      },
+      "secondary": {
+        "aligned": {
+          "aligned_drumless_si_sdr": 1.395014,
+          "aligned_drums_si_sdr": -1.502973,
+          "mixture_vs_reference_drums_lag_samples": 0,
+          "note": "Auxiliary mono alignment only; primary separation keeps the dataset alignment."
+        },
+        "mono": {
+          "note": "Mono fold-down for comparison with the unchanged Open-Unmix MDB baseline.",
+          "separation": {
+            "drumless_si_sdr": 1.395014,
+            "drums_si_sdr": -1.502973,
+            "non_drum_damage_lsd_db": 56.322818,
+            "non_drum_damage_si_sdr": 1.395014,
+            "per_stem_sdr": {
+              "drumless": 3.644741,
+              "drums": 2.20467
+            },
+            "per_stem_si_sdr": {
+              "drumless": 1.395014,
+              "drums": -1.502973
+            },
+            "residual_drums_db": -6.083665
+          }
+        }
+      },
+      "segmentation": {
+        "coverage_max": 1.223888,
+        "coverage_min": 0.050001,
+        "hop_samples": 1024,
+        "input_lengths_unique": [
+          2048
+        ],
+        "output_samples": 5000,
+        "padded_tail_samples": 0,
+        "segments": 4,
+        "starts": [
+          0,
+          1024,
+          2048,
+          2952
+        ],
+        "total_samples": 5000,
+        "window_samples": 2048
+      },
+      "separation": {
+        "backing_from_other_sources": {
+          "drumless_si_sdr": 4.000386,
+          "drums_si_sdr": null,
+          "non_drum_damage_lsd_db": 50.988034,
+          "non_drum_damage_si_sdr": 4.000386,
+          "per_stem_sdr": {
+            "drumless": 4.55479
+          },
+          "per_stem_si_sdr": {
+            "drumless": 4.000386
+          },
+          "residual_drums_db": -6.082391
+        },
+        "drumless_si_sdr": 4.000386,
+        "drums_si_sdr": -4.086412,
+        "non_drum_damage_lsd_db": 50.981167,
+        "non_drum_damage_si_sdr": 4.000386,
+        "per_stem_sdr": {
+          "drumless": 4.55479,
+          "drums": 0.530083
+        },
+        "per_stem_si_sdr": {
+          "drumless": 4.000386,
+          "drums": -4.086412
+        },
+        "residual_drums_db": -6.082391
+      },
+      "source_order": {
+        "analysis": {
+          "channel_layout": [
+            {
+              "same_layout_correlation": 1.0,
+              "source": "drums",
+              "swapped_layout_correlation": -0.289966
+            },
+            {
+              "same_layout_correlation": 1.0,
+              "source": "bass",
+              "swapped_layout_correlation": -0.227607
+            },
+            {
+              "same_layout_correlation": 1.0,
+              "source": "other",
+              "swapped_layout_correlation": 0.065161
+            },
+            {
+              "same_layout_correlation": 1.0,
+              "source": "vocals",
+              "swapped_layout_correlation": -0.092949
+            }
+          ],
+          "channel_layout_ok": true,
+          "correlation_matrix": [
+            [
+              1.0,
+              0.001042,
+              -0.001595,
+              -0.002812
+            ],
+            [
+              0.001042,
+              1.0,
+              0.002458,
+              -0.001473
+            ],
+            [
+              -0.001595,
+              0.002458,
+              1.0,
+              -0.002088
+            ],
+            [
+              -0.002812,
+              -0.001473,
+              -0.002088,
+              1.0
+            ]
+          ],
+          "order_ok": true,
+          "per_source": [
+            {
+              "best_match": "drums",
+              "best_match_index": 0,
+              "correlation": 1.0,
+              "expected_index": 0,
+              "gain": 1.3,
+              "matches": true,
+              "source": "drums"
+            },
+            {
+              "best_match": "bass",
+              "best_match_index": 1,
+              "correlation": 1.0,
+              "expected_index": 1,
+              "gain": 1.3,
+              "matches": true,
+              "source": "bass"
+            },
+            {
+              "best_match": "other",
+              "best_match_index": 2,
+              "correlation": 1.0,
+              "expected_index": 2,
+              "gain": 1.3,
+              "matches": true,
+              "source": "other"
+            },
+            {
+              "best_match": "vocals",
+              "best_match_index": 3,
+              "correlation": 1.0,
+              "expected_index": 3,
+              "gain": 1.3,
+              "matches": true,
+              "source": "vocals"
+            }
+          ],
+          "source_order": [
+            "drums",
+            "bass",
+            "other",
+            "vocals"
+          ]
+        },
+        "deliberately_permuted_output": {
+          "channel_layout_ok": true,
+          "order_ok": false,
+          "permutation": [
+            1,
+            0,
+            2,
+            3
+          ]
+        },
+        "estimated_sha256": "e3fb12fbc8a46e20249bdd5ef929aa7b76c3972cc28c58d4f446e4a567416934",
+        "mixture_sha256": "7f74844e496f5bdf0368a3a1c475b851c1ed4d0bb359ade260bd336978a96c9e",
+        "probe_sha256": "db5686ea86d6d979e0fef9cf6ea54b0d4994e1fbfba8bd3e953d316076cbb3a9",
+        "sample_rate": 8000,
+        "samples": 2048
+      },
+      "status": "ok",
+      "track_id": "fixture"
+    }
+  ],
+  "winner": {
+    "declared": false,
+    "reason": "no Open-Unmix comparison for fixture"
+  }
+}

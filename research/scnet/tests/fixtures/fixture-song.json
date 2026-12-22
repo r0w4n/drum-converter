@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "sample_rate": 8000,
+  "window_samples": 2048,
+  "hop_samples": 1024,
+  "total_samples": 5000,
+  "starts": [
+    0,
+    1024,
+    2048,
+    2952
+  ],
+  "padded_tail_samples": 0,
+  "coverage_min": 0.050001,
+  "mixture_sha256": "09f238778bcf34678a642616ef7918e88b9e3851dfba241700370dfc4574e096",
+  "reference_drums_sha256": "e0fed98859e7de1b039a10026a8c3281de228cb19e15b41dbe17e870f74b9610",
+  "sources_sha256": "84930ccf43b8d2b1579823129737e1b6f4f57d968c087f191219781b30a0cc37"
+}
