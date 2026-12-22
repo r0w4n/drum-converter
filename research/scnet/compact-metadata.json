@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "issue": 154,
+  "description": "Pinned provenance, graph contract and measured facts for the compact spectral SCNet export at huggingface.co/square-zero-labs/scnet. Properties copied from the model card are hypotheses until this harness reproduces them. No weights are stored in the repository.",
+  "candidate": {
+    "name": "square-zero-labs/scnet compact int8",
+    "repository": "https://huggingface.co/square-zero-labs/scnet",
+    "revision": "af9bf78fdf676109a67211b32a3b54a1069acd40",
+    "revision_evidence": "https://huggingface.co/api/models/square-zero-labs/scnet (sha field, read 2026-12-22)",
+    "file": "scnet.int8.onnx",
+    "size_bytes": 12900277,
+    "sha256": "98228931494151762a1c4ab1ec7899a894b1f81fd4a509921a9d2f9bacc50845",
+    "licence": "MIT",
+    "licence_evidence": "https://huggingface.co/square-zero-labs/scnet/raw/main/LICENSE (MIT, Copyright (c) 2024 starrytong)",
+    "model_card": "https://huggingface.co/square-zero-labs/scnet"
+  },
+  "reference": {
+    "description": "This repository's pinned SCNet base float reference",
+    "metadata": "research/scnet/metadata.json",
+    "checkpoint_filename": "scnet-base.th",
+    "checkpoint_size_bytes": 42434545,
+    "checkpoint_sha256": "f8aff3bc8dd816aad392800d9d69519add719a2fbd22550af6f8cb2138d25ff5",
+    "source_commit": "5d95bf96b19c3eede63248d171efeca8e3abb948",
+    "graph": "waveform core: input mix [1, 2, L], output stems [1, 4, 2, L]"
+  },
+  "provenance": {
+    "code": {
+      "licence": "MIT",
+      "commit": "5d95bf96b19c3eede63248d171efeca8e3abb948",
+      "commit_evidence": "https://github.com/starrytong/SCNet/tree/5d95bf96b19c3eede63248d171efeca8e3abb948",
+      "sources": [
+        {
+          "repository": "starrytong/SCNet",
+          "commit": "5d95bf96b19c3eede63248d171efeca8e3abb948",
+          "licence": "MIT",
+          "role": "original model code"
+        },
+        {
+          "repository": "ZFTurbo/Music-Source-Separation-Training",
+          "commit": "84b1eac0887756b4f1a9d7a1ff49105939749ed2",
+          "licence": "MIT",
+          "role": "model code used by the export"
+        },
+        {
+          "repository": "audiojs/neural",
+          "commit": "9df52c7e71f3ddcd5e627a6fff8a12641c282863",
+          "licence": "MIT",
+          "role": "export, compaction and pipeline scripts inspected here; not proven to be the commit that produced the file"
+        }
+      ],
+      "evidence": [
+        "https://huggingface.co/square-zero-labs/scnet (Source and Licence sections)",
+        "https://github.com/audiojs/neural/tree/9df52c7e71f3ddcd5e627a6fff8a12641c282863/packages/neural-separate"
+      ]
+    },
+    "weights": {
+      "licence": "MIT for the checkpoint release; MUSDB18-HQ training terms unresolved",
+      "sha256": "1bc0d1abb20bfdf966dcd07637bafd03e4bc13653d09ef18bc9b3e342eafe2aa",
+      "size_bytes": 42434986,
+      "source": "ZFTurbo/Music-Source-Separation-Training release v.1.0.6, scnet_checkpoint_musdb18.ckpt",
+      "download_url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v.1.0.6/scnet_checkpoint_musdb18.ckpt",
+      "config_url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v.1.0.6/config_musdb18_scnet.yaml",
+      "verification": "Downloaded to RUNNER_TEMP and hashed on 2026-12-22: 42,434,986 B, SHA-256 1bc0d1abb20bfdf966dcd07637bafd03e4bc13653d09ef18bc9b3e342eafe2aa, matching the model card.",
+      "distinct_from_reference": true,
+      "evidence": [
+        "https://huggingface.co/square-zero-labs/scnet (Source section)",
+        "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v.1.0.6"
+      ]
+    },
+    "training_material": {
+      "licence": "MUSDB18-HQ: educational/non-commercial",
+      "terms": "unresolved",
+      "dataset": "MUSDB18-HQ",
+      "evidence": [
+        "https://huggingface.co/square-zero-labs/scnet (Licence and attribution: licensed for educational use; whether that reaches the weights no project has settled)",
+        "https://zenodo.org/records/3338373"
+      ],
+      "note": "The same class of unresolved training-data question recorded for the reference checkpoint. It is not cleared by the MIT weight grant."
+    },
+    "conversion": {
+      "licence": "MIT",
+      "procedure": "scripts/export-scnet.py exports the network between STFT and iSTFT, then scripts/compact.py stores int8 weights with float32 compute",
+      "inspected_commit": "9df52c7e71f3ddcd5e627a6fff8a12641c282863",
+      "producing_commit": null,
+      "opset": 17,
+      "producer": "pytorch 2.14.0",
+      "evidence": [
+        "https://huggingface.co/square-zero-labs/scnet (Export, compaction, verification)",
+        "https://github.com/audiojs/neural/blob/9df52c7e71f3ddcd5e627a6fff8a12641c282863/packages/neural-separate/scripts/export-scnet.py",
+        "https://github.com/audiojs/neural/blob/9df52c7e71f3ddcd5e627a6fff8a12641c282863/packages/neural-separate/scripts/compact.py"
+      ],
+      "note": "The model card does not record which commit produced this ONNX file, so conversion provenance is partial. The scripts at the inspected commit document the method; they are not proof of the bytes."
+    }
+  },
+  "equivalence": {
+    "status": "unknown",
+    "substitution_allowed": false,
+    "tensor_comparison": null,
+    "reason": "The compact export's checkpoint SHA-256 (1bc0d1abb20bfdf966dcd07637bafd03e4bc13653d09ef18bc9b3e342eafe2aa) differs from the float reference checkpoint (f8aff3bc8dd816aad392800d9d69519add719a2fbd22550af6f8cb2138d25ff5), and the compact graph is a spectral core while the reference export is a waveform graph. No underlying-tensor comparison was reproduced, so unknown equivalence disallows a substitution claim."
+  },
+  "graph_contract": {
+    "sample_rate": 44100,
+    "n_fft": 4096,
+    "hop_length": 1024,
+    "window": "ones",
+    "normalized": true,
+    "center": true,
+    "pad_mode": "reflect",
+    "channels": 2,
+    "source_order": ["drums", "bass", "other", "vocals"],
+    "complex_input_layout": ["L_re", "L_im", "R_re", "R_im"],
+    "complex_output_layout": ["source", "channel", "re", "im"],
+    "segment_samples": 485100,
+    "segment_frames": 476,
+    "segment_step_fraction": 0.25,
+    "segment_hop_samples": 121275,
+    "fade_samples": 48510,
+    "trim": "exact input length",
+    "input_shape": [1, 4, 2049, 476],
+    "output_shape": [1, 16, 2049, 476],
+    "evidence": [
+      "https://huggingface.co/square-zero-labs/scnet (Graph section)",
+      "https://github.com/audiojs/neural/blob/9df52c7e71f3ddcd5e627a6fff8a12641c282863/packages/neural-separate/separate.js (SCNET preset, complexSegment, separateComplex)",
+      "https://github.com/audiojs/neural/blob/9df52c7e71f3ddcd5e627a6fff8a12641c282863/packages/neural-separate/scripts/reference.py (chunked)",
+      "ONNX input and output shapes inspected on 2026-12-22"
+    ]
+  },
+  "measured": {
+    "date": "2026-12-22",
+    "environment": "Linux x86_64, Central AI Workflow CI runner, CPU only; CPython 3.14.4, onnx 1.24.0, onnxruntime 1.32.0, numpy 2.5.5",
+    "artifact": {
+      "path": "scnet.int8.onnx (RUNNER_TEMP scratch, not committed)",
+      "size_bytes": 12900277,
+      "sha256": "98228931494151762a1c4ab1ec7899a894b1f81fd4a509921a9d2f9bacc50845"
+    },
+    "serialized_bytes": 12900277,
+    "transferred_bytes": 12900277,
+    "initializer_stored_bytes": 12836340,
+    "initializer_stored_by_dtype": {
+      "float32": 2231444,
+      "int64": 1376,
+      "int8": 10432512,
+      "float16": 171008
+    },
+    "folded_compute_bytes": 44304884,
+    "session_rss_delta_bytes": 123342848,
+    "session_load_seconds": 0.207163,
+    "inference_seconds": {
+      "runs": 5,
+      "samples": [3.850188459, 3.863780018, 4.785484548, 3.862174795, 3.91445092],
+      "median": 3.863780018
+    },
+    "output": {
+      "shape": [1, 16, 2049, 476],
+      "finite": true,
+      "min": -19.06218719482422,
+      "max": 20.374588012695312
+    },
+    "channel_swap": {
+      "max_abs": 27.71124267578125,
+      "relative_to_output_peak": 1.3600884675979614
+    },
+    "probes": {
+      "silence": {"finite": true, "max_abs": 0.21069906651973724, "rms": 0.002037450321897594},
+      "quiet_x1e-3": {"finite": true, "max_abs": 0.21090054512023926, "rms": 0.0020644861325803746},
+      "transient": {"finite": true, "max_abs": 14.578595161437988, "rms": 0.011379836911694507},
+      "seam": {"finite": true, "max_abs": 23.600553512573242}
+    },
+    "notes": "Latency and RSS are single-run CPU numbers from one runner, not device claims. The folded compute bytes are the float32 weights a session holds after onnxruntime folds Cast and Mul; RSS also includes runtime and activation memory. The silence and quiet probes are contract observations, not quality measurements."
+  },
+  "unmeasured": [
+    "float parity before quantisation: the float32 export of this package is not published at the pinned revision, so it could not be compared",
+    "tensor equivalence to the reference checkpoint: the checkpoints differ and no tensor comparison was reproduced",
+    "paired music deltas: no authorised music audio or reference metrics were run",
+    "browser, WebGPU, mobile/device and listening evidence"
+  ]
+}
