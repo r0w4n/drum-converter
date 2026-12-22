@@ -112,3 +112,68 @@ jobs:
           python research/scnet/export_onnx.py \
             --out-dir "$RUNNER_TEMP/scnet-export" \
             --cache-dir "$RUNNER_TEMP/scnet-assets"
+      - name: Upload exported fp32 ONNX
+        uses: actions/upload-artifact@v4
+        with:
+          name: scnet-base-3s-fp32
+          path: ${{ runner.temp }}/scnet-export/scnet-base-3s-fp32.onnx
+          if-no-files-found: error
+
+  scnet-web:
+    name: SCNet web harness
+    needs: scnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Same Node major as the demo's static-alpha build in pages.yml.
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: demo/drum-converter-browser/package-lock.json
+      # Bootstrap: the harness lives on the dependent PR. Skip cleanly until it
+      # lands, then require the exported-model assertion rather than skipping it.
+      - name: Check for the SCNet web harness
+        id: harness
+        run: |
+          if [ -f demo/drum-converter-browser/test/scnet.test.mjs ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SCNet web harness is not present on this ref; skipping exported-model checks until it lands."
+          fi
+      - name: Install demo dependencies
+        if: steps.harness.outputs.present == 'true'
+        working-directory: demo/drum-converter-browser
+        run: npm ci
+      - name: Download exported fp32 ONNX
+        if: steps.harness.outputs.present == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: scnet-base-3s-fp32
+          path: ${{ runner.temp }}/scnet-export
+      - name: SCNet web inference tests
+        if: steps.harness.outputs.present == 'true'
+        working-directory: demo/drum-converter-browser
+        env:
+          SCNET_ONNX: ${{ runner.temp }}/scnet-export/scnet-base-3s-fp32.onnx
+          SCNET_REQUIRE_ONNX: '1'
+        run: node --test test/scnet.test.mjs
+      - name: SCNet web probe
+        if: steps.harness.outputs.present == 'true'
+        working-directory: demo/drum-converter-browser
+        env:
+          SCNET_ONNX: ${{ runner.temp }}/scnet-export/scnet-base-3s-fp32.onnx
+        run: |
+          # --variant fp32 verifies SCNET_EXPORT_SHA256.fp32 from src/scnet.js.
+          node tools/scnet_probe.mjs \
+            --model "$SCNET_ONNX" \
+            --variant fp32 \
+            --json-out "$RUNNER_TEMP/scnet-probe.json"
+          {
+            echo '### SCNet web probe (fp32, pinned SHA-256)'
+            echo '```json'
+            cat "$RUNNER_TEMP/scnet-probe.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
