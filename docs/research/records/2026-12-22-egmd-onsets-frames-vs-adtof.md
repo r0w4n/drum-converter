@@ -1,6 +1,6 @@
 # Experiment: compare E-GMD Onsets and Frames drums with ADTOF
 
-- **Status:** complete for the offline contract, graph front end (including the mel filterbank), mapping, deterministic fixtures and CPU probe cost; hop provenance, real identical-stem comparison, disjoint evaluation, browser cost and corrected-chart burden are unmeasured or unconfirmed
+- **Status:** complete for the offline contract, graph front end (including the mel filterbank), mapping, deterministic fixtures, CPU probe cost and checkpoint provenance; weight redistribution rights, hop provenance, real identical-stem comparison, disjoint evaluation, browser cost and corrected-chart burden are unmeasured or unconfirmed
 - **Owner / issue:** [r0w4n/drum-converter#161](https://github.com/r0w4n/drum-converter/issues/161), under DC16; primary dependency [#160](https://github.com/r0w4n/drum-converter/issues/160) (DC15) is **closed as completed** (state `closed`, reason `completed`, closed 2026-12-22T16:57:24Z; checked against the GitHub issue API on 2026-12-22)
 - **Date:** 2026-12-22
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) (accepted) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model or dataset is adopted here.
@@ -32,14 +32,14 @@ One variable: add the E-GMD Onsets and Frames drums export as a second transcrip
 | Item | Name | Version / checksum | Licence | Split |
 | --- | --- | --- | --- | --- |
 | Dataset | Expanded Groove MIDI Dataset (E-GMD), 444 hours | archive not downloaded here; the ONNX `NOTICE.md` names E-GMD | CC BY 4.0 per `NOTICE.md`; derives from Groove MIDI | training data of the checkpoint; no split used here |
-| Transcription model | Magenta Onsets and Frames drums, E-GMD `model.ckpt-569400` | checkpoint SHA-256 unverified because weights were not downloaded | Apache-2.0 claimed by the ONNX `NOTICE.md`; not independently verified | none (pretrained) |
+| Transcription model | Magenta Onsets and Frames drums, E-GMD `model.ckpt-569400` | `e-gmd_checkpoint.zip` 25,658,703 bytes, SHA-256 `09765ae0ff19c7d769a3c20e158eba3b9cd279429b02e498b1e911d16f82e2c0`; members: model.ckpt-569400.data-00000-of-00001 27,793,012 bytes `6312cd6f8e29ee6f21f4a763822d554f46393e0e336812ba4a8cb324d2e8b0b5`, index 2,713 bytes `475ca21993e102d52e2e6c7066b598b9b9e9a097bfb2fa6b770d40eedaa6139a`, meta 3,640,417 bytes `e36105b27c17f2367292682df825b8ad16eb887ccad465bbb5ddf955ef75d422`; manifest `model_checkpoint_path: "model.ckpt-569400"`; verified 2026-12-22 | The archive states no licence. Magenta code is Apache-2.0 and E-GMD data is CC BY 4.0; neither establishes weight redistribution rights | none (pretrained) |
 | Magenta source | `magenta/magenta` | commit `c15687ebd1c1cc12658cd468c737d3c24c02b918` (main on 2026-12-22) | Apache-2.0 code | none |
-| ONNX export | `thebluescreen/oaf-drums-onnx` | repo commit `771fd5529062b9f6f0b58f01cc4b9819db046f4a`; `oaf_drums.onnx` 5,966,247 bytes, SHA-256 `23d4b05ce7e9715bdb4396823d68bc886e8a958fa9f6266c0f7132b78098b521` | card declares `apache-2.0`; a card claim does not settle weight rights | none |
+| ONNX export | `thebluescreen/oaf-drums-onnx` | repo commit `771fd5529062b9f6f0b58f01cc4b9819db046f4a`; `oaf_drums.onnx` 5,966,247 bytes, SHA-256 `23d4b05ce7e9715bdb4396823d68bc886e8a958fa9f6266c0f7132b78098b521` | card declares `apache-2.0`; a card claim does not settle weight rights, and the repository returned HTTP 404 on 2026-12-22 | none |
 | Export tool | `Sillybit-io/audio-to-midi-app`, `scripts/drums/` | repository URL returned HTTP 404 on 2026-12-22 | unverified because the repository is unreachable | none |
 | ADTOF (comparison material) | `Frame_RNN`/`adtofAll`/fold 0 | checkpoint data SHA-256 `ff611129cb4a4d30722a54251e893341a58a016a40c419ab1e3786fc77a04779` | CC BY-NC-SA 4.0 | none (pretrained) |
 | Comparison fixture | Deterministic event charts in `compare_oaf_adtof.py` | schema 1, fixed constants | repository code, no third-party payload | contract fixture, not a dataset split |
 
-Development, validation and held-out data are not used here: the only inputs are a synthetic waveform and hand-written event charts. E-GMD derives from Groove MIDI, so any future evaluation must group by recording and exclude overlapping Groove performances from independent claims. Archived upstream risk: Magenta is pinned at `main` with no release tag used here, the converter repository is a dead link, and the E-GMD documentation URL returned 404 on 2026-12-22.
+Development, validation and held-out data are not used here: the only inputs are a synthetic waveform and hand-written event charts. E-GMD derives from Groove MIDI, so any future evaluation must group by recording and exclude overlapping Groove performances from independent claims. The checkpoint URL is documented in the OAF README at the pinned Magenta commit; the archive was downloaded to a temporary directory outside the repository only to hash it, and no weights are committed. Its bytes are pinned, but its rights are not: Magenta's Apache-2.0 is a code licence, E-GMD's CC BY 4.0 is a data licence, and the archive states no licence of its own. Archived upstream risk: Magenta is pinned at `main` with no release tag used here, the converter repository and the ONNX source repository are dead links, and the E-GMD documentation URL returned 404 on 2026-12-22. Independent ONNX reproduction is not feasible from this checkout because TensorFlow, ONNX and ONNX Runtime are not installed and the ONNX artifact is not committed, so there is no reference to validate against.
 
 ## Parameters
 
@@ -82,6 +82,17 @@ python3 research/oaf-drums/compare_oaf_adtof.py \
 /tmp/oafenv/bin/python research/oaf-drums/check_mel.py \
   --model /tmp/oaf/oaf_drums.onnx \
   --output research/oaf-drums/output/2026-12-22-oaf-mel-filterbank-check.json
+
+# Checkpoint provenance. Downloads the weights to a temp dir outside the
+# repository and hashes them; nothing is committed. The expected archive hash
+# is 09765ae0ff19c7d769a3c20e158eba3b9cd279429b02e498b1e911d16f82e2c0.
+work=$(mktemp -d)
+curl -sS -o "$work/e-gmd_checkpoint.zip" \
+  https://storage.googleapis.com/magentadata/models/onsets_frames_transcription/e-gmd_checkpoint.zip
+sha256sum "$work/e-gmd_checkpoint.zip"
+unzip -q "$work/e-gmd_checkpoint.zip" -d "$work/extracted"
+sha256sum "$work"/extracted/model.ckpt-569400.*
+cat "$work/extracted/checkpoint"
 
 # Record lint before submission.
 python3 scripts/lint_research_records.py
@@ -141,6 +152,21 @@ The `frontend.mel` initializer is a 1025x250 float32 matrix (2031 non-zero value
 
 The match is discriminative: only HTK spacing with Slaney area normalisation reproduces the graph, and the residual 3.38e-9 is float32 rounding. This confirms the mel filter coefficients and spacing. It does not settle the hop: the graph uses 441 samples while `data.wav_to_spec` reads `spec_hop_length=512`, and the converter repository is unreachable.
 
+### Checkpoint provenance and rights
+
+The E-GMD drums checkpoint is documented at the pinned Magenta README (`c15687e`) as `https://storage.googleapis.com/magentadata/models/onsets_frames_transcription/e-gmd_checkpoint.zip`. On 2026-12-22 the archive was downloaded to a temporary directory outside the repository and hashed:
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `e-gmd_checkpoint.zip` | 25,658,703 | `09765ae0ff19c7d769a3c20e158eba3b9cd279429b02e498b1e911d16f82e2c0` |
+| `model.ckpt-569400.data-00000-of-00001` | 27,793,012 | `6312cd6f8e29ee6f21f4a763822d554f46393e0e336812ba4a8cb324d2e8b0b5` |
+| `model.ckpt-569400.index` | 2,713 | `475ca21993e102d52e2e6c7066b598b9b9e9a097bfb2fa6b770d40eedaa6139a` |
+| `model.ckpt-569400.meta` | 3,640,417 | `e36105b27c17f2367292682df825b8ad16eb887ccad465bbb5ddf955ef75d422` |
+
+The `checkpoint` manifest names `model.ckpt-569400`. This pins the checkpoint bytes and identifies them as the documented E-GMD drums weights. It does not settle rights: the archive contains no licence, Magenta's Apache-2.0 is a code licence and E-GMD's CC BY 4.0 is a data licence, so neither establishes permission to redistribute the weights. The checkpoint permission therefore remains a documented rights limitation, not a clearance.
+
+Independent ONNX reproduction was not feasible here: TensorFlow, ONNX and ONNX Runtime are not installed, both the converter and the ONNX source repository return HTTP 404, and the ONNX artifact is not committed. With no artifact or converter there is no reference to reproduce, so this is recorded as unmeasured rather than attempted with a doomed install.
+
 ### CPU probe cost
 
 The probe now records whole-process peak resident memory (`resource.ru_maxrss`) and wall time, so cost is not inferred from the model file size. These are single-run numbers on one CPU CI runner, not a latency guarantee.
@@ -195,7 +221,8 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 | CPU probe peak memory and cost | measured | One CPU ONNX Runtime run: whole-process peak RSS 93.223 MiB (19.199 MiB of it added after the session loaded) and 0.0240 s wall time for a 2 s single pass |
 | Browser latency, end-to-end cost | unmeasured | No browser or device run; the CPU probe excludes audio decode, browser and UI cost |
 | Real corrected-chart burden | unmeasured | Fixture burden is not a user study |
-| Checkpoint and converter rights | unverified | Checkpoint not downloaded or hashed; converter repository returns HTTP 404, so its source and terms could not be read |
+| Checkpoint provenance and rights | provenance pinned; rights unresolved | The documented archive and its members match by size and SHA-256, but the archive declares no licence: Apache-2.0 code and CC BY 4.0 data do not establish weight redistribution rights. The converter and ONNX source repositories return HTTP 404, so converter terms remain unread |
+| Independent ONNX reproduction | unmeasured | TensorFlow, ONNX and ONNX Runtime are not installed, both upstream repositories return HTTP 404, and the ONNX artifact is not committed, so there is no reference to reproduce |
 | Feature extraction front end | mel filterbank verified; hop provenance unconfirmed | Graph inspection gives a 2048-sample periodic Hann STFT at hop 441 with 1024-sample reflect padding, 250 mel bins, log10 dB and an 80 dB floor. The graph mel matrix matches HTK spacing with Slaney area normalisation at the Magenta parameters to float32 rounding (max absolute difference 3.38e-9). The Magenta `drums` config also defines `hop_length=441`, but `data.wav_to_spec` reads `spec_hop_length=512`; the unreachable converter prevents confirming which hop value was exported |
 | Primary dependency #160 | satisfied | GitHub reports #160 `closed` with reason `completed` (closed 2026-12-22T16:57:24Z); the checkout itself carries no issue state |
 
@@ -208,10 +235,10 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 - Ride bell and cowbell cannot be distinguished from the model output, so bell metrics are excluded rather than guessed.
 - ADTOF's merged cymbal class makes native ride/crash comparison impossible; only the merged view is meaningful for ADTOF.
 - E-GMD derives from Groove MIDI. Overlapping Groove performances must be excluded from independent claims, and no split was used here.
-- The Magenta checkpoint is the ONNX `NOTICE.md` claim; the checkpoint bytes, its licence and the converter's terms were not independently verified. E-GMD's CC BY 4.0 covers the data, not the weights.
+- The checkpoint archive is pinned by size and SHA-256 and its members were verified here, but the archive states no licence of its own. Magenta's Apache-2.0 code licence and E-GMD's CC BY 4.0 data licence do not establish weight redistribution rights, and the converter's terms remain unread because its repository returns HTTP 404.
 - The probe JSON was regenerated on the CI runner. Repeated runs on one machine are bit-exact, but a few last-bit float values differ from the earlier committed run (at most 1.2e-7) because ONNX Runtime CPU kernels are not bit-identical across hardware; every value quoted in this record is unchanged at its reported precision.
 - No weights or audio are committed. The probe JSON is reproducible only with the pinned ONNX file in a local cache.
 
 ## Adoption recommendation
 
-Select the OAF drums export as an **evaluation-only candidate** and exclude it from product adoption until the checkpoint permission and the converter terms are independently verified. Adopt the contract module, the column-order counter-example, the disjoint-truth split and the deterministic fixtures as the reusable comparison harness. Do not adopt chunked inference: it was measurably not parity-equivalent. Next step: an authorised run that exports OAF and ADTOF on identical drum stems and scores the common five classes first, then ride and crash on disjoint truth; until then the real-audio rows remain unmeasured.
+Select the OAF drums export as an **evaluation-only candidate** and exclude it from product adoption until the weight licence and the converter terms are independently established; the checkpoint bytes are pinned, but no permission to redistribute the weights has been shown. Adopt the contract module, the column-order counter-example, the disjoint-truth split and the deterministic fixtures as the reusable comparison harness. Do not adopt chunked inference: it was measurably not parity-equivalent. Next step: an authorised run that exports OAF and ADTOF on identical drum stems and scores the common five classes first, then ride and crash on disjoint truth; until then the real-audio rows remain unmeasured.

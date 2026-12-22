@@ -12,15 +12,24 @@ The dated record is
 | Item | Pin | Terms |
 | --- | --- | --- |
 | Magenta source | `magenta/magenta` commit `c15687ebd1c1cc12658cd468c737d3c24c02b918` (main, 2026-12-22) | Apache-2.0 code, per the ONNX `NOTICE.md` |
-| Checkpoint | E-GMD drums `model.ckpt-569400` (`onsets_frames_transcription`) | Apache-2.0 claimed by the model card/`NOTICE.md`; the checkpoint itself was not downloaded or hashed here |
+| Checkpoint | E-GMD drums `model.ckpt-569400` (`onsets_frames_transcription`): [`e-gmd_checkpoint.zip`](https://storage.googleapis.com/magentadata/models/onsets_frames_transcription/e-gmd_checkpoint.zip) 25,658,703 bytes, SHA-256 `09765ae0ff19c7d769a3c20e158eba3b9cd279429b02e498b1e911d16f82e2c0`; members: data 27,793,012 bytes `6312cd6f8e29ee6f21f4a763822d554f46393e0e336812ba4a8cb324d2e8b0b5`, index 2,713 bytes `475ca21993e102d52e2e6c7066b598b9b9e9a097bfb2fa6b770d40eedaa6139a`, meta 3,640,417 bytes `e36105b27c17f2367292682df825b8ad16eb887ccad465bbb5ddf955ef75d422`; manifest `model_checkpoint_path: "model.ckpt-569400"` | Apache-2.0 claimed by the model card/`NOTICE.md`; the archive carries no licence of its own, so weight redistribution rights are not established |
 | ONNX export | `thebluescreen/oaf-drums-onnx`, repo commit `771fd5529062b9f6f0b58f01cc4b9819db046f4a` | Model card declares `apache-2.0`; that is a card claim, not upstream weight evidence |
 | ONNX file | `oaf_drums.onnx`, 5,966,247 bytes, SHA-256 `23d4b05ce7e9715bdb4396823d68bc886e8a958fa9f6266c0f7132b78098b521` | Same card claim; verified locally before load |
 | Export tool | `Sillybit-io/audio-to-midi-app`, `scripts/drums/` | Repository URL returned HTTP 404 on 2026-12-22, so converter terms and source are unverified |
 | Training data | Expanded Groove MIDI Dataset (E-GMD), 444 hours | CC BY 4.0 per the ONNX `NOTICE.md`; E-GMD derives from Groove MIDI |
 
 The Magenta commit is `main` and the project publishes no release tag used here.
-The checkpoint permission and the converter terms are **not** settled by the
-model card. E-GMD's CC BY 4.0 covers the data, not the weights or the code.
+The checkpoint URL is documented in the OAF README at that commit, and the
+archive and member hashes above were re-verified in this checkout on 2026-12-22
+(weights stay outside the repository). The checkpoint permission and the
+converter terms are **not** settled by the model card. E-GMD's CC BY 4.0 covers
+the data, not the weights or the code, and the checkpoint archive states no
+licence of its own.
+
+Independent ONNX reproduction is not feasible from this checkout: TensorFlow,
+ONNX and ONNX Runtime are not installed, both the converter and the ONNX source
+repository return HTTP 404, and the ONNX artifact is not committed, so
+numerical validation has no reference. It is recorded as unmeasured.
 
 ## Contract
 
