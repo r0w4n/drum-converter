@@ -83,6 +83,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `index.html`, `styles.css` | Page, controls, progress/cancel/errors and limitations |
 | `src/app.js` | UI wiring, decode, downloads, result rendering |
 | `src/job-runner.js` | Page-side worker lifecycle: message dispatch, cancel, termination |
+| `src/cancel-control.js` | Cancel button and Escape wiring; terminates the active job and aborts preflight/decode |
 | `src/pipeline-worker.js` | Web Worker: separation, transcription, WAV/MIDI encoding |
 | `src/worker-protocol.js` | Page/worker message protocol (progress, partial, result, cancel, error) |
 | `src/chunking.js` | Chunk planning, seam weights and overlap-add stitching |
@@ -478,13 +479,17 @@ memory behaviour:
 The worker includes the report in its partial and final messages; the page
 renders it under Results. Cancellation is available from the Cancel button
 (touch or mouse), the keyboard Escape key and the existing focus order.
+Escape also aborts preflight and decode before a worker exists;
+`src/cancel-control.js` owns that wiring and `test/cancel-control.test.mjs`
+exercises it with synthetic events and a fake worker.
 
 Focused verification:
 
 ```bash
 cd demo/drum-converter-browser
 node --test test/resource-report.test.mjs test/job-runner.test.mjs \
-  test/backing-session.test.mjs test/separation.test.mjs test/inference.test.mjs
+  test/cancel-control.test.mjs test/backing-session.test.mjs \
+  test/separation.test.mjs test/inference.test.mjs
 npm test
 ```
 

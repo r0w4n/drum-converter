@@ -23,6 +23,7 @@ import {
 } from "./adtof/inference.js";
 import { FIXED_VELOCITY } from "./adtof/peak-picking.js";
 import { createJobRunner } from "./job-runner.js";
+import { createCancelControl } from "./cancel-control.js";
 import {
   buildAuditionData,
   createAuditionSession,
@@ -908,6 +909,17 @@ async function run() {
   }
 }
 
+const cancelControl = createCancelControl({
+  getRunner: () => state.runner,
+  getController: () => state.controller,
+  onCancel: () => {
+    setStage("Cancelled", 0);
+    setBusy(false);
+  },
+  button: elements.cancelButton,
+  keyTarget: document,
+});
+
 elements.fileInput.addEventListener("change", () => {
   state.file = elements.fileInput.files?.[0] || null;
   // A new file invalidates the decoded source, the loaded separation and any
@@ -931,12 +943,6 @@ elements.fileInput.addEventListener("change", () => {
   elements.runButton.disabled = !state.file || !state.modelAvailable || !!state.runner;
 });
 elements.runButton.addEventListener("click", run);
-elements.cancelButton.addEventListener("click", () => {
-  state.runner?.cancel();
-  state.controller?.abort();
-  setStage("Cancelled", 0);
-  setBusy(false);
-});
 for (const def of MODEL_DEFS) {
   def.input?.addEventListener("change", () => {
     acceptModelFile(def, def.input.files?.[0] || null);
@@ -983,14 +989,8 @@ for (const input of [elements.excerptStart, elements.excerptEnd, elements.excerp
 }
 
 document.addEventListener("keydown", (event) => {
-  if (event.code === "Escape" && state.runner) {
-    event.preventDefault();
-    state.runner.cancel();
-    state.controller?.abort();
-    setStage("Cancelled", 0);
-    setBusy(false);
-    return;
-  }
+  // Escape is handled by cancelControl's keydown listener, registered first.
+  if (event.defaultPrevented) return;
   if (elements.audition.hidden || !state.audition.data) return;
   const tag = event.target?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
