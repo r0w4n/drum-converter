@@ -24,6 +24,14 @@ import {
 import { FIXED_VELOCITY } from "./adtof/peak-picking.js";
 import { createJobRunner } from "./job-runner.js";
 import {
+  buildAuditionData,
+  createAuditionSession,
+  selectExcerpt,
+  sliceChannelMajor,
+  subtractSamples,
+} from "./audition.js";
+import { createAuditionPlayer } from "./audition-player.js";
+import {
   MODEL_MANIFEST_URL,
   loadModelManifest,
   verifyModelIdentity,
@@ -51,6 +59,19 @@ const elements = {
   downloadDrumsMidi: document.getElementById("download-drums-midi"),
   downloadMixtureMidi: document.getElementById("download-mixture-midi"),
   heap: document.getElementById("heap"),
+  audition: document.getElementById("audition"),
+  excerptStart: document.getElementById("excerpt-start"),
+  excerptEnd: document.getElementById("excerpt-end"),
+  excerptContext: document.getElementById("excerpt-context"),
+  auditionPlay: document.getElementById("audition-play"),
+  auditionPause: document.getElementById("audition-pause"),
+  auditionLoop: document.getElementById("audition-loop"),
+  auditionMode: document.getElementById("audition-mode"),
+  auditionLevel: document.getElementById("audition-level"),
+  auditionLevelValue: document.getElementById("audition-level-value"),
+  auditionSeek: document.getElementById("audition-seek"),
+  auditionTime: document.getElementById("audition-time"),
+  auditionStatus: document.getElementById("audition-status"),
 };
 
 const MODEL_DEFS = [
@@ -81,6 +102,18 @@ const state = {
   ),
   urls: [],
   modelUrls: [],
+  audioBuffer: null,
+  fullBacking: null,
+  originalExcerpt: null,
+  originalChannels: 2,
+  region: null,
+  audition: {
+    session: createAuditionSession(),
+    context: null,
+    player: null,
+    data: null,
+    loop: true,
+  },
 };
 
 function setStage(label, fraction = null, detail = "") {
@@ -283,6 +316,245 @@ function finishJob() {
   setBusy(false);
 }
 
+function excerptRegion(totalSamples) {
+  const start = Math.max(0, Number(elements.excerptStart.value) || 0) * SAMPLE_RATE;
+  const endValue = elements.excerptEnd.value;
+  const end = endValue === "" ? undefined : Math.max(0, Number(endValue)) * SAMPLE_RATE;
+  const context = Math.max(0, Number(elements.excerptContext.value) || 0) * SAMPLE_RATE;
+  return selectExcerpt({ startSample: start, endSample: end, totalSamples, contextSamples: context });
+}
+
+/** Copy an exact range from a decoded AudioBuffer, keeping channel layout. */
+function sliceAudioBuffer(buffer, channels, start, end) {
+  const length = end - start;
+  const out = new Float32Array(channels * length);
+  for (let channel = 0; channel < channels; channel++) {
+    const data = buffer.getChannelData(Math.min(channel, buffer.numberOfChannels - 1));
+    out.set(data.subarray(start, end), channel * length);
+  }
+  return out;
+}
+
+function setAuditionEnabled(enabled) {
+  for (const element of [
+    elements.auditionPlay,
+    elements.auditionPause,
+    elements.auditionLoop,
+    elements.auditionMode,
+    elements.auditionLevel,
+    elements.auditionSeek,
+  ]) {
+    element.disabled = !enabled;
+  }
+}
+
+function resetAudition() {
+  state.audition.player?.stop();
+  state.audition.player = null;
+  state.audition.data = null;
+  state.audition.loop = true;
+  const token = state.audition.session.begin();
+  elements.audition.hidden = true;
+  elements.auditionPlay.textContent = "Play";
+  elements.auditionLoop.textContent = "Loop: on";
+  elements.auditionLoop.setAttribute("aria-pressed", "true");
+  elements.auditionMode.checked = false;
+  elements.auditionLevel.value = "100";
+  elements.auditionLevelValue.textContent = "100%";
+  elements.auditionSeek.value = "0";
+  elements.auditionTime.textContent = "0.00 s / 0.00 s";
+  elements.auditionStatus.textContent = "Processing… the passage loads as soon as separation finishes.";
+  setAuditionEnabled(false);
+  return token;
+}
+
+function auditionDuration() {
+  return state.audition.data ? state.audition.data.nSamples / SAMPLE_RATE : 0;
+}
+
+function ensureAuditionPlayer() {
+  if (state.audition.player) return state.audition.player;
+  if (!state.audition.data) return null;
+  const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (!AudioContextClass) {
+    elements.auditionStatus.textContent = "Web Audio is unavailable, so the passage cannot play.";
+    return null;
+  }
+  state.audition.context ||= new AudioContextClass();
+  const player = createAuditionPlayer({
+    context: state.audition.context,
+    sampleRate: SAMPLE_RATE,
+  });
+  const matching = player.load(state.audition.data);
+  player.setLoop(state.audition.loop);
+  player.setDrumLevel(Number(elements.auditionLevel.value) / 100);
+  player.setMode(elements.auditionMode.checked ? "matched" : "original");
+  state.audition.player = player;
+  elements.auditionStatus.textContent =
+    `Passage ready: ${auditionDuration().toFixed(2)} s at source ` +
+    `${(state.audition.region.start / SAMPLE_RATE).toFixed(2)} s. ` +
+    `Matched audition gain ${matching.gain.toFixed(2)}× (bounded so it cannot clip).`;
+  return player;
+}
+
+/** Publish playable excerpt data and keep the existing player in sync. */
+function setAuditionData(data, region, note = "") {
+  state.audition.data = data;
+  state.audition.region = region;
+  if (state.audition.player) {
+    state.audition.player.load(data);
+    state.audition.player.setLoop(state.audition.loop);
+    state.audition.player.setDrumLevel(Number(elements.auditionLevel.value) / 100);
+    state.audition.player.setMode(elements.auditionMode.checked ? "matched" : "original");
+  }
+  elements.audition.hidden = false;
+  setAuditionEnabled(true);
+  elements.auditionSeek.value = "0";
+  elements.auditionTime.textContent = `0.00 s / ${(region.length / SAMPLE_RATE).toFixed(2)} s`;
+  const trimmed = (region.contextLength - region.length) / SAMPLE_RATE;
+  elements.auditionStatus.textContent =
+    `Passage loaded: ${(region.length / SAMPLE_RATE).toFixed(2)} s at source ` +
+    `${(region.start / SAMPLE_RATE).toFixed(2)} s ` +
+    `(${trimmed > 0 ? `${trimmed.toFixed(2)} s context trimmed exactly` : "no context"}).` +
+    (note ? ` ${note}` : "");
+}
+
+/**
+ * Rebuild the passage from the already separated full backing. This is what
+ * makes changing the excerpt fields cheap: the decoded original and the full
+ * separation are reused instead of running the pipeline again.
+ */
+function applyRegionToAudition(region = state.region) {
+  if (!region || !state.fullBacking || !state.audioBuffer) return false;
+  const original = sliceAudioBuffer(
+    state.audioBuffer,
+    state.originalChannels,
+    region.start,
+    region.end,
+  );
+  const backingContext = sliceChannelMajor(
+    state.fullBacking.samples,
+    state.fullBacking.channels,
+    state.fullBacking.nSamples,
+    region.contextStart,
+    region.contextEnd,
+  );
+  const data = buildAuditionData({
+    original,
+    backingContext,
+    channels: state.originalChannels,
+    region,
+  });
+  state.region = region;
+  state.originalExcerpt = original;
+  state.audition.session.setSeparation(state.audition.session.generation, data);
+  setAuditionData(data, region, "Re-sliced from the loaded separation.");
+  return true;
+}
+
+/** Apply the worker's excerpt-plus-context preview before the full run ends. */
+function applyAuditionPreview(preview, token) {
+  const region = state.region;
+  if (!state.audition.session.isCurrent(token) || !region || !state.originalExcerpt) return;
+  if (preview.nSamples !== region.length) return;
+  const data = {
+    backing: preview.samples,
+    drums: subtractSamples(state.originalExcerpt, preview.samples),
+    original: state.originalExcerpt,
+    channels: preview.channels,
+    nSamples: region.length,
+  };
+  if (!state.audition.session.setSeparation(token, data)) return;
+  setAuditionData(data, region, "Preview separated from the excerpt plus context.");
+}
+
+async function prepareAudition(drumlessWav, token) {
+  try {
+    const region = state.region;
+    if (!region) return;
+    const bytes = drumlessWav instanceof Uint8Array ? drumlessWav.slice() : new Uint8Array(drumlessWav);
+    const backingBuffer = await decodeAudioData(bytes.buffer);
+    // A newer run (or a cancel) invalidates this decode.
+    if (!state.audition.session.isCurrent(token)) return;
+    const backingFull = toStereo(backingBuffer);
+    if (backingFull.nSamples !== region.totalSamples) {
+      throw new Error(
+        `separated audio is ${backingFull.nSamples} samples but the source is ${region.totalSamples}`,
+      );
+    }
+    // Keep the whole separation so later excerpt edits only re-slice.
+    state.fullBacking = backingFull;
+    // The excerpt may have changed while separation ran; apply the current one.
+    applyRegionToAudition(excerptRegion(backingFull.nSamples));
+  } catch (error) {
+    if (state.audition.session.isCurrent(token)) {
+      elements.audition.hidden = false;
+      elements.auditionStatus.textContent = `Audition unavailable: ${error.message}`;
+    }
+  }
+}
+
+function updateAuditionTime() {
+  const duration = auditionDuration();
+  const position = state.audition.player?.position() ?? 0;
+  elements.auditionTime.textContent = `${position.toFixed(2)} s / ${duration.toFixed(2)} s`;
+  if (duration > 0) {
+    elements.auditionSeek.value = String(Math.round((position / duration) * 1000));
+  }
+}
+
+function startAuditionTicker() {
+  cancelAnimationFrame(state.audition.frame || 0);
+  const tick = () => {
+    if (!state.audition.player?.playing) {
+      updateAuditionTime();
+      return;
+    }
+    updateAuditionTime();
+    state.audition.frame = requestAnimationFrame(tick);
+  };
+  state.audition.frame = requestAnimationFrame(tick);
+}
+
+function playAudition() {
+  const player = ensureAuditionPlayer();
+  if (!player) return;
+  player.play();
+  elements.auditionPlay.textContent = "Resume";
+  startAuditionTicker();
+}
+
+function pauseAudition() {
+  state.audition.player?.pause();
+  updateAuditionTime();
+}
+
+function seekAudition(seconds) {
+  const player = ensureAuditionPlayer();
+  if (!player) return;
+  const duration = auditionDuration();
+  player.seek(Math.min(duration, Math.max(0, seconds)));
+  updateAuditionTime();
+}
+
+function setAuditionLevel(value) {
+  const percent = Math.min(100, Math.max(0, Math.round(Number(value) || 0)));
+  elements.auditionLevel.value = String(percent);
+  elements.auditionLevelValue.textContent = `${percent}%`;
+  state.audition.player?.setDrumLevel(percent / 100);
+}
+
+function toggleAuditionLoop() {
+  state.audition.loop = !state.audition.loop;
+  state.audition.player?.setLoop(state.audition.loop);
+  elements.auditionLoop.textContent = state.audition.loop ? "Loop: on" : "Loop: off";
+  elements.auditionLoop.setAttribute("aria-pressed", String(state.audition.loop));
+}
+
+function setAuditionMode(matched) {
+  state.audition.player?.setMode(matched ? "matched" : "original");
+}
+
 function renderResult(result) {
   const timings = { decode: state.decodeMs, ...result.timings };
   const dsp = timings.separationDsp || {};
@@ -342,8 +614,21 @@ async function run() {
     const audioBuffer = await decodeAudioData(fileBuffer, { signal });
     throwIfAborted(signal);
     state.decodeMs = performance.now() - decodeStarted;
+    // Keep the decoded buffer: excerpt edits re-slice it instead of decoding
+    // (or separating) the file again. `stereo.samples` is a separate copy.
+    state.audioBuffer = audioBuffer;
+    state.fullBacking = null;
     const stereo = toStereo(audioBuffer);
     const monoMixture = toMono(audioBuffer);
+    state.region = excerptRegion(stereo.nSamples);
+    state.originalChannels = stereo.channels;
+    state.originalExcerpt = sliceAudioBuffer(
+      audioBuffer,
+      stereo.channels,
+      state.region.start,
+      state.region.end,
+    );
+    const auditionToken = resetAudition();
 
     const jobId = `job-${++state.jobCounter}`;
     const runner = createJobRunner({
@@ -353,6 +638,9 @@ async function run() {
         setStage(stageLabel(message.stage), message.fraction, message.detail),
       onPartial: (message) => {
         state.partial = message.payload;
+        if (message.payload?.audition) {
+          applyAuditionPreview(message.payload.audition, auditionToken);
+        }
         if (message.payload?.drumlessWav) {
           elements.downloadDrumless.href = objectUrl(
             new Blob([message.payload.drumlessWav], { type: "audio/wav" }),
@@ -362,6 +650,9 @@ async function run() {
           // later transcription error or cancellation. MIDI links stay absent
           // until the final result fills them in.
           elements.results.hidden = false;
+          // The audition is prepared from separation alone; a later
+          // transcription failure must not remove it.
+          prepareAudition(message.payload.drumlessWav, auditionToken);
         }
       },
       onResult: (message) => {
@@ -398,6 +689,12 @@ async function run() {
           adtofChunkFrames: DEFAULT_CHUNK_FRAMES,
           adtofOverlapFrames: DEFAULT_OVERLAP_FRAMES,
         },
+        auditionRegion: {
+          start: state.region.start,
+          end: state.region.end,
+          contextStart: state.region.contextStart,
+          contextEnd: state.region.contextEnd,
+        },
       },
       [stereo.samples.buffer, monoMixture.buffer],
     );
@@ -418,6 +715,16 @@ async function run() {
 
 elements.fileInput.addEventListener("change", () => {
   state.file = elements.fileInput.files?.[0] || null;
+  // A new file invalidates the decoded source and any loaded separation.
+  state.audioBuffer = null;
+  state.fullBacking = null;
+  state.region = null;
+  state.audition.player?.stop();
+  state.audition.player = null;
+  state.audition.data = null;
+  state.audition.session.begin();
+  elements.audition.hidden = true;
+  setAuditionEnabled(false);
   elements.fileName.textContent = state.file
     ? `${state.file.name} (${state.file.size} bytes)`
     : "No file selected.";
@@ -435,6 +742,65 @@ for (const def of MODEL_DEFS) {
     acceptModelFile(def, def.input.files?.[0] || null);
   });
 }
+
+elements.auditionPlay.addEventListener("click", playAudition);
+elements.auditionPause.addEventListener("click", pauseAudition);
+elements.auditionLoop.addEventListener("click", toggleAuditionLoop);
+elements.auditionLevel.addEventListener("input", () =>
+  setAuditionLevel(elements.auditionLevel.value),
+);
+elements.auditionMode.addEventListener("change", () =>
+  setAuditionMode(elements.auditionMode.checked),
+);
+elements.auditionSeek.addEventListener("input", () =>
+  seekAudition((Number(elements.auditionSeek.value) / 1000) * auditionDuration()),
+);
+
+// Excerpt controls are visible before Convert. Once a separation is loaded,
+// editing them re-slices the passage instead of requiring another full run.
+for (const input of [elements.excerptStart, elements.excerptEnd, elements.excerptContext]) {
+  input.addEventListener("change", () => {
+    if (state.fullBacking) {
+      applyRegionToAudition(excerptRegion(state.fullBacking.nSamples));
+    } else if (state.audition.data) {
+      elements.auditionStatus.textContent =
+        "Excerpt changed; the loaded passage updates when separation finishes.";
+    }
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (elements.audition.hidden || !state.audition.data) return;
+  const tag = event.target?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  const position = state.audition.player?.position() ?? 0;
+  switch (event.code) {
+    case "Space":
+      event.preventDefault();
+      if (state.audition.player?.playing) pauseAudition();
+      else playAudition();
+      break;
+    case "ArrowLeft":
+      event.preventDefault();
+      seekAudition(position - 1);
+      break;
+    case "ArrowRight":
+      event.preventDefault();
+      seekAudition(position + 1);
+      break;
+    case "KeyL":
+      toggleAuditionLoop();
+      break;
+    case "BracketLeft":
+      setAuditionLevel(Number(elements.auditionLevel.value) - 5);
+      break;
+    case "BracketRight":
+      setAuditionLevel(Number(elements.auditionLevel.value) + 5);
+      break;
+    default:
+      break;
+  }
+});
 
 setBusy(false);
 (async () => {
