@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { encodeWav } from "../src/wav.js";
+import { encodeWav, encodeWavChannelMajor } from "../src/wav.js";
 
 function ascii(bytes, offset, length) {
   return String.fromCharCode(...bytes.slice(offset, offset + length));
@@ -64,4 +64,92 @@ test("rejects mismatched channel lengths", () => {
     /same length/,
   );
   assert.throws(() => encodeWav([], 44100), /at least one channel/);
+});
+
+test("channel-major encoding matches the channel-array encoder byte for byte", () => {
+  const nSamples = 257;
+  const left = Float32Array.from({ length: nSamples }, (_, i) => Math.sin(i / 7));
+  const right = Float32Array.from({ length: nSamples }, (_, i) => Math.cos(i / 11));
+  const expected = encodeWav([left, right], 44100);
+
+  const interleaved = new Float64Array(2 * nSamples);
+  interleaved.set(left, 0);
+  interleaved.set(right, nSamples);
+  const actual = encodeWavChannelMajor({
+    samples: interleaved,
+    channels: 2,
+    nSamples,
+    sampleRate: 44100,
+  });
+  assert.deepEqual(actual, expected);
+});
+
+test("channel-major encoding subtracts a stem without a difference buffer", () => {
+  const nSamples = 128;
+  const mixture = Float64Array.from({ length: 2 * nSamples }, (_, i) => (i % 17) / 20 - 0.4);
+  const drums = Float64Array.from({ length: 2 * nSamples }, (_, i) => (i % 13) / 40 - 0.1);
+  const backing = Float64Array.from(mixture, (value, i) => value - drums[i]);
+
+  const direct = encodeWavChannelMajor({
+    samples: mixture,
+    channels: 2,
+    nSamples,
+    sampleRate: 48000,
+    subtract: drums,
+  });
+  const expected = encodeWav([backing.subarray(0, nSamples), backing.subarray(nSamples)], 48000);
+  assert.deepEqual(direct, expected);
+
+  // Block size only changes the loop boundary, never the bytes.
+  for (const blockFrames of [1, 7, 4096]) {
+    assert.deepEqual(
+      encodeWavChannelMajor({
+        samples: mixture,
+        channels: 2,
+        nSamples,
+        sampleRate: 48000,
+        subtract: drums,
+        blockFrames,
+      }),
+      expected,
+    );
+  }
+});
+
+test("channel-major encoding reports exactly one output allocation", () => {
+  const allocations = [];
+  const nSamples = 1000;
+  const bytes = encodeWavChannelMajor({
+    samples: new Float64Array(2 * nSamples),
+    channels: 2,
+    nSamples,
+    sampleRate: 44100,
+    blockFrames: 64,
+    onAllocate: (entry) => allocations.push(entry),
+  });
+  assert.deepEqual(allocations, [{ label: "wav-output", bytes: bytes.byteLength }]);
+  assert.equal(bytes.byteLength, 44 + nSamples * 2 * 2);
+});
+
+test("channel-major encoding validates its shape", () => {
+  const samples = new Float64Array(10);
+  assert.throws(
+    () => encodeWavChannelMajor({ samples, channels: 2, nSamples: 3, sampleRate: 44100 }),
+    /channel-major/,
+  );
+  assert.throws(
+    () =>
+      encodeWavChannelMajor({
+        samples,
+        channels: 1,
+        nSamples: 10,
+        sampleRate: 44100,
+        subtract: new Float64Array(4),
+      }),
+    /same channel-major shape/,
+  );
+  assert.throws(
+    () => encodeWavChannelMajor({ samples, channels: 1, nSamples: 10, sampleRate: 44100, blockFrames: 0 }),
+    /blockFrames/,
+  );
 });

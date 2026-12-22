@@ -7,8 +7,8 @@
 import * as ort from "../node_modules/onnxruntime-web/dist/ort.min.mjs";
 import { installWasmMemoryCapture, wasmMemoryBytes } from "./wasm-memory.js";
 import { createResourceRecorder } from "./resource-report.js";
-import { SAMPLE_RATE, deinterleaveToArrays, stereoToMono, throwIfAborted } from "./audio.js";
-import { encodeWav } from "./wav.js";
+import { SAMPLE_RATE, stereoToMono, throwIfAborted } from "./audio.js";
+import { encodeDrumlessWav, releaseSession } from "./pipeline-memory.js";
 import { loadModel as loadSeparationModel, separateDrumsChunked } from "./separation.js";
 import { FeatureExtractor } from "./adtof/features.js";
 import {
@@ -189,6 +189,9 @@ async function runJob(id, payload) {
     signal,
     chunkSamples: chunking.separationChunkSamples,
     overlapSamples: chunking.separationOverlapSamples,
+    // The drumless backing is encoded straight from mixture - drums below, so
+    // a full-length drumless Float64 copy never has to exist.
+    includeDrumless: false,
     onProgress: (done, total) => {
       postProgress(
         id,
@@ -204,12 +207,21 @@ async function runJob(id, payload) {
   mark = performance.now();
 
   postProgress(id, STAGE.DRUMLESS_EXPORT, 0.57);
-  const drumlessChannels = deinterleaveToArrays(separated.drumless, channels, nSamples);
-  const drumlessWav = encodeWav(drumlessChannels, SAMPLE_RATE);
+  // One allocation (the WAV itself): no deinterleaved Float32 copies and no
+  // full-length drumless buffer.
+  const drumlessWav = encodeDrumlessWav({
+    mixture: samples,
+    drums: separated.drums,
+    channels,
+    nSamples,
+    sampleRate: SAMPLE_RATE,
+  });
   timings.drumlessExport = performance.now() - mark;
   mark = performance.now();
   recorder.set("outputWavBytes", drumlessWav.byteLength);
   recorder.set("inputSamples", nSamples);
+  recorder.set("drumlessFloat64BytesAvoided", channels * nSamples * 8);
+  recorder.set("deinterleavedFloat32BytesAvoided", channels * nSamples * 4);
 
   self.postMessage(
     partialMessage(id, STAGE.SEPARATION, {
@@ -228,7 +240,14 @@ async function runJob(id, payload) {
   );
   notePlayable();
 
-  const drumsMono = stereoToMono(separated.drums, channels, nSamples);
+  let drumsMono = stereoToMono(separated.drums, channels, nSamples);
+  // The backing WAV has been posted and the drum stem is mono now, so the
+  // separation session can end before the transcription session is created.
+  // Both WASM working sets are then never live at the same time.
+  separated.drums = null;
+  const separationReleased = await releaseSession(separation.session);
+  separation.session = null;
+  recorder.set("separationSessionReleased", separationReleased ? 1 : 0);
   const extractor = new FeatureExtractor();
 
   postProgress(id, STAGE.LOAD_ADTOF, 0.6);
@@ -251,6 +270,7 @@ async function runJob(id, payload) {
   throwIfAborted(signal);
   timings.drumsFeatures = performance.now() - mark;
   mark = performance.now();
+  drumsMono = null; // the features are the only drum-stem derivative still needed
 
   postProgress(id, STAGE.DRUM_INFERENCE, within(ADTOF_FRACTION, 0.2));
   const drumInference = await runInferenceChunked(
@@ -270,6 +290,7 @@ async function runJob(id, payload) {
   throwIfAborted(signal);
   timings.drumsInference = performance.now() - mark;
   mark = performance.now();
+  drumFeatures.features = null; // activations are the retained output
 
   postProgress(id, STAGE.MIXTURE_FEATURES, within(ADTOF_FRACTION, 0.5));
   const mixtureFeatures = await extractor.extractAsync(monoMixture, {
@@ -299,6 +320,7 @@ async function runJob(id, payload) {
   throwIfAborted(signal);
   timings.mixtureInference = performance.now() - mark;
   mark = performance.now();
+  mixtureFeatures.features = null;
 
   postProgress(id, STAGE.MIDI_EXPORT, 0.96);
   const drumOnsets = pickOnsets(drumInference.activations, drumFeatures.frames);
@@ -306,6 +328,11 @@ async function runJob(id, payload) {
   const drumsMidi = writeMidi(drumOnsets, { velocity: FIXED_VELOCITY, trackName: "Drum stem" });
   const mixtureMidi = writeMidi(mixtureOnsets, { velocity: FIXED_VELOCITY, trackName: "Mixture" });
   timings.midi = performance.now() - mark;
+  mark = performance.now();
+  const adtofReleased = await releaseSession(adtof.session);
+  adtof.session = null;
+  recorder.set("adtofSessionReleased", adtofReleased ? 1 : 0);
+  timings.sessionRelease = performance.now() - mark;
   timings.total = performance.now() - started;
 
   for (const [name, value] of Object.entries(timings)) {

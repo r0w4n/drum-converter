@@ -91,7 +91,8 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/audio.js` | Decode at 44.1 kHz, stereo/mono conversion, drumless subtraction |
 | `src/separation.js` | Local Open-Unmix ONNX session, unchunked and chunked drums-only separation |
 | `src/dsp.mjs` | Merged Open-Unmix DSP, copied byte-identically (see below) |
-| `src/wav.js` | 16-bit PCM WAV encoder |
+| `src/wav.js` | 16-bit PCM WAV encoder (channel arrays and channel-major streaming) |
+| `src/pipeline-memory.js` | Session release, direct drumless WAV export and the allocation ledger |
 | `src/song-package.js` | Versioned `.rudimentsong` ZIP reader/writer: manifest, events, tempo, edits and safety limits |
 | `src/backing-session.js` | Offline backing session: WAV decode, exact sample clock, package reopen, chart-optional state and resource release |
 | `src/resource-report.js` | Header-based size estimates, storage checks, stage/counter recorder and redacted local reports |
@@ -196,6 +197,15 @@ CHROME_PATH=/usr/bin/chromium node tools/browser_smoke.mjs --allow-missing-model
 
 The measured heap at 60 s and 180 s, and why it still grows, are in the
 [chunking record](../../docs/research/records/2026-12-15-browser-chunking-worker-memory.md).
+
+Buffer lifetime, the streaming WAV export and the allocation bound are verified
+deterministically in Node (no browser or model needed):
+
+```bash
+cd demo/drum-converter-browser
+node --test test/buffer-lifetime.test.mjs test/pipeline-memory.test.mjs \
+  test/wav.test.mjs test/separation.test.mjs test/job-runner.test.mjs
+```
 
 ## Reproducing the licensed worker run
 
@@ -575,10 +585,17 @@ Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
   revealed as soon as the partial result arrives, so it stays usable after a
   later transcription error or cancellation.
 - **Memory:** the merged DSP is Float64. Chunking bounds the spectrogram to one
-  chunk, but the full separated waveform, drumless buffer and input samples are
-  still held, so heap grows with duration (measured in the chunking record).
-  Streaming the WAV export and consuming the drums mono buffer incrementally is
-  the next step to a true plateau.
+  chunk, and the worker now ends the separation session before it creates the
+  transcription session. The drumless backing is encoded directly from
+  `mixture - drums` into the single WAV allocation (no full-length drumless
+  Float64 copy and no deinterleaved Float32 copies), the drum stem is released
+  after its mono conversion, and feature tensors are dropped after inference.
+  Still duration-dependent and not yet streamed: the mixture input, the
+  stitched drum stem, the mono stem/mixture, the ADTOF feature/activation
+  tensors and the exported WAV/MIDI buffers. Peak is therefore linear in
+  duration with a smaller constant, not yet a true plateau. The deterministic
+  30/180/300 s instrumentation is in `test/buffer-lifetime.test.mjs`; real
+  browser heap numbers are in the chunking record.
 - **Threading:** one WASM thread. Threaded WASM requires `SharedArrayBuffer`,
   which needs COOP/COEP cross-origin isolation; plain static hosting is not
   isolated. WebGPU is not used or validated.

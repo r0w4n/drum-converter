@@ -22,7 +22,13 @@ export function createJobRunner({
   let jobId = null;
 
   function terminate() {
-    worker?.terminate();
+    if (worker) {
+      // Detach first: a terminated worker must not deliver late messages to
+      // this job's callbacks (the app may already be showing a newer result).
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.terminate();
+    }
     worker = null;
     jobId = null;
   }

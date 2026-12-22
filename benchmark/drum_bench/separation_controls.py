@@ -50,6 +50,12 @@ from .metrics import (
 CONTROL_SCHEMA_VERSION = 1
 CONTROL_NAME = "dc07-additive-ground-truth"
 
+# BLAS reductions (dot products) can reorder with the CPU or thread count and
+# move the last bits of a float. The report keeps six decimals so the committed
+# copy and a fresh run stay exactly comparable on any machine without weakening
+# an assertion: every meaningful metric difference is far above this precision.
+REPORT_DECIMALS = 6
+
 DEFAULT_SEED = 20261222
 SAMPLE_RATE = 22050
 DURATION_SECONDS = 4.0
@@ -130,6 +136,19 @@ def json_safe(value: Any) -> Any:
         if math.isinf(value):
             return "inf" if value > 0 else "-inf"
         return value
+    return value
+
+
+def _round_floats(value: Any, decimals: int = REPORT_DECIMALS) -> Any:
+    """Round every float in a JSON-safe tree to a stable decimal precision."""
+
+    if isinstance(value, Mapping):
+        return {str(key): _round_floats(item, decimals) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_round_floats(item, decimals) for item in value]
+    if isinstance(value, float):
+        rounded = round(value, decimals)
+        return 0.0 if rounded == 0.0 else rounded
     return value
 
 
@@ -688,33 +707,35 @@ def run_controls(
     control = control or generate_control_mix()
     cases = [score_case(control, case) for case in build_cases(control)]
     assertions = _evaluate_assertions(cases)
-    report = json_safe(
-        {
-            "control_schema_version": CONTROL_SCHEMA_VERSION,
-            "control": CONTROL_NAME,
-            "fixture": {
-                "seed": control.seed,
-                "sample_rate": control.sample_rate,
-                "frames": control.frames,
-                "parameters": control.parameters,
-                "identities": control.identities,
-            },
-            "thresholds": {
-                "residual_pass_db": RESIDUAL_PASS_DB,
-                "backing_si_sdr_pass_db": BACKING_SI_SDR_PASS_DB,
-                "mono_concealment_margin_db": MONO_CONCEALMENT_MARGIN_DB,
-                "seam_damage_db": SEAM_DAMAGE_DB,
-            },
-            "cases": cases,
-            "assertions": assertions,
-            "passed": all(item["passed"] for item in assertions),
-            "limitations": [
-                "Synthetic fixture only: it validates metric behaviour, not separation quality.",
-                "The existing benchmark si_sdr returns +inf for an all-zero estimate; the control layer reports that case as unscored (None) and keeps the legacy value under benchmark_metrics.",
-                "Mono fold-down is a concealment check, not a substitute for stereo evaluation.",
-                "Time-aligned values are auxiliary and never decide an assertion.",
-            ],
-        }
+    report = _round_floats(
+        json_safe(
+            {
+                "control_schema_version": CONTROL_SCHEMA_VERSION,
+                "control": CONTROL_NAME,
+                "fixture": {
+                    "seed": control.seed,
+                    "sample_rate": control.sample_rate,
+                    "frames": control.frames,
+                    "parameters": control.parameters,
+                    "identities": control.identities,
+                },
+                "thresholds": {
+                    "residual_pass_db": RESIDUAL_PASS_DB,
+                    "backing_si_sdr_pass_db": BACKING_SI_SDR_PASS_DB,
+                    "mono_concealment_margin_db": MONO_CONCEALMENT_MARGIN_DB,
+                    "seam_damage_db": SEAM_DAMAGE_DB,
+                },
+                "cases": cases,
+                "assertions": assertions,
+                "passed": all(item["passed"] for item in assertions),
+                "limitations": [
+                    "Synthetic fixture only: it validates metric behaviour, not separation quality.",
+                    "The existing benchmark si_sdr returns +inf for an all-zero estimate; the control layer reports that case as unscored (None) and keeps the legacy value under benchmark_metrics.",
+                    "Mono fold-down is a concealment check, not a substitute for stereo evaluation.",
+                    "Time-aligned values are auxiliary and never decide an assertion.",
+                ],
+            }
+        )
     )
     if raise_on_failure and not report["passed"]:
         failed = [item["name"] for item in assertions if not item["passed"]]

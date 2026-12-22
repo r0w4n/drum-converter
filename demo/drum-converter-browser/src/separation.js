@@ -88,7 +88,8 @@ export async function loadModel(
  * @param {object} session onnxruntime-web InferenceSession
  * @param {Float64Array} samples channel-major [2, nSamples]
  * @param {(done:number,total:number)=>void} [onModelProgress]
- * @returns {Promise<{drums:Float64Array, drumless:Float64Array, timings:object, frames:number}>}
+ * @param {boolean} [includeDrumless] materialise mixture - drums (default true)
+ * @returns {Promise<{drums:Float64Array, drumless:Float64Array|null, timings:object, frames:number}>}
  */
 async function separateChunk({
   ort,
@@ -135,6 +136,7 @@ export async function separateDrums({
   nSamples,
   signal,
   onModelProgress,
+  includeDrumless = true,
 }) {
   const { drums, timings, frames } = await separateChunk({
     ort,
@@ -145,8 +147,10 @@ export async function separateDrums({
     signal,
     onModelProgress,
   });
-  const drumless = new Float64Array(drums.length);
-  for (let i = 0; i < drums.length; i++) drumless[i] = samples[i] - drums[i];
+  const drumless = includeDrumless ? new Float64Array(drums.length) : null;
+  if (drumless) {
+    for (let i = 0; i < drums.length; i++) drumless[i] = samples[i] - drums[i];
+  }
   return { drums, drumless, timings, frames };
 }
 
@@ -187,6 +191,7 @@ export async function separateDrumsChunked({
   onProgress,
   chunkSamples = Math.round(DEFAULT_CHUNK_SECONDS * SEPARATION_SAMPLE_RATE),
   overlapSamples = Math.round(DEFAULT_OVERLAP_SECONDS * SEPARATION_SAMPLE_RATE),
+  includeDrumless = true,
 }) {
   const frames = 1 + Math.floor(nSamples / HOP);
   if (chunkSamples >= nSamples) {
@@ -198,6 +203,7 @@ export async function separateDrumsChunked({
       nSamples,
       signal,
       onModelProgress,
+      includeDrumless,
     });
     onProgress?.(1, 1);
     return {
@@ -245,8 +251,10 @@ export async function separateDrumsChunked({
     },
   });
 
-  const drumless = new Float64Array(drums.length);
-  for (let i = 0; i < drums.length; i++) drumless[i] = samples[i] - drums[i];
+  const drumless = includeDrumless ? new Float64Array(drums.length) : null;
+  if (drumless) {
+    for (let i = 0; i < drums.length; i++) drumless[i] = samples[i] - drums[i];
+  }
   return {
     drums,
     drumless,

@@ -142,6 +142,49 @@ test("separateDrumsChunked stitches chunks and matches the unchunked stem", asyn
   assert.ok(chunked.timings.total_ms >= 0);
 });
 
+test("separateDrumsChunked can skip the full-length drumless copy", async () => {
+  const nSamples = 44100;
+  const samples = makeInput(nSamples);
+  const withBacking = await separateDrumsChunked({
+    ort: { Tensor: FakeTensor },
+    session: makeSession([]),
+    samples,
+    channels: 2,
+    nSamples,
+    chunkSamples: 22050,
+    overlapSamples: 8192,
+  });
+  const drumsOnly = await separateDrumsChunked({
+    ort: { Tensor: FakeTensor },
+    session: makeSession([]),
+    samples,
+    channels: 2,
+    nSamples,
+    chunkSamples: 22050,
+    overlapSamples: 8192,
+    includeDrumless: false,
+  });
+
+  assert.equal(drumsOnly.drumless, null, "no drumless buffer is materialised");
+  assert.equal(drumsOnly.drums.length, withBacking.drums.length);
+  for (let i = 0; i < samples.length; i++) {
+    assert.equal(drumsOnly.drums[i], withBacking.drums[i]);
+  }
+  // The single-chunk path honours the same option.
+  const single = await separateDrumsChunked({
+    ort: { Tensor: FakeTensor },
+    session: makeSession([]),
+    samples,
+    channels: 2,
+    nSamples,
+    chunkSamples: nSamples,
+    overlapSamples: 0,
+    includeDrumless: false,
+  });
+  assert.equal(single.chunking.chunks, 1);
+  assert.equal(single.drumless, null);
+});
+
 test("separateDrums honours an aborted signal", async () => {
   const controller = new AbortController();
   controller.abort();
