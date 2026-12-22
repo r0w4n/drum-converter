@@ -10,6 +10,9 @@ import test from "node:test";
 import {
   SCNET_CHANNELS,
   SCNET_CLIP_SECONDS,
+  SCNET_EXPORT_SHA256,
+  SCNET_INPUT_NAME,
+  SCNET_OUTPUT_NAME,
   SCNET_SAMPLE_RATE,
   SCNET_SOURCES,
   ScnetOutputError,
@@ -42,7 +45,11 @@ function contractTensor() {
   ]);
 }
 
-function modelFixture({ seen = [] } = {}) {
+function modelFixture({
+  seen = [],
+  inputNames = [SCNET_INPUT_NAME],
+  outputNames = [SCNET_OUTPUT_NAME],
+} = {}) {
   const bytes = new TextEncoder().encode("synthetic-scnet-bytes");
   const ort = {
     Tensor: FakeTensor,
@@ -50,11 +57,11 @@ function modelFixture({ seen = [] } = {}) {
       async create(modelBytes) {
         seen.push({ created: modelBytes });
         return {
-          inputNames: ["mix"],
-          outputNames: ["stems"],
+          inputNames,
+          outputNames,
           async run(feeds) {
-            seen.push({ run: feeds.mix });
-            return { stems: contractTensor() };
+            seen.push({ run: feeds[inputNames[0]] });
+            return { [outputNames[0]]: contractTensor() };
           },
         };
       },
@@ -111,6 +118,13 @@ test("assertScnetOutput rejects non-finite values", () => {
   );
 });
 
+test("the pinned export digests are 64 lowercase hex characters", () => {
+  assert.deepEqual(Object.keys(SCNET_EXPORT_SHA256), ["fp32", "int8"]);
+  for (const [variant, digest] of Object.entries(SCNET_EXPORT_SHA256)) {
+    assert.match(digest, /^[0-9a-f]{64}$/, variant);
+  }
+});
+
 test("runScnetClip verifies the model through the existing seam and runs one clip", async () => {
   const seen = [];
   const { bytes, ort, fetchImpl } = modelFixture({ seen });
@@ -138,6 +152,25 @@ test("runScnetClip refuses an unverified model before creating a session", async
     (error) => error.code === "missing-entry",
   );
   assert.equal(seen.length, 0);
+});
+
+test("runScnetClip rejects a session whose interface does not match the SCNet contract", async () => {
+  const seen = [];
+  const { bytes, ort, fetchImpl } = modelFixture({
+    seen,
+    inputNames: ["input"],
+    outputNames: ["output"],
+  });
+  const expectedSha256 = await sha256Hex(bytes);
+  await assert.rejects(
+    () => runScnetClip({ ort, fetchImpl, expectedSha256 }),
+    (error) =>
+      error instanceof ScnetOutputError &&
+      error.code === "interface-mismatch" &&
+      error.message.includes(SCNET_INPUT_NAME) &&
+      error.message.includes(SCNET_OUTPUT_NAME),
+  );
+  assert.equal(seen.length, 1, "the session was created but no inference ran");
 });
 
 test("onnxruntime-web WASM runs the SCNet shape contract headlessly", async () => {
@@ -170,13 +203,22 @@ test("onnxruntime-web WASM runs the SCNet shape contract headlessly", async () =
 // The real exported SCNet weights are not committed. When the export job (or a
 // developer) provides them, the same harness runs against the actual graph.
 // SCNET_REQUIRE_ONNX makes that expectation explicit: a missing artifact fails
-// the test instead of silently skipping it.
+// the test instead of silently skipping it. An explicitly requested SCNET_ONNX
+// path that does not exist is always a failure, never a skip.
 function exportedModelPath() {
   if (process.env.SCNET_ONNX) return process.env.SCNET_ONNX;
   const runnerTemp = process.env.RUNNER_TEMP;
   if (!runnerTemp) return null;
   const candidate = join(runnerTemp, "scnet-export", "scnet-base-3s-fp32.onnx");
   return existsSync(candidate) ? candidate : null;
+}
+
+// Verify against the digest pinned from the export manifest, never against the
+// digest of the file being verified. SCNET_ONNX_SHA256 overrides it for a model
+// that is not one of the pinned export variants.
+function exportedModelExpectedSha256(path) {
+  if (process.env.SCNET_ONNX_SHA256) return process.env.SCNET_ONNX_SHA256;
+  return SCNET_EXPORT_SHA256[/int8/i.test(path) ? "int8" : "fp32"];
 }
 
 function exportedModelSkipReason() {
@@ -195,7 +237,19 @@ test(
     const path = exportedModelPath();
     assert.ok(
       path,
-      "SCNET_REQUIRE_ONNX=1 but no exported SCNet ONNX file was found; set SCNET_ONNX",
+      "SCNET_REQUIRE_ONNX=1 but no exported SCNet ONNX file was found; " +
+        "set SCNET_ONNX to the exported model path",
+    );
+    assert.ok(
+      existsSync(path),
+      `SCNET_ONNX points to ${path}, but that file does not exist; ` +
+        "check the exported artifact path",
+    );
+    const expectedSha256 = exportedModelExpectedSha256(path);
+    assert.match(
+      expectedSha256 || "",
+      /^[0-9a-f]{64}$/,
+      `no pinned SHA-256 for ${path}; set SCNET_ONNX_SHA256 to the export manifest digest`,
     );
     const model = readFileSync(path);
     const fetchImpl = async () => ({
@@ -209,7 +263,7 @@ test(
       ort,
       modelUrl: path,
       fetchImpl,
-      expectedSha256: await sha256Hex(model),
+      expectedSha256,
     });
     assert.deepEqual(result.output.shape, [1, 4, 2, 132300]);
     assert.equal(result.output.seconds, 3);

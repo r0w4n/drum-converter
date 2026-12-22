@@ -37,8 +37,9 @@ Added `src/scnet.js`, a harness that:
   (`makeSyntheticClip`, seed 1234);
 - loads the graph through the existing `loadModel` seam (the seam now takes
   optional `role`/`label` so a non-Open-Unmix model is described correctly);
-- runs one `session.run({mix: float32[1,2,132300]})` and asserts the output name,
-  exact shape, data length, every value finite and the 3 s duration;
+- asserts the session interface is exactly `mix` -> `stems`, then runs one
+  `session.run({mix: float32[1,2,132300]})` and asserts the output name, exact
+  shape, data length, every value finite and the 3 s duration;
 - reports load/inference/wall time and WASM linear-memory high-water, each
   report carrying an explicit `deviceClaim: false` measurement label.
 
@@ -70,8 +71,13 @@ scratch artifacts under `$RUNNER_TEMP`/`/tmp` and are never committed.
   finite, duration `132300 / 44100 = 3 s`.
 - Runtime: `onnxruntime-web` 1.23.2, WASM execution provider, one thread,
   `graphOptimizationLevel: "all"`.
-- Model integrity: SHA-256 verified against the manifest seam before session
-  creation; the probe uses the file's own digest unless `--sha256` is given.
+- Model integrity: SHA-256 verified against the seam before session creation.
+  The probe and the opt-in test use the export-manifest digests pinned in
+  `SCNET_EXPORT_SHA256` (fp32
+  `c87caaf0d37e1fe8cc346bc864d50b5b339d622c38d2fa6ca23ab52ace5c6e0c`, int8
+  `5aa9947e67dd30b4c718a72630639d720a795b9afe65eac79e0c60553e5952b5`), never the
+  digest of the file being verified. `--sha256` / `SCNET_ONNX_SHA256` override
+  them for another artifact.
 - Defaults left unchanged: the exported graph, checkpoint, source order, sample
   rate and the Open-Unmix/ADTOF code paths.
 
@@ -114,6 +120,7 @@ node tools/scnet_probe.mjs \
   --json-out /tmp/opencode/scnet-web-fp32.json
 node tools/scnet_probe.mjs \
   --model /tmp/opencode/scnet-export/scnet-base-3s-int8.onnx \
+  --variant int8 \
   --json-out /tmp/opencode/scnet-web-int8.json
 ```
 
@@ -198,11 +205,12 @@ existing separation tests still pass.
 - The checkpoint's MUSDB18-HQ training-data terms remain unresolved.
 - No checked-in repository workflow job runs the harness or publishes these
   numbers, and adding one is a `.github/` change outside this task's authority.
-  The real-model assertion is therefore opt-in (`SCNET_ONNX`, with
-  `SCNET_REQUIRE_ONNX=1` available to fail rather than skip), and the
-  latency/memory figures are a single runner sample rather than
-  checkout-provable CI numbers. The path-filtered SCNet export job remains the
-  producer of the artifact.
+  The real-model assertion is therefore opt-in (`SCNET_ONNX`): an explicitly
+  requested path that does not exist, or `SCNET_REQUIRE_ONNX=1` with no
+  artifact, fails the test instead of skipping it, and it verifies the pinned
+  export digest. The latency/memory figures are a single implementation-run
+  sample rather than checkout-provable CI numbers. The path-filtered SCNet
+  export job remains the producer of the artifact.
 
 ## Adoption recommendation
 

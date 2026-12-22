@@ -390,9 +390,12 @@ SCNET_ONNX=/path/to/scnet-base-3s-fp32.onnx \
 node tools/scnet_probe.mjs --model /path/to/scnet-base-3s-fp32.onnx
 ```
 
-Latency and WASM memory in the report are numbers from that run only. Every
-report carries `deviceClaim: false`: they are not device performance claims. The
-harness is opt-in; no checked-in workflow job currently runs it.
+Latency and WASM memory in the report are from one implementation run only: a
+single-run sample, not checkout-provable CI numbers. Every report carries
+`deviceClaim: false`: they are not device performance claims. The probe verifies
+the pinned export digest by default (`--variant fp32` or `int8`, or an explicit
+`--sha256`) instead of the file's own digest. The harness is opt-in; no
+checked-in workflow job currently runs it.
 
 Headless browser smoke test (needs `node_modules` and Chromium; the full flow
 also needs both exported models):

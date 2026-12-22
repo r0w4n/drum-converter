@@ -19,14 +19,24 @@ export const SCNET_CHANNELS = 2;
 export const SCNET_SOURCES = Object.freeze(["drums", "bass", "other", "vocals"]);
 export const SCNET_INPUT_NAME = "mix";
 export const SCNET_OUTPUT_NAME = "stems";
+// SHA-256 of the exported ONNX variants, pinned from the export manifest and
+// recorded in docs/research/records/2026-12-21-scnet-onnx-export.md. The probe
+// and the opt-in test verify against these values instead of the digest of the
+// file being checked, which would make the integrity check circular.
+export const SCNET_EXPORT_SHA256 = Object.freeze({
+  fp32: "c87caaf0d37e1fe8cc346bc864d50b5b339d622c38d2fa6ca23ab52ace5c6e0c",
+  int8: "5aa9947e67dd30b4c718a72630639d720a795b9afe65eac79e0c60553e5952b5",
+});
 // Latency and memory are properties of the run that produced them, never of a
 // device. Every report carries this label so a number cannot be quoted as a
-// phone/laptop claim.
+// phone/laptop claim or as a reproducible CI number.
 export const SCNET_MEASUREMENT_LABEL = Object.freeze({
-  kind: "ci-run",
+  kind: "single-run-sample",
   runtime: "onnxruntime-web wasm (headless, single thread)",
   deviceClaim: false,
-  note: "Latency and memory are numbers from this CI run only; they are not device claims.",
+  note:
+    "Latency and memory are from one implementation run on one runner; " +
+    "they are not checkout-provable CI numbers and not device claims.",
 });
 
 export class ScnetOutputError extends Error {
@@ -193,8 +203,15 @@ export async function runScnetClip({
   });
   const loadMs = now() - loadStart;
 
-  const inputName = session.inputNames[0];
-  const outputName = session.outputNames[0];
+  const inputName = session.inputNames?.[0];
+  const outputName = session.outputNames?.[0];
+  if (inputName !== SCNET_INPUT_NAME || outputName !== SCNET_OUTPUT_NAME) {
+    throw new ScnetOutputError(
+      `SCNet session interface is ${inputName ?? "<none>"} -> ${outputName ?? "<none>"}; ` +
+        `expected ${SCNET_INPUT_NAME} -> ${SCNET_OUTPUT_NAME}`,
+      { code: "interface-mismatch" },
+    );
+  }
   const tensor = new ort.Tensor("float32", clip.samples, [1, channels, clip.nSamples]);
   const inferenceStart = now();
   const output = await session.run({ [inputName]: tensor });

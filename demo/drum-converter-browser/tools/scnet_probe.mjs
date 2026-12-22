@@ -4,14 +4,21 @@
 // Loads an exported SCNet ONNX graph through the existing integrity-checked
 // session seam, runs one deterministic 3 s stereo clip and asserts the finite
 // [1, 4, 2, 132300] output shape and duration. Latency and WASM memory are
-// printed as numbers from this run only; they are not device claims.
+// printed as numbers from one implementation run only; they are not
+// checkout-provable CI numbers and not device claims.
 //
 // Usage:
 //   node tools/scnet_probe.mjs --model /path/to/scnet-base-3s-fp32.onnx
+//   node tools/scnet_probe.mjs --model scnet-base-3s-int8.onnx --variant int8
 //   node tools/scnet_probe.mjs --model model.onnx --sha256 <64 hex> --json-out /tmp/scnet.json
 //
-// Exit status is non-zero when the model is missing, the contract assertion
-// fails or onnxruntime-web cannot load it.
+// The expected SHA-256 is pinned from the export manifest (`--variant`, default
+// fp32) unless `--sha256` is given explicitly. It is never defaulted to the
+// digest of the file being verified, which would make the check circular.
+//
+// Exit status is non-zero when the model is missing, its digest does not match
+// the pinned value, the contract assertion fails or onnxruntime-web cannot load
+// it.
 
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,6 +28,7 @@ import * as ort from "onnxruntime-web";
 
 import {
   SCNET_CLIP_SECONDS,
+  SCNET_EXPORT_SHA256,
   SCNET_SAMPLE_RATE,
   runScnetClip,
 } from "../src/scnet.js";
@@ -34,6 +42,7 @@ const option = (name, fallback) => {
 
 const modelPath = option("model", process.env.SCNET_ONNX || null);
 const jsonOut = option("json-out", null);
+const variant = option("variant", "fp32");
 
 function fail(message) {
   console.error(`error: ${message}`);
@@ -51,7 +60,13 @@ try {
   fail(`cannot read ${modelPath}: ${error.message}`);
 }
 const actualSha256 = createHash("sha256").update(modelBytes).digest("hex");
-const expectedSha256 = option("sha256", actualSha256);
+const pinnedSha256 = SCNET_EXPORT_SHA256[variant];
+if (!pinnedSha256) {
+  fail(
+    `--variant must be one of ${Object.keys(SCNET_EXPORT_SHA256).join(", ")}, got ${variant}`,
+  );
+}
+const expectedSha256 = option("sha256", pinnedSha256);
 const seconds = Number(option("seconds", SCNET_CLIP_SECONDS));
 
 installWasmMemoryCapture(globalThis);
@@ -82,20 +97,32 @@ try {
   });
   report = {
     ...result,
-    model: { path: resolve(modelPath), bytes: modelBytes.byteLength, sha256: actualSha256 },
+    model: {
+      path: resolve(modelPath),
+      variant,
+      bytes: modelBytes.byteLength,
+      sha256: actualSha256,
+      expectedSha256,
+    },
     fixture: { seconds, sampleRate: SCNET_SAMPLE_RATE, kind: "deterministic-synthetic" },
     measurement: {
       ...result.measurement,
       note:
-        "Latency and WASM memory are numbers from this CI run only; " +
-        "they are not device claims.",
+        "Latency and WASM memory are from one implementation run on one runner; " +
+        "they are not checkout-provable CI numbers and not device claims.",
     },
   };
 } catch (error) {
   failed = true;
   report = {
     error: String((error && error.stack) || error),
-    model: { path: resolve(modelPath), bytes: modelBytes.byteLength, sha256: actualSha256 },
+    model: {
+      path: resolve(modelPath),
+      variant,
+      bytes: modelBytes.byteLength,
+      sha256: actualSha256,
+      expectedSha256,
+    },
   };
 }
 
