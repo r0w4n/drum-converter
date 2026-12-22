@@ -690,7 +690,7 @@ def run_controls(
     assertions = _evaluate_assertions(cases)
     report = json_safe(
         {
-            "schema_version": CONTROL_SCHEMA_VERSION,
+            "control_schema_version": CONTROL_SCHEMA_VERSION,
             "control": CONTROL_NAME,
             "fixture": {
                 "seed": control.seed,

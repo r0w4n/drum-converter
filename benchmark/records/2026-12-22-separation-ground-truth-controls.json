@@ -483,6 +483,7 @@
     }
   ],
   "control": "dc07-additive-ground-truth",
+  "control_schema_version": 1,
   "fixture": {
     "frames": 88200,
     "identities": {
@@ -547,7 +548,6 @@
     "Time-aligned values are auxiliary and never decide an assertion."
   ],
   "passed": true,
-  "schema_version": 1,
   "thresholds": {
     "backing_si_sdr_pass_db": 40.0,
     "mono_concealment_margin_db": 20.0,
