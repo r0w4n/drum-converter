@@ -103,6 +103,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/backing-session.js` | Offline backing session: WAV decode, exact sample clock, package reopen, chart-optional state and resource release |
 | `src/chart-editor.js` | Editable draft chart: lanes, uncertain regions, review gate, edits/undo, one-clock event audition |
 | `src/chart-fixture.js` | Offline eight-bar correction fixture and deterministic correction-versus-blank comparison |
+| `src/tempo-map.js` | Manual sample-to-beat anchors, derived interval tempos, time signatures and an explicit unknown grid |
 | `src/resource-report.js` | Header-based size estimates, storage checks, stage/counter recorder and redacted local reports |
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
@@ -507,6 +508,30 @@ Focused verification:
 cd demo/drum-converter-browser
 node --test test/chart-editor.test.mjs
 npm test
+```
+
+## Manual beat grid and tempo map
+
+`src/tempo-map.js` stores a drummer's known beats and downbeats as monotone
+`{sample, beat}` anchors plus time signatures at beat positions. The original
+samples never move: interval tempos are derived from the anchor spacing, so
+pickups, the first bar, tempo changes and metre changes are all represented.
+Duplicate or inverted anchors and impossible tempos are rejected, and an empty
+grid is explicitly unknown (`known === false`) rather than an implicit 120 BPM.
+
+`writeMidi` accepts an optional `tempoMap`. Every derived tempo change is
+written (not only the first), note ticks come from the map's beat anchors, and
+channel 10 plus note-off-before-note-on ordering are preserved. Notation
+quantisation stays separate: the map only converts performed positions.
+`tools/midi_timing.py` integrates the full tempo map when scoring an exported
+MIDI, and `tools/analyze_e2e.py` uses it.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node --test test/tempo-map.test.mjs test/midi.test.mjs
+cd tools && python3 -m unittest test_midi_timing.py -v
 ```
 
 ## Resource measurement and safe rejection
