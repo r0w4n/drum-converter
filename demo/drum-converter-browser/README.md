@@ -352,6 +352,39 @@ The ADTOF ONNX serialisation is not byte-deterministic (several sizes and
 checksums are numerically equivalent), so a manifest checksum identifies one
 export rather than a reproducible upstream constant.
 
+## Auditioning a passage
+
+Once separation finishes (the drumless partial result), the page reveals an
+audition card. It loops one passage on a single Web Audio clock and lets you:
+
+- choose exact start/end seconds and surrounding context. The excerpt is sliced
+  on integer sample boundaries, keeping the context and then trimming it back
+  exactly, so silence, stereo, tails and source position are preserved. The
+  separator already ran on the full file, so context here is exact extraction,
+  not extra model padding;
+- play, pause, seek and loop with mouse, touch or keyboard (Space, Left/Right,
+  `L`, `[` and `]`);
+- change the drum level while it plays: 0 % returns the backing and 100 %
+  reconstructs the original (`backing + drums`) within `1e-6` before any
+  playback-only protection;
+- switch between original-level playback and a matched audition level. The
+  matched gain is bounded by the worst-case peak so it cannot clip; it only
+  changes monitoring and never the exported WAV or MIDI.
+
+`src/audition.js` is DOM-free: excerpt selection/trimming, the mix, level
+matching, peak protection, the clock/loop transport and the worker-message
+generation guard are unit tested. `src/audition-player.js` owns the Web Audio
+graph and is tested with a fake context. A transcription failure or
+cancellation after separation leaves the passage playable.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node --test test/audition.test.mjs test/audition-player.test.mjs
+npm test
+```
+
 ## Tests
 
 ```bash

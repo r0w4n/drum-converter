@@ -158,6 +158,57 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
         </div>
       </section>
 
+      <section id="audition" class="card audition" hidden>
+        <h2>5. Audition a passage</h2>
+        <p class="muted">
+          Loop one passage and A/B the original against the separated backing. Playback is
+          local and does not change the exported WAV or MIDI. Leave the end empty to
+          audition the whole file.
+        </p>
+        <div class="row excerpt-row">
+          <label>
+            Start (s)
+            <input id="excerpt-start" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label>
+            End (s)
+            <input id="excerpt-end" type="number" min="0" step="0.01" placeholder="whole file" />
+          </label>
+          <label>
+            Context (s)
+            <input id="excerpt-context" type="number" min="0" step="0.1" value="1" />
+          </label>
+        </div>
+        <div class="row audition-controls">
+          <button id="audition-play" type="button" disabled aria-label="Play or resume the passage">
+            Play
+          </button>
+          <button id="audition-pause" type="button" disabled aria-label="Pause the passage">
+            Pause
+          </button>
+          <button id="audition-loop" type="button" disabled aria-pressed="true">Loop: on</button>
+          <label class="audition-mode">
+            <input id="audition-mode" type="checkbox" disabled />
+            Matched audition level
+          </label>
+        </div>
+        <label class="audition-level">
+          Drum level
+          <input id="audition-level" type="range" min="0" max="100" step="1" value="100" disabled />
+          <output id="audition-level-value">100%</output>
+        </label>
+        <label class="audition-seek">
+          Position
+          <input id="audition-seek" type="range" min="0" max="1000" step="1" value="0" disabled />
+        </label>
+        <p id="audition-time" class="muted">0.00 s / 0.00 s</p>
+        <p id="audition-status" class="muted">Run the conversion first to load a passage.</p>
+        <p class="muted">
+          Keyboard: Space play/pause, Left/Right seek 1 s, L loop, [ and ] drum level.
+          All buttons also work by touch.
+        </p>
+      </section>
+
       <section class="card limitations">
         <h2>Limitations and licences</h2>
         <ul>
