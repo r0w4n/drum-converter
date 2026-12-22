@@ -200,6 +200,32 @@ python research/scnet/compare_full_song.py mdb \
 The 3 s graph is never given the full song: `OnnxSeparator` checks the graph's
 declared fixed length and `fixed_window_guard` rejects any mismatch.
 
+## Compact spectral candidate
+
+`compact_contract.py` checks the published 12.9 MB int8 spectral export at
+`huggingface.co/square-zero-labs/scnet` against the documented graph and demix
+contract. It is **not** a substitute for the float reference: the compact file
+comes from a different checkpoint (ZFTurbo release v.1.0.6) and exposes the
+network between STFT and iSTFT, while the reference export is a waveform graph.
+`compact-metadata.json` pins the artifact, checkpoints, source commits, licences
+and measured facts. Nothing is downloaded by default.
+
+```bash
+# Explicit local artifact; strict exits 1 while equivalence is unknown.
+python3 research/scnet/compact_contract.py \
+  --onnx "$RUNNER_TEMP/scnet-compact/scnet.int8.onnx" \
+  --json-out "$RUNNER_TEMP/scnet-compact/compact-report.json"
+python3 -m unittest discover -s research/scnet/tests -p 'test_compact_contract.py' -v
+```
+
+The harness verifies size/SHA-256, reports provenance per item, checks the
+4096-point FFT shape contract, rejects a swapped complex channel order or
+changed normalization/window/padding/hop/source order, reimplements the demix
+hop, fades, reflection and trimming, and requires a channel-swapped parity
+candidate to fail. Float parity before quantisation and paired music deltas are
+unmeasured. Evidence:
+[`docs/research/records/2026-12-22-scnet-compact-spectral-export.md`](../../docs/research/records/2026-12-22-scnet-compact-spectral-export.md).
+
 ## Not claimed
 
 No separation quality, latency, browser compatibility or device envelope is
