@@ -86,7 +86,7 @@ scratch artifacts under `$RUNNER_TEMP`/`/tmp` and are never committed.
 - Code commit: `956b754` base checkout plus this task's working-tree changes
   (the trusted workflow owns branches and commits)
 - OS / hardware: Linux x86_64, 4 vCPU, 15 GiB RAM, Central AI Workflow runner
-  (CI infrastructure; no checked-in repository workflow job ran the probe)
+  (CI infrastructure; this local run predates the #184 CI job)
 - Browser and version: none - headless Node.js, no browser
 - Runtime: WebAssembly, single thread (CPU execution provider inside WASM)
 - Dependencies and versions: Node.js v24.24.0, `onnxruntime-web` 1.23.2; export
@@ -114,7 +114,8 @@ node --test test/scnet.test.mjs
 SCNET_ONNX=/tmp/opencode/scnet-export/scnet-base-3s-fp32.onnx \
   node --test --test-name-pattern="exported SCNet model" test/scnet.test.mjs
 
-# Latency/memory probe (one sample per variant; not recorded as CI numbers).
+# Latency/memory probe (one sample per variant; the CI job publishes the fp32
+# probe JSON in its job summary).
 node tools/scnet_probe.mjs \
   --model /tmp/opencode/scnet-export/scnet-base-3s-fp32.onnx \
   --json-out /tmp/opencode/scnet-web-fp32.json
@@ -129,7 +130,8 @@ node tools/scnet_probe.mjs \
 - Random seeds: clip seed 1234; the model is deterministic inference with no
   sampling.
 - Number of runs and aggregation: the probe runs once per variant; its timings
-  are a single sample and are not recorded as metrics (see Limitations).
+  are a single sample; the #184 CI job summary publishes them and they are not
+  stabilised metrics (see Limitations).
 - Raw artifacts and logs location: `/tmp/opencode/scnet-export/` (ONNX files plus
   the export manifest) and `/tmp/opencode/scnet-web-{fp32,int8}.json`; not
   committed.
@@ -144,10 +146,12 @@ node tools/scnet_probe.mjs \
 
 ## Metrics
 
-Latency and memory are deliberately not recorded as metrics. The harness was
-run once during implementation on the runner above, but no checked-in workflow
-job reproduces or publishes that run, so its timings would be local samples
-rather than the CI numbers the issue accepts. No device claim is made.
+Latency and memory are not copied here as fixed metrics. Since #184 a
+path-filtered `SCNet web harness` CI job runs this harness and the probe against
+the exported fp32 artifact and publishes the probe JSON (load, inference and
+wall time plus WASM linear memory) in its job summary. Those summary numbers are
+the CI numbers the issue accepts: one sample per run, never device claims. The
+local implementation run is not quoted as a CI number.
 
 | Metric | Definition | Baseline | Change | Delta |
 | --- | --- | --- | --- | --- |
@@ -157,9 +161,9 @@ rather than the CI numbers the issue accepts. No device claim is made.
 | Finiteness | Every output element `Number.isFinite` | No prior SCNet web run | All 1,058,400 values finite | Pass |
 | Output range | Min / max over the output | No prior SCNet web run | fp32 -0.3923 / 0.3645; int8 -0.3915 / 0.3633 | Recorded, not a quality metric |
 | Model size | ONNX bytes | No prior SCNet web run | 110,999,670 B fp32; 108,433,532 B int8 | From the export record |
-| Session load | `performance.now()` around the seam + session creation | No prior SCNet web run | Not recorded | No CI job; a local sample is not a CI number |
-| Inference | `performance.now()` around one `session.run` | No prior SCNet web run | Not recorded | No CI job; a local sample is not a CI number |
-| WASM linear memory | High-water `WebAssembly.Memory.buffer.byteLength` | No prior SCNet web run | Not recorded | No CI job; a local sample is not a CI number and is not RSS |
+| Session load | `performance.now()` around the seam + session creation | No prior SCNet web run | In the `SCNet web harness` job summary (CI) | Single sample per run; not a device claim |
+| Inference | `performance.now()` around one `session.run` | No prior SCNet web run | In the `SCNet web harness` job summary (CI) | Single sample per run; not a device claim |
+| WASM linear memory | High-water `WebAssembly.Memory.buffer.byteLength` | No prior SCNet web run | In the `SCNet web harness` job summary (CI) | Single sample per run; not RSS and not a device claim |
 | Separation quality | SI-SDR / SDR on MDB Drums | Open-Unmix and Demucs baselines in earlier records | Not measured | No comparison |
 | Browser / device compatibility | Chrome/Firefox/Safari, mobile, GPU | Existing browser records for other models | Not measured | No claim |
 
@@ -177,9 +181,9 @@ existing separation tests still pass.
   checksum-verified seam in `onnxruntime-web` WASM and produced a finite
   `[1, 4, 2, 132300]` output, i.e. exactly 3 s at 44.1 kHz. The partial-int8
   graph produced the same contract.
-- Latency and WASM memory were observed once during implementation but are not
-  recorded: without a checked-in workflow job they are local samples, not the CI
-  numbers the issue accepts. They were never device claims.
+- Latency and WASM memory are published by the `SCNet web harness` CI job
+  summary as one sample per run. They are CI numbers, not device claims, and are
+  not repeated here as if they were stable.
 - The output range is about ±0.39 for the synthetic standard-ish input. It is
   reported only to show the tensor is populated with finite values; it is not a
   separation-quality measurement.
@@ -189,12 +193,13 @@ existing separation tests still pass.
 
 ## Limitations
 
-- One runner, one run per variant. No repeat, median or percentile, so no
-  latency or memory figure is recorded as a metric.
+- One runner, one run per variant. No repeat, median or percentile, so the CI
+  job summary's latency and memory figures are a single sample, not a metric
+  with spread.
 - WASM linear memory is the observable high-water of the runtime's memory, not
-  process RSS, and Node.js heap is not the browser's JS heap. Any future WASM
-  linear-memory number would not be comparable to the browser records for
-  Open-Unmix/ADTOF.
+  process RSS, and Node.js heap is not the browser's JS heap. The WASM
+  linear-memory number in the job summary is not comparable to the browser
+  records for Open-Unmix/ADTOF.
 - No browser, WebGPU, WebNN, multi-thread or mobile/device run. The label
   `deviceClaim: false` is part of every report for this reason.
 - The graph is fixed-length (3 s), so this record says nothing about the 30 s
@@ -202,14 +207,15 @@ existing separation tests still pass.
 - No separation quality, residual-drums or non-drum damage was measured. The
   four stems are only checked for shape, duration and finiteness.
 - The checkpoint's MUSDB18-HQ training-data terms remain unresolved.
-- No checked-in repository workflow job runs the harness, and adding one is a
-  `.github/` change outside this task's authority. The real-model assertion is
-  therefore opt-in (`SCNET_ONNX`): an explicitly requested path that does not
-  exist, or `SCNET_REQUIRE_ONNX=1` with no artifact, fails the test instead of
-  skipping it, and it verifies the pinned export digest. Because no CI job runs
-  the probe, no latency or memory figure is recorded. The path-filtered SCNet
-  export job remains the producer of the artifact.
+- The `SCNet web harness` CI job added in #184 consumes the fp32 artifact from
+  the path-filtered SCNet export job and sets `SCNET_REQUIRE_ONNX=1`, so the
+  real-model assertion fails rather than skips when the artifact is missing, and
+  the probe verifies the pinned export digest. The job summary is a single-run
+  sample on a GitHub-hosted runner: no repeat, median or spread, and WASM linear
+  memory is not process RSS or browser JS heap. Locally the real-model assertion
+  remains opt-in (`SCNET_ONNX`); an explicitly requested path that does not exist
+  is always a failure.
 
 ## Adoption recommendation
 
-Keep this as a research harness, not a product runtime. It proves the exported graph executes in ONNX Runtime Web WASM with the expected finite output contract and gives a reproducible place to record runner numbers once a workflow job is wired. No latency or memory figure is recorded, so none should be quoted as device performance. The next SCNet step (4/4) should measure separation quality on MDB Drums and compare it with Open-Unmix before any product integration decision.
+Keep this as a research harness, not a product runtime. It proves the exported graph executes in ONNX Runtime Web WASM with the expected finite output contract and gives a reproducible place to record runner numbers, now wired as the `SCNet web harness` CI job. Its summary numbers are single-run samples, so none should be quoted as device performance. The next SCNet step (4/4) should measure separation quality on MDB Drums and compare it with Open-Unmix before any product integration decision.
