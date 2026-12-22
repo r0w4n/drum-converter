@@ -1,0 +1,66 @@
+{
+  "best_candidate": "htk_slaney_norm",
+  "candidates": {
+    "htk_no_norm": {
+      "max_abs_diff": 0.9954056479108431,
+      "mean_abs_diff": 0.003916801338084042,
+      "pearson_r": 0.6385401888916461,
+      "relative_frobenius": 0.9887476048471203
+    },
+    "htk_slaney_norm": {
+      "max_abs_diff": 3.381516913703031e-09,
+      "mean_abs_diff": 1.2951939860878124e-12,
+      "pearson_r": 1.0,
+      "relative_frobenius": 3.4365638847354266e-08
+    },
+    "slaney_no_norm": {
+      "max_abs_diff": 0.9998916350394206,
+      "mean_abs_diff": 0.003997156042712861,
+      "pearson_r": 0.024644783354271498,
+      "relative_frobenius": 0.9996544963428774
+    },
+    "slaney_slaney_norm": {
+      "max_abs_diff": 0.08316434919834137,
+      "mean_abs_diff": 8.735167753010027e-05,
+      "pearson_r": 0.04990092826250008,
+      "relative_frobenius": 1.343156127130903
+    }
+  },
+  "graph_mel": {
+    "dtype_in_graph": "float32",
+    "initializer": "frontend.mel",
+    "max": 0.08316434919834137,
+    "min": 0.0,
+    "nonzero": 2031,
+    "shape": [
+      1025,
+      250
+    ]
+  },
+  "hop_provenance": "unconfirmed: graph hop 441 versus data.wav_to_spec spec_hop_length 512; converter repository unreachable",
+  "kind": "oaf-drums-mel-filterbank-check",
+  "limitations": [
+    "The comparison covers the mel matrix only, not STFT window, padding, hop or dB floor.",
+    "FMAX is the default sample_rate/2; Magenta passes no explicit spec_fmax.",
+    "No audio or accuracy evidence: this is a graph-parameter check."
+  ],
+  "magenta_parameters": {
+    "area_normalisation": "slaney",
+    "fmax": 22050.0,
+    "fmin": 30.0,
+    "mel_scale": "htk",
+    "n_fft": 2048,
+    "n_mels": 250,
+    "sample_rate": 44100,
+    "source": "pinned magenta drums config plus librosa.feature.melspectrogram defaults"
+  },
+  "matches_htk_slaney_norm": true,
+  "model": {
+    "huggingface_repo_commit": "771fd5529062b9f6f0b58f01cc4b9819db046f4a",
+    "sha256": "23d4b05ce7e9715bdb4396823d68bc886e8a958fa9f6266c0f7132b78098b521",
+    "size_bytes": 5966247,
+    "url": "https://huggingface.co/thebluescreen/oaf-drums-onnx/resolve/main/oaf_drums.onnx",
+    "verified_before_load": true
+  },
+  "schema_version": 1
+}

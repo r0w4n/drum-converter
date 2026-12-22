@@ -1,11 +1,11 @@
 # Experiment: compare E-GMD Onsets and Frames drums with ADTOF
 
-- **Status:** complete for the offline contract, graph front end, mapping, deterministic fixtures and CPU probe cost; hop provenance, real identical-stem comparison, disjoint evaluation, browser cost and corrected-chart burden are unmeasured or unconfirmed
+- **Status:** complete for the offline contract, graph front end (including the mel filterbank), mapping, deterministic fixtures and CPU probe cost; hop provenance, real identical-stem comparison, disjoint evaluation, browser cost and corrected-chart burden are unmeasured or unconfirmed
 - **Owner / issue:** [r0w4n/drum-converter#161](https://github.com/r0w4n/drum-converter/issues/161), under DC16; primary dependency [#160](https://github.com/r0w4n/drum-converter/issues/160) (DC15) is **closed as completed** (state `closed`, reason `completed`, closed 2026-12-22T16:57:24Z; checked against the GitHub issue API on 2026-12-22)
 - **Date:** 2026-12-22
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) (accepted) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model or dataset is adopted here.
-- **Tool:** [`research/oaf-drums/oaf_contract.py`](../../../research/oaf-drums/oaf_contract.py), [`research/oaf-drums/compare_oaf_adtof.py`](../../../research/oaf-drums/compare_oaf_adtof.py) and [`research/oaf-drums/run_onnx.py`](../../../research/oaf-drums/run_onnx.py)
-- **Machine-readable reports:** [`research/oaf-drums/output/2026-12-22-oaf-drums-onnx-probe.json`](../../../research/oaf-drums/output/2026-12-22-oaf-drums-onnx-probe.json) and [`research/oaf-drums/output/2026-12-22-oaf-adtof-fixture-comparison.json`](../../../research/oaf-drums/output/2026-12-22-oaf-adtof-fixture-comparison.json)
+- **Tool:** [`research/oaf-drums/oaf_contract.py`](../../../research/oaf-drums/oaf_contract.py), [`research/oaf-drums/compare_oaf_adtof.py`](../../../research/oaf-drums/compare_oaf_adtof.py), [`research/oaf-drums/run_onnx.py`](../../../research/oaf-drums/run_onnx.py) and [`research/oaf-drums/check_mel.py`](../../../research/oaf-drums/check_mel.py)
+- **Machine-readable reports:** [`research/oaf-drums/output/2026-12-22-oaf-drums-onnx-probe.json`](../../../research/oaf-drums/output/2026-12-22-oaf-drums-onnx-probe.json), [`research/oaf-drums/output/2026-12-22-oaf-mel-filterbank-check.json`](../../../research/oaf-drums/output/2026-12-22-oaf-mel-filterbank-check.json) and [`research/oaf-drums/output/2026-12-22-oaf-adtof-fixture-comparison.json`](../../../research/oaf-drums/output/2026-12-22-oaf-adtof-fixture-comparison.json)
 - **Protocol:** [`research/evaluation/protocol-v1.json`](../../../research/evaluation/protocol-v1.json) (`dc02-v1`) for the 50 ms primary matching rule
 
 ## Hypothesis
@@ -44,7 +44,7 @@ Development, validation and held-out data are not used here: the only inputs are
 ## Parameters
 
 - Input contract: mono, 44.1 kHz, float32 in `[-1, 1]`, at least 2049 samples. The documented minimum is enforced even though the measured graph accepted 2048 samples.
-- Output contract: `samples // 441 + 1` frames at 100 fps; frame `i` is `i / 100` s as a package convention; eight columns in the order 36, 38, 48, 42, 51, 53, 49, 75. Inspecting the pinned ONNX graph (SHA-256 above) on 2026-12-22 shows a reflect pad of 1024 samples on each side, an STFT with frame length 2048, hop 441, periodic Hann window and one-sided output, a 250-bin mel matrix of shape 1025x250, then `10*log10(max(mel, 1e-10))` and a per-input max normalisation with an 80 dB floor. The pinned Magenta `drums` config (`c15687e`) sets `sample_rate=44100`, `spec_type='mel'`, `spec_mel_htk=True`, `spec_log_amplitude=True`, `spec_n_bins=250`, `spec_fmin=30.0`, `hop_length=441` and the inherited default `spec_hop_length=512`; `data.wav_to_spec` uses `librosa.feature.melspectrogram` (n_fft default 2048, `hop_length=spec_hop_length`, centred framing) then `librosa.power_to_db`. The export's window length, centred framing, mel bands and dB floor are consistent with that Magenta path, but its 441-sample hop matches `hop_length`, not the `spec_hop_length` that `data.wav_to_spec` reads, and the export's reflect padding is not asserted to equal librosa's version-dependent pad mode; the converter repository is unreachable, so the hop choice and the mel filter coefficients are not confirmed against the converter.
+- Output contract: `samples // 441 + 1` frames at 100 fps; frame `i` is `i / 100` s as a package convention; eight columns in the order 36, 38, 48, 42, 51, 53, 49, 75. Inspecting the pinned ONNX graph (SHA-256 above) on 2026-12-22 shows a reflect pad of 1024 samples on each side, an STFT with frame length 2048, hop 441, periodic Hann window and one-sided output, a 250-bin mel matrix of shape 1025x250, then `10*log10(max(mel, 1e-10))` and a per-input max normalisation with an 80 dB floor. The pinned Magenta `drums` config (`c15687e`) sets `sample_rate=44100`, `spec_type='mel'`, `spec_mel_htk=True`, `spec_log_amplitude=True`, `spec_n_bins=250`, `spec_fmin=30.0`, `hop_length=441` and the inherited default `spec_hop_length=512`; `data.wav_to_spec` uses `librosa.feature.melspectrogram` (n_fft default 2048, `hop_length=spec_hop_length`, centred framing) then `librosa.power_to_db`. The export's window length, centred framing, mel bands and dB floor are consistent with that Magenta path, but its 441-sample hop matches `hop_length`, not the `spec_hop_length` that `data.wav_to_spec` reads, and the export's reflect padding is not asserted to equal librosa's version-dependent pad mode. The graph's 1025x250 mel matrix was compared with the filters those Magenta parameters imply: HTK spacing with librosa's default Slaney area normalisation matches to float32 rounding (max absolute difference 3.38e-9, relative Frobenius error 3.44e-8, Pearson r 1.0), while Slaney spacing differs by 0.083 and HTK without area normalisation by 0.995 (see the mel filterbank check JSON). The converter repository is unreachable, so the 441-sample hop choice remains unconfirmed against the converter even though the mel coefficients now match.
 - Onset threshold 0.5, strictly greater. Velocity `int(clip(v, 0, 1) * 127)`; missing or non-finite velocity stays `null`.
 - Product projection: kick, snare, tom, hi-hat stay; ride, ride bell and crash become cymbal; clave is excluded because it is not a product class.
 - Detailed truth is disjoint: only reference ride and crash events are scored. Reference ride bell is excluded as ambiguous, and an unlabeled cymbal is not ride or crash truth.
@@ -76,6 +76,12 @@ python3 research/oaf-drums/compare_oaf_adtof.py \
 /tmp/oafenv/bin/python research/oaf-drums/run_onnx.py \
   --model /tmp/oaf/oaf_drums.onnx \
   --output research/oaf-drums/output/2026-12-22-oaf-drums-onnx-probe.json
+
+# Optional mel filterbank comparison against the Magenta parameters
+# (needs numpy + onnx and the same cached ONNX file; SKIPs without them).
+/tmp/oafenv/bin/python research/oaf-drums/check_mel.py \
+  --model /tmp/oaf/oaf_drums.onnx \
+  --output research/oaf-drums/output/2026-12-22-oaf-mel-filterbank-check.json
 
 # Record lint before submission.
 python3 scripts/lint_research_records.py
@@ -121,6 +127,19 @@ The probe verified the pinned size and SHA-256 before loading. On the determinis
 | Amplitude 1.0 versus 0.5 | onset mean 0.009164 versus 0.012917 | the log-mel front end is not amplitude invariant |
 
 Column maxima on the synthetic fixture are not musical detections: no column exceeded 0.5 there. They are recorded only to show the graph runs in the pinned order, which the mapping tests then exercise independently.
+
+### Mel filterbank versus the Magenta parameters
+
+The `frontend.mel` initializer is a 1025x250 float32 matrix (2031 non-zero values, maximum 0.083164). It was compared with mel filters computed from `sample_rate=44100`, `n_fft=2048`, `n_mels=250`, `fmin=30`, `fmax=22050` for both mel scales and both normalisation choices:
+
+| Spacing / normalisation | Max absolute difference | Relative Frobenius | Pearson r |
+| --- | ---: | ---: | ---: |
+| HTK / Slaney area (Magenta parameters) | 3.38e-9 | 3.44e-8 | 1.0 |
+| HTK / none | 0.9954 | 0.9887 | 0.6385 |
+| Slaney / Slaney area | 0.08316 | 1.343 | 0.0499 |
+| Slaney / none | 0.9999 | 0.9997 | 0.0246 |
+
+The match is discriminative: only HTK spacing with Slaney area normalisation reproduces the graph, and the residual 3.38e-9 is float32 rounding. This confirms the mel filter coefficients and spacing. It does not settle the hop: the graph uses 441 samples while `data.wav_to_spec` reads `spec_hop_length=512`, and the converter repository is unreachable.
 
 ### CPU probe cost
 
@@ -177,12 +196,13 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 | Browser latency, end-to-end cost | unmeasured | No browser or device run; the CPU probe excludes audio decode, browser and UI cost |
 | Real corrected-chart burden | unmeasured | Fixture burden is not a user study |
 | Checkpoint and converter rights | unverified | Checkpoint not downloaded or hashed; converter repository returns HTTP 404, so its source and terms could not be read |
-| Feature extraction front end | verified in the graph; hop provenance unconfirmed | Graph inspection gives a 2048-sample periodic Hann STFT at hop 441 with 1024-sample reflect padding, 250 mel bins, log10 dB and an 80 dB floor. The Magenta `drums` config also defines `hop_length=441`, but `data.wav_to_spec` reads `spec_hop_length=512`; the unreachable converter prevents confirming which value was exported |
+| Feature extraction front end | mel filterbank verified; hop provenance unconfirmed | Graph inspection gives a 2048-sample periodic Hann STFT at hop 441 with 1024-sample reflect padding, 250 mel bins, log10 dB and an 80 dB floor. The graph mel matrix matches HTK spacing with Slaney area normalisation at the Magenta parameters to float32 rounding (max absolute difference 3.38e-9). The Magenta `drums` config also defines `hop_length=441`, but `data.wav_to_spec` reads `spec_hop_length=512`; the unreachable converter prevents confirming which hop value was exported |
 | Primary dependency #160 | satisfied | GitHub reports #160 `closed` with reason `completed` (closed 2026-12-22T16:57:24Z); the checkout itself carries no issue state |
 
 ## Limitations
 
 - The ONNX probe uses synthetic click/noise audio, not drum music. Its onset and velocity values are contract evidence, not accuracy evidence.
+- The mel comparison covers only the filterbank matrix, using `fmax` defaulted to 22050 Hz. STFT window, padding, hop and the dB floor are read from the graph but not cross-checked against a Magenta runtime, and hop provenance remains unconfirmed.
 - The event comparison uses hand-written deterministic charts, not model output. The OAF and ADTOF rows do not measure either model on real audio.
 - Only one CPU runtime was probed. Its peak RSS and wall time are single-run values on shared CI hardware and show order of magnitude, not a latency guarantee. Browser, WebGPU, mobile and user hardware cost remain unmeasured.
 - Ride bell and cowbell cannot be distinguished from the model output, so bell metrics are excluded rather than guessed.

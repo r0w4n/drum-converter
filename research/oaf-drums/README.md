@@ -32,10 +32,14 @@ model card. E-GMD's CC BY 4.0 covers the data, not the weights or the code.
 - A hit is `onset_prob > 0.5`; velocity is `int(clip(v, 0, 1) * 127)`.
 - Frame `i` is `i / 100` s as a package convention. The pinned ONNX graph
   (verified by SHA-256) uses a 1024-sample reflect pad, a 2048-sample periodic
-  Hann STFT at hop 441, 250 mel bins, log10 dB and an 80 dB floor. The hop
-  matches the Magenta `drums` config's `hop_length=441` but not its default
-  `spec_hop_length=512`; the converter repository is unreachable, so hop
-  provenance and the mel filter coefficients are unconfirmed.
+  Hann STFT at hop 441, 250 mel bins, log10 dB and an 80 dB floor. The graph's
+  1025x250 mel matrix matches the HTK mel filters implied by the Magenta
+  parameters (250 bins, fmin 30, fmax 22050, n_fft 2048) with librosa's default
+  Slaney area normalisation to float32 rounding (max absolute difference
+  3.4e-9); `check_mel.py` records that comparison. The hop matches the Magenta
+  `drums` config's `hop_length=441` but not the `spec_hop_length=512` that
+  `data.wav_to_spec` reads, and the converter repository is unreachable, so hop
+  provenance remains unconfirmed.
 
 The measured graph emitted raw velocity below 0 and above 1, so clipping is
 required. Missing velocity stays `null`; it is never turned into 0.
@@ -55,9 +59,15 @@ python3 research/oaf-drums/compare_oaf_adtof.py \
 python3 research/oaf-drums/run_onnx.py \
   --model /path/to/oaf_drums.onnx \
   --output research/oaf-drums/output/2026-12-22-oaf-drums-onnx-probe.json
+
+# Optional mel filterbank comparison. Needs numpy + onnx and the same cached
+# ONNX file; without them it prints SKIP and exits 0.
+python3 research/oaf-drums/check_mel.py \
+  --model /path/to/oaf_drums.onnx \
+  --output research/oaf-drums/output/2026-12-22-oaf-mel-filterbank-check.json
 ```
 
-The probe refuses a file whose size or SHA-256 differs from the pin above.
+Both probes refuse a file whose size or SHA-256 differs from the pin above.
 
 ## What the offline evidence shows
 
@@ -67,6 +77,11 @@ The probe refuses a file whose size or SHA-256 differs from the pin above.
   swaps ride and crash, shifts ride bell, and swaps hi-hat and tom. In the event
   fixture the detailed ride/crash macro F1 falls from 0.392857 to 0.2 while the
   common five-class view still looks plausible.
+- The graph's mel matrix matches HTK spacing with Slaney area normalisation
+  (max absolute difference 3.4e-9); Slaney spacing differs by 0.083 and HTK
+  without area normalisation by 0.995, so the match is discriminative. The hop
+  (441 in the graph versus `spec_hop_length=512` in `data.wav_to_spec`) is still
+  unconfirmed.
 - Pitch 53 is ambiguous between ride bell and cowbell, so bell truth is
   excluded from scoring rather than guessed.
 - Chunked inference is **not** parity-equivalent: at 0.5 s chunks all 204
