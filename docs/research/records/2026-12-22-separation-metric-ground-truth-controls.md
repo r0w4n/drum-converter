@@ -60,7 +60,7 @@ untouched.
 | Dataset | Synthetic additive fixture | seed `20261222`; parameter SHA-256 `784c5a7cb70ce3a54579735785b396187024ac4cd70f1a4c32402ad87366d509` | Repository-generated; no third-party material | N/A - deterministic fixture, no real split |
 | Separation model | None used | N/A - no model was run | N/A - no model is adopted | N/A - no model output exists |
 | Transcription model | None used | N/A - no model was run | N/A - no model is adopted | N/A - no model output exists |
-| Control harness | `drum_bench.separation_controls` | schema 1; report SHA-256 `3d6aae5a38b62f9e23ec1b07d747e62eada2b88b8a56d0d57621ca3b26e8930c` | Repository code | N/A - metric validation |
+| Control harness | `drum_bench.separation_controls` | schema 1; report SHA-256 `5bcdfa24f0434b4c8c5463ac61e45a6f5200f10eb0f5216c696f29549fd3bd6b` | Repository code | N/A - metric validation |
 
 No recording appears in more than one split because no dataset recording is
 used. The fixture is generated from a fixed seed and contains no personal or
@@ -103,7 +103,7 @@ report.
 - Number of runs and aggregation: one deterministic run; no statistical aggregation applies.
 - Raw artifacts and logs location: the committed report under `benchmark/records/` and the test module.
 - Steps for another agent to reproduce: install the pinned benchmark environment, regenerate the report with the command below and run the focused tests.
-- Known nondeterminism: none expected. The fixture uses NumPy's PCG64 generator and the report contains no timestamps or git state. Cross-platform trigonometric rounding could in principle move a last-bit value; a test compares the committed report with a fresh run.
+- Known nondeterminism: none in the committed report. BLAS dot-product reductions can reorder with CPU or thread count, so report floats are canonicalised to six decimals; the fixture itself is seeded and the report contains no timestamps or git state. A test compares the committed report with a fresh run.
 
 ## Metrics
 
