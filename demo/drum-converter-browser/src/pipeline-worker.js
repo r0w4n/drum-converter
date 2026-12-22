@@ -49,6 +49,27 @@ function transferable(bytes) {
   return bytes instanceof ArrayBuffer ? bytes : bytes?.buffer;
 }
 
+/** Channel-major Float64 slice, matching the separation pipeline's input. */
+function sliceChannelMajor64(samples, channels, nSamples, start, end) {
+  const length = end - start;
+  const out = new Float64Array(channels * length);
+  for (let channel = 0; channel < channels; channel++) {
+    const offset = channel * nSamples;
+    out.set(samples.subarray(offset + start, offset + end), channel * length);
+  }
+  return out;
+}
+
+/** Trim channel-major context to the exact excerpt as transferable Float32. */
+function trimContext(processed, channels, contextLength, offset, length) {
+  const out = new Float32Array(channels * length);
+  for (let channel = 0; channel < channels; channel++) {
+    const source = channel * contextLength + offset;
+    out.set(processed.subarray(source, source + length), channel * length);
+  }
+  return out;
+}
+
 async function runJob(id, payload) {
   const controller = new AbortController();
   activeJob = { id, controller };
@@ -67,6 +88,7 @@ async function runJob(id, payload) {
     nSamples,
     monoMixture,
     chunking = {},
+    auditionRegion = null,
   } = payload;
 
   postProgress(id, STAGE.LOAD_SEPARATION, 0.03);
@@ -78,6 +100,66 @@ async function runJob(id, payload) {
   throwIfAborted(signal);
   timings.separationLoad = performance.now() - mark;
   mark = performance.now();
+
+  // Focused preview: separate the excerpt together with its surrounding
+  // context, then trim back to the exact excerpt. This runs before the full
+  // song so a passage is auditionable without waiting for the whole file.
+  if (auditionRegion) {
+    const { start, end, contextStart, contextEnd } = auditionRegion;
+    const length = end - start;
+    const contextLength = contextEnd - contextStart;
+    if (length > 0 && contextLength > 0 && length < nSamples) {
+      postProgress(id, STAGE.AUDITION, 0.05, "excerpt + context");
+      const previewInput = sliceChannelMajor64(
+        samples,
+        channels,
+        nSamples,
+        contextStart,
+        contextEnd,
+      );
+      const preview = await separateDrumsChunked({
+        ort,
+        session: separation.session,
+        samples: previewInput,
+        channels,
+        nSamples: contextLength,
+        signal,
+        chunkSamples: chunking.separationChunkSamples,
+        overlapSamples: chunking.separationOverlapSamples,
+        onProgress: (done, total) =>
+          postProgress(
+            id,
+            STAGE.AUDITION,
+            0.05 + 0.06 * (done / total),
+            `${done}/${total} chunks`,
+          ),
+      });
+      throwIfAborted(signal);
+      const excerptBacking = trimContext(
+        preview.drumless,
+        channels,
+        contextLength,
+        start - contextStart,
+        length,
+      );
+      self.postMessage(
+        partialMessage(id, STAGE.AUDITION, {
+          audition: {
+            samples: excerptBacking,
+            channels,
+            nSamples: length,
+            start,
+            end,
+            contextStart,
+            contextEnd,
+          },
+        }),
+        [excerptBacking.buffer],
+      );
+      timings.audition = performance.now() - mark;
+      mark = performance.now();
+    }
+  }
 
   const separated = await separateDrumsChunked({
     ort,

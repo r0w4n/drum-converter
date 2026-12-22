@@ -120,6 +120,27 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
 
       <section class="card">
         <h2>3. Convert</h2>
+        <p class="muted">
+          Optionally audition one passage first. Start/end are exact sample
+          boundaries; context keeps the surrounding audio during separation and
+          is trimmed back afterwards. Leave the end empty to use the whole file.
+          The passage is separated before the rest of the song, so it becomes
+          playable without waiting for the full run.
+        </p>
+        <div class="row excerpt-row">
+          <label>
+            Excerpt start (s)
+            <input id="excerpt-start" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label>
+            Excerpt end (s)
+            <input id="excerpt-end" type="number" min="0" step="0.01" placeholder="whole file" />
+          </label>
+          <label>
+            Context (s)
+            <input id="excerpt-context" type="number" min="0" step="0.1" value="1" />
+          </label>
+        </div>
         <div class="row">
           <button id="run-button" disabled>Separate, transcribe and export</button>
           <button id="cancel-button" disabled>Cancel</button>
@@ -161,24 +182,10 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
       <section id="audition" class="card audition" hidden>
         <h2>5. Audition a passage</h2>
         <p class="muted">
-          Loop one passage and A/B the original against the separated backing. Playback is
-          local and does not change the exported WAV or MIDI. Leave the end empty to
-          audition the whole file.
+          Loop the passage chosen in step 3 and A/B the original against the separated
+          backing. Playback is local and does not change the exported WAV or MIDI.
+          Changing the excerpt fields re-slices the already loaded audio.
         </p>
-        <div class="row excerpt-row">
-          <label>
-            Start (s)
-            <input id="excerpt-start" type="number" min="0" step="0.01" value="0" />
-          </label>
-          <label>
-            End (s)
-            <input id="excerpt-end" type="number" min="0" step="0.01" placeholder="whole file" />
-          </label>
-          <label>
-            Context (s)
-            <input id="excerpt-context" type="number" min="0" step="0.1" value="1" />
-          </label>
-        </div>
         <div class="row audition-controls">
           <button id="audition-play" type="button" disabled aria-label="Play or resume the passage">
             Play

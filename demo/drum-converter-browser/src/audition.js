@@ -107,6 +107,33 @@ export function trimToExcerpt(processed, channels, region) {
   );
 }
 
+/**
+ * Build playable audition data from a separated backing that covers
+ * `region.contextStart..contextEnd`.
+ *
+ * The context is trimmed back to the exact excerpt, so the backing keeps the
+ * model's boundary context while the loop still starts and ends on the exact
+ * requested samples. The drums are recovered as `original - backing`, which
+ * makes 0 % return the backing and 100 % reconstruct the original.
+ *
+ * @param {object} options
+ * @param {Float32Array} options.original channel-major excerpt (`region.length`)
+ * @param {Float32Array} options.backingContext channel-major over the context
+ * @param {number} options.channels
+ * @param {object} options.region result of `selectExcerpt`
+ */
+export function buildAuditionData({ original, backingContext, channels, region } = {}) {
+  if (!original || !backingContext || !region) {
+    throw new TypeError("original, backingContext and region are required");
+  }
+  const backing = trimToExcerpt(backingContext, channels, region);
+  if (original.length !== backing.length) {
+    throw new RangeError("original must match the excerpt length");
+  }
+  const drums = subtractSamples(original, backing);
+  return { backing, drums, original, channels, nSamples: region.length };
+}
+
 /** Element-wise a + b. */
 export function addSamples(a, b) {
   if (a.length !== b.length) throw new RangeError("sample arrays must have the same length");

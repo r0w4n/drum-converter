@@ -11,6 +11,7 @@ import test from "node:test";
 
 import {
   addSamples,
+  buildAuditionData,
   createAuditionSession,
   createAuditionTransport,
   matchedAuditionGain,
@@ -109,6 +110,48 @@ test("exact slicing preserves stereo, silence and source position", () => {
   // The silence at sample 10 is outside this excerpt but still present in the source.
   assert.equal(channelMajor[10], 0);
   assert.equal(sliceChannelMajor(channelMajor, channels, nSamples, 10, 11)[0], 0);
+});
+
+test("excerpt-plus-context separation is trimmed back to exact excerpt samples", () => {
+  const channels = 2;
+  const total = 100;
+  const region = selectExcerpt({
+    startSample: 30,
+    endSample: 50,
+    totalSamples: total,
+    contextSamples: 10,
+  });
+  const original = new Float32Array(channels * region.length);
+  for (let c = 0; c < channels; c++) {
+    for (let i = 0; i < region.length; i++) {
+      original[c * region.length + i] = (c + 1) * 0.1 + i * 0.001;
+    }
+  }
+
+  // The worker processes the whole context; the excerpt part of that backing
+  // is known, and the context outside it must not leak into the loop.
+  const backingContext = new Float32Array(channels * region.contextLength);
+  const offset = region.start - region.contextStart;
+  for (let c = 0; c < channels; c++) {
+    for (let i = 0; i < region.contextLength; i++) {
+      backingContext[c * region.contextLength + i] = (i % 7) * 0.01 + c * 0.05;
+    }
+    for (let i = 0; i < region.length; i++) {
+      backingContext[c * region.contextLength + offset + i] =
+        original[c * region.length + i] - 0.02;
+    }
+  }
+
+  const data = buildAuditionData({ original, backingContext, channels, region });
+  assert.equal(data.nSamples, region.length);
+  assert.equal(data.backing.length, channels * region.length);
+  assert.equal(data.backing[0], backingContext[offset], "loop starts at the excerpt boundary");
+  assertClose(mixAudition({ backing: data.backing, drums: data.drums, drumLevel: 0 }), data.backing, 0);
+  assertClose(mixAudition({ backing: data.backing, drums: data.drums, drumLevel: 1 }), original);
+  assert.throws(
+    () => buildAuditionData({ original: new Float32Array(3), backingContext, channels, region }),
+    RangeError,
+  );
 });
 
 test("impulse train: 0 % drums is the backing, 100 % reconstructs the original", () => {

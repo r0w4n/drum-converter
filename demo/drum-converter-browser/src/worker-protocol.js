@@ -21,6 +21,7 @@ export const MESSAGE = Object.freeze({
 export const STAGE = Object.freeze({
   LOAD_SEPARATION: "load-separation",
   SEPARATION: "separation",
+  AUDITION: "audition",
   DRUMLESS_EXPORT: "drumless-export",
   LOAD_ADTOF: "load-adtof",
   DRUM_FEATURES: "drum-features",
@@ -33,6 +34,7 @@ export const STAGE = Object.freeze({
 export const STAGE_LABELS = Object.freeze({
   [STAGE.LOAD_SEPARATION]: "Loading Open-Unmix drums model",
   [STAGE.SEPARATION]: "Separating drums (chunked)",
+  [STAGE.AUDITION]: "Separating the audition passage",
   [STAGE.DRUMLESS_EXPORT]: "Encoding drumless WAV",
   [STAGE.LOAD_ADTOF]: "Loading ADTOF model",
   [STAGE.DRUM_FEATURES]: "Extracting features from the drum stem",

@@ -354,14 +354,18 @@ export rather than a reproducible upstream constant.
 
 ## Auditioning a passage
 
-Once separation finishes (the drumless partial result), the page reveals an
-audition card. It loops one passage on a single Web Audio clock and lets you:
+The excerpt fields live in the Convert card and are visible before a run. Start
+and end are exact sample boundaries, and context is the surrounding audio kept
+while separating. When a sub-excerpt is chosen, the worker separates the excerpt
+together with its context **before** the full song and posts a preview, so the
+passage is playable without waiting for the whole run; the context is trimmed
+back to the exact excerpt afterwards. The full separation is retained, so
+editing the excerpt fields later re-slices the already loaded backing instead of
+running the pipeline again.
 
-- choose exact start/end seconds and surrounding context. The excerpt is sliced
-  on integer sample boundaries, keeping the context and then trimming it back
-  exactly, so silence, stereo, tails and source position are preserved. The
-  separator already ran on the full file, so context here is exact extraction,
-  not extra model padding;
+Once a passage is loaded, the audition card loops it on a single Web Audio clock
+and lets you:
+
 - play, pause, seek and loop with mouse, touch or keyboard (Space, Left/Right,
   `L`, `[` and `]`);
 - change the drum level while it plays: 0 % returns the backing and 100 %
@@ -371,11 +375,11 @@ audition card. It loops one passage on a single Web Audio clock and lets you:
   matched gain is bounded by the worst-case peak so it cannot clip; it only
   changes monitoring and never the exported WAV or MIDI.
 
-`src/audition.js` is DOM-free: excerpt selection/trimming, the mix, level
-matching, peak protection, the clock/loop transport and the worker-message
-generation guard are unit tested. `src/audition-player.js` owns the Web Audio
-graph and is tested with a fake context. A transcription failure or
-cancellation after separation leaves the passage playable.
+`src/audition.js` is DOM-free: excerpt selection/trimming, the excerpt-plus-context
+assembly, the mix, level matching, peak protection, the clock/loop transport and
+the worker-message generation guard are unit tested. `src/audition-player.js`
+owns the Web Audio graph and is tested with a fake context. A transcription
+failure or cancellation after separation leaves the passage playable.
 
 Focused verification:
 
