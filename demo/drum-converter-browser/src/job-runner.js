@@ -73,6 +73,16 @@ export function createJobRunner({
     return worker;
   }
 
+  /**
+   * Replace the active job with a new one. The previous worker is terminated
+   * before the new one starts, so a late message from the superseded run can
+   * never reach the callbacks or replace the current output.
+   */
+  function retry(id, payload, transfer = []) {
+    if (worker) terminate();
+    return start(id, payload, transfer);
+  }
+
   function cancel() {
     if (!worker) return false;
     const id = jobId;
@@ -84,6 +94,7 @@ export function createJobRunner({
 
   return {
     start,
+    retry,
     cancel,
     terminate,
     handleMessage,

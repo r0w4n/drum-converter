@@ -93,6 +93,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/wav.js` | 16-bit PCM WAV encoder |
 | `src/song-package.js` | Versioned `.rudimentsong` ZIP reader/writer: manifest, events, tempo, edits and safety limits |
 | `src/backing-session.js` | Offline backing session: WAV decode, exact sample clock, package reopen, chart-optional state and resource release |
+| `src/resource-report.js` | Header-based size estimates, storage checks, stage/counter recorder and redacted local reports |
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
 | `test/dsp-browser.html` | Browser DSP-only timing/heap probe (no ONNX) |
@@ -448,6 +449,43 @@ node --test test/backing-session.test.mjs
 # including a three-minute stereo song:
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- \
   --synthetic-models --backing --seconds 180
+```
+
+## Resource measurement and safe rejection
+
+`src/resource-report.js` measures the existing browser path before changing any
+memory behaviour:
+
+- `readAudioMetadata` reads the WAV header for an exact frame count, duration,
+  decoded size, exported WAV size and peak working estimate **before** samples
+  are allocated. Compressed containers (MP3/FLAC/OGG/M4A) report the duration as
+  unknown rather than guessing; decoding remains the authority.
+- `assessResources` compares those estimates with the file size, the browser
+  storage quota (`navigator.storage.estimate()`) and documented limits. A
+  missing quota is *unobservable*, never zero; a measured zero is a real zero
+  and rejects a non-zero requirement.
+- Rejections carry an actionable fallback: choose a shorter excerpt, or import
+  a backing WAV without a chart (the existing local playback path).
+- `createResourceRecorder` records stage timings and counters for model
+  transfer, verification, session creation, separation DSP, ADTOF inference,
+  first playable output, chart and export. Counters keep a measured `0`
+  distinct from `null` (not observable). The worker's WASM high-water mark is
+  observed; worker JS heap and GPU memory are listed as unobservable.
+- `redactReport` keeps only numbers, booleans and short enumerated labels. It
+  drops audio buffers, filenames, paths, URLs and free-form error text, so the
+  report can be shown in the page or saved locally without personal data.
+
+The worker includes the report in its partial and final messages; the page
+renders it under Results. Cancellation is available from the Cancel button
+(touch or mouse), the keyboard Escape key and the existing focus order.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node --test test/resource-report.test.mjs test/job-runner.test.mjs \
+  test/backing-session.test.mjs test/separation.test.mjs test/inference.test.mjs
+npm test
 ```
 
 ## Tests

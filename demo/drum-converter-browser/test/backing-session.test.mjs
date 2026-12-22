@@ -210,6 +210,29 @@ test("a later chart updates the package without replacing the audio", () => {
   assert.equal(readSongPackage(updated.packageBytes).manifest.processing.identity, "separation+adtof");
 });
 
+test("a failed chart update retains the completed backing and its last package", () => {
+  let fail = false;
+  const session = createBackingSession({
+    writePackage: (input) => {
+      if (fail) throw new Error("quota exceeded while updating the chart");
+      return writeSongPackage(input);
+    },
+  });
+  const entry = session.fromResult({
+    backingWav: stereoBacking(),
+    manifest: { processing: { identity: "separation-only" } },
+  });
+  const previousPackage = entry.packageBytes;
+  fail = true;
+  const updated = session.updateChart({ drumsMidi: drumsMidi() });
+  assert.equal(updated.chart.available, true);
+  assert.equal(updated.packageBytes, previousPackage, "the last good package is kept");
+  assert.match(updated.exportError.message, /quota exceeded/);
+  assert.equal(updated.nSamples, FRAMES);
+  assert.equal(session.current, updated);
+  assert.equal(session.hasBacking, true);
+});
+
 test("package offsets and audio hash stay validated on reopen", () => {
   const backing = stereoBacking();
   const bytes = writeSongPackage({

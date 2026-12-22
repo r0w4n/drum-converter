@@ -38,6 +38,12 @@ import {
   verifyModelIdentity,
 } from "./model-manifest.js";
 import { stageLabel } from "./worker-protocol.js";
+import {
+  assessResources,
+  formatBytes,
+  formatResourceReport,
+  readAudioMetadata,
+} from "./resource-report.js";
 
 const elements = {
   fileInput: document.getElementById("file-input"),
@@ -65,6 +71,7 @@ const elements = {
   backingStatus: document.getElementById("backing-status"),
   backingFacts: document.getElementById("backing-facts"),
   heap: document.getElementById("heap"),
+  resourceReport: document.getElementById("resource-report"),
   audition: document.getElementById("audition"),
   excerptStart: document.getElementById("excerpt-start"),
   excerptEnd: document.getElementById("excerpt-end"),
@@ -96,6 +103,7 @@ const state = {
   runner: null,
   jobCounter: 0,
   decodeMs: 0,
+  resourceReport: null,
   partial: null,
   modelAvailable: false,
   manifest: null,
@@ -140,6 +148,39 @@ function setStage(label, fraction = null, detail = "") {
 function showError(message) {
   elements.error.hidden = false;
   elements.error.textContent = message;
+}
+
+/** Short, redacted estimate text before a run starts (no filename or path). */
+function describeAssessment(assessment) {
+  if (!assessment) return "";
+  const estimates = assessment.estimates || {};
+  const facts = [];
+  if (estimates.inputBytes !== null && estimates.inputBytes !== undefined) {
+    facts.push(`input ${formatBytes(estimates.inputBytes)}`);
+  }
+  if (estimates.durationSeconds !== null && estimates.durationSeconds !== undefined) {
+    facts.push(`duration ${estimates.durationSeconds.toFixed(2)} s`);
+  }
+  if (estimates.decodedBytes !== null && estimates.decodedBytes !== undefined) {
+    facts.push(`decoded ~${formatBytes(estimates.decodedBytes)}`);
+  }
+  if (estimates.outputBytes !== null && estimates.outputBytes !== undefined) {
+    facts.push(`output ~${formatBytes(estimates.outputBytes)}`);
+  }
+  if (estimates.peakWorkingBytes !== null && estimates.peakWorkingBytes !== undefined) {
+    facts.push(`peak working ~${formatBytes(estimates.peakWorkingBytes)}`);
+  }
+  if (assessment.storage?.checked) {
+    facts.push(`storage ${formatBytes(assessment.storage.availableBytes)} available`);
+  } else if (assessment.storage) {
+    facts.push("storage not observable");
+  }
+  const lines = facts.length ? [`Resource estimate: ${facts.join(", ")}.`] : [];
+  for (const warning of assessment.warnings || []) lines.push(`Note: ${warning}.`);
+  for (const rejection of assessment.rejections || []) {
+    lines.push(`Cannot start: ${rejection.message}` + (rejection.fallback ? ` ${rejection.fallback}` : ""));
+  }
+  return lines.join("\n");
 }
 
 function clearError() {
@@ -681,6 +722,13 @@ function renderResult(result) {
   if (performance.memory) parts.push(`${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)} MiB page JS heap`);
   elements.heap.textContent = `After the run: ${parts.join(", ") || "memory not observable"}.`;
 
+  if (result.resources) {
+    state.resourceReport = result.resources;
+    if (elements.resourceReport) {
+      elements.resourceReport.textContent = formatResourceReport(result.resources);
+    }
+  }
+
   renderOnsets(result.onsets.drums, result.onsets.mixture, result.onsets.drumFrames);
   elements.downloadDrumsMidi.href = objectUrl(
     new Blob([result.exports.drumsMidi], { type: "audio/midi" }),
@@ -701,14 +749,41 @@ async function run() {
   clearDownloads();
   elements.results.hidden = true;
   state.partial = null;
+  state.resourceReport = null;
+  if (elements.resourceReport) elements.resourceReport.textContent = "";
   const controller = new AbortController();
   state.controller = controller;
   const signal = controller.signal;
   setBusy(true);
   try {
     setStage("Decoding audio", 0.03);
-    const decodeStarted = performance.now();
     const fileBuffer = await state.file.arrayBuffer();
+    // Estimate from the header before decoding allocates samples. A WAV gives
+    // an exact frame count; compressed containers report an unknown duration.
+    const metadata = readAudioMetadata(fileBuffer);
+    let storage = null;
+    if (navigator.storage?.estimate) {
+      try {
+        const estimate = await navigator.storage.estimate();
+        storage = { quotaBytes: estimate.quota, usageBytes: estimate.usage };
+      } catch {
+        // Storage is unobservable; assessResources records that instead of 0.
+      }
+    }
+    const assessment = assessResources({
+      inputBytes: fileBuffer.byteLength,
+      metadata,
+      storage,
+    });
+    state.resourceReport = assessment;
+    if (elements.resourceReport) {
+      elements.resourceReport.textContent = describeAssessment(assessment);
+    }
+    if (!assessment.ok) {
+      const first = assessment.rejections[0];
+      throw new Error(`${first.message}${first.fallback ? ` ${first.fallback}` : ""}`);
+    }
+    const decodeStarted = performance.now();
     const audioBuffer = await decodeAudioData(fileBuffer, { signal });
     throwIfAborted(signal);
     state.decodeMs = performance.now() - decodeStarted;
@@ -737,6 +812,10 @@ async function run() {
         setStage(stageLabel(message.stage), message.fraction, message.detail),
       onPartial: (message) => {
         state.partial = message.payload;
+        if (message.payload?.resources && elements.resourceReport) {
+          state.resourceReport = message.payload.resources;
+          elements.resourceReport.textContent = formatResourceReport(message.payload.resources);
+        }
         if (message.payload?.audition) {
           applyAuditionPreview(message.payload.audition, auditionToken);
         }
@@ -904,6 +983,14 @@ for (const input of [elements.excerptStart, elements.excerptEnd, elements.excerp
 }
 
 document.addEventListener("keydown", (event) => {
+  if (event.code === "Escape" && state.runner) {
+    event.preventDefault();
+    state.runner.cancel();
+    state.controller?.abort();
+    setStage("Cancelled", 0);
+    setBusy(false);
+    return;
+  }
   if (elements.audition.hidden || !state.audition.data) return;
   const tag = event.target?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
