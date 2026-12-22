@@ -193,6 +193,7 @@ SCNet remains **evaluation-only**: its records establish licence/provenance, an 
 | 2026-12-16 | [Opt-in model inclusion in the static build](records/2026-12-16-opt-in-model-inclusion-static-build.md) | complete (packaging) | `--include-models` copies exported ONNX files from the gitignored model directory and records their hashes, while still refusing tracked or committable weights. |
 | 2026-12-16 | [Static alpha packaging](records/2026-12-16-static-alpha-packaging.md) | complete (agent deliverable) | The alpha builds reproducibly for a project site with a model-integrity manifest; real-weight smoke and Pages deployment were deferred. |
 | 2026-12-16 | [Static alpha real-model validation](records/2026-12-16-static-alpha-real-model-validation.md) | complete (agent deliverable) | A locally served packaged page accepts the real manifest and runs the full path on a licensed clip; Pages deployment remains owner-only. |
+| 2026-12-22 | [Device qualification workloads](records/2026-12-22-device-qualification-workloads.md) | complete (offline contract); device evidence unmeasured | A deterministic workload runner and validator keep conversion and playback eligibility separate, reject crashes, broken outputs and monotonic retention, leave missing or unknown evidence unqualified, and never equate WASM bytes with total tab peak. |
 
 ### Velocity
 

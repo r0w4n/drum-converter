@@ -1,0 +1,68 @@
+[
+  {
+    "id": "wasm-control",
+    "requested": "wasm",
+    "used": "wasm",
+    "attempts": 1,
+    "unsupportedOperators": [],
+    "parity": { "compared": false, "passed": null, "maxAbsError": null },
+    "deviceLoss": false,
+    "fallback": "none",
+    "note": "Serial WASM is the control provider."
+  },
+  {
+    "id": "webgpu-parity-pass",
+    "requested": "webgpu",
+    "used": "webgpu",
+    "attempts": 1,
+    "unsupportedOperators": [],
+    "parity": { "compared": true, "passed": true, "maxAbsError": 0.00012 },
+    "deviceLoss": false,
+    "fallback": "none",
+    "note": "Adapter session completed with recorded parity."
+  },
+  {
+    "id": "webgpu-unsupported-operator",
+    "requested": "webgpu",
+    "used": "wasm",
+    "attempts": 1,
+    "unsupportedOperators": ["LayerNormalization"],
+    "parity": { "compared": false, "passed": null, "maxAbsError": null },
+    "deviceLoss": false,
+    "fallback": "clean",
+    "note": "Unsupported operator is recorded and WASM is used."
+  },
+  {
+    "id": "webgpu-device-loss",
+    "requested": "webgpu",
+    "used": "wasm",
+    "attempts": 2,
+    "unsupportedOperators": [],
+    "parity": { "compared": false, "passed": null, "maxAbsError": null },
+    "deviceLoss": true,
+    "fallback": "clean",
+    "note": "Device loss after one retry falls back to WASM."
+  },
+  {
+    "id": "webgpu-unbounded-retry",
+    "requested": "webgpu",
+    "used": "wasm",
+    "attempts": 5,
+    "unsupportedOperators": [],
+    "parity": { "compared": false, "passed": null, "maxAbsError": null },
+    "deviceLoss": true,
+    "fallback": "clean",
+    "note": "Negative control: a failed provider retried five times."
+  },
+  {
+    "id": "webgpu-parity-fail",
+    "requested": "webgpu",
+    "used": "webgpu",
+    "attempts": 1,
+    "unsupportedOperators": [],
+    "parity": { "compared": true, "passed": false, "maxAbsError": 0.42 },
+    "deviceLoss": false,
+    "fallback": "none",
+    "note": "Negative control: WebGPU kept despite failed parity."
+  }
+]
