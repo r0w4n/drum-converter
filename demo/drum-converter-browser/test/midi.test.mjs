@@ -5,6 +5,7 @@ import test from "node:test";
 
 import { CLASS_PITCHES, pickOnsets } from "../src/adtof/peak-picking.js";
 import { TICKS_PER_QUARTER, TEMPO_MICROSECONDS, writeMidi } from "../src/adtof/midi.js";
+import { createTempoMap } from "../src/tempo-map.js";
 
 function readVariableLength(bytes, offset) {
   let value = 0;
@@ -148,6 +149,120 @@ test("rejects invalid pitches and velocities", () => {
   assert.throws(() => writeMidi(onsets([[0, 200]])));
   assert.throws(() => writeMidi(onsets([[0, 38]]), { velocity: 0 }));
   assert.throws(() => writeMidi(onsets([[-1, 38]])));
+});
+
+function tempoEvents(parsed) {
+  return parsed.events
+    .filter((event) => event.meta === 0x51)
+    .map((event) => ({
+      tick: event.tick,
+      microseconds: (event.data[0] << 16) | (event.data[1] << 8) | event.data[2],
+    }))
+    .sort((a, b) => a.tick - b.tick);
+}
+
+/** Independent elapsed-time calculation: integrate every tempo change. */
+function secondsAtTick(parsed, tick) {
+  const tempos = tempoEvents(parsed);
+  let seconds = 0;
+  let previousTick = 0;
+  let tempo = TEMPO_MICROSECONDS;
+  for (const entry of tempos) {
+    if (entry.tick > tick) break;
+    seconds += ((entry.tick - previousTick) * tempo) / 1e6 / parsed.division;
+    previousTick = entry.tick;
+    tempo = entry.microseconds;
+  }
+  seconds += ((tick - previousTick) * tempo) / 1e6 / parsed.division;
+  return { seconds, tempo };
+}
+
+test("an off-grid performance round-trips through a changing tempo map", () => {
+  const rate = 44100;
+  // Off-grid 92 BPM, then a faster passage, then a slower one. Anchors are
+  // rounded sample positions, so the intervals are deliberately not exact.
+  const anchors = [{ sample: 0, beat: 0 }];
+  const bpms = [92, 92, 92, 92, 120, 120, 120, 120, 76, 76, 76, 76];
+  let sample = 0;
+  let beat = 0;
+  for (const bpm of bpms) {
+    sample += Math.round((rate * 60) / bpm);
+    beat += 1;
+    anchors.push({ sample, beat });
+  }
+  const map = createTempoMap({
+    sampleRate: rate,
+    anchors,
+    timeSignatures: [
+      { beat: 1, numerator: 4, denominator: 4 }, // one-beat pickup, then bar 1
+      { beat: 4, numerator: 3, denominator: 4 },
+      { beat: 8, numerator: 7, denominator: 8 },
+    ],
+  });
+
+  const at = (beatPosition) => map.sampleAtBeat(beatPosition) / rate;
+  // Silence (rest) before the pickup, swing (0.66/0.34), metre and tempo
+  // changes, rests between phrases and doubles (same time, different lanes).
+  const spec = [
+    [at(0), 35],
+    [at(0.66), 42],
+    [at(1), 38],
+    [at(1.34), 42],
+    [at(2), 35],
+    [at(2), 38], // double
+    [at(3.66), 47],
+    [at(4.2), 38],
+    [at(5.1), 35],
+    [at(6.5), 42],
+    [at(8.05), 38],
+    [at(8.05) + 0.05, 38], // repeated pitch, starting exactly at the previous note-off
+    [at(9.75), 49],
+    [at(11.2), 35],
+  ];
+  const onsets = spec.map(([time, pitch]) => ({ time, pitch }));
+  const midi = writeMidi(onsets, { velocity: 100, tempoMap: map });
+  const parsed = parseMidi(midi);
+
+  // Every derived tempo change is present, not only the first.
+  assert.equal(tempoEvents(parsed).length, bpms.length);
+  assert.ok(new Set(tempoEvents(parsed).map((event) => event.microseconds)).size >= 3);
+
+  const noteOns = parsed.events.filter((event) => event.type === 0x90);
+  assert.equal(noteOns.length, onsets.length);
+  for (const event of noteOns) assert.equal(event.channel, 9, "channel 10 is preserved");
+
+  // Independent elapsed-time check: reconstruct each note's time from the
+  // written tick and the full tempo map, and compare with the source time.
+  const expected = [...onsets].sort((a, b) => a.time - b.time || a.pitch - b.pitch);
+  const actual = [...noteOns].sort((a, b) => a.tick - b.tick || a.data[0] - b.data[0]);
+  for (let index = 0; index < expected.length; index++) {
+    const source = expected[index];
+    const note = actual[index];
+    assert.equal(note.data[0], source.pitch);
+    const { seconds, tempo } = secondsAtTick(parsed, note.tick);
+    const oneTick = tempo / 1e6 / parsed.division;
+    assert.ok(
+      Math.abs(seconds - source.time) <= oneTick + 1e-9,
+      `note ${source.pitch} at ${source.time}s reconstructed as ${seconds}s (one tick ${oneTick}s)`,
+    );
+  }
+
+  // At an equal tick the repeated pitch's note-off comes before its note-on.
+  const repeated = parsed.events.filter((event) => event.data[0] === 38);
+  for (let index = 1; index < repeated.length; index++) {
+    if (repeated[index].tick === repeated[index - 1].tick) {
+      assert.equal(repeated[index - 1].type, 0x80);
+      assert.equal(repeated[index].type, 0x90);
+    }
+  }
+});
+
+test("a mapped export refuses an unknown grid instead of assuming 120 BPM", () => {
+  const map = createTempoMap();
+  assert.throws(
+    () => writeMidi(onsets([[0.5, 38]]), { tempoMap: map }),
+    /tempo grid is unknown/,
+  );
 });
 
 test("peak picking applies per-class thresholds and local maxima", () => {

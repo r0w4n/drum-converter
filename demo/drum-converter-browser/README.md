@@ -17,7 +17,8 @@ Pipeline:
 WAV/MP3 ──Web Audio──▶ stereo + mono 44.1 kHz
          ──Open-Unmix DSP + ONNX WASM──▶ drums stem
          ──mixture - drums──▶ drumless WAV download
-         ──ADTOF features + ONNX WASM──▶ onsets (drum stem and mixture)
+         ──ADTOF features + ONNX WASM──▶ onsets (drum stem by default;
+                                          mixture only with ?compare=mixture)
          ──MIDI writer──▶ MIDI downloads
 ```
 
@@ -43,7 +44,9 @@ Headline results from those records:
   synthetic, licence-free WAV: 5.69 s end to end (decode 0.12 s, model load
   0.79 s, separation 2.19 s, drumless WAV 0.05 s, ADTOF 2.53 s for both passes,
   MIDI 0.01 s), 184.8 MiB WASM memory and 440.5 MiB JS heap. The drumless WAV and
-  both MIDI downloads passed structural checks.
+  both MIDI downloads passed structural checks. That recorded ADTOF figure is
+  for the two-pass comparator; the production path now transcribes only the
+  drum stem once.
 - Headless Chromium DSP probe on a 30 s stereo synthetic signal: 2330.5 ms
   median for STFT + mask + iSTFT (1292 frames, 2049 bins), 449.4 MiB JS heap
   after the run. This uses a stub magnitude model, not ONNX.
@@ -85,6 +88,8 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/job-runner.js` | Page-side worker lifecycle: message dispatch, cancel, termination |
 | `src/cancel-control.js` | Cancel button and Escape wiring; terminates the active job and aborts preflight/decode |
 | `src/pipeline-worker.js` | Web Worker: separation, transcription, WAV/MIDI encoding |
+| `src/transcription.js` | One-pass production transcription, explicit two-pass comparator and the chart-stage failure contract |
+| `src/conversion-plan.js` | What a run can do with the available models (separation required, ADTOF optional) |
 | `src/worker-protocol.js` | Page/worker message protocol (progress, partial, result, cancel, error) |
 | `src/chunking.js` | Chunk planning, seam weights and overlap-add stitching |
 | `src/wasm-memory.js` | Observable WASM linear-memory capture for the worker |
@@ -96,8 +101,10 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/pipeline-memory.js` | Session release, direct drumless WAV export and the allocation ledger |
 | `src/song-package.js` | Versioned `.rudimentsong` ZIP reader/writer: manifest, events, tempo, edits and safety limits |
 | `src/backing-session.js` | Offline backing session: WAV decode, exact sample clock, package reopen, chart-optional state and resource release |
+| `src/rudiment-import.js` | Standalone Rudiment import adapter: package read, tempo/beat mapping, GM event shape, backing-only degradation and a one-clock transport |
 | `src/chart-editor.js` | Editable draft chart: lanes, uncertain regions, review gate, edits/undo, one-clock event audition |
 | `src/chart-fixture.js` | Offline eight-bar correction fixture and deterministic correction-versus-blank comparison |
+| `src/tempo-map.js` | Manual sample-to-beat anchors, derived interval tempos, time signatures and an explicit unknown grid |
 | `src/resource-report.js` | Header-based size estimates, storage checks, stage/counter recorder and redacted local reports |
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
@@ -108,6 +115,9 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `tools/model_probe.mjs` | Headless Chromium real-model parity and memory probe |
 | `tools/scnet_probe.mjs` | Headless WASM probe for an exported SCNet ONNX graph |
 | `tools/e2e_mdb.mjs` | Full-page MDB run: keeps exports and records every request |
+| `tools/rudiment-fixture.mjs` | Deterministic package builder for the Rudiment conformance fixture |
+| `tools/generate-rudiment-fixture.mjs` | Generates/checks the versioned Rudiment fixture with exact rational expected times |
+| `test/fixtures/rudiment-conformance/v1/conformance.json` | Versioned generated conformance fixture (WAV-only, pickup, two tempos, simultaneity, edits, ghost, uncertain cymbal, bad hash, unknown schema) |
 | `tools/analyze_e2e.py` | Scores exports against MDB ground truth, product and native views |
 | `tools/product_taxonomy.py` | Single Python reader of the shared product taxonomy table |
 | `tools/test_product_taxonomy.py` | Python unit tests for the product projection and evaluation mapping |
@@ -466,6 +476,74 @@ CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- \
   --synthetic-models --backing --seconds 180
 ```
 
+## Rudiment song import conformance
+
+`src/rudiment-import.js` is a standalone adapter that proves the converter side
+of a thin Rudiment song-import contract. It is not a Rudiment dependency and it
+does not write to Rudiment or run a second practice engine. It reads a local
+`.rudimentsong` package, reproduces Rudiment's cumulative tempo/beat semantics
+([`crates/core/src/lib.rs`](https://github.com/r0w4n/Rudiment/blob/main/crates/core/src/lib.rs))
+and maps the chart to a Rudiment-shaped `Exercise`.
+
+Thin integration API:
+
+```js
+import { readRudimentImport, createRudimentTransport } from "./src/rudiment-import.js";
+
+const imported = readRudimentImport(packageBytes);
+// imported.audio, imported.reviewStatus, imported.tempo, imported.finalMarkerSample
+// imported.exercise: null when only the backing can be proven
+// imported.capabilities: no model, network, worker, automatic scoring or sync
+
+const transport = createRudimentTransport({
+  now: () => audioContext.currentTime, // the only clock
+  sampleRate: imported.audio.sampleRate,
+  endSample: imported.finalMarkerSample + 1,
+  tempoMap, // createTempoMap({ sampleRate, anchors: imported.tempo.anchors })
+  countInBeats: 2,
+  loop: true,
+});
+```
+
+`readRudimentImport` keeps the package's review state but never enables scoring;
+a reviewer still has to approve. Hits keep tick, beat, GM instrument and
+articulation, velocity, accent, grace, uncertainty, pickup and the product's own
+instrument/articulation identity. The adapter uses one sample clock for audio
+position and the package tempo map for beats, so `sample -> beat -> sample`
+stays within one MIDI tick. `createRudimentTransport` covers seek, count-in,
+pause, resume, restart, loop across a tempo change and the final marker. Its
+position is always derived from the injected monotonic clock and an anchor, so
+repeated loops cannot accumulate drift.
+
+If `drums.mid` disagrees with `tempo.json`, or an event cannot be mapped
+accurately, the adapter rejects the chart and returns backing-only with a
+warning instead of importing wrong timing. Invalid audio hashes and unknown
+major schema versions are rejected by the package reader.
+
+The versioned fixture at
+`test/fixtures/rudiment-conformance/v1/conformance.json` is generated by
+`tools/generate-rudiment-fixture.mjs`. It covers WAV-only import, a pickup, two
+tempos, simultaneous hits, external edits, a ghost note, an uncertain generic
+cymbal, an inaccurate MIDI tempo map, an invalid audio hash and an unknown
+schema. Expected beats and elapsed times are computed with exact rational
+arithmetic in the generator, independently of the adapter.
+
+What the adapter can prove: package read and validation, tempo integration,
+event mapping, review-state preservation, backing-only degradation and one-clock
+transport behaviour. What it cannot prove: that Rudiment's real UI imports the
+package, notation/sticking/hand inference, scoring or grading, live device
+drift, audio quality or cross-repository compatibility. A fixture pass is not a
+live Rudiment compatibility claim; the supervisor checks the real consumer
+separately.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node tools/generate-rudiment-fixture.mjs --check
+node --test test/rudiment-import.test.mjs
+```
+
 ## Editing and auditioning the draft chart
 
 `src/chart-editor.js` turns the optional chart into one editable draft instead of
@@ -502,6 +580,30 @@ Focused verification:
 cd demo/drum-converter-browser
 node --test test/chart-editor.test.mjs
 npm test
+```
+
+## Manual beat grid and tempo map
+
+`src/tempo-map.js` stores a drummer's known beats and downbeats as monotone
+`{sample, beat}` anchors plus time signatures at beat positions. The original
+samples never move: interval tempos are derived from the anchor spacing, so
+pickups, the first bar, tempo changes and metre changes are all represented.
+Duplicate or inverted anchors and impossible tempos are rejected, and an empty
+grid is explicitly unknown (`known === false`) rather than an implicit 120 BPM.
+
+`writeMidi` accepts an optional `tempoMap`. Every derived tempo change is
+written (not only the first), note ticks come from the map's beat anchors, and
+channel 10 plus note-off-before-note-on ordering are preserved. Notation
+quantisation stays separate: the map only converts performed positions.
+`tools/midi_timing.py` integrates the full tempo map when scoring an exported
+MIDI, and `tools/analyze_e2e.py` uses it.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node --test test/tempo-map.test.mjs test/midi.test.mjs
+cd tools && python3 -m unittest test_midi_timing.py -v
 ```
 
 ## Resource measurement and safe rejection
@@ -593,8 +695,9 @@ Headless browser smoke test (needs `node_modules` and Chromium; the full flow
 also needs both exported models):
 
 ```bash
-# Full page: separation, drumless WAV, ADTOF on stem and mixture, MIDI downloads.
-# Fails when either model is missing. --seconds sets the deterministic,
+# Full page: separation, drumless WAV, ADTOF on the drum stem, MIDI downloads.
+# Add ?compare=mixture to the page URL for the two-pass comparator.
+# Fails when the separator model is missing. --seconds sets the deterministic,
 # licence-free synthetic WAV length (default 2; use 30 for the recorded run).
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 
@@ -633,8 +736,9 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 ```
 
 The full run selects a WAV file, waits for the page to separate and transcribe,
-then asserts the drumless WAV and both MIDI downloads have the expected RIFF/
-`MThd` signatures and that the onset table matches the summary. It also reports
+then asserts the drumless WAV and the drum-stem MIDI download have the expected
+RIFF/`MThd` signatures (the mixture MIDI is checked when the comparator is
+enabled) and that the onset table matches the summary. It also reports
 stage timings and WASM memory. The partial run checks the page's missing-model
 state and actionable error, then runs the merged DSP on a 30 s stereo signal in
 Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
@@ -644,6 +748,14 @@ Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
 
 - **Stereo input:** mono files are duplicated to stereo for Open-Unmix; files
   with more than two channels keep the first two. ADTOF uses the channel average.
+- **One transcription pass by default:** the production worker transcribes the
+  drum stem once. Transcribing the mixture as well is the explicit research /
+  comparison path, requested with `?compare=mixture` (used by `e2e_mdb.mjs`); it
+  is never what the default page calls.
+- **ADTOF is optional:** with the separator available but ADTOF absent or
+  failing, the run still exports the drumless WAV and the backing stays
+  playable, seekable and loopable without a chart. Run is enabled when the
+  separator is available; only a missing separator blocks a conversion.
 - **Drums-only configuration:** separation uses one target with `niter=0`
   (Wiener EM needs more than one target), the configuration measured in the
   merged Open-Unmix browser record.

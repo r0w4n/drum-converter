@@ -92,13 +92,36 @@ export function seamWeights(ranges, nSamples, { fadePad = 0 } = {}) {
  * instead of retaining the whole chunks array (and the duplicate full-size
  * output that bulk overlap-add would need).
  *
- * @param {{ranges:Array<{start:number,end:number}>, nSamples:number, channels:number, fadePad?:number}} options
+ * `onAllocate`/`onRelease` are optional measurement hooks: every buffer this
+ * accumulator really allocates is reported once (and the temporary ones are
+ * released when they stop being live), so an allocation ledger observes this
+ * code instead of being told what to expect.
+ *
+ * @param {{ranges:Array<{start:number,end:number}>, nSamples:number, channels:number, fadePad?:number,
+ *   onAllocate?:(entry:{label:string,bytes:number|null})=>any,
+ *   onRelease?:(id:any)=>void}} options
  */
-export function createOverlapAccumulator({ ranges, nSamples, channels, fadePad = 0 }) {
+export function createOverlapAccumulator({
+  ranges,
+  nSamples,
+  channels,
+  fadePad = 0,
+  onAllocate,
+  onRelease,
+}) {
   const weights = seamWeights(ranges, nSamples, { fadePad });
   const samples = new Float64Array(channels * nSamples);
   const norm = new Float64Array(nSamples);
+  const allocations = {
+    weights: onAllocate?.({
+      label: "seam-weights",
+      bytes: weights.reduce((total, entry) => total + entry.byteLength, 0),
+    }),
+    output: onAllocate?.({ label: "overlap-output", bytes: samples.byteLength }),
+    norm: onAllocate?.({ label: "overlap-norm", bytes: norm.byteLength }),
+  };
   let index = 0;
+  let finished = false;
 
   return {
     /** Fold in the next chunk, in plan order. */
@@ -136,6 +159,13 @@ export function createOverlapAccumulator({ ranges, nSamples, channels, fadePad =
         for (let i = 0; i < nSamples; i++) {
           if (norm[i] > 0) samples[offset + i] /= norm[i];
         }
+      }
+      if (!finished) {
+        // The output is handed to the caller, which owns it from here; the
+        // weights and normalisation scratch are no longer live.
+        if (allocations.norm !== undefined) onRelease?.(allocations.norm);
+        if (allocations.weights !== undefined) onRelease?.(allocations.weights);
+        finished = true;
       }
       return samples;
     },
@@ -176,6 +206,9 @@ export function overlapAdd({ chunks, nSamples, channels, fadePad = 0 }) {
  * @param {(start:number,end:number)=>Promise<Float64Array>} options.processChunk
  *        returns channel-major [channels, end-start]
  * @param {(done:number,total:number)=>void} [options.onProgress]
+ * @param {(entry:{label:string,bytes:number|null})=>any} [options.onAllocate]
+ *        measurement hook for every buffer this function allocates or receives
+ * @param {(id:any)=>void} [options.onRelease] pairs with `onAllocate`
  * @returns {Promise<{samples:Float64Array, ranges:Array<{start:number,end:number}>}>}
  */
 export async function processChunked({
@@ -186,15 +219,29 @@ export async function processChunked({
   fadePad = 0,
   processChunk,
   onProgress,
+  onAllocate,
+  onRelease,
 }) {
   const ranges = planChunks(nSamples, { chunkSamples, overlapSamples });
-  const accumulator = createOverlapAccumulator({ ranges, nSamples, channels, fadePad });
+  const accumulator = createOverlapAccumulator({
+    ranges,
+    nSamples,
+    channels,
+    fadePad,
+    onAllocate,
+    onRelease,
+  });
   for (let index = 0; index < ranges.length; index++) {
     const { start, end } = ranges[index];
     // Only this chunk is resident: the accumulator keeps no reference after
     // add, so `samples` becomes collectable on the next iteration.
     const samples = await processChunk(start, end);
+    const chunkId = onAllocate?.({
+      label: "chunk",
+      bytes: Number.isFinite(samples?.byteLength) ? samples.byteLength : null,
+    });
     accumulator.add({ start, end, samples });
+    if (chunkId !== undefined) onRelease?.(chunkId);
     onProgress?.(index + 1, ranges.length);
   }
   return { samples: accumulator.finish(), ranges };

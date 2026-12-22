@@ -1,0 +1,723 @@
+{
+  "fixtureVersion": "1.0",
+  "generator": "tools/generate-rudiment-fixture.mjs",
+  "description": "Versioned Rudiment song-import conformance fixture. Expected beats and elapsed times are computed with exact rational arithmetic in the generator, independently of the adapter under test.",
+  "rudiment": {
+    "schemaVersion": 1,
+    "ticksPerBeat": 480,
+    "meter": {
+      "numerator": 4,
+      "denominator": 4
+    }
+  },
+  "cases": [
+    {
+      "name": "wav-only",
+      "description": "A package with backing audio and no chart imports as a backing, preserving review state.",
+      "package": {
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 1,
+          "frames": 16000
+        },
+        "manifest": {
+          "processing": {
+            "identity": "drum-converter/rudiment-conformance"
+          },
+          "timeline": {
+            "timeOriginSample": 0
+          },
+          "reviewStatus": "reviewed"
+        }
+      },
+      "expect": {
+        "outcome": "backing-only",
+        "degraded": false,
+        "packageSha256": "8028662e7362f7dbd833db7de886c6dc9a745920d6015935c25a9a5a38e4be9d",
+        "reviewStatus": "reviewed",
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 1,
+          "sampleCount": 16000,
+          "durationSeconds": 2,
+          "bitsPerSample": 16
+        },
+        "tempo": {
+          "entries": [],
+          "anchors": [
+            {
+              "sample": 0,
+              "beat": 0
+            },
+            {
+              "sample": 16000,
+              "beat": 4
+            }
+          ],
+          "changes": [
+            {
+              "sample": 0,
+              "beat": 0,
+              "tick": 0,
+              "bpm": 120,
+              "microsecondsPerQuarter": 500000
+            }
+          ],
+          "known": true
+        },
+        "hits": [],
+        "finalMarkerSample": 15999,
+        "transport": {
+          "countInBeats": 2
+        }
+      }
+    },
+    {
+      "name": "rich-chart",
+      "description": "Pickup, two tempos, simultaneous hits, an edit, a ghost note and an uncertain generic cymbal map to one Rudiment exercise.",
+      "package": {
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 2,
+          "frames": 48000
+        },
+        "tempo": [
+          {
+            "sample": 0,
+            "microsecondsPerQuarter": 500000
+          },
+          {
+            "sample": 24000,
+            "microsecondsPerQuarter": 400000
+          }
+        ],
+        "events": [
+          {
+            "id": "evt-pickup",
+            "sample": 1000,
+            "instrument": "snare",
+            "articulation": "generic",
+            "score": 0.7,
+            "velocity": 70,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "snare",
+              "articulation": "center",
+              "note": 38
+            }
+          },
+          {
+            "id": "evt-edit-velocity",
+            "sample": 12000,
+            "instrument": "kick",
+            "articulation": "generic",
+            "score": 0.75,
+            "velocity": 80,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "kick",
+              "articulation": "center",
+              "note": 36
+            }
+          },
+          {
+            "id": "evt-ghost",
+            "sample": 18000,
+            "instrument": "snare",
+            "articulation": "ghost",
+            "score": 0.6,
+            "velocity": 32,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "snare",
+              "articulation": "center",
+              "note": 38,
+              "grace": true
+            }
+          },
+          {
+            "id": "evt-sim-kick",
+            "sample": 24000,
+            "instrument": "kick",
+            "articulation": "generic",
+            "score": 0.9,
+            "velocity": 110,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "kick",
+              "articulation": "center",
+              "note": 36
+            }
+          },
+          {
+            "id": "evt-sim-snare",
+            "sample": 24000,
+            "instrument": "snare",
+            "articulation": "generic",
+            "score": 0.8,
+            "velocity": 96,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "snare",
+              "articulation": "center",
+              "note": 38
+            }
+          },
+          {
+            "id": "evt-sim-hat",
+            "sample": 24000,
+            "instrument": "hihat",
+            "articulation": "closed",
+            "score": 0.85,
+            "velocity": 88,
+            "velocitySource": "estimated",
+            "expect": {
+              "instrument": "closed_hat",
+              "articulation": "closed",
+              "note": 42
+            }
+          },
+          {
+            "id": "evt-cymbal",
+            "sample": 36000,
+            "instrument": "cymbal",
+            "articulation": "generic",
+            "score": 0.2,
+            "velocity": 90,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "crash",
+              "articulation": "unspecified",
+              "note": 49,
+              "uncertain": true
+            }
+          },
+          {
+            "id": "evt-final",
+            "sample": 44000,
+            "instrument": "cymbal",
+            "articulation": "crash",
+            "score": 0.95,
+            "velocity": 105,
+            "velocitySource": "fixed",
+            "expect": {
+              "instrument": "crash",
+              "articulation": "unspecified",
+              "note": 49
+            }
+          }
+        ],
+        "edits": [
+          {
+            "eventId": "evt-edit-velocity",
+            "velocity": 120,
+            "velocitySource": "user"
+          }
+        ],
+        "drumsMidi": {
+          "tempo": "package"
+        },
+        "manifest": {
+          "processing": {
+            "identity": "drum-converter/rudiment-conformance",
+            "pipeline": "drum-converter",
+            "pipelineVersion": "0.1.0"
+          },
+          "timeline": {
+            "timeOriginSample": 4000
+          },
+          "reviewStatus": "approved",
+          "warnings": [
+            "velocity estimated for one hit"
+          ]
+        }
+      },
+      "expect": {
+        "outcome": "chart",
+        "degraded": false,
+        "packageSha256": "d53a409cf31035211923db9f2429dadfdca2083e0a2a54253a2d34a4c3caaa7d",
+        "reviewStatus": "approved",
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 2,
+          "sampleCount": 48000,
+          "durationSeconds": 6,
+          "bitsPerSample": 16
+        },
+        "tempo": {
+          "entries": [
+            {
+              "sample": 0,
+              "microsecondsPerQuarter": 500000
+            },
+            {
+              "sample": 24000,
+              "microsecondsPerQuarter": 400000
+            }
+          ],
+          "anchors": [
+            {
+              "sample": 0,
+              "beat": 0
+            },
+            {
+              "sample": 24000,
+              "beat": 6
+            },
+            {
+              "sample": 48000,
+              "beat": 13.5
+            }
+          ],
+          "changes": [
+            {
+              "sample": 0,
+              "beat": 0,
+              "tick": 0,
+              "bpm": 120,
+              "microsecondsPerQuarter": 500000
+            },
+            {
+              "sample": 24000,
+              "beat": 6,
+              "tick": 2880,
+              "bpm": 150,
+              "microsecondsPerQuarter": 400000
+            }
+          ],
+          "known": true
+        },
+        "hits": [
+          {
+            "id": "evt-pickup",
+            "sample": 1000,
+            "beat": 0.25,
+            "tick": 120,
+            "elapsedMs": 125,
+            "audioMs": 125,
+            "instrument": "snare",
+            "articulation": "center",
+            "note": 38,
+            "velocity": 70,
+            "accent": false,
+            "grace": false,
+            "uncertain": false,
+            "pickup": true,
+            "hand": "unknown",
+            "channel": 9
+          },
+          {
+            "id": "evt-edit-velocity",
+            "sample": 12000,
+            "beat": 3,
+            "tick": 1440,
+            "elapsedMs": 1500,
+            "audioMs": 1500,
+            "instrument": "kick",
+            "articulation": "center",
+            "note": 36,
+            "velocity": 120,
+            "accent": true,
+            "grace": false,
+            "uncertain": false,
+            "pickup": false,
+            "hand": "unknown",
+            "channel": 9
+          },
+          {
+            "id": "evt-ghost",
+            "sample": 18000,
+            "beat": 4.5,
+            "tick": 2160,
+            "elapsedMs": 2250,
+            "audioMs": 2250,
+            "instrument": "snare",
+            "articulation": "center",
+            "note": 38,
+            "velocity": 32,
+            "accent": false,
+            "grace": true,
+            "uncertain": false,
+            "pickup": false,
+            "hand": "unknown",
+            "channel": 9
+          },
+          {
+            "id": "evt-sim-kick",
+            "sample": 24000,
+            "beat": 6,
+            "tick": 2880,
+            "elapsedMs": 3000,
+            "audioMs": 3000,
+            "instrument": "kick",
+            "articulation": "center",
+            "note": 36,
+            "velocity": 110,
+            "accent": true,
+            "grace": false,
+            "uncertain": false,
+            "pickup": false,
+            "hand": "unknown",
+            "channel": 9
+          },
+          {
+            "id": "evt-sim-snare",
+            "sample": 24000,
+            "beat": 6,
+            "tick": 2880,
+            "elapsedMs": 3000,
+            "audioMs": 3000,
+            "instrument": "snare",
+            "articulation": "center",
+            "note": 38,
+            "velocity": 96,
+            "accent": false,
+            "grace": false,
+            "uncertain": false,
+            "pickup": false,
+            "hand": "unknown",
+            "channel": 9
+          },
+          {
+            "id": "evt-sim-hat",
+            "sample": 24000,
+            "beat": 6,
+            "tick": 2880,
+            "elapsedMs": 3000,
+            "audioMs": 3000,
+            "instrument": "closed_hat",
+            "articulation": "closed",
+            "note": 42,
+            "velocity": 88,
+            "accent": false,
+            "grace": false,
+            "uncertain": false,
+            "pickup": false,
+            "hand": "unknown",
+            "channel": 9
+          },
+          {
+            "id": "evt-cymbal",
+            "sample": 36000,
+            "beat": 9.75,
+            "tick": 4680,
+            "elapsedMs": 4500,
+            "audioMs": 4500,
+            "instrument": "crash",
+            "articulation": "unspecified",
+            "note": 49,
+            "velocity": 90,
+            "accent": false,
+            "grace": false,
+            "uncertain": true,
+            "pickup": false,
+            "hand": "unknown",
+            "channel": 9
+          },
+          {
+            "id": "evt-final",
+            "sample": 44000,
+            "beat": 12.25,
+            "tick": 5880,
+            "elapsedMs": 5500,
+            "audioMs": 5500,
+            "instrument": "crash",
+            "articulation": "unspecified",
+            "note": 49,
+            "velocity": 105,
+            "accent": true,
+            "grace": false,
+            "uncertain": false,
+            "pickup": false,
+            "hand": "unknown",
+            "channel": 9
+          }
+        ],
+        "finalMarkerSample": 44000,
+        "transport": {
+          "countInBeats": 2
+        }
+      }
+    },
+    {
+      "name": "inaccurate-tempo-mapping",
+      "description": "drums.mid carries fixed 120 BPM while tempo.json changes tempo; the chart is rejected and only the backing is imported.",
+      "package": {
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 2,
+          "frames": 48000
+        },
+        "tempo": [
+          {
+            "sample": 0,
+            "microsecondsPerQuarter": 500000
+          },
+          {
+            "sample": 24000,
+            "microsecondsPerQuarter": 400000
+          }
+        ],
+        "events": [
+          {
+            "id": "evt-pickup",
+            "sample": 1000,
+            "instrument": "snare",
+            "articulation": "generic",
+            "score": 0.7,
+            "velocity": 70,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "snare",
+              "articulation": "center",
+              "note": 38
+            }
+          },
+          {
+            "id": "evt-edit-velocity",
+            "sample": 12000,
+            "instrument": "kick",
+            "articulation": "generic",
+            "score": 0.75,
+            "velocity": 80,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "kick",
+              "articulation": "center",
+              "note": 36
+            }
+          },
+          {
+            "id": "evt-ghost",
+            "sample": 18000,
+            "instrument": "snare",
+            "articulation": "ghost",
+            "score": 0.6,
+            "velocity": 32,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "snare",
+              "articulation": "center",
+              "note": 38,
+              "grace": true
+            }
+          },
+          {
+            "id": "evt-sim-kick",
+            "sample": 24000,
+            "instrument": "kick",
+            "articulation": "generic",
+            "score": 0.9,
+            "velocity": 110,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "kick",
+              "articulation": "center",
+              "note": 36
+            }
+          },
+          {
+            "id": "evt-sim-snare",
+            "sample": 24000,
+            "instrument": "snare",
+            "articulation": "generic",
+            "score": 0.8,
+            "velocity": 96,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "snare",
+              "articulation": "center",
+              "note": 38
+            }
+          },
+          {
+            "id": "evt-sim-hat",
+            "sample": 24000,
+            "instrument": "hihat",
+            "articulation": "closed",
+            "score": 0.85,
+            "velocity": 88,
+            "velocitySource": "estimated",
+            "expect": {
+              "instrument": "closed_hat",
+              "articulation": "closed",
+              "note": 42
+            }
+          },
+          {
+            "id": "evt-cymbal",
+            "sample": 36000,
+            "instrument": "cymbal",
+            "articulation": "generic",
+            "score": 0.2,
+            "velocity": 90,
+            "velocitySource": "detector",
+            "expect": {
+              "instrument": "crash",
+              "articulation": "unspecified",
+              "note": 49,
+              "uncertain": true
+            }
+          },
+          {
+            "id": "evt-final",
+            "sample": 44000,
+            "instrument": "cymbal",
+            "articulation": "crash",
+            "score": 0.95,
+            "velocity": 105,
+            "velocitySource": "fixed",
+            "expect": {
+              "instrument": "crash",
+              "articulation": "unspecified",
+              "note": 49
+            }
+          }
+        ],
+        "edits": [
+          {
+            "eventId": "evt-edit-velocity",
+            "velocity": 120,
+            "velocitySource": "user"
+          }
+        ],
+        "drumsMidi": {
+          "tempo": "fixed"
+        },
+        "manifest": {
+          "processing": {
+            "identity": "drum-converter/rudiment-conformance",
+            "pipeline": "drum-converter",
+            "pipelineVersion": "0.1.0"
+          },
+          "timeline": {
+            "timeOriginSample": 4000
+          },
+          "reviewStatus": "approved",
+          "warnings": [
+            "velocity estimated for one hit"
+          ]
+        }
+      },
+      "expect": {
+        "outcome": "backing-only",
+        "degraded": true,
+        "packageSha256": "b28a9a123c5be16e9a43d54832a18fd00be2e58d7b9f753f955a54d34934a6f2",
+        "reviewStatus": "approved",
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 2,
+          "sampleCount": 48000,
+          "durationSeconds": 6,
+          "bitsPerSample": 16
+        },
+        "tempo": {
+          "entries": [
+            {
+              "sample": 0,
+              "microsecondsPerQuarter": 500000
+            },
+            {
+              "sample": 24000,
+              "microsecondsPerQuarter": 400000
+            }
+          ],
+          "anchors": [
+            {
+              "sample": 0,
+              "beat": 0
+            },
+            {
+              "sample": 24000,
+              "beat": 6
+            },
+            {
+              "sample": 48000,
+              "beat": 13.5
+            }
+          ],
+          "changes": [
+            {
+              "sample": 0,
+              "beat": 0,
+              "tick": 0,
+              "bpm": 120,
+              "microsecondsPerQuarter": 500000
+            },
+            {
+              "sample": 24000,
+              "beat": 6,
+              "tick": 2880,
+              "bpm": 150,
+              "microsecondsPerQuarter": 400000
+            }
+          ],
+          "known": true
+        },
+        "hits": [],
+        "finalMarkerSample": 47999,
+        "transport": {
+          "countInBeats": 2
+        }
+      }
+    },
+    {
+      "name": "invalid-audio-hash",
+      "description": "The manifest audio hash does not match backing.wav; the package is rejected.",
+      "package": {
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 1,
+          "frames": 16000
+        },
+        "manifest": {
+          "processing": {
+            "identity": "drum-converter/rudiment-conformance"
+          },
+          "timeline": {
+            "timeOriginSample": 0
+          },
+          "reviewStatus": "reviewed"
+        },
+        "mutation": {
+          "audioSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "outcome": "error",
+        "errorCode": "audio-hash-mismatch",
+        "packageSha256": "bd6097394cac6b70e76f61428930a35996f2037db43650bc5ea3a078f52daa78",
+        "reviewStatus": "reviewed"
+      }
+    },
+    {
+      "name": "unknown-schema",
+      "description": "A newer major schema version is rejected instead of guessed.",
+      "package": {
+        "audio": {
+          "sampleRate": 8000,
+          "channels": 1,
+          "frames": 16000
+        },
+        "manifest": {
+          "processing": {
+            "identity": "drum-converter/rudiment-conformance"
+          },
+          "timeline": {
+            "timeOriginSample": 0
+          },
+          "reviewStatus": "reviewed"
+        },
+        "mutation": {
+          "schemaVersion": "2.0"
+        }
+      },
+      "expect": {
+        "outcome": "error",
+        "errorCode": "unsupported-version",
+        "packageSha256": "70af380baca1e46eac0af53f8fc76d35ce9d6ef5d79cfe0d0132d6bc881dad66",
+        "reviewStatus": "reviewed"
+      }
+    }
+  ]
+}

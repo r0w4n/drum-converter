@@ -23,6 +23,10 @@ import {
 } from "./adtof/inference.js";
 import { FIXED_VELOCITY } from "./adtof/peak-picking.js";
 import { createJobRunner } from "./job-runner.js";
+import {
+  needsMixtureInput,
+  planConversion,
+} from "./conversion-plan.js";
 import { createCancelControl } from "./cancel-control.js";
 import {
   buildAuditionData,
@@ -119,6 +123,12 @@ const MODEL_DEFS = [
   { role: "adtof", label: "ADTOF", servedUrl: ADTOF_MODEL_URL, input: elements.adtofModelInput },
 ];
 
+// The two-pass transcription is a research/comparison path. It must be
+// requested explicitly (for example by tools/e2e_mdb.mjs) and is never the
+// default production path.
+const COMPARE_MIXTURE =
+  new URLSearchParams(globalThis.location?.search || "").get("compare") === "mixture";
+
 const state = {
   file: null,
   controller: null,
@@ -128,6 +138,9 @@ const state = {
   resourceReport: null,
   partial: null,
   modelAvailable: false,
+  chartAvailable: false,
+  compareMixture: COMPARE_MIXTURE,
+  conversion: planConversion(),
   manifest: null,
   manifestStatus: "not loaded",
   models: Object.fromEntries(
@@ -248,6 +261,9 @@ function clearDownloads() {
   ]) {
     link.removeAttribute("href");
   }
+  // A MIDI link without bytes must not look like a download.
+  elements.downloadDrumsMidi.hidden = true;
+  elements.downloadMixtureMidi.hidden = true;
 }
 
 function baseName() {
@@ -272,7 +288,8 @@ function manifestEntry(role) {
 
 async function probeModels() {
   elements.modelStatus.replaceChildren();
-  let allAvailable = true;
+  let separationAvailable = false;
+  let adtofAvailable = false;
   for (const def of MODEL_DEFS) {
     const model = state.models[def.role];
     const entry = manifestEntry(def.role);
@@ -301,13 +318,25 @@ async function probeModels() {
         detail = `missing at ${def.servedUrl}`;
       }
     }
-    allAvailable &&= available;
+    if (def.role === "drums") separationAvailable = available;
+    else adtofAvailable = available;
     const row = document.createElement("li");
     row.textContent = `${def.label}: ${detail}`;
     elements.modelStatus.append(row);
   }
-  state.modelAvailable = allAvailable;
-  elements.modelInstructions.hidden = allAvailable;
+  state.conversion = planConversion({
+    separationAvailable,
+    adtofAvailable,
+    compareMixture: state.compareMixture,
+  });
+  // Separation is the only required model: without ADTOF the run still
+  // exports the drumless backing, just without a chart.
+  state.modelAvailable = state.conversion.canRun;
+  state.chartAvailable = state.conversion.chart;
+  elements.runButton.textContent = state.chartAvailable
+    ? "Separate, transcribe and export"
+    : "Separate and export backing";
+  elements.modelInstructions.hidden = separationAvailable;
   if (!state.manifest) {
     elements.modelStatus.append(
       Object.assign(document.createElement("li"), {
@@ -317,12 +346,16 @@ async function probeModels() {
       }),
     );
   }
-  if (!allAvailable) {
+  if (!separationAvailable) {
     elements.modelStatus.append(
       Object.assign(document.createElement("li"), {
         textContent:
           "Choose locally exported ONNX files below, or place them in model/ with a manifest.",
       }),
+    );
+  } else if (state.conversion.warning) {
+    elements.modelStatus.append(
+      Object.assign(document.createElement("li"), { textContent: state.conversion.warning }),
     );
   }
   setBusy(false);
@@ -367,7 +400,9 @@ async function acceptModelFile(def, file) {
   await probeModels();
 }
 
-function renderOnsets(drumOnsets, mixtureOnsets, frames) {
+function renderOnsets(drumOnsets = [], mixtureOnsets = null, frames = 0) {
+  const drums = drumOnsets || [];
+  const mixture = mixtureOnsets || [];
   const counts = (onsets) => {
     const map = new Map();
     for (const onset of onsets) map.set(onset.label, (map.get(onset.label) || 0) + 1);
@@ -376,18 +411,22 @@ function renderOnsets(drumOnsets, mixtureOnsets, frames) {
       .map(([label, count]) => `${label} ${count}`)
       .join(", ");
   };
+  const mixtureText =
+    mixtureOnsets === null
+      ? "; the mixture pass was not run"
+      : `; ${mixture.length} on the mixture` +
+        (counts(mixture) ? ` (${counts(mixture)})` : "");
   elements.onsetSummary.textContent =
-    `${drumOnsets.length} onsets on the drum stem` +
-    (counts(drumOnsets) ? ` (${counts(drumOnsets)})` : "") +
-    `; ${mixtureOnsets.length} on the mixture` +
-    (counts(mixtureOnsets) ? ` (${counts(mixtureOnsets)})` : "") +
+    `${drums.length} onsets on the drum stem` +
+    (counts(drums) ? ` (${counts(drums)})` : "") +
+    mixtureText +
     `; ${(frames / 100).toFixed(2)} s at 100 fps. Fixed velocity ${FIXED_VELOCITY}; simplified peak picking, not madmom.`;
 
   elements.onsetBody.replaceChildren();
   const fragment = document.createDocumentFragment();
   const rows = [
-    ...drumOnsets.map((onset) => ({ ...onset, source: "drums" })),
-    ...mixtureOnsets.map((onset) => ({ ...onset, source: "mixture" })),
+    ...drums.map((onset) => ({ ...onset, source: "drums" })),
+    ...mixture.map((onset) => ({ ...onset, source: "mixture" })),
   ]
     .sort((a, b) => a.time - b.time || a.pitch - b.pitch)
     .slice(0, 500);
@@ -1069,15 +1108,24 @@ function renderResult(result) {
     }
   }
 
-  renderOnsets(result.onsets.drums, result.onsets.mixture, result.onsets.drumFrames);
-  elements.downloadDrumsMidi.href = objectUrl(
-    new Blob([result.exports.drumsMidi], { type: "audio/midi" }),
-  );
-  elements.downloadDrumsMidi.download = `${baseName()}-drums.mid`;
-  elements.downloadMixtureMidi.href = objectUrl(
-    new Blob([result.exports.mixtureMidi], { type: "audio/midi" }),
-  );
-  elements.downloadMixtureMidi.download = `${baseName()}-mixture.mid`;
+  const onsets = result.onsets || {};
+  renderOnsets(onsets.drums, onsets.mixture ?? null, onsets.drumFrames || 0);
+  const exports = result.exports || {};
+  const setMidiDownload = (element, bytes, suffix) => {
+    if (!bytes) {
+      element.removeAttribute("href");
+      element.hidden = true;
+      return;
+    }
+    element.hidden = false;
+    element.href = objectUrl(new Blob([bytes], { type: "audio/midi" }));
+    element.download = `${baseName()}-${suffix}.mid`;
+  };
+  setMidiDownload(elements.downloadDrumsMidi, exports.drumsMidi, "drums");
+  setMidiDownload(elements.downloadMixtureMidi, exports.mixtureMidi, "mixture");
+  if (result.chartUnavailable) {
+    elements.onsetSummary.textContent += ` ${result.chartUnavailable}`;
+  }
   elements.results.hidden = false;
   setStage("Done", 1);
 }
@@ -1133,7 +1181,10 @@ async function run() {
     state.fullBacking = null;
     state.audition.sampleRate = SAMPLE_RATE;
     const stereo = toStereo(audioBuffer);
-    const monoMixture = toMono(audioBuffer);
+    const plan = state.conversion;
+    // The production path never prepares the mixture input: only the explicit
+    // comparison path transcribes it.
+    const monoMixture = needsMixtureInput(plan) ? toMono(audioBuffer) : null;
     state.region = excerptRegion(stereo.nSamples);
     state.originalChannels = stereo.channels;
     state.originalExcerpt = sliceAudioBuffer(
@@ -1217,9 +1268,13 @@ async function run() {
       {
         // onnxruntime-web is imported by the worker itself.
         separationUrl: new URL(state.models.drums.url, document.baseURI).href,
-        adtofUrl: new URL(state.models.adtof.url, document.baseURI).href,
+        // ADTOF is optional: absent means backing-only, not a failed run.
+        adtofUrl: plan.chart
+          ? new URL(state.models.adtof.url, document.baseURI).href
+          : null,
         separationSha256: state.models.drums.sha256,
-        adtofSha256: state.models.adtof.sha256,
+        adtofSha256: plan.chart ? state.models.adtof.sha256 : null,
+        compareMixture: needsMixtureInput(plan),
         samples: stereo.samples,
         channels: stereo.channels,
         nSamples: stereo.nSamples,
@@ -1237,7 +1292,7 @@ async function run() {
           contextEnd: state.region.contextEnd,
         },
       },
-      [stereo.samples.buffer, monoMixture.buffer],
+      [stereo.samples.buffer, ...(monoMixture ? [monoMixture.buffer] : [])],
     );
   } catch (error) {
     if (error?.name === "AbortError") {

@@ -7,6 +7,9 @@
   "scripts": {
     "serve": "node tools/serve.mjs",
     "test": "node --test test/*.test.mjs",
+    "test:rudiment": "node --test test/rudiment-import.test.mjs",
+    "generate:rudiment-fixture": "node tools/generate-rudiment-fixture.mjs",
+    "check:rudiment-fixture": "node tools/generate-rudiment-fixture.mjs --check",
     "browser-smoke": "node tools/browser_smoke.mjs",
     "browser-smoke:partial": "node tools/browser_smoke.mjs --allow-missing-models",
     "model-probe": "node tools/model_probe.mjs"

@@ -102,10 +102,12 @@
           </label>
         </div>
         <pre id="model-instructions" hidden>
-The page needs two local ONNX models. They are not committed: the Open-Unmix
-weights are trained on MUSDB18-HQ (non-commercial terms) and ADTOF is
-CC BY-NC-SA 4.0. Hosting is approved only for the non-commercial research
-alpha; see MODEL-LICENSES.md. No weights are bundled in this repository.
+The page needs the local Open-Unmix drums ONNX model to separate audio. ADTOF
+is optional: without it the drumless backing is still exported, just without a
+drum chart. Neither model is committed: the Open-Unmix weights are trained on
+MUSDB18-HQ (non-commercial terms) and ADTOF is CC BY-NC-SA 4.0. Hosting is
+approved only for the non-commercial research alpha; see MODEL-LICENSES.md.
+No weights are bundled in this repository.
 
   1. Follow README.md in demo/drum-converter-browser to export them.
   2. Generate a local manifest (hashes and provenance, no weights):
@@ -161,8 +163,8 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
         <p id="onset-summary"></p>
         <p class="downloads">
           <a id="download-drumless" download="drumless.wav">Download drumless WAV</a>
-          <a id="download-drums-midi" download="drums.mid">Download drum-stem MIDI</a>
-          <a id="download-mixture-midi" download="mixture.mid">Download mixture MIDI</a>
+          <a id="download-drums-midi" download="drums.mid" hidden>Download drum-stem MIDI</a>
+          <a id="download-mixture-midi" download="mixture.mid" hidden>Download mixture MIDI</a>
           <a id="download-package" download="song.rudimentsong">Download song package</a>
         </p>
         <div class="table-wrap">
