@@ -64,6 +64,20 @@
       "max_onset_probability": 0.0
     }
   },
+  "cost": {
+    "chunked_chunks": 4,
+    "chunked_pass_seconds": 0.032994,
+    "measurement": "whole-process peak RSS (resource.ru_maxrss) and wall time on this CPU runner",
+    "note": "CPU-only NumPy/ONNX Runtime on one runner: this excludes audio decode, browser and UI cost. Peak RSS covers the whole process, including imports. A single wall-time run is an order-of-magnitude cost, not a latency guarantee.",
+    "peak_rss_after_session_mib": 73.051,
+    "peak_rss_before_session_mib": 53.852,
+    "peak_rss_mib": 93.223,
+    "platform": "linux",
+    "session_additional_peak_mib": 19.199,
+    "single_pass_audio_seconds": 2.0,
+    "single_pass_real_time_factor": 0.011997,
+    "single_pass_seconds": 0.023995
+  },
   "determinism": {
     "onset_bit_exact": true,
     "velocity_bit_exact": true
@@ -122,7 +136,8 @@
     "Synthetic click/noise audio: onset and velocity values are not musical accuracy evidence.",
     "One CPU-only runtime; no browser, WebGPU or device measurement.",
     "No reference chart, so precision/recall are not computed here.",
-    "Chunk parity is measured at 0.5 s only; longer chunks change the normalisation context."
+    "Chunk parity is measured at 0.5 s only; longer chunks change the normalisation context.",
+    "Cost is one CPU wall-time run of the process; browser end-to-end cost and corrected-chart burden are not measured here."
   ],
   "mapping_hazards": {
     "ambiguous": {

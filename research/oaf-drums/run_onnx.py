@@ -15,7 +15,9 @@ click/pattern fixture (no download), and records:
 * raw velocity range versus the clipped MIDI conversion;
 * amplitude response at 0.5x and 1x;
 * full-file versus two-chunk inference, which measures the chunk-edge effect
-  instead of assuming it is confined to the edges.
+  instead of assuming it is confined to the edges;
+* whole-process peak RSS and wall time for a single pass, so CPU memory and
+  end-to-end probe cost are measured rather than only the model file size.
 """
 
 from __future__ import annotations
@@ -26,7 +28,9 @@ import json
 import math
 from pathlib import Path
 import random
+import resource
 import sys
+import time
 from typing import Sequence
 
 HERE = Path(__file__).resolve().parent
@@ -57,6 +61,27 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: handle.read(1 << 20), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def peak_rss_bytes() -> int | None:
+    """Process peak resident set size, or ``None`` when it cannot be reported.
+
+    ``ru_maxrss`` is KiB on Linux and the BSDs but bytes on macOS, so the
+    platform is part of the conversion.  This is the whole process, including
+    the NumPy and ONNX Runtime imports, not the graph alone.
+    """
+
+    try:
+        usage = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    except (AttributeError, ValueError):
+        return None
+    if usage <= 0:
+        return None
+    return usage if sys.platform == "darwin" else usage * 1024
+
+
+def _mib(value: int | None) -> float | None:
+    return None if value is None else round(value / (1024 * 1024), 3)
 
 
 def fixture_audio(seconds: float = FIXTURE_SECONDS):
@@ -102,12 +127,16 @@ def probe(model: Path) -> dict[str, object]:
     if digest != MODEL_SHA256:
         raise SystemExit(f"model sha256 {digest} != pinned {MODEL_SHA256}")
 
+    peak_before_session = peak_rss_bytes()
     session = _session(model)
+    peak_after_session = peak_rss_bytes()
     inputs = [{"name": item.name, "shape": item.shape, "type": item.type} for item in session.get_inputs()]
     outputs = [{"name": item.name, "shape": item.shape, "type": item.type} for item in session.get_outputs()]
 
     audio = fixture_audio()
+    started = time.perf_counter()
     onset, velocity = _run(session, audio)
+    single_pass_seconds = time.perf_counter() - started
     onset2, velocity2 = _run(session, audio)
     frames = frame_count(len(audio))
 
@@ -115,6 +144,7 @@ def probe(model: Path) -> dict[str, object]:
     full_diff_velocity: list[float] = []
     chunk_frames: list[int] = []
     chunk_samples = int(CHUNK_SECONDS * SAMPLE_RATE)
+    chunk_started = time.perf_counter()
     for start in range(0, len(audio), chunk_samples):
         chunk = audio[start : start + chunk_samples]
         if len(chunk) < 2049:
@@ -131,12 +161,14 @@ def probe(model: Path) -> dict[str, object]:
             float(value)
             for value in np.abs(chunk_velocity[:count] - velocity[offset : offset + count]).max(axis=1)
         )
+    chunked_seconds = time.perf_counter() - chunk_started
 
     scaled = fixture_audio() * 0.5
     half_onset, _half_velocity = _run(session, scaled)
     raw_velocity = velocity.reshape(-1)
     finite = raw_velocity[np.isfinite(raw_velocity)]
     midi = [velocity_to_midi(float(value)) for value in raw_velocity[:64]]
+    peak_rss = peak_rss_bytes()
 
     column_hits = {
         str(PITCH_ORDER[index]): {
@@ -208,12 +240,35 @@ def probe(model: Path) -> dict[str, object]:
             "naive_chunk_parity": not any(value > PARITY_EPSILON for value in full_diff_onset),
             "note": "every frame can change when the input window changes; single-pass inference is the parity reference",
         },
+        "cost": {
+            "platform": sys.platform,
+            "measurement": "whole-process peak RSS (resource.ru_maxrss) and wall time on this CPU runner",
+            "peak_rss_mib": _mib(peak_rss),
+            "peak_rss_before_session_mib": _mib(peak_before_session),
+            "peak_rss_after_session_mib": _mib(peak_after_session),
+            "session_additional_peak_mib": (
+                None
+                if peak_before_session is None or peak_after_session is None
+                else _mib(max(0, peak_after_session - peak_before_session))
+            ),
+            "single_pass_seconds": round(single_pass_seconds, 6),
+            "single_pass_audio_seconds": FIXTURE_SECONDS,
+            "single_pass_real_time_factor": round(single_pass_seconds / FIXTURE_SECONDS, 6),
+            "chunked_pass_seconds": round(chunked_seconds, 6),
+            "chunked_chunks": len(chunk_frames),
+            "note": (
+                "CPU-only NumPy/ONNX Runtime on one runner: this excludes audio decode, browser and UI cost. "
+                "Peak RSS covers the whole process, including imports. A single wall-time run is an "
+                "order-of-magnitude cost, not a latency guarantee."
+            ),
+        },
         "mapping_hazards": mapping_hazards(),
         "limitations": [
             "Synthetic click/noise audio: onset and velocity values are not musical accuracy evidence.",
             "One CPU-only runtime; no browser, WebGPU or device measurement.",
             "No reference chart, so precision/recall are not computed here.",
             "Chunk parity is measured at 0.5 s only; longer chunks change the normalisation context.",
+            "Cost is one CPU wall-time run of the process; browser end-to-end cost and corrected-chart burden are not measured here.",
         ],
     }
 

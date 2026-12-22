@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent.parent / "evaluation"))
 
 from compare_oaf_adtof import build_report, disjoint_reference, reference_events  # noqa: E402
+from run_onnx import _mib, peak_rss_bytes  # noqa: E402
 from oaf_contract import (  # noqa: E402
     AMBIGUOUS_INSTRUMENTS,
     ContractError,
@@ -189,6 +190,18 @@ class ChunkPlanTests(unittest.TestCase):
         ]:
             with self.subTest(kwargs=kwargs), self.assertRaises(ContractError):
                 chunk_plan(**kwargs)
+
+
+class CostTests(unittest.TestCase):
+    def test_peak_rss_is_bytes_or_none(self) -> None:
+        value = peak_rss_bytes()
+        if value is not None:
+            self.assertIsInstance(value, int)
+            self.assertGreater(value, 0)
+
+    def test_mib_conversion_keeps_missing_values_missing(self) -> None:
+        self.assertEqual(_mib(1024 * 1024), 1.0)
+        self.assertIsNone(_mib(None))
 
 
 class ComparisonTests(unittest.TestCase):

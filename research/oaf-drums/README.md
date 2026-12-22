@@ -43,7 +43,7 @@ required. Missing velocity stays `null`; it is never turned into 0.
 ## Commands
 
 ```bash
-# Stdlib contract tests (25 tests).
+# Stdlib contract tests (27 tests).
 python3 -m unittest discover -s research/oaf-drums/tests -p 'test_oaf_contract.py' -v
 
 # Deterministic event-fixture comparison (writes the committed JSON).
@@ -74,6 +74,10 @@ The probe refuses a file whose size or SHA-256 differs from the pin above.
   Single-pass inference is the reference.
 - ADTOF emits one merged cymbal class, so it cannot be scored for ride versus
   crash; that detailed row is reported as a merged view, not a model failure.
+- On one CPU runner the probe process peaked at 93.223 MiB RSS (19.199 MiB added
+  after the session loaded) and took 0.0240 s for a 2 s single pass (real-time
+  factor 0.012). These are single-run order-of-magnitude numbers, not a latency
+  guarantee, and they exclude audio decode, browser and UI cost.
 
 ## Limitations
 
@@ -82,6 +86,6 @@ The probe refuses a file whose size or SHA-256 differs from the pin above.
 - The event comparison uses hand-written deterministic charts, not model
   output. Real identical-stem OAF-versus-ADTOF metrics, disjoint E-GMD/Groove
   evaluation, browser cost and corrected-chart burden are unmeasured here.
-- Only one CPU runtime was probed; no browser, WebGPU or device was exercised.
+- Only one CPU runtime was probed; its memory and timing are single-run values, and no browser, WebGPU or device was exercised. Real corrected-chart burden needs a user study.
 - E-GMD derives from Groove MIDI, so overlapping Groove performances cannot
   count as independent evidence.

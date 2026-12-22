@@ -1,6 +1,6 @@
 # Experiment: compare E-GMD Onsets and Frames drums with ADTOF
 
-- **Status:** complete for the offline contract, graph front end, mapping and deterministic fixtures; hop provenance, real identical-stem comparison, disjoint evaluation, memory/cost and corrected-chart burden are unmeasured or unconfirmed
+- **Status:** complete for the offline contract, graph front end, mapping, deterministic fixtures and CPU probe cost; hop provenance, real identical-stem comparison, disjoint evaluation, browser cost and corrected-chart burden are unmeasured or unconfirmed
 - **Owner / issue:** [r0w4n/drum-converter#161](https://github.com/r0w4n/drum-converter/issues/161), under DC16; primary dependency [#160](https://github.com/r0w4n/drum-converter/issues/160) (DC15) is **closed as completed** (state `closed`, reason `completed`, closed 2026-12-22T16:57:24Z; checked against the GitHub issue API on 2026-12-22)
 - **Date:** 2026-12-22
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) (accepted) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model or dataset is adopted here.
@@ -53,7 +53,7 @@ Development, validation and held-out data are not used here: the only inputs are
 
 ## Execution environment
 
-- Code commit: the central workflow snapshot for issue 161, revision head `91038e7` on base `8feb59f`.
+- Code commit: the central workflow snapshot for issue 161, revision head `d660971` on base `8feb59f`.
 - OS / hardware: Central AI Workflow CI runner, Linux x86_64, CPU only.
 - Browser and version: not applicable; no browser run.
 - Runtime: Python 3.14.4 for the stdlib contract; ONNX Runtime 1.32.0 with NumPy 2.5.5 in a scratch virtualenv under `/tmp` for the optional graph probe.
@@ -65,7 +65,7 @@ Development, validation and held-out data are not used here: the only inputs are
 Run from the repository root:
 
 ```bash
-# Contract and comparison tests (25 tests, stdlib unittest).
+# Contract and comparison tests (27 tests, stdlib unittest).
 python3 -m unittest discover -s research/oaf-drums/tests -p 'test_oaf_contract.py' -v
 
 # Regenerate the committed deterministic comparison report.
@@ -93,7 +93,7 @@ python3 scripts/lint_research_records.py --strict docs/research/records/2026-12-
 | SDR / SI-SDR | Separation quality | not applicable because this is event and graph contract work | not applicable because no separation runs | not measured |
 | Residual drums | Separation quality | not applicable because no separator runs | not applicable because no separator runs | not measured |
 | Non-drum damage | Separation quality | not applicable because no separator runs | not applicable because no separator runs | not measured |
-| Latency / peak memory / model size | Runtime cost | ADTOF browser records exist elsewhere | OAF model size measured, latency and memory not | 5,966,247 bytes; latency and memory unmeasured |
+| Latency / peak memory / model size | Runtime cost | ADTOF browser records exist elsewhere | OAF model size and CPU probe cost measured; browser latency and memory not | 5,966,247 bytes; CPU probe peak RSS 93.223 MiB and 0.0240 s per 2 s audio (real-time factor 0.012); browser latency and memory unmeasured |
 | Compatibility / GPU vs CPU | Runtime coverage | ADTOF Chromium and Firefox | OAF CPU ONNX Runtime only | browser, WebGPU and device unmeasured |
 
 ## Regressions
@@ -107,7 +107,7 @@ python3 scripts/lint_research_records.py --strict docs/research/records/2026-12-
 
 ### Contract and graph probe
 
-The probe verified the pinned size and SHA-256 before loading. On the deterministic 2 s fixture (88,200 samples, peak 0.4216) both outputs were `[1, 201, 8]`, matching `88200 // 441 + 1`; two runs were bit-exact for onset and velocity.
+The probe verified the pinned size and SHA-256 before loading. On the deterministic 2 s fixture (88,200 samples, peak 0.5174) both outputs were `[1, 201, 8]`, matching `88200 // 441 + 1`; two runs were bit-exact for onset and velocity.
 
 | Probe | Measured | Contract |
 | --- | --- | --- |
@@ -121,6 +121,23 @@ The probe verified the pinned size and SHA-256 before loading. On the determinis
 | Amplitude 1.0 versus 0.5 | onset mean 0.009164 versus 0.012917 | the log-mel front end is not amplitude invariant |
 
 Column maxima on the synthetic fixture are not musical detections: no column exceeded 0.5 there. They are recorded only to show the graph runs in the pinned order, which the mapping tests then exercise independently.
+
+### CPU probe cost
+
+The probe now records whole-process peak resident memory (`resource.ru_maxrss`) and wall time, so cost is not inferred from the model file size. These are single-run numbers on one CPU CI runner, not a latency guarantee.
+
+| Measure | Value |
+| --- | ---: |
+| Model file | 5,966,247 bytes (5.690 MiB) |
+| Peak RSS before the session | 53.852 MiB |
+| Peak RSS after the session loaded | 73.051 MiB |
+| Additional peak after loading (runtime and model) | 19.199 MiB |
+| Whole-process peak RSS | 93.223 MiB |
+| Single pass, 2 s audio | 0.023995 s |
+| Single-pass real-time factor | 0.011997 |
+| Four 0.5 s chunks | 0.032994 s |
+
+Peak RSS covers the Python process including the NumPy and ONNX Runtime imports, so the 19.199 MiB session delta is a lower bound on what the runtime and model add rather than an isolated graph measurement. Audio decode, browser memory, WebGPU transfer and UI cost are outside this probe.
 
 ### Common five-class comparison first
 
@@ -156,7 +173,8 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 | --- | --- | --- |
 | Identical-stem OAF versus ADTOF metrics | unmeasured | No ADTOF runtime or authorised E-GMD audio run in this checkout |
 | Disjoint held-out evaluation | unmeasured | Needs the protocol lock, an authorised run and held-out access |
-| Browser latency, peak memory, end-to-end cost | unmeasured | No browser or device run; only one CPU ONNX Runtime probe |
+| CPU probe peak memory and cost | measured | One CPU ONNX Runtime run: whole-process peak RSS 93.223 MiB (19.199 MiB of it added after the session loaded) and 0.0240 s wall time for a 2 s single pass |
+| Browser latency, end-to-end cost | unmeasured | No browser or device run; the CPU probe excludes audio decode, browser and UI cost |
 | Real corrected-chart burden | unmeasured | Fixture burden is not a user study |
 | Checkpoint and converter rights | unverified | Checkpoint not downloaded or hashed; converter repository returns HTTP 404, so its source and terms could not be read |
 | Feature extraction front end | verified in the graph; hop provenance unconfirmed | Graph inspection gives a 2048-sample periodic Hann STFT at hop 441 with 1024-sample reflect padding, 250 mel bins, log10 dB and an 80 dB floor. The Magenta `drums` config also defines `hop_length=441`, but `data.wav_to_spec` reads `spec_hop_length=512`; the unreachable converter prevents confirming which value was exported |
@@ -166,7 +184,7 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 
 - The ONNX probe uses synthetic click/noise audio, not drum music. Its onset and velocity values are contract evidence, not accuracy evidence.
 - The event comparison uses hand-written deterministic charts, not model output. The OAF and ADTOF rows do not measure either model on real audio.
-- Only one CPU runtime was probed. Browser, WebGPU, mobile and user hardware are unmeasured.
+- Only one CPU runtime was probed. Its peak RSS and wall time are single-run values on shared CI hardware and show order of magnitude, not a latency guarantee. Browser, WebGPU, mobile and user hardware cost remain unmeasured.
 - Ride bell and cowbell cannot be distinguished from the model output, so bell metrics are excluded rather than guessed.
 - ADTOF's merged cymbal class makes native ride/crash comparison impossible; only the merged view is meaningful for ADTOF.
 - E-GMD derives from Groove MIDI. Overlapping Groove performances must be excluded from independent claims, and no split was used here.
