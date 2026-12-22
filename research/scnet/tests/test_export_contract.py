@@ -59,6 +59,13 @@ class MetadataContractTest(unittest.TestCase):
             [1, 4, 2, 132300],
         )
 
+    def test_exact_sample_length_round_trips_for_a_native_graph(self):
+        sample_rate = self.metadata["export"]["sample_rate"]
+        samples = 875000
+        seconds = samples / sample_rate
+        self.assertEqual(export_onnx.fixture_samples(seconds, sample_rate), samples)
+        self.assertGreater(export_onnx.fixture_frames(seconds, sample_rate, 1024), 0)
+
     def test_metadata_rejects_unknown_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "metadata.json"

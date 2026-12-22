@@ -13,7 +13,10 @@ weights or exported graphs are committed.
   the metadata/pin tests).
 
 The dated evidence is
-[`docs/research/records/2026-12-21-scnet-onnx-export.md`](../../docs/research/records/2026-12-21-scnet-onnx-export.md).
+[`docs/research/records/2026-12-21-scnet-onnx-export.md`](../../docs/research/records/2026-12-21-scnet-onnx-export.md)
+for the export and
+[`docs/research/records/2026-12-22-scnet-full-song-comparison.md`](../../docs/research/records/2026-12-22-scnet-full-song-comparison.md)
+for the full-song comparison contract.
 
 ## Pinned inputs
 
@@ -115,6 +118,87 @@ own digest. The evidence is
 cd demo/drum-converter-browser
 node tools/scnet_probe.mjs --model "$RUNNER_TEMP/scnet-export/scnet-base-3s-fp32.onnx"
 ```
+
+## Full-song comparison against Open-Unmix and backing truth
+
+`compare_full_song.py` runs the fixed-length export over whole songs without
+ever passing a full song to the 3 s graph. It splits the song into
+132,300-sample windows (50% overlap by default), zero-pads only the final
+window, and overlap-adds the four source estimates with a positive synthesis
+window and explicit weight normalisation. The output length equals the input
+length exactly. A separate native-context graph, exported for the song length,
+can be supplied for the secondary native-versus-segmented comparison.
+
+The report records, per song:
+
+- the segment starts, padded tail, coverage and exact output length;
+- source-order correlations, per-source gain and a stereo-layout check from a
+  known four-source probe, with a deliberately permuted control;
+- mixture reconstruction error and the backing comparison
+  (`mixture - estimated drums` versus the sum of the other sources);
+- raw stereo drums/drumless SI-SDR, residual drums and non-drum damage;
+- clipping per source and seam step statistics at every segment boundary;
+- secondary mono and alignment views kept separate from the primary metrics;
+- the unchanged Open-Unmix drums-only baseline joined per track, and a winner
+  that can only be declared when the run is complete.
+
+A runtime failure is recorded as `status: runtime_failure` with a failure
+kind; poor separation quality stays a normal `ok` result with low metrics.
+An incomplete run, a missing Open-Unmix comparison or a native-context
+failure cannot declare a winner.
+
+### Deterministic fixture (CI)
+
+```bash
+python research/scnet/compare_full_song.py fixture \
+  --json-out "$RUNNER_TEMP/scnet-full-song-fixture.json"
+python -m unittest discover -s research/scnet/tests -v
+```
+
+The committed fixture hash contract is
+`tests/fixtures/fixture-song.json`; the tests regenerate it, exercise
+non-divisible tails, exact overlap-add, the fixed-window guard, a deliberately
+permuted source output, swapped stereo channels, native-context comparison,
+report-schema validation, identical input hashes, and an incomplete run that
+cannot declare a winner.
+
+### Pinned MDB-11 local command
+
+The MDB manifest is the committed 11-track MIREX 2017 test set and the audio
+root is the licensed local extraction (outside the checkout). The Open-Unmix
+input is the unchanged drums-only recorded baseline, not a rerun.
+
+```bash
+ROOT=/path/to/MDBDrums-b29e2d63c3a023506f4bf353c5b2e8a558eed135
+
+python research/scnet/compare_full_song.py mdb \
+  --manifest research/mdb-drums/output/mdb-manifest.json \
+  --root "$ROOT" \
+  --model "$RUNNER_TEMP/scnet-export/scnet-base-3s-fp32.onnx" \
+  --openunmix-baseline research/separation-strategy/logs/openunmix-mdb-quality-drums0.json \
+  --hop-samples 66150 \
+  --json-out "$RUNNER_TEMP/scnet-mdb-full-song.json"
+```
+
+`--track NAME` restricts the run. For the native-context comparison, export a
+separate graph at exactly that song's length and run one track at a time, since
+the graph is fixed-length:
+
+```bash
+# <song-samples> is the exact sample count of the WAV, e.g. 875,000.
+python research/scnet/export_onnx.py --samples <song-samples> \
+  --out-dir "$RUNNER_TEMP/scnet-native" --cache-dir "$RUNNER_TEMP/scnet-assets"
+python research/scnet/compare_full_song.py mdb \
+  --manifest research/mdb-drums/output/mdb-manifest.json --root "$ROOT" \
+  --model "$RUNNER_TEMP/scnet-export/scnet-base-3s-fp32.onnx" \
+  --native-model "$RUNNER_TEMP/scnet-native/scnet-base-<song-samples>samples-fp32.onnx" \
+  --track MusicDelta_Hendrix \
+  --openunmix-baseline research/separation-strategy/logs/openunmix-mdb-quality-drums0.json \
+  --json-out "$RUNNER_TEMP/scnet-mdb-native.json"
+```
+
+The 3 s graph is never given the full song: `OnnxSeparator` checks the graph's
+declared fixed length and `fixed_window_guard` rejects any mismatch.
 
 ## Not claimed
 
