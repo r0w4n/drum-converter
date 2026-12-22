@@ -21,7 +21,8 @@ machine-readable protocol and validates manifests against it offline.
 - [`blind_compare.mjs`](blind_compare.mjs) - offline blinded backing
   comparison: validates the 12-passage/6-recording/4-full-song pilot
   composition and the required musical characters, matches accompaniment
-  levels, counterbalances randomised A/B order deterministically, keeps the
+  levels, counterbalances randomised A/B order deterministically behind an
+  opaque session id that does not encode the seed, keeps the
   private mapping separate from the public response sheet, and scores solo/kit
   impressions, usability, A/B/tie preferences and bleed/damaged-accompaniment/
   pumping/drift/seam defects against the frozen pilot gates. It reuses the

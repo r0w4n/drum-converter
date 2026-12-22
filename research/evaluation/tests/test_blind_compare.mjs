@@ -167,13 +167,37 @@ test("a plan rejects a bad loop, duplicate ids and a candidate equal to the base
 // Blinding
 
 
-test("the same seed replays the same blinding and a different seed does not", () => {
+test("the same seed and session id replay the same blinding and a different seed does not", () => {
   const plan = buildComparisonPlan(manifest());
-  const first = createBlindSession(plan, { seed: plan.seed });
-  const replay = createBlindSession(plan, { seed: plan.seed });
-  const other = createBlindSession(plan, { seed: plan.seed + 1 });
+  const sessionId = "blind-pair-replay";
+  const first = createBlindSession(plan, { seed: plan.seed, sessionId });
+  const replay = createBlindSession(plan, { seed: plan.seed, sessionId });
+  const other = createBlindSession(plan, { seed: plan.seed + 1, sessionId });
   assert.deepEqual(first.serialize(), replay.serialize());
   assert.notDeepEqual(first.mapping(), other.mapping());
+});
+
+test("the public sheet and filenames do not encode the seed", () => {
+  const plan = buildComparisonPlan(manifest());
+  const sessionId = "blind-pair-opaque";
+  const session = createBlindSession(plan, { seed: plan.seed, sessionId });
+  const documents = session.serialize();
+  const seedHex = (plan.seed >>> 0).toString(16).padStart(8, "0");
+
+  for (const value of [String(plan.seed), seedHex]) {
+    assert.ok(!documents.responses.text.includes(value), `seed ${value} leaked into the sheet`);
+    assert.ok(!documents.responses.filename.includes(value), `seed ${value} leaked into the filename`);
+  }
+  assert.doesNotMatch(documents.responses.text, /"seed"\s*:/);
+
+  // The public id is independent of the seed: changing only the seed keeps it.
+  const other = createBlindSession(plan, { seed: plan.seed + 1, sessionId });
+  assert.equal(other.sheet().session_id, session.sheet().session_id);
+  assert.equal(other.serialize().responses.filename, documents.responses.filename);
+
+  // The seed belongs to the private mapping.
+  assert.match(documents.mapping.text, new RegExp(`"seed": ${plan.seed}`));
+  assert.match(documents.mapping.text, /"session_id": "blind-pair-opaque"/);
 });
 
 test("presentation order is counterbalanced per trial kind", () => {

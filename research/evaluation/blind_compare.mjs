@@ -22,6 +22,7 @@
 //   session.lock();
 //   const scorecard = session.score({ protocol, baselineQualifies: true });
 
+import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -303,9 +304,13 @@ function counterbalancedOrders(count, random) {
   return shuffle(orders, random);
 }
 
-function sessionId(seed, baselineOnly) {
-  const hex = (seed >>> 0).toString(16).padStart(8, "0");
-  return `blind-${baselineOnly ? "baseline" : "pair"}-${hex}`;
+function sessionId(baselineOnly, requested) {
+  if (requested !== undefined) {
+    return nonEmptyString(requested, "sessionId");
+  }
+  // Opaque and independent of the seed: the seed lives only in the private
+  // mapping, so the public id cannot be decoded back into the A/B assignment.
+  return `blind-${baselineOnly ? "baseline" : "pair"}-${randomBytes(16).toString("hex")}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -397,11 +402,13 @@ export function lockResponses(sheet) {
  * Create a blinded session from a validated plan.
  *
  * A/B assignment and presentation order are drawn from one seeded PRNG, so the
- * same plan and seed replay byte for byte. The public response sheet contains
- * only opaque trial ids and A/B labels; the model identities live exclusively
- * in the private mapping.
+ * same plan, seed and session id replay byte for byte. The public session id is
+ * an opaque token (random by default, or supplied to replay a saved session)
+ * and is never derived from the seed. The public response sheet contains only
+ * opaque trial ids and A/B labels; the model identities and the seed live
+ * exclusively in the private mapping.
  */
-export function createBlindSession(plan, { seed = plan?.seed ?? 0 } = {}) {
+export function createBlindSession(plan, { seed = plan?.seed ?? 0, sessionId: requestedSessionId } = {}) {
   if (!plan || !Array.isArray(plan.passages) || !Array.isArray(plan.full_songs)) {
     throw new TypeError("a plan from buildComparisonPlan is required");
   }
@@ -447,7 +454,7 @@ export function createBlindSession(plan, { seed = plan?.seed ?? 0 } = {}) {
     order: orders[index],
   }));
 
-  const id = sessionId(seed, baselineOnly);
+  const id = sessionId(baselineOnly, requestedSessionId);
   const mapping = {
     schema_version: SCHEMA_VERSION,
     kind: "blind-private-mapping",
