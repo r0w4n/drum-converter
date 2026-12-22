@@ -153,3 +153,82 @@ td {
 .excerpt-row input {
   width: 7rem;
 }
+
+.chart-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+
+.chart-lane {
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.chart-lane[data-audible="false"] {
+  opacity: 0.55;
+}
+
+.chart-lane-label {
+  font-weight: 600;
+  min-width: 7.5rem;
+}
+
+.chart-symbol {
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  display: inline-block;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8em;
+  margin-right: 0.3rem;
+  min-width: 1.4em;
+  text-align: center;
+}
+
+.chart-events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.chart-event {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.chart-event[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+}
+
+.chart-event.uncertain {
+  border-style: dashed;
+}
+
+.chart-event.due {
+  background: Highlight;
+  color: HighlightText;
+}
+
+.chart-controls {
+  align-items: end;
+  margin: 0.5rem 0;
+}
+
+.chart-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.chart-controls button {
+  min-height: 2.75rem;
+  touch-action: manipulation;
+}

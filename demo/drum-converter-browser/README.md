@@ -96,6 +96,8 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/pipeline-memory.js` | Session release, direct drumless WAV export and the allocation ledger |
 | `src/song-package.js` | Versioned `.rudimentsong` ZIP reader/writer: manifest, events, tempo, edits and safety limits |
 | `src/backing-session.js` | Offline backing session: WAV decode, exact sample clock, package reopen, chart-optional state and resource release |
+| `src/chart-editor.js` | Editable draft chart: lanes, uncertain regions, review gate, edits/undo, one-clock event audition |
+| `src/chart-fixture.js` | Offline eight-bar correction fixture and deterministic correction-versus-blank comparison |
 | `src/resource-report.js` | Header-based size estimates, storage checks, stage/counter recorder and redacted local reports |
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
@@ -462,6 +464,44 @@ node --test test/backing-session.test.mjs
 # including a three-minute stereo song:
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- \
   --synthetic-models --backing --seconds 180
+```
+
+## Editing and auditioning the draft chart
+
+`src/chart-editor.js` turns the optional chart into one editable draft instead of
+two research MIDI outputs:
+
+- broad hit lanes (kick, snare, hi-hat, tom, cymbal) each carry a text label, a
+  symbol and a colour token; marked uncertain regions say whether they are there
+  because of a low detector score or ambiguous close spacing. A raw activation is
+  always labelled a detector score, never a calibrated confidence.
+- solo/mute a lane, add, move, delete, reassign and undo a hit (buttons or
+  keyboard: `N` add, `M` move to playhead, `R` reassign, `Delete`/`Backspace`
+  delete, `Ctrl/Cmd+Z` undo). Simultaneous hits and generic cymbal/tom identity
+  are preserved.
+- generated events stay untouched in `events.json`; every change is an explicit
+  override in `edits.json`, so a package save/reopen keeps the original chart and
+  the edits. Added hits are ordinary events and deleted hits keep their event
+  with a `deleted` override.
+- generated sections start unreviewed. `scoringEnabled` stays false after an
+  import, an edit, an undo, a low-confidence hit or a failed detection; it needs
+  every section to be explicitly reviewed and the chart explicitly approved.
+- `createChartAuditioner` schedules lane-filtered events on the same injected
+  clock as the backing, so simultaneous hits arrive together.
+
+The eight-bar correction fixture (`src/chart-fixture.js`) has a repeated wrong
+backbeat and a wrong fill. Correcting it by script must reproduce the reference
+chart, and the deterministic action-time comparison with entering the same chart
+from blank must show at least a 2x saving. That comparison is a reproducible
+model, not a human timing study; the supervisor measures real correction time
+after merge.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node --test test/chart-editor.test.mjs
+npm test
 ```
 
 ## Resource measurement and safe rejection

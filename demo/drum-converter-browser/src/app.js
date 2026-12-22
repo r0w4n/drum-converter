@@ -34,6 +34,13 @@ import {
 import { createAuditionPlayer } from "./audition-player.js";
 import { createBackingSession } from "./backing-session.js";
 import {
+  LANE_META,
+  LANE_ORDER,
+  createChartAuditioner,
+  createDraftChart,
+  eventsFromOnsets,
+} from "./chart-editor.js";
+import {
   MODEL_MANIFEST_URL,
   loadModelManifest,
   verifyModelIdentity,
@@ -86,6 +93,20 @@ const elements = {
   auditionSeek: document.getElementById("audition-seek"),
   auditionTime: document.getElementById("audition-time"),
   auditionStatus: document.getElementById("audition-status"),
+  chart: document.getElementById("chart"),
+  chartLanes: document.getElementById("chart-lanes"),
+  chartUncertain: document.getElementById("chart-uncertain"),
+  chartLane: document.getElementById("chart-lane"),
+  chartAdd: document.getElementById("chart-add"),
+  chartMove: document.getElementById("chart-move"),
+  chartDelete: document.getElementById("chart-delete"),
+  chartReassign: document.getElementById("chart-reassign"),
+  chartUndo: document.getElementById("chart-undo"),
+  chartReviewSection: document.getElementById("chart-review-section"),
+  chartApprove: document.getElementById("chart-approve"),
+  chartSave: document.getElementById("chart-save"),
+  chartSelection: document.getElementById("chart-selection"),
+  chartStatus: document.getElementById("chart-status"),
 };
 
 const MODEL_DEFS = [
@@ -139,6 +160,9 @@ const state = {
     loop: true,
     sampleRate: SAMPLE_RATE,
   },
+  chart: null,
+  chartSelected: null,
+  chartAuditioner: null,
 };
 
 function setStage(label, fraction = null, detail = "") {
@@ -529,6 +553,7 @@ function applyRegionToAudition(region = state.region, note = "Re-sliced from the
   });
   state.region = region;
   state.originalExcerpt = original;
+  state.chartAuditioner = null;
   state.audition.session.setSeparation(state.audition.session.generation, data);
   setAuditionData(data, region, note);
   return true;
@@ -567,6 +592,16 @@ function startAuditionTicker() {
       return;
     }
     updateAuditionTime();
+    if (state.chart) {
+      const auditioner = ensureChartAuditioner();
+      if (auditioner) {
+        if (!auditioner.playing) {
+          syncChartAuditioner();
+          auditioner.play();
+        }
+        for (const event of auditioner.poll().events) playChartEvent(event);
+      }
+    }
     state.audition.frame = requestAnimationFrame(tick);
   };
   state.audition.frame = requestAnimationFrame(tick);
@@ -576,12 +611,15 @@ function playAudition() {
   const player = ensureAuditionPlayer();
   if (!player) return;
   player.play();
+  const auditioner = syncChartAuditioner();
+  auditioner?.play();
   elements.auditionPlay.textContent = "Resume";
   startAuditionTicker();
 }
 
 function pauseAudition() {
   state.audition.player?.pause();
+  state.chartAuditioner?.pause();
   updateAuditionTime();
 }
 
@@ -589,7 +627,11 @@ function seekAudition(seconds) {
   const player = ensureAuditionPlayer();
   if (!player) return;
   const duration = auditionDuration();
-  player.seek(Math.min(duration, Math.max(0, seconds)));
+  const target = Math.min(duration, Math.max(0, seconds));
+  player.seek(target);
+  state.chartAuditioner?.seekSample(
+    (state.region?.start ?? 0) + Math.round(target * (state.audition.sampleRate || SAMPLE_RATE)),
+  );
   updateAuditionTime();
 }
 
@@ -603,6 +645,7 @@ function setAuditionLevel(value) {
 function toggleAuditionLoop() {
   state.audition.loop = !state.audition.loop;
   state.audition.player?.setLoop(state.audition.loop);
+  state.chartAuditioner?.setLoop(state.audition.loop);
   elements.auditionLoop.textContent = state.audition.loop ? "Loop: on" : "Loop: off";
   elements.auditionLoop.setAttribute("aria-pressed", String(state.audition.loop));
 }
@@ -686,6 +729,7 @@ function loadBackingEntry(entry, { fromRun = false } = {}) {
     region,
     fromRun ? "" : "Opened locally without models or network.",
   );
+  syncChartFromEntry(entry);
 }
 
 /** Import a saved package or a plain backing WAV; a bad file keeps the old one. */
@@ -706,6 +750,286 @@ async function openLocalBacking(kind, file) {
     elements.backingStatus.textContent =
       `Could not open ${file.name}: ${error?.message || error}. ` +
       (state.backing.hasBacking ? "The previous backing is unchanged." : "No backing is loaded.");
+  }
+}
+
+
+// ---------------------------------------------------------------------------
+// Draft chart editor and one-clock event audition
+// ---------------------------------------------------------------------------
+
+function chartSampleAtPlayhead() {
+  const rate = state.audition.sampleRate || SAMPLE_RATE;
+  return Math.max(0, Math.round((state.audition.player?.position() ?? 0) * rate));
+}
+
+/** Load the optional draft chart that belongs to the current backing. */
+function syncChartFromEntry(entry) {
+  const chart = entry?.chart;
+  if (!chart?.available || !chart.events?.length) {
+    setDraftChart(null);
+    return;
+  }
+  setDraftChart(
+    createDraftChart({
+      events: chart.events,
+      edits: chart.edits,
+      sampleRate: entry.sampleRate,
+      sampleCount: entry.nSamples,
+      reviewStatus: entry.manifest?.reviewStatus ?? "unreviewed",
+    }),
+  );
+}
+
+function setDraftChart(editor, note = "") {
+  state.chart = editor;
+  state.chartSelected = null;
+  state.chartAuditioner = null;
+  elements.chart.hidden = !editor;
+  if (editor) renderChart(note);
+}
+
+function selectChartEvent(id) {
+  state.chartSelected = state.chartSelected === id ? null : id;
+  renderChart();
+}
+
+function renderChart(note = "") {
+  const editor = state.chart;
+  if (!editor) {
+    elements.chartLanes.replaceChildren();
+    elements.chartUncertain.textContent = "";
+    elements.chartStatus.textContent = "No draft chart loaded.";
+    return;
+  }
+  const rate = editor.sampleRate;
+  elements.chartLanes.replaceChildren();
+  const fragment = document.createDocumentFragment();
+  for (const lane of editor.lanes()) {
+    const row = document.createElement("div");
+    row.className = "chart-lane";
+    row.dataset.instrument = lane.instrument;
+    row.dataset.audible = String(lane.audible);
+    row.setAttribute("role", "listitem");
+
+    const label = document.createElement("span");
+    label.className = "chart-lane-label";
+    const symbol = document.createElement("span");
+    symbol.className = "chart-symbol";
+    symbol.textContent = lane.symbol;
+    label.append(symbol, document.createTextNode(`${lane.label} (${lane.eventCount})`));
+
+    const solo = document.createElement("button");
+    solo.type = "button";
+    solo.textContent = lane.soloed ? "Solo: on" : "Solo";
+    solo.setAttribute("aria-pressed", String(lane.soloed));
+    solo.addEventListener("click", () => {
+      editor.soloLane(lane.instrument);
+      renderChart();
+    });
+
+    const mute = document.createElement("button");
+    mute.type = "button";
+    mute.textContent = lane.muted ? "Mute: on" : "Mute";
+    mute.setAttribute("aria-pressed", String(lane.muted));
+    mute.addEventListener("click", () => {
+      editor.muteLane(lane.instrument);
+      renderChart();
+    });
+
+    const hits = document.createElement("div");
+    hits.className = "chart-events";
+    for (const hit of lane.events) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `chart-event${hit.uncertain ? " uncertain" : ""}`;
+      button.dataset.eventId = hit.id;
+      button.setAttribute("aria-pressed", String(state.chartSelected === hit.id));
+      button.textContent = `${hit.uncertain ? "?" : ""}${hit.time.toFixed(2)}s ${hit.articulation}`;
+      button.title =
+        `${lane.label} ${hit.articulation} at ${hit.time.toFixed(3)} s; ` +
+        `${hit.scoreLabel}: ${hit.detectorScore ?? "none"}`;
+      button.addEventListener("click", () => selectChartEvent(hit.id));
+      hits.append(button);
+    }
+    row.append(label, solo, mute, hits);
+    fragment.append(row);
+  }
+  elements.chartLanes.append(fragment);
+
+  const regions = editor.uncertainRegions();
+  elements.chartUncertain.textContent = regions.length
+    ? `Uncertain regions (review them): ${regions.map((region) => region.text).join(" · ")}`
+    : "No uncertain regions marked.";
+
+  const sections = editor.reviewSections();
+  const reviewed = sections.filter((section) => section.status === "reviewed").length;
+  const selected = state.chartSelected
+    ? editor.events({ includeDeleted: true }).find((event) => event.id === state.chartSelected)
+    : null;
+  elements.chartSelection.textContent = selected
+    ? `Selected ${selected.origin} ${selected.instrument}/${selected.articulation} at ` +
+      `${(selected.sample / rate).toFixed(3)} s${selected.deleted ? " (deleted)" : ""}.`
+    : "No hit selected.";
+
+  const status = [
+    `Review: ${editor.reviewStatus} · ${reviewed}/${sections.length} sections reviewed`,
+    `Scoring: ${editor.scoringEnabled ? "enabled" : "off"} (${editor.scoringReason})`,
+  ];
+  if (note) status.push(note);
+  elements.chartStatus.textContent = status.join(" · ");
+
+  elements.chartDelete.disabled = !selected || selected.deleted;
+  elements.chartMove.disabled = !selected || selected.deleted;
+  elements.chartReassign.disabled = !selected || selected.deleted;
+  elements.chartUndo.disabled = !editor.canUndo;
+  elements.chartApprove.disabled =
+    editor.scoringEnabled || !sections.every((section) => section.status === "reviewed");
+  const at = chartSampleAtPlayhead();
+  const sectionAt = sections.find((section) => at >= section.startSample && at < section.endSample);
+  elements.chartReviewSection.disabled = !sectionAt || sectionAt.status === "reviewed";
+
+  if (elements.chartLane.options.length === 0) {
+    for (const instrument of LANE_ORDER) {
+      const option = document.createElement("option");
+      option.value = instrument;
+      option.textContent = `${LANE_META[instrument].symbol} ${LANE_META[instrument].label}`;
+      elements.chartLane.append(option);
+    }
+  }
+}
+
+function chartAction(action) {
+  try {
+    action();
+  } catch (error) {
+    renderChart(`Edit refused: ${error?.message || error}`);
+    return;
+  }
+  renderChart();
+}
+
+function addChartHit() {
+  chartAction(() => {
+    if (!state.chart) return;
+    const id = state.chart.addHit({
+      instrument: elements.chartLane.value || "snare",
+      sample: chartSampleAtPlayhead(),
+    });
+    state.chartSelected = id;
+  });
+}
+
+function deleteChartHit() {
+  if (!state.chartSelected) return;
+  chartAction(() => {
+    state.chart.deleteHit(state.chartSelected);
+    state.chartSelected = null;
+  });
+}
+
+function moveChartHit() {
+  if (!state.chartSelected) return;
+  chartAction(() => state.chart.moveHit(state.chartSelected, chartSampleAtPlayhead()));
+}
+
+function reassignChartHit() {
+  if (!state.chartSelected) return;
+  chartAction(() =>
+    state.chart.reassignHit(state.chartSelected, elements.chartLane.value || "snare", "generic"),
+  );
+}
+
+function undoChart() {
+  chartAction(() => {
+    state.chart?.undo();
+    state.chartSelected = null;
+  });
+}
+
+function reviewChartSection() {
+  chartAction(() => {
+    const at = chartSampleAtPlayhead();
+    const section = state.chart?.reviewSections().find(
+      (candidate) => at >= candidate.startSample && at < candidate.endSample,
+    );
+    if (section) state.chart.markSectionReviewed(section.id);
+  });
+}
+
+function approveChart() {
+  if (!state.chart) return;
+  if (!state.chart.approveChart()) {
+    renderChart(`Approval refused: ${state.chart.scoringReason}`);
+    return;
+  }
+  renderChart("Chart approved for scoring.");
+}
+
+function saveChart() {
+  const editor = state.chart;
+  const current = state.backing.current;
+  if (!editor || !current) {
+    renderChart("Save needs a loaded backing and chart.");
+    return;
+  }
+  const documents = editor.toPackageDocuments();
+  const entry = state.backing.updateChart({
+    drumsMidi: current.chart.drumsMidi,
+    events: documents.events,
+    tempo: current.chart.tempo,
+    edits: documents.edits,
+    manifest: { ...packageManifest(), reviewStatus: documents.manifest.reviewStatus },
+  });
+  if (!entry) return;
+  renderBacking(entry);
+  publishPackageDownload(entry);
+  renderChart("Chart saved to the downloadable song package.");
+}
+
+function ensureChartAuditioner() {
+  if (!state.chart || !state.audition.context) return null;
+  if (!state.chartAuditioner) {
+    state.chartAuditioner = createChartAuditioner({
+      chart: state.chart,
+      now: () => state.audition.context.currentTime,
+      loop: state.audition.loop,
+      startSample: state.region?.start ?? 0,
+      endSample: state.region?.end ?? state.chart.sampleCount,
+    });
+  }
+  return state.chartAuditioner;
+}
+
+function syncChartAuditioner() {
+  const auditioner = ensureChartAuditioner();
+  if (!auditioner) return null;
+  const rate = state.audition.sampleRate || SAMPLE_RATE;
+  auditioner.seekSample(
+    (state.region?.start ?? 0) + Math.round((state.audition.player?.position() ?? 0) * rate),
+  );
+  return auditioner;
+}
+
+/** Short synthetic click for one chart event, on the backing's audio clock. */
+function playChartEvent(event) {
+  const context = state.audition.context;
+  if (!context) return;
+  const frequencies = { kick: 80, snare: 220, hihat: 7000, tom: 160, cymbal: 5000 };
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = event.instrument === "kick" ? "sine" : "triangle";
+  oscillator.frequency.value = frequencies[event.instrument] ?? 440;
+  const now = context.currentTime;
+  gain.gain.setValueAtTime(0.12, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+  oscillator.connect(gain).connect(context.destination);
+  oscillator.start(now);
+  oscillator.stop(now + 0.05);
+  const chip = elements.chartLanes.querySelector(`.chart-event[data-event-id="${event.id}"]`);
+  if (chip) {
+    chip.classList.add("due");
+    setTimeout(() => chip.classList.remove("due"), 120);
   }
 }
 
@@ -858,15 +1182,21 @@ async function run() {
       },
       onResult: (message) => {
         renderResult(message.payload);
+        const chartEvents = eventsFromOnsets(message.payload.onsets?.drums, {
+          sampleRate: state.audition.sampleRate || SAMPLE_RATE,
+          sampleCount: state.backing.current?.nSamples,
+        });
         const entry = state.backing.current
           ? state.backing.updateChart({
               drumsMidi: message.payload.exports?.drumsMidi,
+              events: chartEvents,
               manifest: packageManifest(),
             })
           : null;
         if (entry) {
           renderBacking(entry);
           publishPackageDownload(entry);
+          syncChartFromEntry(entry);
         }
         finishJob();
       },
@@ -951,6 +1281,7 @@ elements.fileInput.addEventListener("change", () => {
   elements.audition.hidden = true;
   elements.backingStatus.textContent = "No backing loaded.";
   elements.backingFacts.textContent = "";
+  setDraftChart(null);
   setAuditionEnabled(false);
   elements.fileName.textContent = state.file
     ? `${state.file.name} (${state.file.size} bytes)`
@@ -989,6 +1320,55 @@ elements.auditionMode.addEventListener("change", () =>
 elements.auditionSeek.addEventListener("input", () =>
   seekAudition((Number(elements.auditionSeek.value) / 1000) * auditionDuration()),
 );
+
+elements.chartAdd.addEventListener("click", addChartHit);
+elements.chartMove.addEventListener("click", moveChartHit);
+elements.chartDelete.addEventListener("click", deleteChartHit);
+elements.chartReassign.addEventListener("click", reassignChartHit);
+elements.chartUndo.addEventListener("click", undoChart);
+elements.chartReviewSection.addEventListener("click", reviewChartSection);
+elements.chartApprove.addEventListener("click", approveChart);
+elements.chartSave.addEventListener("click", saveChart);
+
+// Chart shortcuts: all chart controls are ordinary buttons, so touch and
+// keyboard both work; these are the faster keyboard equivalents.
+document.addEventListener("keydown", (event) => {
+  if (elements.chart.hidden || !state.chart) return;
+  const tag = event.target?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if ((event.ctrlKey || event.metaKey) && event.code === "KeyZ") {
+    event.preventDefault();
+    undoChart();
+    return;
+  }
+  switch (event.code) {
+    case "KeyN":
+      event.preventDefault();
+      addChartHit();
+      break;
+    case "KeyR":
+      if (state.chartSelected) {
+        event.preventDefault();
+        reassignChartHit();
+      }
+      break;
+    case "KeyM":
+      if (state.chartSelected) {
+        event.preventDefault();
+        moveChartHit();
+      }
+      break;
+    case "Delete":
+    case "Backspace":
+      if (state.chartSelected) {
+        event.preventDefault();
+        deleteChartHit();
+      }
+      break;
+    default:
+      break;
+  }
+});
 
 // Excerpt controls are visible before Convert. Once a separation is loaded,
 // editing them re-slices the passage instead of requiring another full run.

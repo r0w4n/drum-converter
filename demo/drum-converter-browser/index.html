@@ -244,6 +244,37 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
         </p>
       </section>
 
+      <section id="chart" class="card chart" hidden>
+        <h2>7. Edit and audition the draft chart</h2>
+        <p class="muted">
+          One suggested chart, shown as broad hit lanes. Every mark has text and a symbol,
+          not only colour. A detector score is <strong>not</strong> a calibrated confidence.
+          Solo or mute a lane and the events are auditioned on the same clock as the backing.
+          The backing stays usable on its own. Generated sections start unreviewed, and
+          scoring stays off until every section is reviewed and the chart is approved.
+        </p>
+        <div id="chart-lanes" class="chart-lanes" role="list" aria-label="Draft chart hit lanes"></div>
+        <p id="chart-uncertain" class="muted" aria-live="polite"></p>
+        <div class="row chart-controls">
+          <label>
+            Lane
+            <select id="chart-lane"></select>
+          </label>
+          <button id="chart-add" type="button">Add hit at playhead</button>
+          <button id="chart-move" type="button" disabled>Move selected to playhead</button>
+          <button id="chart-delete" type="button" disabled>Delete selected</button>
+          <button id="chart-reassign" type="button" disabled>Reassign selected to lane</button>
+          <button id="chart-undo" type="button" disabled>Undo</button>
+        </div>
+        <div class="row chart-controls">
+          <button id="chart-review-section" type="button">Mark section at playhead reviewed</button>
+          <button id="chart-approve" type="button" disabled>Approve chart for scoring</button>
+          <button id="chart-save" type="button">Save chart to package</button>
+        </div>
+        <p id="chart-selection" class="muted">No hit selected.</p>
+        <p id="chart-status" class="muted">No draft chart loaded.</p>
+      </section>
+
       <section class="card limitations">
         <h2>Limitations and licences</h2>
         <ul>
