@@ -1,0 +1,280 @@
+{
+  "amplitude": {
+    "note": "the log-mel front end is not amplitude invariant; callers must not rescale input casually",
+    "run_peak_0_5_onset_max": 0.396563828,
+    "run_peak_0_5_onset_mean": 0.012917259,
+    "run_peak_1_0_onset_max": 0.421589315,
+    "run_peak_1_0_onset_mean": 0.009163615
+  },
+  "chunk_edges": {
+    "chunk_frame_counts": [
+      51,
+      51,
+      51,
+      51
+    ],
+    "chunk_seconds": 0.5,
+    "epsilon": 1e-05,
+    "frames_compared": 204,
+    "naive_chunk_parity": false,
+    "note": "every frame can change when the input window changes; single-pass inference is the parity reference",
+    "onset_frames_over_epsilon": 204,
+    "onset_max_abs_diff": 0.32349807,
+    "velocity_max_abs_diff": 2.119421005
+  },
+  "columns": {
+    "36": {
+      "frames_above_0_5": 0,
+      "instrument": "kick",
+      "max_onset_probability": 0.016163111
+    },
+    "38": {
+      "frames_above_0_5": 0,
+      "instrument": "snare",
+      "max_onset_probability": 0.421589315
+    },
+    "42": {
+      "frames_above_0_5": 0,
+      "instrument": "hihat",
+      "max_onset_probability": 0.0
+    },
+    "48": {
+      "frames_above_0_5": 0,
+      "instrument": "tom",
+      "max_onset_probability": 0.01437974
+    },
+    "49": {
+      "frames_above_0_5": 0,
+      "instrument": "crash",
+      "max_onset_probability": 0.001380593
+    },
+    "51": {
+      "frames_above_0_5": 0,
+      "instrument": "ride",
+      "max_onset_probability": 0.064920217
+    },
+    "53": {
+      "frames_above_0_5": 0,
+      "instrument": "ride_bell",
+      "max_onset_probability": 0.008315831
+    },
+    "75": {
+      "frames_above_0_5": 0,
+      "instrument": "clave",
+      "max_onset_probability": 0.0
+    }
+  },
+  "determinism": {
+    "onset_bit_exact": true,
+    "velocity_bit_exact": true
+  },
+  "fixture": {
+    "description": "deterministic 2 s mono 44.1 kHz click/noise fixture from a fixed seed",
+    "downloaded": false,
+    "peak": 0.517439008,
+    "samples": 88200,
+    "seconds": 2.0
+  },
+  "frame_contract": {
+    "columns": 8,
+    "expected_frames": 201,
+    "matches": true,
+    "onset_frames": 201,
+    "samples": 88200,
+    "samples_per_frame": 441,
+    "time_origin": "frame i is i / 100 s; the centred front end gives the first and last frames less than 10 ms of context",
+    "velocity_frames": 201
+  },
+  "graph": {
+    "inputs": [
+      {
+        "name": "waveform",
+        "shape": [
+          1,
+          "samples"
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "onset_probs",
+        "shape": [
+          "Gatheronset_probs_dim_0",
+          "frames",
+          8
+        ],
+        "type": "tensor(float)"
+      },
+      {
+        "name": "velocity",
+        "shape": [
+          "Gatheronset_probs_dim_0",
+          "frames",
+          8
+        ],
+        "type": "tensor(float)"
+      }
+    ]
+  },
+  "kind": "oaf-drums-onnx-probe",
+  "limitations": [
+    "Synthetic click/noise audio: onset and velocity values are not musical accuracy evidence.",
+    "One CPU-only runtime; no browser, WebGPU or device measurement.",
+    "No reference chart, so precision/recall are not computed here.",
+    "Chunk parity is measured at 0.5 s only; longer chunks change the normalisation context."
+  ],
+  "mapping_hazards": {
+    "ambiguous": {
+      "ride_bell": "column 5 is GM 53 (ride bell), but the model card names both ride bell and cowbell, so a hit cannot be attributed to one of them"
+    },
+    "ascending_order": false,
+    "correct_by_column": {
+      "0": "kick",
+      "1": "snare",
+      "2": "tom",
+      "3": "hihat",
+      "4": "ride",
+      "5": "ride_bell",
+      "6": "crash",
+      "7": "clave"
+    },
+    "excluded_from_product": [
+      "clave"
+    ],
+    "naive_sorted_by_column": {
+      "0": "kick",
+      "1": "snare",
+      "2": "hihat",
+      "3": "tom",
+      "4": "crash",
+      "5": "ride",
+      "6": "ride_bell",
+      "7": "clave"
+    },
+    "pitch_order": [
+      36,
+      38,
+      48,
+      42,
+      51,
+      53,
+      49,
+      75
+    ],
+    "swapped_by_sorting": {
+      "2": {
+        "correct": "tom",
+        "naive": "hihat",
+        "pitch": 48
+      },
+      "3": {
+        "correct": "hihat",
+        "naive": "tom",
+        "pitch": 42
+      },
+      "4": {
+        "correct": "ride",
+        "naive": "crash",
+        "pitch": 51
+      },
+      "5": {
+        "correct": "ride_bell",
+        "naive": "ride",
+        "pitch": 53
+      },
+      "6": {
+        "correct": "crash",
+        "naive": "ride_bell",
+        "pitch": 49
+      }
+    },
+    "velocity": "raw regression output; clip to [0, 1] then int(v * 127); missing stays None"
+  },
+  "model": {
+    "huggingface_repo_commit": "771fd5529062b9f6f0b58f01cc4b9819db046f4a",
+    "sha256": "23d4b05ce7e9715bdb4396823d68bc886e8a958fa9f6266c0f7132b78098b521",
+    "size_bytes": 5966247,
+    "url": "https://huggingface.co/thebluescreen/oaf-drums-onnx/resolve/main/oaf_drums.onnx",
+    "verified_before_load": true
+  },
+  "runtime": {
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0"
+  },
+  "schema_version": 1,
+  "velocity": {
+    "midi_clamped_first_64": [
+      40,
+      98,
+      101,
+      101,
+      73,
+      84,
+      90,
+      0,
+      36,
+      71,
+      88,
+      45,
+      58,
+      73,
+      86,
+      0,
+      26,
+      44,
+      70,
+      0,
+      61,
+      73,
+      83,
+      0,
+      28,
+      34,
+      62,
+      0,
+      61,
+      71,
+      78,
+      0,
+      30,
+      33,
+      61,
+      0,
+      61,
+      70,
+      78,
+      0,
+      32,
+      35,
+      62,
+      0,
+      61,
+      70,
+      77,
+      0,
+      29,
+      54,
+      79,
+      1,
+      61,
+      71,
+      84,
+      0,
+      28,
+      67,
+      84,
+      19,
+      67,
+      74,
+      87,
+      0
+    ],
+    "non_finite": 0,
+    "note": "the graph does not clip velocity; int(clip(v,0,1)*127) is the contract",
+    "raw_above_one": 10,
+    "raw_below_zero": 299,
+    "raw_max": 1.129431844,
+    "raw_min": -1.01954782
+  }
+}

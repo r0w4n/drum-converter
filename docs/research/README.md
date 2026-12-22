@@ -159,6 +159,7 @@ SCNet remains **evaluation-only**: its records establish licence/provenance, an 
 | 2026-12-14 | [Normalised transcription and cymbal-loss isolation](records/2026-12-14-normalized-transcription-and-cymbal-loss-isolation.md) | complete | Fixed RMS normalisation removes the mixture/stem ordering, the crash loss is not caused by the 16 kHz/44.1 kHz round trip, and a regression baseline is deliberately deferred. |
 | 2026-12-14 | [ADTOF browser transcription demo](records/2026-12-14-adtof-browser-transcription-demo.md) | complete | A minimal local audio-to-MIDI page runs ADTOF transcription in the browser; it is a working demo, not an accuracy claim. |
 | 2026-12-16 | [ADTOF cymbal and tom taxonomy alignment](records/2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md) | complete | Scoring ADTOF's merged crash+ride as a product cymbal class and keeping a generic tom raises macro F1 on the same 11 tracks without changing the model, threshold or audio. |
+| 2026-12-22 | [E-GMD Onsets and Frames drums versus ADTOF](records/2026-12-22-egmd-onsets-frames-vs-adtof.md) | complete for the offline contract; real comparison unmeasured | The OAF drums ONNX export is contract-tested (non-sorted 8-column order, 100 fps frame identity, velocity clipping, no chunk parity) and compared with ADTOF on deterministic fixtures; weight rights and converter terms stay unverified, so it is evaluation-only. |
 
 ### Benchmark and QA
 

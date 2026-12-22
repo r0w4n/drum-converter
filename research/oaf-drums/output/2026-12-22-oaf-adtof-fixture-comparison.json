@@ -1,0 +1,706 @@
+{
+  "common_five_class": {
+    "taxonomy": {
+      "crash": "cymbal",
+      "cymbal": "cymbal",
+      "cymbal_unknown": "cymbal",
+      "hihat": "hihat",
+      "kick": "kick",
+      "ride": "cymbal",
+      "ride_bell": "cymbal",
+      "snare": "snare",
+      "tom": "tom"
+    },
+    "views": {
+      "adtof": {
+        "accounting_totals": {
+          "coincident_cross_instrument_predicted": 5,
+          "coincident_cross_instrument_reference": 7,
+          "dropped": 1,
+          "duplicate": 0,
+          "false_hits": 1,
+          "matched": 14,
+          "predicted_total": 15,
+          "reference_total": 15,
+          "simultaneous_predicted": 5,
+          "simultaneous_reference": 11
+        },
+        "correction_burden": 2,
+        "macro_f1_mean_over_tracks": 0.975,
+        "pooled_macro_f1": 0.975,
+        "pooled_onset_errors": {
+          "early": 1,
+          "late": 7,
+          "matches": 14,
+          "mean_absolute_seconds": 0.012857,
+          "median_absolute_seconds": 0.01,
+          "p95_absolute_seconds": 0.0335,
+          "signed_bias_seconds": 0.011429
+        },
+        "pooled_per_instrument": {
+          "cymbal": {
+            "f1": 0.875,
+            "false_positives": 1,
+            "misses": 1,
+            "precision": 0.875,
+            "precision_wilson95": [
+              0.529112,
+              0.977583
+            ],
+            "predicted": 8,
+            "recall": 0.875,
+            "recall_wilson95": [
+              0.529112,
+              0.977583
+            ],
+            "support": 8,
+            "true_positives": 7
+          },
+          "hihat": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "kick": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "snare": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "tom": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.206549,
+              1.0
+            ],
+            "predicted": 1,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.206549,
+              1.0
+            ],
+            "support": 1,
+            "true_positives": 1
+          }
+        }
+      },
+      "oaf": {
+        "accounting_totals": {
+          "coincident_cross_instrument_predicted": 5,
+          "coincident_cross_instrument_reference": 7,
+          "dropped": 1,
+          "duplicate": 0,
+          "false_hits": 2,
+          "matched": 14,
+          "predicted_total": 16,
+          "reference_total": 15,
+          "simultaneous_predicted": 5,
+          "simultaneous_reference": 11
+        },
+        "correction_burden": 3,
+        "macro_f1_mean_over_tracks": 0.8125,
+        "pooled_macro_f1": 0.8125,
+        "pooled_onset_errors": {
+          "early": 1,
+          "late": 4,
+          "matches": 14,
+          "mean_absolute_seconds": 0.009286,
+          "median_absolute_seconds": 0.0,
+          "p95_absolute_seconds": 0.0335,
+          "signed_bias_seconds": 0.006429
+        },
+        "pooled_per_instrument": {
+          "clave": {
+            "f1": 0.0,
+            "false_positives": 1,
+            "misses": 0,
+            "precision": 0.0,
+            "precision_wilson95": [
+              0.0,
+              0.793451
+            ],
+            "predicted": 1,
+            "recall": 0.0,
+            "recall_wilson95": null,
+            "support": 0,
+            "true_positives": 0
+          },
+          "cymbal": {
+            "f1": 0.875,
+            "false_positives": 1,
+            "misses": 1,
+            "precision": 0.875,
+            "precision_wilson95": [
+              0.529112,
+              0.977583
+            ],
+            "predicted": 8,
+            "recall": 0.875,
+            "recall_wilson95": [
+              0.529112,
+              0.977583
+            ],
+            "support": 8,
+            "true_positives": 7
+          },
+          "hihat": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "kick": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "snare": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "tom": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.206549,
+              1.0
+            ],
+            "predicted": 1,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.206549,
+              1.0
+            ],
+            "support": 1,
+            "true_positives": 1
+          }
+        }
+      },
+      "oaf_naive_pitch_order": {
+        "accounting_totals": {
+          "coincident_cross_instrument_predicted": 5,
+          "coincident_cross_instrument_reference": 7,
+          "dropped": 4,
+          "duplicate": 0,
+          "false_hits": 5,
+          "matched": 11,
+          "predicted_total": 16,
+          "reference_total": 15,
+          "simultaneous_predicted": 5,
+          "simultaneous_reference": 11
+        },
+        "correction_burden": 9,
+        "macro_f1_mean_over_tracks": 0.479167,
+        "pooled_macro_f1": 0.479167,
+        "pooled_onset_errors": {
+          "early": 1,
+          "late": 4,
+          "matches": 11,
+          "mean_absolute_seconds": 0.011818,
+          "median_absolute_seconds": 0.0,
+          "p95_absolute_seconds": 0.035,
+          "signed_bias_seconds": 0.008182
+        },
+        "pooled_per_instrument": {
+          "clave": {
+            "f1": 0.0,
+            "false_positives": 1,
+            "misses": 0,
+            "precision": 0.0,
+            "precision_wilson95": [
+              0.0,
+              0.793451
+            ],
+            "predicted": 1,
+            "recall": 0.0,
+            "recall_wilson95": null,
+            "support": 0,
+            "true_positives": 0
+          },
+          "cymbal": {
+            "f1": 0.875,
+            "false_positives": 1,
+            "misses": 1,
+            "precision": 0.875,
+            "precision_wilson95": [
+              0.529112,
+              0.977583
+            ],
+            "predicted": 8,
+            "recall": 0.875,
+            "recall_wilson95": [
+              0.529112,
+              0.977583
+            ],
+            "support": 8,
+            "true_positives": 7
+          },
+          "hihat": {
+            "f1": 0.0,
+            "false_positives": 1,
+            "misses": 2,
+            "precision": 0.0,
+            "precision_wilson95": [
+              0.0,
+              0.793451
+            ],
+            "predicted": 1,
+            "recall": 0.0,
+            "recall_wilson95": [
+              0.0,
+              0.65762
+            ],
+            "support": 2,
+            "true_positives": 0
+          },
+          "kick": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "snare": {
+            "f1": 1.0,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "precision_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "predicted": 2,
+            "recall": 1.0,
+            "recall_wilson95": [
+              0.34238,
+              1.0
+            ],
+            "support": 2,
+            "true_positives": 2
+          },
+          "tom": {
+            "f1": 0.0,
+            "false_positives": 2,
+            "misses": 1,
+            "precision": 0.0,
+            "precision_wilson95": [
+              0.0,
+              0.65762
+            ],
+            "predicted": 2,
+            "recall": 0.0,
+            "recall_wilson95": [
+              0.0,
+              0.793451
+            ],
+            "support": 1,
+            "true_positives": 0
+          }
+        }
+      }
+    }
+  },
+  "date": "2026-12-22",
+  "detailed_disjoint_truth": {
+    "bell_ambiguity": {
+      "oaf_ride_bell_predictions": 2,
+      "reference_ride_bell": 2,
+      "scored": false,
+      "why": "column 5 is GM 53 (ride bell), but the model card names both ride bell and cowbell, so a hit cannot be attributed to one of them"
+    },
+    "excluded_reference_counts": {
+      "cymbal_unknown": 1,
+      "merged_cymbal": 0,
+      "ride_bell": 2
+    },
+    "scored_classes": [
+      "ride",
+      "crash"
+    ],
+    "views": {
+      "adtof_merged_cymbal": {
+        "accounting_totals": {
+          "coincident_cross_instrument_predicted": 0,
+          "coincident_cross_instrument_reference": 0,
+          "dropped": 5,
+          "duplicate": 0,
+          "false_hits": 8,
+          "matched": 0,
+          "predicted_total": 8,
+          "reference_total": 5,
+          "simultaneous_predicted": 0,
+          "simultaneous_reference": 2
+        },
+        "correction_burden": 13,
+        "macro_f1_mean_over_tracks": 0.0,
+        "pooled_macro_f1": 0.0,
+        "pooled_onset_errors": {
+          "early": 0,
+          "late": 0,
+          "matches": 0,
+          "mean_absolute_seconds": null,
+          "median_absolute_seconds": null,
+          "p95_absolute_seconds": null,
+          "signed_bias_seconds": null
+        },
+        "pooled_per_instrument": {
+          "crash": {
+            "f1": 0.0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 0.0,
+            "precision_wilson95": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "recall_wilson95": [
+              0.0,
+              0.65762
+            ],
+            "support": 2,
+            "true_positives": 0
+          },
+          "cymbal": {
+            "f1": 0.0,
+            "false_positives": 8,
+            "misses": 0,
+            "precision": 0.0,
+            "precision_wilson95": [
+              0.0,
+              0.324408
+            ],
+            "predicted": 8,
+            "recall": 0.0,
+            "recall_wilson95": null,
+            "support": 0,
+            "true_positives": 0
+          },
+          "ride": {
+            "f1": 0.0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": 0.0,
+            "precision_wilson95": null,
+            "predicted": 0,
+            "recall": 0.0,
+            "recall_wilson95": [
+              0.0,
+              0.561497
+            ],
+            "support": 3,
+            "true_positives": 0
+          }
+        }
+      },
+      "oaf_naive_ride_crash": {
+        "accounting_totals": {
+          "coincident_cross_instrument_predicted": 0,
+          "coincident_cross_instrument_reference": 0,
+          "dropped": 4,
+          "duplicate": 0,
+          "false_hits": 3,
+          "matched": 1,
+          "predicted_total": 4,
+          "reference_total": 5,
+          "simultaneous_predicted": 0,
+          "simultaneous_reference": 2
+        },
+        "correction_burden": 7,
+        "macro_f1_mean_over_tracks": 0.2,
+        "pooled_macro_f1": 0.2,
+        "pooled_onset_errors": {
+          "early": 0,
+          "late": 0,
+          "matches": 1,
+          "mean_absolute_seconds": 0.0,
+          "median_absolute_seconds": 0.0,
+          "p95_absolute_seconds": 0.0,
+          "signed_bias_seconds": 0.0
+        },
+        "pooled_per_instrument": {
+          "crash": {
+            "f1": 0.0,
+            "false_positives": 2,
+            "misses": 2,
+            "precision": 0.0,
+            "precision_wilson95": [
+              0.0,
+              0.65762
+            ],
+            "predicted": 2,
+            "recall": 0.0,
+            "recall_wilson95": [
+              0.0,
+              0.65762
+            ],
+            "support": 2,
+            "true_positives": 0
+          },
+          "ride": {
+            "f1": 0.4,
+            "false_positives": 1,
+            "misses": 2,
+            "precision": 0.5,
+            "precision_wilson95": [
+              0.094531,
+              0.905469
+            ],
+            "predicted": 2,
+            "recall": 0.333333,
+            "recall_wilson95": [
+              0.061492,
+              0.79234
+            ],
+            "support": 3,
+            "true_positives": 1
+          }
+        }
+      },
+      "oaf_ride_crash": {
+        "accounting_totals": {
+          "coincident_cross_instrument_predicted": 0,
+          "coincident_cross_instrument_reference": 0,
+          "dropped": 3,
+          "duplicate": 0,
+          "false_hits": 4,
+          "matched": 2,
+          "predicted_total": 6,
+          "reference_total": 5,
+          "simultaneous_predicted": 0,
+          "simultaneous_reference": 2
+        },
+        "correction_burden": 7,
+        "macro_f1_mean_over_tracks": 0.392857,
+        "pooled_macro_f1": 0.392857,
+        "pooled_onset_errors": {
+          "early": 1,
+          "late": 1,
+          "matches": 2,
+          "mean_absolute_seconds": 0.02,
+          "median_absolute_seconds": 0.02,
+          "p95_absolute_seconds": 0.02,
+          "signed_bias_seconds": 0.0
+        },
+        "pooled_per_instrument": {
+          "crash": {
+            "f1": 0.5,
+            "false_positives": 1,
+            "misses": 1,
+            "precision": 0.5,
+            "precision_wilson95": [
+              0.094531,
+              0.905469
+            ],
+            "predicted": 2,
+            "recall": 0.5,
+            "recall_wilson95": [
+              0.094531,
+              0.905469
+            ],
+            "support": 2,
+            "true_positives": 1
+          },
+          "ride": {
+            "f1": 0.285714,
+            "false_positives": 3,
+            "misses": 2,
+            "precision": 0.25,
+            "precision_wilson95": [
+              0.045587,
+              0.699358
+            ],
+            "predicted": 4,
+            "recall": 0.333333,
+            "recall_wilson95": [
+              0.061492,
+              0.79234
+            ],
+            "support": 3,
+            "true_positives": 1
+          }
+        }
+      }
+    }
+  },
+  "kind": "oaf-adtof-fixture-comparison",
+  "limitations": [
+    "Deterministic event fixture only: no ONNX graph, ADTOF checkpoint or audio runs here.",
+    "The fixture proves mapping, matching and accounting behaviour, not model accuracy.",
+    "Real identical-stem comparison, disjoint E-GMD/Groove evaluation and corrected-chart burden are unmeasured offline.",
+    "ADTOF emits one merged cymbal class, so it cannot be scored for ride versus crash; that row reports the merged view.",
+    "Pitch 53 cannot be attributed to ride bell versus cowbell, so bell truth is excluded rather than guessed.",
+    "E-GMD derives from Groove MIDI; overlapping Groove performances cannot count as independent evidence."
+  ],
+  "mapping_hazards": {
+    "ambiguous": {
+      "ride_bell": "column 5 is GM 53 (ride bell), but the model card names both ride bell and cowbell, so a hit cannot be attributed to one of them"
+    },
+    "ascending_order": false,
+    "correct_by_column": {
+      "0": "kick",
+      "1": "snare",
+      "2": "tom",
+      "3": "hihat",
+      "4": "ride",
+      "5": "ride_bell",
+      "6": "crash",
+      "7": "clave"
+    },
+    "excluded_from_product": [
+      "clave"
+    ],
+    "naive_sorted_by_column": {
+      "0": "kick",
+      "1": "snare",
+      "2": "hihat",
+      "3": "tom",
+      "4": "crash",
+      "5": "ride",
+      "6": "ride_bell",
+      "7": "clave"
+    },
+    "pitch_order": [
+      36,
+      38,
+      48,
+      42,
+      51,
+      53,
+      49,
+      75
+    ],
+    "swapped_by_sorting": {
+      "2": {
+        "correct": "tom",
+        "naive": "hihat",
+        "pitch": 48
+      },
+      "3": {
+        "correct": "hihat",
+        "naive": "tom",
+        "pitch": 42
+      },
+      "4": {
+        "correct": "ride",
+        "naive": "crash",
+        "pitch": 51
+      },
+      "5": {
+        "correct": "ride_bell",
+        "naive": "ride",
+        "pitch": 53
+      },
+      "6": {
+        "correct": "crash",
+        "naive": "ride_bell",
+        "pitch": 49
+      }
+    },
+    "velocity": "raw regression output; clip to [0, 1] then int(v * 127); missing stays None"
+  },
+  "primary_tolerance_seconds": 0.05,
+  "schema_version": 1,
+  "velocity_coverage": {
+    "fraction_present": 0.9375,
+    "missing": 1,
+    "note": "missing velocity stays null; a raw value above 1 is clipped before scaling",
+    "oaf_events": 16
+  }
+}

@@ -1,0 +1,83 @@
+# E-GMD Onsets and Frames drums contract
+
+Research-only contract, mapping and comparison harness for the E-GMD
+Onsets and Frames drums ONNX export. Nothing here is product code and no
+weights or audio are committed.
+
+The dated record is
+[`docs/research/records/2026-12-22-egmd-onsets-frames-vs-adtof.md`](../../docs/research/records/2026-12-22-egmd-onsets-frames-vs-adtof.md).
+
+## Pinned provenance
+
+| Item | Pin | Terms |
+| --- | --- | --- |
+| Magenta source | `magenta/magenta` commit `c15687ebd1c1cc12658cd468c737d3c24c02b918` (main, 2026-12-22) | Apache-2.0 code, per the ONNX `NOTICE.md` |
+| Checkpoint | E-GMD drums `model.ckpt-569400` (`onsets_frames_transcription`) | Apache-2.0 claimed by the model card/`NOTICE.md`; the checkpoint itself was not downloaded or hashed here |
+| ONNX export | `thebluescreen/oaf-drums-onnx`, repo commit `771fd5529062b9f6f0b58f01cc4b9819db046f4a` | Model card declares `apache-2.0`; that is a card claim, not upstream weight evidence |
+| ONNX file | `oaf_drums.onnx`, 5,966,247 bytes, SHA-256 `23d4b05ce7e9715bdb4396823d68bc886e8a958fa9f6266c0f7132b78098b521` | Same card claim; verified locally before load |
+| Export tool | `Sillybit-io/audio-to-midi-app`, `scripts/drums/` | Repository URL returned HTTP 404 on 2026-12-22, so converter terms and source are unverified |
+| Training data | Expanded Groove MIDI Dataset (E-GMD), 444 hours | CC BY 4.0 per the ONNX `NOTICE.md`; E-GMD derives from Groove MIDI |
+
+The Magenta commit is `main` and the project publishes no release tag used here.
+The checkpoint permission and the converter terms are **not** settled by the
+model card. E-GMD's CC BY 4.0 covers the data, not the weights or the code.
+
+## Contract
+
+- Input `waveform`: `[1, samples]` float32, mono, 44.1 kHz, values in `[-1, 1]`,
+  at least 2049 samples.
+- Outputs `onset_probs` and `velocity`: `[1, samples // 441 + 1, 8]` at 100 fps.
+- Column order is `36, 38, 48, 42, 51, 53, 49, 75` (kick, snare, tom, hi-hat,
+  ride, ride bell/cowbell, crash, clave). It is **not** ascending pitch order.
+- A hit is `onset_prob > 0.5`; velocity is `int(clip(v, 0, 1) * 127)`.
+- Frame `i` is `i / 100` s. The centred front end gives the first and last
+  frames less than 10 ms of context.
+
+The measured graph emitted raw velocity below 0 and above 1, so clipping is
+required. Missing velocity stays `null`; it is never turned into 0.
+
+## Commands
+
+```bash
+# Stdlib contract tests (24 tests).
+python3 -m unittest discover -s research/oaf-drums/tests -p 'test_oaf_contract.py' -v
+
+# Deterministic event-fixture comparison (writes the committed JSON).
+python3 research/oaf-drums/compare_oaf_adtof.py \
+  --output research/oaf-drums/output/2026-12-22-oaf-adtof-fixture-comparison.json
+
+# Optional real-graph probe. Needs numpy + onnxruntime and a cached ONNX file;
+# weights are not in the repository. Without them it prints SKIP and exits 0.
+python3 research/oaf-drums/run_onnx.py \
+  --model /path/to/oaf_drums.onnx \
+  --output research/oaf-drums/output/2026-12-22-oaf-drums-onnx-probe.json
+```
+
+The probe refuses a file whose size or SHA-256 differs from the pin above.
+
+## What the offline evidence shows
+
+- On the deterministic 2 s fixture the graph returned 201 frames for 88,200
+  samples (`88200 // 441 + 1`) for both outputs, and two runs were bit-exact.
+- Column order is a real hazard: assigning columns in ascending pitch order
+  swaps ride and crash, shifts ride bell, and swaps hi-hat and tom. In the event
+  fixture the detailed ride/crash macro F1 falls from 0.392857 to 0.2 while the
+  common five-class view still looks plausible.
+- Pitch 53 is ambiguous between ride bell and cowbell, so bell truth is
+  excluded from scoring rather than guessed.
+- Chunked inference is **not** parity-equivalent: at 0.5 s chunks all 204
+  compared frames differed by more than 1e-5 (max onset difference 0.3235).
+  Single-pass inference is the reference.
+- ADTOF emits one merged cymbal class, so it cannot be scored for ride versus
+  crash; that detailed row is reported as a merged view, not a model failure.
+
+## Limitations
+
+- The ONNX probe uses synthetic click/noise audio, not drum music, so its
+  onset and velocity values are contract evidence only.
+- The event comparison uses hand-written deterministic charts, not model
+  output. Real identical-stem OAF-versus-ADTOF metrics, disjoint E-GMD/Groove
+  evaluation, browser cost and corrected-chart burden are unmeasured here.
+- Only one CPU runtime was probed; no browser, WebGPU or device was exercised.
+- E-GMD derives from Groove MIDI, so overlapping Groove performances cannot
+  count as independent evidence.
