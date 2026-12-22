@@ -91,6 +91,7 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/separation.js` | Local Open-Unmix ONNX session, unchunked and chunked drums-only separation |
 | `src/dsp.mjs` | Merged Open-Unmix DSP, copied byte-identically (see below) |
 | `src/wav.js` | 16-bit PCM WAV encoder |
+| `src/song-package.js` | Versioned `.rudimentsong` ZIP reader/writer: manifest, events, tempo, edits and safety limits |
 | `src/adtof/` | ADTOF FFT, filterbank, features, ONNX inference (chunked), peak picking, MIDI |
 | `test/*.test.mjs` | Node unit tests |
 | `test/dsp-browser.html` | Browser DSP-only timing/heap probe (no ONNX) |
@@ -387,6 +388,37 @@ Focused verification:
 cd demo/drum-converter-browser
 node --test test/audition.test.mjs test/audition-player.test.mjs
 npm test
+```
+
+## Local song packages (`.rudimentsong`)
+
+`src/song-package.js` is a dependency-free ZIP reader/writer for a versioned
+local song package. A package always contains `manifest.json` and
+`backing.wav`, and may contain `drums.mid`, `events.json`, `tempo.json` and
+`edits.json`. The manifest records the schema version, sample rate, exact
+sample count, time origin, component offsets, the backing audio SHA-256,
+processing identity, warnings and review status. No original song or model
+binary is an allowed entry.
+
+Events keep an integer sample position, instrument family, supported
+articulation, detector score, velocity source and optional edit override. A
+generic cymbal stays distinct from a definite crash (or ride) even though MIDI
+has no merged-cymbal key and writes GM 49 for them; `events.json` is the
+authoritative record. Pickup, leading silence, simultaneous hits, doubles and
+tempo changes are preserved.
+
+The reader validates the central directory, UTF-8 path names, duplicate
+entries, declared expanded sizes and the audio hash before parsing documents,
+and the writer only emits stored entries. `createSongPackageStore` assigns a
+new package only after a complete successful read, so a rejected package leaves
+the previous state intact. `readZipArchive`/`writeZipArchive` are exported for
+container-level use; compressed entries are rejected by design.
+
+Focused verification:
+
+```bash
+cd demo/drum-converter-browser
+node --test test/song-package.test.mjs
 ```
 
 ## Tests
