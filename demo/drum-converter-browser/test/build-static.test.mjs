@@ -69,6 +69,7 @@ function makeSource(root) {
   writeFileSync(join(source, "index.html"), '<script type="module" src="./src/app.js"></script>\n');
   writeFileSync(join(source, "styles.css"), "body { margin: 0; }\n");
   writeFileSync(join(source, "MODEL-LICENSES.md"), "# Model licences\n\nSynthetic fixture.\n");
+  writeFileSync(join(source, "THIRD-PARTY-NOTICES.md"), "# Third-party notices\n\nSynthetic fixture.\n");
   writeFileSync(join(source, "src", "app.js"), "export const app = true;\n");
   return source;
 }
@@ -119,6 +120,8 @@ test("two builds are byte-identical and include no weights or audio", () => {
     assert.ok(paths.includes("node_modules/onnxruntime-web/dist/ort.min.mjs"));
     assert.ok(paths.includes("node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm"));
     assert.ok(paths.includes("model/manifest.json"));
+    assert.ok(paths.includes("MODEL-LICENSES.md"));
+    assert.ok(paths.includes("THIRD-PARTY-NOTICES.md"));
     assert.ok(!paths.includes("node_modules/onnxruntime-web/dist/README.txt"));
     assert.ok(!paths.some((path) => /\.(onnx|wav|mp3|mid)$/.test(path)));
     assert.equal(first.weightsIncluded, false);
@@ -171,6 +174,27 @@ test("the build fails with an install hint when the runtime is missing", () => {
   }
 });
 
+test("the build refuses to package a bundle with a missing required notice", () => {
+  const root = mkdtempSync(join(tmpdir(), "drum-build-"));
+  try {
+    const source = makeSource(root);
+    rmSync(join(source, "THIRD-PARTY-NOTICES.md"));
+    const result = runBuildRaw([
+      "--out",
+      join(root, "dist"),
+      "--runtime-dir",
+      makeRuntime(root),
+      "--source",
+      source,
+    ]);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /missing required licence notice\(s\).*THIRD-PARTY-NOTICES/);
+    assert.equal(existsSync(join(root, "dist")), false);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("the default build never packages ONNX weights even when model/ exists", () => {
   const root = mkdtempSync(join(tmpdir(), "drum-build-"));
   try {
@@ -188,6 +212,7 @@ test("the default build never packages ONNX weights even when model/ exists", ()
     assert.equal(built.weightsIncluded, false);
     assert.deepEqual(built.modelFiles, []);
     assert.ok(paths.includes("MODEL-LICENSES.md"));
+    assert.ok(paths.includes("THIRD-PARTY-NOTICES.md"));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

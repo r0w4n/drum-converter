@@ -39,7 +39,9 @@ import {
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SOURCE_FILES = ["index.html", "styles.css", "MODEL-LICENSES.md"];
+const SOURCE_FILES = ["index.html", "styles.css"];
+// Notices are required, not optional: a bundle without them must not build.
+const REQUIRED_NOTICES = ["MODEL-LICENSES.md", "THIRD-PARTY-NOTICES.md"];
 const SOURCE_DIRS = ["src"];
 const SOURCE_EXTENSIONS = new Set([".js", ".mjs", ".json"]);
 const RUNTIME_RE = /^ort.*\.(mjs|wasm)$/;
@@ -236,6 +238,13 @@ function main() {
   if (!existsSync(join(source, "index.html"))) {
     throw new Error(`${source} does not look like the demo directory (no index.html)`);
   }
+  const missingNotices = REQUIRED_NOTICES.filter((file) => !existsSync(join(source, file)));
+  if (missingNotices.length) {
+    throw new Error(
+      `missing required licence notice(s) in ${source}: ${missingNotices.join(", ")}; ` +
+        "a static bundle must ship every bundled component's notice",
+    );
+  }
   if (!existsSync(join(runtimeDir, "ort.min.mjs"))) {
     throw new Error(
       `ONNX Runtime Web is missing at ${runtimeDir}. Run \`npm install\` in demo/drum-converter-browser first.`,
@@ -254,6 +263,7 @@ function main() {
 
   const sourceFiles = [
     ...SOURCE_FILES.filter((file) => existsSync(join(source, file))),
+    ...REQUIRED_NOTICES,
     ...SOURCE_DIRS.flatMap((dir) => walk(source, dir, SOURCE_EXTENSIONS)),
   ].sort();
 
@@ -290,9 +300,6 @@ function main() {
     }
     const destinationProblems = weightDestinationProblems(source, out, modelFiles);
     if (destinationProblems.length) throw new Error(destinationProblems.join("\n"));
-    if (!existsSync(join(source, "MODEL-LICENSES.md"))) {
-      throw new Error("refusing to include models without MODEL-LICENSES.md in the source tree");
-    }
   }
 
   rmSync(out, { recursive: true, force: true });

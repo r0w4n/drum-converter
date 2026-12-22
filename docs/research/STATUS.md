@@ -1,12 +1,50 @@
 # Research programme status
 
-- **Date:** 2026-12-14
+- **Date:** 2026-12-22 (last reconciled with the record set)
 - **Nature:** summary of already recorded evidence; it adds no result.
 
 This page distinguishes what the linked records demonstrate, what is plausible
 but unverified, what failed, and what is a licensing restriction versus an
 uncertainty. Every line points at a record. The full record index is in
 [`README.md`](README.md).
+
+## Dated reconciliation (2026-12-22)
+
+This note reconciles the summary below with records landed since 2026-12-14. Where it
+conflicts with an older bullet, this note wins; the older text is preserved as history.
+
+- **Evidence classes.** Performance numbers are headless-Chromium observations on a
+  CPU-only CI runner unless a record says otherwise. The performance budgets remain
+  *proposals* in [ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md),
+  not measurements. The live Pages run is *deployed-alpha evidence* from one run.
+  Firefox is measured for ADTOF only; WebKit/Safari, mobile devices and user hardware
+  remain *unmeasured*.
+- **Deployed alpha.** The live project site served a matching manifest and both models,
+  auto-detected them, and completed separation, drumless WAV, transcription and MIDI
+  downloads on a licensed clip in headless Chromium
+  ([live Pages](records/2026-12-16-live-pages-alpha-end-to-end.md)).
+- **Static alpha.** The build is reproducible for the project site, ships the model and
+  third-party notices, and can include exported ONNX files only through the explicit
+  opt-in ([packaging](records/2026-12-16-static-alpha-packaging.md),
+  [opt-in inclusion](records/2026-12-16-opt-in-model-inclusion-static-build.md),
+  [real-model validation](records/2026-12-16-static-alpha-real-model-validation.md)).
+- **Worker and chunking.** Chunked overlap-add separation and chunked ADTOF in a Web
+  Worker are implemented and measured, so the older "no chunked run has been measured"
+  bullet is superseded ([worker memory](records/2026-12-15-browser-chunking-worker-memory.md)).
+- **Velocity.** Three velocity records now exist; the per-instrument learned estimator
+  beats the heuristic on held-out Groove recordings, but no velocity model is adopted
+  and only MIDI-derived truth exists
+  ([baseline](records/2026-12-14-velocity-estimation-baseline.md),
+  [expanded Groove](records/2026-12-15-velocity-estimation-expanded-groove.md),
+  [ADTOF onsets](records/2026-12-16-velocity-matched-adtof-production.md)).
+- **ONNX Runtime Web licence erratum.** Records listing `onnxruntime-web` 1.23.2 as
+  Apache-2.0 are corrected to **MIT**: the demo lockfile records MIT and the upstream
+  `v1.23.2` `LICENSE` is MIT (Copyright (c) Microsoft Corporation). See
+  `demo/drum-converter-browser/THIRD-PARTY-NOTICES.md`.
+- **SCNet stays evaluation-only.** Its MIT code/weights and ONNX export are recorded,
+  but MUSDB18-HQ training terms remain unresolved and no SCNet artifact is shipped
+  ([exploration](records/2026-12-17-scnet-separation-model-exploration.md),
+  [ONNX export](records/2026-12-21-scnet-onnx-export.md)).
 
 **No model or dataset is adopted unless an ADR says so.** As of this summary no
 ADR adopts a model or dataset: [ADR-0001](decisions/ADR-0001-noncommercial-distribution-policy.md)
@@ -61,18 +99,22 @@ proposed.
   full STFT/mask/iSTFT/Wiener pipeline in JavaScript is unmeasured
   ([ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md),
   [separation alternatives](records/2026-12-14-separation-alternatives-browser-viability.md)).
-- **Chunked or streaming processing for long songs.** It is the proposed way to
-  bound memory, but no chunked run has been measured; ADTOF memory is linear and
-  would reach ~1.3 GiB for 10 minutes
+- **Chunked or streaming processing for long songs.** Chunked overlap-add and chunked
+  ADTOF in a Web Worker are implemented and measured
+  ([worker memory](records/2026-12-15-browser-chunking-worker-memory.md)), but meeting
+  the proposed budgets on long songs is still unverified, and ADTOF memory stays linear
+  (~1.3 GiB for 10 minutes)
   ([ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md),
   [ADTOF latency/memory](records/2026-12-14-adtof-browser-latency-memory.md)).
 - **WebGPU acceleration.** `navigator.gpu` exists, but no adapter-backed session has ever completed; presence is not support
   ([cost reduction](records/2026-12-14-demucs-browser-cost-reduction.md),
   [ADTOF latency/memory](records/2026-12-14-adtof-browser-latency-memory.md),
   [export rewrite](records/2026-12-13-demucs-onnx-export-rewrite.md)).
-- **Cross-browser and mobile support.** Only headless Chromium desktop on a
-  CPU-only CI runner has been measured; Firefox, Safari, mobile and user hardware
-  are unmeasured ([ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)).
+- **Cross-browser and mobile support.** Headless Chromium desktop on a CPU-only CI
+  runner is the main evidence; ADTOF also passed in Firefox, while WebKit could not
+  launch and Safari, mobile and user hardware are unmeasured
+  ([compatibility](records/2026-12-15-adtof-browser-compatibility-firefox-webkit.md),
+  [ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)).
 - **Threaded WASM in production.** It needs COOP/COEP headers that the records
   note static hosts such as GitHub Pages cannot send
   ([cost reduction](records/2026-12-14-demucs-browser-cost-reduction.md),
@@ -81,9 +123,13 @@ proposed.
   worse on BabySlakh, weakly better on the 11 MDB tracks and reversing on three
   of them ([BabySlakh baseline](records/2026-12-14-babyslakh-separation-transcription-baseline.md),
   [MDB 11-track run](records/2026-12-14-mdb-drums-full-test-split-alignment-production.md)).
-- **Velocity estimation.** No model in the records predicts velocity, and only
-  MIDI-derived velocity truth exists
-  ([taxonomy](records/2026-12-14-ground-truth-taxonomy.md),
+- **Velocity estimation.** Research estimators beat the calibrated heuristic on
+  held-out Groove recordings, but no model is adopted, ADTOF has no velocity head, and
+  only MIDI-derived velocity truth exists
+  ([baseline](records/2026-12-14-velocity-estimation-baseline.md),
+  [expanded Groove](records/2026-12-15-velocity-estimation-expanded-groove.md),
+  [ADTOF onsets](records/2026-12-16-velocity-matched-adtof-production.md),
+  [taxonomy](records/2026-12-14-ground-truth-taxonomy.md),
   [ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)).
 - **Open-Unmix as a Demucs replacement.** It is cheaper but loses drums quality,
   and its drums-only pipeline parity is unmeasured
@@ -144,10 +190,12 @@ Unknown terms are treated as a blocker, not as permission.
 - **BabySlakh, Groove MIDI and Slakh2100** are CC BY 4.0
   ([dataset survey](records/2026-12-13-drum-dataset-survey.md)).
 - **Demucs code** is MIT; **Open-Unmix code and `umxhq` weights** are MIT per their
-  records; **Omnizart code** is MIT
+  records; **Omnizart code** is MIT; **ONNX Runtime Web 1.23.2** is MIT; **SCNet code
+  and author-confirmed weights** are MIT, subject to unresolved training data
   ([Demucs feasibility](records/2026-12-13-demucs-onnx-browser-feasibility.md),
   [separation alternatives](records/2026-12-14-separation-alternatives-browser-viability.md),
-  [Omnizart](records/2026-12-14-permissive-drum-transcription-alternative-omnizart.md)).
+  [Omnizart](records/2026-12-14-permissive-drum-transcription-alternative-omnizart.md),
+  [SCNet exploration](records/2026-12-17-scnet-separation-model-exploration.md)).
 
 ### Unresolved uncertainty
 
