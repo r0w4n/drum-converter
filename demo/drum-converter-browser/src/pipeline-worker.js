@@ -18,6 +18,11 @@ import {
 import { FIXED_VELOCITY, pickOnsets } from "./adtof/peak-picking.js";
 import { writeMidi } from "./adtof/midi.js";
 import {
+  runChartStage,
+  transcribeSources,
+  transcriptionModeFor,
+} from "./transcription.js";
+import {
   MESSAGE,
   STAGE,
   cancelledMessage,
@@ -240,7 +245,9 @@ async function runJob(id, payload) {
   );
   notePlayable();
 
-  let drumsMono = stereoToMono(separated.drums, channels, nSamples);
+  const adtofAvailable = Boolean(adtofUrl && adtofSha256);
+  // No chart model means no mono stem copy either.
+  const drumsMono = adtofAvailable ? stereoToMono(separated.drums, channels, nSamples) : null;
   // The backing WAV has been posted and the drum stem is mono now, so the
   // separation session can end before the transcription session is created.
   // Both WASM working sets are then never live at the same time.
@@ -248,91 +255,123 @@ async function runJob(id, payload) {
   const separationReleased = await releaseSession(separation.session);
   separation.session = null;
   recorder.set("separationSessionReleased", separationReleased ? 1 : 0);
+
+  // The production path is one pass over the drum stem. The mixture pass is
+  // an explicit research/comparison request only.
+  const mode = transcriptionModeFor({ compareMixture: payload.compareMixture === true });
   const extractor = new FeatureExtractor();
 
-  postProgress(id, STAGE.LOAD_ADTOF, 0.6);
-  const adtof = await loadAdtofModel(ort, {
-    modelUrl: adtofUrl,
-    signal,
-    expectedSha256: adtofSha256,
-  });
-  throwIfAborted(signal);
-  timings.adtofLoad = performance.now() - mark;
-  mark = performance.now();
-  recorder.model({ role: "adtof", bytes: adtof.modelBytes, ...adtof.timings, cold: true });
+  const progressFor = (source, phase) => {
+    if (source === "drums") {
+      return phase === "features"
+        ? { stage: STAGE.DRUM_FEATURES, base: 0, span: 0.15 }
+        : { stage: STAGE.DRUM_INFERENCE, base: 0.2, span: 0.25 };
+    }
+    return phase === "features"
+      ? { stage: STAGE.MIXTURE_FEATURES, base: 0.5, span: 0.15 }
+      : { stage: STAGE.MIXTURE_INFERENCE, base: 0.7, span: 0.2 };
+  };
 
-  postProgress(id, STAGE.DRUM_FEATURES, within(ADTOF_FRACTION, 0));
-  const drumFeatures = await extractor.extractAsync(drumsMono, {
-    signal,
-    onProgress: (done, total) =>
-      postProgress(id, STAGE.DRUM_FEATURES, within(ADTOF_FRACTION, (done / total) * 0.15)),
-  });
-  throwIfAborted(signal);
-  timings.drumsFeatures = performance.now() - mark;
-  mark = performance.now();
-  drumsMono = null; // the features are the only drum-stem derivative still needed
-
-  postProgress(id, STAGE.DRUM_INFERENCE, within(ADTOF_FRACTION, 0.2));
-  const drumInference = await runInferenceChunked(
-    ort,
-    adtof.session,
-    drumFeatures.features,
-    drumFeatures.frames,
-    drumFeatures.bands,
-    {
-      chunkFrames: chunking.adtofChunkFrames,
-      overlapFrames: chunking.adtofOverlapFrames,
-      signal,
-      onProgress: (done, total) =>
-        postProgress(id, STAGE.DRUM_INFERENCE, within(ADTOF_FRACTION, 0.2 + (done / total) * 0.25)),
+  const chart = await runChartStage({
+    adtofAvailable,
+    mode,
+    load: async () => {
+      postProgress(id, STAGE.LOAD_ADTOF, 0.6);
+      const adtof = await loadAdtofModel(ort, {
+        modelUrl: adtofUrl,
+        signal,
+        expectedSha256: adtofSha256,
+      });
+      throwIfAborted(signal);
+      timings.adtofLoad = performance.now() - mark;
+      mark = performance.now();
+      recorder.model({ role: "adtof", bytes: adtof.modelBytes, ...adtof.timings, cold: true });
+      return adtof;
     },
-  );
-  throwIfAborted(signal);
-  timings.drumsInference = performance.now() - mark;
-  mark = performance.now();
-  drumFeatures.features = null; // activations are the retained output
-
-  postProgress(id, STAGE.MIXTURE_FEATURES, within(ADTOF_FRACTION, 0.5));
-  const mixtureFeatures = await extractor.extractAsync(monoMixture, {
-    signal,
-    onProgress: (done, total) =>
-      postProgress(id, STAGE.MIXTURE_FEATURES, within(ADTOF_FRACTION, 0.5 + (done / total) * 0.15)),
-  });
-  throwIfAborted(signal);
-  timings.mixtureFeatures = performance.now() - mark;
-  mark = performance.now();
-
-  postProgress(id, STAGE.MIXTURE_INFERENCE, within(ADTOF_FRACTION, 0.7));
-  const mixtureInference = await runInferenceChunked(
-    ort,
-    adtof.session,
-    mixtureFeatures.features,
-    mixtureFeatures.frames,
-    mixtureFeatures.bands,
-    {
-      chunkFrames: chunking.adtofChunkFrames,
-      overlapFrames: chunking.adtofOverlapFrames,
-      signal,
-      onProgress: (done, total) =>
-        postProgress(id, STAGE.MIXTURE_INFERENCE, within(ADTOF_FRACTION, 0.7 + (done / total) * 0.2)),
+    transcribe: async (adtof) =>
+      transcribeSources({
+        mode,
+        // The mixture is only prepared and needed by the comparison path.
+        inputs: { drums: drumsMono, mixture: monoMixture },
+        extract: async (input, source) => {
+          const { stage, base, span } = progressFor(source, "features");
+          postProgress(id, stage, within(ADTOF_FRACTION, base));
+          const features = await extractor.extractAsync(input, {
+            signal,
+            onProgress: (done, total) =>
+              postProgress(id, stage, within(ADTOF_FRACTION, base + span * (done / total))),
+          });
+          throwIfAborted(signal);
+          timings[source === "drums" ? "drumsFeatures" : "mixtureFeatures"] =
+            performance.now() - mark;
+          mark = performance.now();
+          return features;
+        },
+        infer: async (features, source) => {
+          const { stage, base, span } = progressFor(source, "inference");
+          postProgress(id, stage, within(ADTOF_FRACTION, base));
+          const inference = await runInferenceChunked(
+            ort,
+            adtof.session,
+            features.features,
+            features.frames,
+            features.bands,
+            {
+              chunkFrames: chunking.adtofChunkFrames,
+              overlapFrames: chunking.adtofOverlapFrames,
+              signal,
+              onProgress: (done, total) =>
+                postProgress(id, stage, within(ADTOF_FRACTION, base + span * (done / total))),
+            },
+          );
+          throwIfAborted(signal);
+          timings[source === "drums" ? "drumsInference" : "mixtureInference"] =
+            performance.now() - mark;
+          mark = performance.now();
+          features.features = null; // activations are the retained output
+          return inference;
+        },
+      }),
+    build: (transcribed) => {
+      postProgress(id, STAGE.MIDI_EXPORT, 0.96);
+      const onsets = { drums: [], mixture: null, drumFrames: 0, mixtureFrames: null };
+      const exports = { drumsMidi: null, mixtureMidi: null };
+      for (const source of transcribed.passes) {
+        const pass = transcribed[source];
+        const picked = pickOnsets(pass.inference.activations, pass.features.frames);
+        const midi = writeMidi(picked, {
+          velocity: FIXED_VELOCITY,
+          trackName: source === "drums" ? "Drum stem" : "Mixture",
+        });
+        if (source === "drums") {
+          onsets.drums = picked;
+          onsets.drumFrames = pass.features.frames;
+          exports.drumsMidi = midi;
+        } else {
+          onsets.mixture = picked;
+          onsets.mixtureFrames = pass.features.frames;
+          exports.mixtureMidi = midi;
+        }
+      }
+      timings.midi = performance.now() - mark;
+      mark = performance.now();
+      return {
+        onsets,
+        exports,
+        unavailable: null,
+        chunking: { adtof: transcribed.drums?.inference?.chunking ?? null },
+      };
     },
-  );
-  throwIfAborted(signal);
-  timings.mixtureInference = performance.now() - mark;
-  mark = performance.now();
-  mixtureFeatures.features = null;
-
-  postProgress(id, STAGE.MIDI_EXPORT, 0.96);
-  const drumOnsets = pickOnsets(drumInference.activations, drumFeatures.frames);
-  const mixtureOnsets = pickOnsets(mixtureInference.activations, mixtureFeatures.frames);
-  const drumsMidi = writeMidi(drumOnsets, { velocity: FIXED_VELOCITY, trackName: "Drum stem" });
-  const mixtureMidi = writeMidi(mixtureOnsets, { velocity: FIXED_VELOCITY, trackName: "Mixture" });
-  timings.midi = performance.now() - mark;
-  mark = performance.now();
-  const adtofReleased = await releaseSession(adtof.session);
-  adtof.session = null;
-  recorder.set("adtofSessionReleased", adtofReleased ? 1 : 0);
-  timings.sessionRelease = performance.now() - mark;
+    release: async (adtof) => {
+      if (!adtof) return;
+      const released = await releaseSession(adtof.session);
+      adtof.session = null;
+      recorder.set("adtofSessionReleased", released ? 1 : 0);
+      timings.sessionRelease = performance.now() - mark;
+      mark = performance.now();
+    },
+    onUnavailable: () => recorder.note("chart-unavailable-backing-kept"),
+  });
   timings.total = performance.now() - started;
 
   for (const [name, value] of Object.entries(timings)) {
@@ -356,24 +395,22 @@ async function runJob(id, payload) {
       nSamples,
       timings,
       resources,
-      onsets: {
-        drums: drumOnsets,
-        mixture: mixtureOnsets,
-        drumFrames: drumFeatures.frames,
-        mixtureFrames: mixtureFeatures.frames,
-      },
+      onsets: chart.onsets,
+      chartUnavailable: chart.unavailable,
       chunking: {
         separation: separated.chunking,
-        adtof: drumInference.chunking,
+        adtof: chart.chunking?.adtof ?? null,
       },
-      exports: { drumsMidi, mixtureMidi },
+      exports: chart.exports,
       memory: {
         wasmBytes: wasmMemoryBytes(),
         jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
         wasmMemoryCount: wasmMemories.length,
       },
     }),
-    [transferable(drumsMidi), transferable(mixtureMidi)],
+    [chart.exports.drumsMidi, chart.exports.mixtureMidi]
+      .filter(Boolean)
+      .map((bytes) => transferable(bytes)),
   );
 }
 

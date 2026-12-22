@@ -75,30 +75,54 @@ export function encodeDrumlessWav({
  * `release` removes it. Tests can therefore assert both that a pipeline's peak
  * is bounded (one chunk/one output at a time) and that a deliberately leaking
  * control is detected, without relying on garbage collection or heap sampling.
+ *
+ * A missing size is not a zero: `acquire(label, null)` records an unmeasured
+ * buffer, and the snapshot then reports the affected totals (and the peak) as
+ * `null` rather than pretending they were measured. `complete` says whether
+ * every recorded buffer had a size, so a caller cannot mistake a partial
+ * measurement for a full one.
  */
 export function createBufferLedger() {
   let nextId = 1;
   const live = new Map();
   const history = [];
   let peakBytes = 0;
+  let peakKnown = false;
+  let totalsKnown = true;
   let totalAcquiredBytes = 0;
   let totalReleasedBytes = 0;
+  let unmeasuredAcquisitions = 0;
 
-  function bytesNow() {
+  function liveBytes() {
     let total = 0;
-    for (const entry of live.values()) total += entry.bytes;
-    return total;
+    let known = true;
+    for (const entry of live.values()) {
+      if (entry.bytes === null) known = false;
+      else total += entry.bytes;
+    }
+    return known ? total : null;
   }
 
   function acquire(label, bytes) {
-    if (!Number.isFinite(bytes) || bytes < 0) {
+    let measured = true;
+    if (bytes === null || bytes === undefined) {
+      measured = false;
+      unmeasuredAcquisitions += 1;
+    } else if (!Number.isFinite(bytes) || bytes < 0) {
       throw new RangeError(`buffer bytes must be a non-negative number, got ${bytes}`);
     }
     const id = nextId++;
-    const entry = { id, label: String(label), bytes };
+    const entry = { id, label: String(label), bytes: measured ? bytes : null };
     live.set(id, entry);
-    totalAcquiredBytes += bytes;
-    peakBytes = Math.max(peakBytes, bytesNow());
+    if (measured) {
+      totalAcquiredBytes += bytes;
+      peakBytes = Math.max(peakBytes, liveBytes() ?? peakBytes);
+      peakKnown = true;
+    } else {
+      // An unmeasured live buffer makes both the current total and the peak
+      // unknown: a lower bound is not a measurement.
+      totalsKnown = false;
+    }
     history.push({ type: "acquire", ...entry });
     return id;
   }
@@ -107,7 +131,8 @@ export function createBufferLedger() {
     const entry = live.get(id);
     if (!entry) return false;
     live.delete(id);
-    totalReleasedBytes += entry.bytes;
+    if (entry.bytes === null) totalsKnown = false;
+    else totalReleasedBytes += entry.bytes;
     history.push({ type: "release", ...entry });
     return true;
   }
@@ -120,22 +145,32 @@ export function createBufferLedger() {
     live.clear();
     history.length = 0;
     peakBytes = 0;
+    peakKnown = false;
+    totalsKnown = true;
     totalAcquiredBytes = 0;
     totalReleasedBytes = 0;
+    unmeasuredAcquisitions = 0;
     nextId = 1;
   }
 
   function snapshot() {
+    const liveTotal = liveBytes();
+    const complete = totalsKnown && unmeasuredAcquisitions === 0;
     return {
-      liveBytes: bytesNow(),
+      liveBytes: liveTotal,
       liveCount: live.size,
-      peakBytes,
-      totalAcquiredBytes,
-      totalReleasedBytes,
+      // Null, not 0, when nothing was measured or a buffer had no size.
+      peakBytes: peakKnown && complete ? peakBytes : null,
+      // Always the measured lower bound, kept separate from `peakBytes`.
+      measuredPeakBytes: peakBytes,
+      totalAcquiredBytes: complete ? totalAcquiredBytes : null,
+      totalReleasedBytes: complete ? totalReleasedBytes : null,
+      complete,
+      unmeasuredAcquisitions,
       live: [...live.values()].map((entry) => ({ ...entry })),
       history: history.map((entry) => ({ ...entry })),
     };
   }
 
-  return { acquire, release, releaseAll, reset, snapshot, bytesNow };
+  return { acquire, release, releaseAll, reset, snapshot, bytesNow: liveBytes };
 }

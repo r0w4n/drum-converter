@@ -113,6 +113,9 @@ export function networkProblems(requests, origin) {
  * the summary text, or null when the summary cannot be parsed.
  */
 export function expectedOnsetRows(summary) {
-  const match = /(\d+) onsets on the drum stem.*?(\d+) on the mixture/.exec(summary || "");
-  return match ? Math.min(500, Number(match[1]) + Number(match[2])) : null;
+  const stem = /(\d+) onsets on the drum stem/.exec(summary || "");
+  if (!stem) return null;
+  // The mixture pass only exists on the explicit comparison path.
+  const mixture = /(\d+) on the mixture/.exec(summary || "");
+  return Math.min(500, Number(stem[1]) + (mixture ? Number(mixture[1]) : 0));
 }
