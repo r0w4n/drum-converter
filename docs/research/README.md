@@ -76,6 +76,25 @@ negative results, licensing uncertainty versus confirmed restriction, and open
 questions with a recommended next experiment - is summarised in
 [`STATUS.md`](STATUS.md).
 
+### Dated errata
+
+Historical records are preserved as written; these dated notes correct or supersede them.
+
+- **2026-12-22 - ONNX Runtime Web licence.** Records that list `onnxruntime-web`
+  1.23.2 as Apache-2.0 are corrected to **MIT**. The demo `package-lock.json` records
+  `license: MIT`, and the upstream `LICENSE` at tag `v1.23.2` is MIT (Copyright (c)
+  Microsoft Corporation). The runtime notice ships in
+  [`demo/drum-converter-browser/THIRD-PARTY-NOTICES.md`](../../demo/drum-converter-browser/THIRD-PARTY-NOTICES.md).
+- **2026-12-22 - Velocity records.** The earlier statement that no dedicated velocity
+  record existed is superseded by the three records in the Velocity section. No
+  velocity model is adopted.
+- **2026-12-22 - Evidence classes.** Performance numbers are headless-Chromium
+  observations on a CPU-only CI runner unless a record says otherwise. Proposed
+  budgets live in [ADR-0003](decisions/ADR-0003-browser-runtime-and-delivery-architecture.md)
+  and are proposals, not measurements. The live Pages record is deployed-alpha
+  evidence from one run. Firefox is measured for ADTOF only; WebKit/Safari, mobile
+  devices and user hardware remain unmeasured.
+
 ### Process documents
 
 | Document | Purpose | Status |
@@ -100,6 +119,9 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-13 | [ADTOF transcription and ONNX/browser-local inference](records/2026-12-13-adtof-transcription-onnx-feasibility.md) | complete | ADTOF exports to ONNX and runs in browser WASM with float32 parity, but its code and weights are CC BY-NC-SA 4.0 and its training data is unlicensed, so distribution is blocked. |
 | 2026-12-13 | [Demucs separation and ONNX/browser-local inference](records/2026-12-13-demucs-onnx-browser-feasibility.md) | complete (ONNX negative; browser runtime unverified) | Demucs separates on CPU, but both ONNX exporters failed and its weight and training-data terms are unresolved. |
 | 2026-12-14 | [Permissively licensed transcription alternative (Omnizart)](records/2026-12-14-permissive-drum-transcription-alternative-omnizart.md) | complete | Omnizart's MIT code reaches ADTOF-comparable average F1 with a complementary error profile, but it emits only three classes, no velocity, and its weight and training-data terms remain unresolved, so it does not reduce licence risk. |
+| 2026-12-15 | [Reproducible ADTOF environment and deterministic export](records/2026-12-15-adtof-reproducible-environment-and-deterministic-export.md) | complete | The ADTOF research environment is pinned and the export path is recorded; this does not change ADTOF's licence or training-data terms. |
+| 2026-12-15 | [Research asset acquisition and caching](records/2026-12-15-research-asset-acquisition-and-caching.md) | complete | Research assets are fetched and verified by checksum through a cache, so experiments are reproducible without committing payloads. |
+| 2026-12-16 | [Model export and licence provenance](records/2026-12-16-model-export-and-licence-provenance.md) | complete | One export script rebuilds both ONNX models from verified checkpoints, and a manifest carries licence, attribution, training-data and conversion provenance; it does not clear training-data rights. |
 
 ### Datasets and ground truth
 
@@ -118,7 +140,15 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-14 | [MDB Drums full test split, alignment and production](records/2026-12-14-mdb-drums-full-test-split-alignment-production.md) | complete with erratum | Across all 11 test tracks, alignment explains much but not all of the negative drums SI-SDR, production differences are real, and aligned auxiliary values are withdrawn pending regeneration. |
 | 2026-12-17 | [SCNet separation candidate exploration](records/2026-12-17-scnet-separation-model-exploration.md) | partial (metadata-only) | SCNet code and author-confirmed weights are MIT, but the MUSDB18-HQ training-data terms remain unresolved and the model was not run here, so Open-Unmix is not replaced. |
 | 2026-12-21 | [SCNet base ONNX export](records/2026-12-21-scnet-onnx-export.md) | complete | The pinned checkpoint and source export to fp32 and partial-int8 ONNX with an exact `[1, 4, 2, L]` shape contract and 5.5e-4 fp32 parity; no quality, latency or browser claim is made. |
-| 2026-12-21 | [SCNet ONNX Runtime Web inference harness](records/2026-12-21-scnet-web-inference-harness.md) | complete | The exported SCNet graph runs in onnxruntime-web WASM on a 3 s synthetic clip with a finite `[1, 4, 2, 132300]` output; latency and memory are single runner numbers from CI infrastructure, not device claims, and no checked-in workflow job runs the harness. |
+| 2026-12-21 | [SCNet ONNX Runtime Web inference harness](records/2026-12-21-scnet-web-inference-harness.md) | complete | The exported SCNet graph runs in onnxruntime-web WASM on a 3 s synthetic clip with a finite `[1, 4, 2, 132300]` output; no checked-in workflow job runs the harness, so no CI latency or memory numbers are recorded, and none are device claims. |
+| 2026-12-15 | [Demucs long-song browser memory](records/2026-12-15-demucs-long-song-browser-memory.md) | complete (bounded) | WASM memory is fixed by the graph rather than the song length, while Demucs separation time stays far over budget. |
+| 2026-12-15 | [Open-Unmix full-pipeline parity and MDB quality](records/2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md) | partial | Full-pipeline JavaScript DSP parity and 3 s/30 s browser costs are measured, but 11-track MDB quality and ADTOF transcription were not run in this bounded run. |
+| 2026-12-15 | [Open-Unmix MDB quality and transcription](records/2026-12-15-openunmix-mdb-quality-and-transcription.md) | complete | Across all 11 MDB Drums test tracks Open-Unmix separation and ADTOF transcription are measured, with Demucs compared from its recorded baseline. |
+| 2026-12-15 | [Phase-aware and onset-aware drum masks](records/2026-12-15-openunmix-phase-onset-drum-masks.md) | complete (negative) | No phase-aware or onset-aware mask met the pre-registered validation guards, so the baseline is retained and no model is adopted. |
+| 2026-12-15 | [Open-Unmix post-filter held-out selection](records/2026-12-15-openunmix-postfilter-heldout-selection.md) | complete | A pre-registered post-filter selected on validation did not justify adoption on the held-out report. |
+| 2026-12-15 | [Open-Unmix residual drum leakage variants](records/2026-12-15-openunmix-residual-drum-leakage-variants.md) | complete (bounded) | A one-variable variant search on 11 MDB test tracks adopted no model and ran no browser rerun. |
+
+SCNet remains **evaluation-only**: its records establish licence/provenance, an ONNX export and a web inference harness, not product inclusion. No SCNet artifact is part of the shipped alpha.
 
 ### Transcription
 
@@ -127,6 +157,8 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-14 | [BabySlakh separation + transcription baseline](records/2026-12-14-babyslakh-separation-transcription-baseline.md) | complete | The first real-model baseline finds macro F1 slightly lower on the Demucs stem than on the mixture, with near-zero hi-hat recall on both. |
 | 2026-12-14 | [Mixture-vs-stem transcription diagnosis](records/2026-12-14-mixture-vs-stem-transcription-diagnosis.md) | complete | The drop is primarily an input-level artefact (the stem is 6.8 dB quieter), with residual class-specific separation damage; it is not a taxonomy effect. |
 | 2026-12-14 | [Normalised transcription and cymbal-loss isolation](records/2026-12-14-normalized-transcription-and-cymbal-loss-isolation.md) | complete | Fixed RMS normalisation removes the mixture/stem ordering, the crash loss is not caused by the 16 kHz/44.1 kHz round trip, and a regression baseline is deliberately deferred. |
+| 2026-12-14 | [ADTOF browser transcription demo](records/2026-12-14-adtof-browser-transcription-demo.md) | complete | A minimal local audio-to-MIDI page runs ADTOF transcription in the browser; it is a working demo, not an accuracy claim. |
+| 2026-12-16 | [ADTOF cymbal and tom taxonomy alignment](records/2026-12-16-adtof-cymbal-tom-taxonomy-alignment.md) | complete | Scoring ADTOF's merged crash+ride as a product cymbal class and keeping a generic tom raises macro F1 on the same 11 tracks without changing the model, threshold or audio. |
 
 ### Benchmark and QA
 
@@ -136,6 +168,7 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-14 | [MDB Drums regression baseline](records/2026-12-14-mdb-drums-regression-baseline.md) | complete | The first real-data baseline for the comparator passes unchanged metrics and rejects a 0.02 macro-F1 drop; CI wiring is left to the owner. |
 | 2026-12-14 | [QA protocol guard and artifact checker](records/2026-12-14-qa-protocol-guard-and-artifact-checker.md) | complete | A SHA-pinned approval guard blocks unapproved baseline, metric, tolerance and schema changes, and an artifact checker validates committed JSON; neither is wired into CI. |
 | 2026-12-14 | [Research-record reproducibility linter](records/2026-12-14-research-record-reproducibility-linter.md) | complete | A standard-library linter enforces experiment-template fields, treating 16 legacy records as warn-only by pinned hash; 14 unit tests pass. |
+| 2026-12-14 | [Research-record linter legacy allowlist](records/2026-12-14-research-record-linter-legacy-allowlist.md) | complete | The legacy allowlist is frozen by content hash with written reasons, so editing a listed record makes it strict rather than silently exempt. |
 | 2026-12-15 | [Research-record lint before submission](records/2026-12-15-research-record-lint-pre-submission.md) | complete | The current set lints with 0 errors and the pre-submission lint command is documented; owner CI wiring remains. |
 
 ### Browser and runtime
@@ -145,15 +178,28 @@ questions with a recommended next experiment - is summarised in
 | 2026-12-13 | [Resolving the htdemucs ONNX/browser export blocker](records/2026-12-13-demucs-onnx-export-rewrite.md) | complete | A bounded real-valued STFT rewrite lets htdemucs export and run in browser WASM at 58.24 dB SNR, but the graph is 171 MB, takes 24 s for a 3 s clip and its licences are still blocking. |
 | 2026-12-14 | [Reducing the browser cost of htdemucs](records/2026-12-14-demucs-browser-cost-reduction.md) | complete | Threaded WASM is the only measured win (~1.9x), while fp16 loses parity, int8 does not load and WebGPU never completes a session. |
 | 2026-12-14 | [ADTOF browser latency and WASM memory](records/2026-12-14-adtof-browser-latency-memory.md) | complete | With a real clock, ADTOF scales predictably (~1.4 s/min single-threaded, ~22 KiB/frame memory); 4 threads help 1.3-1.8x only with COOP/COEP, and WebGPU remains unvalidated. |
+| 2026-12-15 | [ADTOF browser compatibility in Firefox and WebKit](records/2026-12-15-adtof-browser-compatibility-firefox-webkit.md) | complete | ADTOF runs in Chromium and Firefox; WebKit could not launch because of runner libraries, so Safari remains unmeasured. |
+| 2026-12-15 | [Chunked separation and transcription in a Web Worker](records/2026-12-15-browser-chunking-worker-memory.md) | implemented and measured | Chunked overlap-add separation and chunked ADTOF in a Web Worker bound memory for long inputs. |
+| 2026-12-15 | [Browser E2E across the MDB Drums test split](records/2026-12-15-browser-e2e-mdb-multi-track.md) | complete | All 11 MDB Drums MIREX 2017 test tracks complete through the full page. |
+| 2026-12-15 | [Browser E2E on a real MDB track](records/2026-12-15-browser-e2e-mdb-real-music.md) | complete (bounded) | One full MDB Drums track runs end to end in the browser as a single bounded observation. |
+| 2026-12-15 | [Drum Converter browser end-to-end demo](records/2026-12-15-drum-converter-browser-end-to-end-demo.md) | measured | The combined page performs Open-Unmix separation, drumless WAV export, ADTOF transcription and MIDI export locally in one flow. |
+| 2026-12-16 | [Live Pages alpha end to end](records/2026-12-16-live-pages-alpha-end-to-end.md) | complete | The deployed project site serves a matching manifest and both models, auto-detects them, and completes the pipeline on a licensed clip in headless Chromium; this is deployed-alpha evidence, not device coverage. |
+| 2026-12-16 | [Opt-in model inclusion in the static build](records/2026-12-16-opt-in-model-inclusion-static-build.md) | complete (packaging) | `--include-models` copies exported ONNX files from the gitignored model directory and records their hashes, while still refusing tracked or committable weights. |
+| 2026-12-16 | [Static alpha packaging](records/2026-12-16-static-alpha-packaging.md) | complete (agent deliverable) | The alpha builds reproducibly for a project site with a model-integrity manifest; real-weight smoke and Pages deployment were deferred. |
+| 2026-12-16 | [Static alpha real-model validation](records/2026-12-16-static-alpha-real-model-validation.md) | complete (agent deliverable) | A locally served packaged page accepts the real manifest and runs the full path on a licensed clip; Pages deployment remains owner-only. |
 
 ### Velocity
 
-No dedicated velocity record exists.
-[Ground-truth taxonomy](records/2026-12-14-ground-truth-taxonomy.md) establishes
-that velocity truth is MIDI-derived only and that no verified source has acoustic
-velocity truth, and the baseline records report no velocity error because neither
-ADTOF nor Omnizart predicts velocity. This is a gap, not a demonstrated
-capability.
+| Date | Record | Status | One-line conclusion |
+| --- | --- | --- | --- |
+| 2026-12-14 | [Velocity-estimation baseline](records/2026-12-14-velocity-estimation-baseline.md) | complete (bounded) | A calibrated onset-amplitude heuristic already captures most available signal, and the learned model's acoustic gain is not corroborated by validation. |
+| 2026-12-15 | [Expanded Groove MIDI velocity evidence](records/2026-12-15-velocity-estimation-expanded-groove.md) | complete | On 177 Groove recordings the per-instrument learned model beats the heuristic (MAE -1.76, macro r +0.25), but the production-transcriber view is still blocked. |
+| 2026-12-16 | [Velocity on ADTOF-detected onsets](records/2026-12-16-velocity-matched-adtof-production.md) | complete (seed 0) | On ADTOF-detected onsets the per-instrument learned estimator still ranks best, but only one seed ran and ADTOF has no velocity head and merges crash with ride. |
+
+No velocity model is adopted. [Ground-truth taxonomy](records/2026-12-14-ground-truth-taxonomy.md)
+establishes that velocity truth is MIDI-derived only and that no verified source has
+acoustic velocity truth; ADTOF and Omnizart predict no velocity. This is a research
+direction, not a demonstrated product capability.
 
 ## Conducting authorised research
 
