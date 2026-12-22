@@ -45,6 +45,10 @@ conflicts with an older bullet, this note wins; the older text is preserved as h
   but MUSDB18-HQ training terms remain unresolved and no SCNet artifact is shipped
   ([exploration](records/2026-12-17-scnet-separation-model-exploration.md),
   [ONNX export](records/2026-12-21-scnet-onnx-export.md)).
+- **Beat/downbeat suggestions are not adopted.** On synthetic onset fixtures one
+  local candidate saved modelled editing time on most held-out cases, but a long
+  intro was tracked at half tempo (beat F1 0.40), so manual anchors remain the
+  reliable path ([suggestions vs anchors](records/2026-12-22-beat-downbeat-suggestion-vs-manual-anchors.md)).
 
 **No model or dataset is adopted unless an ADR says so.** As of this summary no
 ADR adopts a model or dataset: [ADR-0001](decisions/ADR-0001-noncommercial-distribution-policy.md)
