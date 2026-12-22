@@ -36,6 +36,7 @@ from drum_bench.events import GM_DRUM_MAP, DrumEvent
 from drum_bench.metrics import evaluate_separation, evaluate_transcription, si_sdr
 from mdb_annotations import events_from_annotations, load_mapping
 
+from midi_timing import parse_midi
 from product_taxonomy import evaluate_product_transcription, load_taxonomy
 
 
@@ -82,76 +83,6 @@ def align(estimate: np.ndarray, lag: int) -> tuple[np.ndarray, np.ndarray]:
 def aligned_si_sdr(reference: np.ndarray, estimate: np.ndarray, lag: int) -> tuple[float | None, int]:
     shifted, index = align(estimate, lag)
     return si_sdr(reference[index], shifted), lag
-
-
-def read_variable_length(buffer: bytes, offset: int) -> tuple[int, int]:
-    value = 0
-    while True:
-        byte = buffer[offset]
-        offset += 1
-        value = (value << 7) | (byte & 0x7F)
-        if not byte & 0x80:
-            return value, offset
-
-
-def parse_midi(path: str | Path) -> dict:
-    """Minimal Standard MIDI File parser for the demo's format-1 drum track."""
-
-    buffer = Path(path).read_bytes()
-    assert buffer[:4] == b"MThd", "not a MIDI file"
-    header_length = int.from_bytes(buffer[4:8], "big")
-    fmt = int.from_bytes(buffer[8:10], "big")
-    tracks = int.from_bytes(buffer[10:12], "big")
-    division = int.from_bytes(buffer[12:14], "big")
-    offset = 8 + header_length
-    notes = []
-    tempos = []
-    for _ in range(tracks):
-        assert buffer[offset : offset + 4] == b"MTrk", "missing MTrk"
-        length = int.from_bytes(buffer[offset + 4 : offset + 8], "big")
-        end = offset + 8 + length
-        cursor = offset + 8
-        tick = 0
-        running = None
-        while cursor < end:
-            delta, cursor = read_variable_length(buffer, cursor)
-            tick += delta
-            status = buffer[cursor]
-            if status & 0x80:
-                cursor += 1
-                if status < 0xF0:
-                    running = status
-            else:
-                status = running
-            if status == 0xFF:
-                meta = buffer[cursor]
-                cursor += 1
-                size, cursor = read_variable_length(buffer, cursor)
-                payload = buffer[cursor : cursor + size]
-                cursor += size
-                if meta == 0x51:
-                    tempos.append((tick, int.from_bytes(payload, "big")))
-                if meta == 0x2F:
-                    break
-                continue
-            kind = status & 0xF0
-            data_length = 1 if kind in (0xC0, 0xD0) else 2
-            data = buffer[cursor : cursor + data_length]
-            cursor += data_length
-            if kind == 0x90 and data[1] > 0:
-                notes.append({"tick": tick, "pitch": data[0], "velocity": data[1]})
-        offset = end
-    tempo = tempos[0][1] if tempos else 500000
-    seconds_per_tick = tempo / 1e6 / division
-    for note in notes:
-        note["time"] = note["tick"] * seconds_per_tick
-    return {
-        "format": fmt,
-        "tracks": tracks,
-        "division": division,
-        "tempo_microseconds": tempo,
-        "notes": notes,
-    }
 
 
 def midi_events(notes: list[dict]) -> list[DrumEvent]:
@@ -225,6 +156,7 @@ def main() -> int:
             "format": midi["format"],
             "tracks": midi["tracks"],
             "division": midi["division"],
+            "tempo_changes": len(midi["tempo_map"]),
             "notes": len(midi["notes"]),
             "instrument_aware": bool(events) and len({event.instrument for event in events}) > 1,
             "pitches": sorted({note["pitch"] for note in midi["notes"]}),
