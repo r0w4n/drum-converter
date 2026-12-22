@@ -1,0 +1,2014 @@
+{
+  "schema_version": 1,
+  "generated_by": "research/beat-suggestions/beat_suggestions.py",
+  "spec_path": "research/beat-suggestions/fixtures/scenarios.json",
+  "spec_sha256": "fdc31d7134d81665f6f4ca5d43bfbb68c035b3a885646368a7aad5bc947a0764",
+  "sample_rate": 44100,
+  "hop_ms": 10,
+  "tolerance_ms": 70,
+  "cost_model": {
+    "manual_anchor_s": 3.0,
+    "correction_s": 2.0,
+    "transform_s": 2.0,
+    "section_review_s": 1.0
+  },
+  "decision_gate": {
+    "min_held_out_median_beat_f1": 0.9,
+    "min_held_out_median_downbeat_f1": 0.8,
+    "min_time_saved_fraction": 0.25,
+    "min_fixtures_with_time_saved": 0.7,
+    "max_negative_saved_s": -5.0,
+    "catastrophic_beat_f1": 0.5
+  },
+  "fixtures": [
+    {
+      "id": "steady-120",
+      "scenario": "steady",
+      "split": "development",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 16.0,
+      "onset_count": 64,
+      "truth": {
+        "beats": 32,
+        "downbeats": 8
+      },
+      "candidate": {
+        "tempo_bpm": 120.0,
+        "tempo_confidence": 1.4577,
+        "comb_score": 0.703,
+        "second_comb_score": 0.4823,
+        "downbeat_phase": 0,
+        "downbeat_confidence": 0.057,
+        "abstain": {
+          "tempo": false,
+          "downbeat": true
+        },
+        "beats": 32,
+        "downbeats": 0,
+        "runtime_ms": 22.323,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 32,
+          "estimated": 32,
+          "matched": 32,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_abs_error_samples": 0.0,
+          "mean_abs_error_ms": 0.0
+        },
+        "downbeat": {
+          "truth": 8,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 88200,
+          "beat": {
+            "truth": 5,
+            "estimated": 5,
+            "matched": 5,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 264600,
+          "end_sample": 441000,
+          "beat": {
+            "truth": 9,
+            "estimated": 9,
+            "matched": 9,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 617400,
+          "end_sample": 705600,
+          "beat": {
+            "truth": 4,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 330750,
+          "end_sample": 374850,
+          "beat": {
+            "truth": 3,
+            "estimated": 3,
+            "matched": 3,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "identity",
+        "transform_cost": 0,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 0,
+        "delete": 0,
+        "matched": 8,
+        "total": 0
+      },
+      "editing_time": {
+        "manual_anchors": 8,
+        "manual_s": 24.0,
+        "candidate_s": 2.022,
+        "saved_s": 21.978,
+        "saved_fraction": 0.9157,
+        "cost_model_assumed": true
+      },
+      "manual_wins": false
+    },
+    {
+      "id": "swing-110",
+      "scenario": "swing",
+      "split": "development",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 17.455,
+      "onset_count": 64,
+      "truth": {
+        "beats": 32,
+        "downbeats": 8
+      },
+      "candidate": {
+        "tempo_bpm": 55.046,
+        "tempo_confidence": 1.739,
+        "comb_score": 0.384,
+        "second_comb_score": 0.2208,
+        "downbeat_phase": 2,
+        "downbeat_confidence": 0.0912,
+        "abstain": {
+          "tempo": false,
+          "downbeat": true
+        },
+        "beats": 16,
+        "downbeats": 0,
+        "runtime_ms": 34.864,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 32,
+          "estimated": 16,
+          "matched": 16,
+          "false_positives": 0,
+          "misses": 16,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "mean_abs_error_samples": 142.81,
+          "mean_abs_error_ms": 3.238
+        },
+        "downbeat": {
+          "truth": 8,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 96218,
+          "beat": {
+            "truth": 5,
+            "estimated": 3,
+            "matched": 3,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75,
+            "mean_abs_error_samples": 40.0,
+            "mean_abs_error_ms": 0.907
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 288655,
+          "end_sample": 481091,
+          "beat": {
+            "truth": 9,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 5,
+            "precision": 1.0,
+            "recall": 0.4444,
+            "f1": 0.6154,
+            "mean_abs_error_samples": 170.25,
+            "mean_abs_error_ms": 3.861
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 673527,
+          "end_sample": 769745,
+          "beat": {
+            "truth": 4,
+            "estimated": 2,
+            "matched": 2,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "mean_abs_error_samples": 240.5,
+            "mean_abs_error_ms": 5.454
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 360818,
+          "end_sample": 408927,
+          "beat": {
+            "truth": 3,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.3333,
+            "f1": 0.5,
+            "mean_abs_error_samples": 120.0,
+            "mean_abs_error_ms": 2.721
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "double",
+        "transform_cost": 1,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 0,
+        "delete": 0,
+        "matched": 8,
+        "total": 1
+      },
+      "editing_time": {
+        "manual_anchors": 8,
+        "manual_s": 24.0,
+        "candidate_s": 6.035,
+        "saved_s": 17.965,
+        "saved_fraction": 0.7485,
+        "cost_model_assumed": true
+      },
+      "manual_wins": true
+    },
+    {
+      "id": "pickup-100",
+      "scenario": "pickup",
+      "split": "development",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 19.8,
+      "onset_count": 66,
+      "truth": {
+        "beats": 33,
+        "downbeats": 8
+      },
+      "candidate": {
+        "tempo_bpm": 100.0,
+        "tempo_confidence": 1.8623,
+        "comb_score": 0.6679,
+        "second_comb_score": 0.3586,
+        "downbeat_phase": 1,
+        "downbeat_confidence": 0.1,
+        "abstain": {
+          "tempo": false,
+          "downbeat": true
+        },
+        "beats": 33,
+        "downbeats": 0,
+        "runtime_ms": 29.656,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 33,
+          "estimated": 33,
+          "matched": 33,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_abs_error_samples": 0.0,
+          "mean_abs_error_ms": 0.0
+        },
+        "downbeat": {
+          "truth": 8,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 105840,
+          "beat": {
+            "truth": 5,
+            "estimated": 5,
+            "matched": 5,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 343980,
+          "end_sample": 529200,
+          "beat": {
+            "truth": 8,
+            "estimated": 8,
+            "matched": 8,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 767340,
+          "end_sample": 873180,
+          "beat": {
+            "truth": 4,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 423360,
+          "end_sample": 476280,
+          "beat": {
+            "truth": 3,
+            "estimated": 3,
+            "matched": 3,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "identity",
+        "transform_cost": 0,
+        "phase": 1,
+        "phase_steps": 1,
+        "phase_cost": 1,
+        "add": 0,
+        "delete": 0,
+        "matched": 8,
+        "total": 1
+      },
+      "editing_time": {
+        "manual_anchors": 8,
+        "manual_s": 24.0,
+        "candidate_s": 6.03,
+        "saved_s": 17.97,
+        "saved_fraction": 0.7488,
+        "cost_model_assumed": true
+      },
+      "manual_wins": false
+    },
+    {
+      "id": "half-double-ambiguous-120",
+      "scenario": "half/double tempo",
+      "split": "held-out",
+      "expected": {
+        "tempo_abstain": true,
+        "downbeat_abstain": true
+      },
+      "duration_s": 16.0,
+      "onset_count": 16,
+      "truth": {
+        "beats": 32,
+        "downbeats": 8
+      },
+      "candidate": {
+        "tempo_bpm": 60.0,
+        "tempo_confidence": 1.0471,
+        "comb_score": 0.5077,
+        "second_comb_score": 0.4848,
+        "downbeat_phase": null,
+        "downbeat_confidence": 0.0,
+        "abstain": {
+          "tempo": true,
+          "downbeat": true
+        },
+        "beats": 0,
+        "downbeats": 0,
+        "runtime_ms": 12.445,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 32,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 32,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        },
+        "downbeat": {
+          "truth": 8,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 88200,
+          "beat": {
+            "truth": 5,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 5,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 264600,
+          "end_sample": 441000,
+          "beat": {
+            "truth": 9,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 9,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 617400,
+          "end_sample": 705600,
+          "beat": {
+            "truth": 4,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 4,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 330750,
+          "end_sample": 374850,
+          "beat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "manual-fallback",
+        "transform_cost": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 8,
+        "delete": 0,
+        "total": 8
+      },
+      "editing_time": {
+        "manual_anchors": 8,
+        "manual_s": 24.0,
+        "candidate_s": 24.012,
+        "saved_s": -0.012,
+        "saved_fraction": -0.0005,
+        "cost_model_assumed": true
+      },
+      "manual_wins": true
+    },
+    {
+      "id": "syncopation-105",
+      "scenario": "syncopation",
+      "split": "held-out",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 18.286,
+      "onset_count": 56,
+      "truth": {
+        "beats": 32,
+        "downbeats": 8
+      },
+      "candidate": {
+        "tempo_bpm": 105.263,
+        "tempo_confidence": 1.6415,
+        "comb_score": 0.3569,
+        "second_comb_score": 0.2174,
+        "downbeat_phase": 0,
+        "downbeat_confidence": 0.4179,
+        "abstain": {
+          "tempo": false,
+          "downbeat": false
+        },
+        "beats": 32,
+        "downbeats": 8,
+        "runtime_ms": 26.606,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 32,
+          "estimated": 32,
+          "matched": 32,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_abs_error_samples": 133.88,
+          "mean_abs_error_ms": 3.036
+        },
+        "downbeat": {
+          "truth": 8,
+          "estimated": 8,
+          "matched": 8,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_abs_error_samples": 118.12,
+          "mean_abs_error_ms": 2.679
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 100800,
+          "beat": {
+            "truth": 5,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8889,
+            "mean_abs_error_samples": 94.5,
+            "mean_abs_error_ms": 2.143
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 302400,
+          "end_sample": 504000,
+          "beat": {
+            "truth": 9,
+            "estimated": 7,
+            "matched": 7,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.7778,
+            "f1": 0.875,
+            "mean_abs_error_samples": 144.0,
+            "mean_abs_error_ms": 3.265
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.3333,
+            "f1": 0.5,
+            "mean_abs_error_samples": 126.0,
+            "mean_abs_error_ms": 2.857
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 705600,
+          "end_sample": 806400,
+          "beat": {
+            "truth": 4,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 110.25,
+            "mean_abs_error_ms": 2.5
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 378000,
+          "end_sample": 428400,
+          "beat": {
+            "truth": 3,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.3333,
+            "f1": 0.5,
+            "mean_abs_error_samples": 126.0,
+            "mean_abs_error_ms": 2.857
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 126.0,
+            "mean_abs_error_ms": 2.857
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "identity",
+        "transform_cost": 0,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 0,
+        "delete": 0,
+        "matched": 8,
+        "total": 0
+      },
+      "editing_time": {
+        "manual_anchors": 8,
+        "manual_s": 24.0,
+        "candidate_s": 2.027,
+        "saved_s": 21.973,
+        "saved_fraction": 0.9156,
+        "cost_model_assumed": true
+      },
+      "manual_wins": false
+    },
+    {
+      "id": "tempo-change-100-140",
+      "scenario": "tempo change",
+      "split": "held-out",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 16.457,
+      "onset_count": 64,
+      "truth": {
+        "beats": 32,
+        "downbeats": 8
+      },
+      "candidate": {
+        "tempo_bpm": 100.0,
+        "tempo_confidence": 1.6923,
+        "comb_score": 0.4801,
+        "second_comb_score": 0.2837,
+        "downbeat_phase": 0,
+        "downbeat_confidence": 0.2196,
+        "abstain": {
+          "tempo": false,
+          "downbeat": false
+        },
+        "beats": 27,
+        "downbeats": 7,
+        "runtime_ms": 24.091,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 32,
+          "estimated": 27,
+          "matched": 22,
+          "false_positives": 5,
+          "misses": 10,
+          "precision": 0.8148,
+          "recall": 0.6875,
+          "f1": 0.7458,
+          "mean_abs_error_samples": 37.23,
+          "mean_abs_error_ms": 0.844
+        },
+        "downbeat": {
+          "truth": 8,
+          "estimated": 7,
+          "matched": 6,
+          "false_positives": 1,
+          "misses": 2,
+          "precision": 0.8571,
+          "recall": 0.75,
+          "f1": 0.8,
+          "mean_abs_error_samples": 52.5,
+          "mean_abs_error_ms": 1.19
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 105840,
+          "beat": {
+            "truth": 5,
+            "estimated": 5,
+            "matched": 5,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 2,
+            "matched": 2,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 317520,
+          "end_sample": 498960,
+          "beat": {
+            "truth": 9,
+            "estimated": 7,
+            "matched": 6,
+            "false_positives": 1,
+            "misses": 3,
+            "precision": 0.8571,
+            "recall": 0.6667,
+            "f1": 0.75,
+            "mean_abs_error_samples": 42.0,
+            "mean_abs_error_ms": 0.952
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 2,
+            "matched": 2,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 650160,
+          "end_sample": 725759,
+          "beat": {
+            "truth": 4,
+            "estimated": 3,
+            "matched": 2,
+            "false_positives": 1,
+            "misses": 2,
+            "precision": 0.6667,
+            "recall": 0.5,
+            "f1": 0.5714,
+            "mean_abs_error_samples": 189.0,
+            "mean_abs_error_ms": 4.286
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 315.0,
+            "mean_abs_error_ms": 7.143
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 400680,
+          "end_sample": 446040,
+          "beat": {
+            "truth": 2,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "identity",
+        "transform_cost": 0,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 2,
+        "delete": 1,
+        "matched": 6,
+        "total": 3
+      },
+      "editing_time": {
+        "manual_anchors": 9,
+        "manual_s": 27.0,
+        "candidate_s": 8.024,
+        "saved_s": 18.976,
+        "saved_fraction": 0.7028,
+        "cost_model_assumed": true
+      },
+      "manual_wins": true
+    },
+    {
+      "id": "long-intro-96",
+      "scenario": "long intro",
+      "split": "held-out",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 40.0,
+      "onset_count": 72,
+      "truth": {
+        "beats": 64,
+        "downbeats": 16
+      },
+      "candidate": {
+        "tempo_bpm": 48.0,
+        "tempo_confidence": 1.3354,
+        "comb_score": 0.1978,
+        "second_comb_score": 0.1481,
+        "downbeat_phase": 0,
+        "downbeat_confidence": 0.0,
+        "abstain": {
+          "tempo": false,
+          "downbeat": true
+        },
+        "beats": 16,
+        "downbeats": 0,
+        "runtime_ms": 69.672,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 64,
+          "estimated": 16,
+          "matched": 16,
+          "false_positives": 0,
+          "misses": 48,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "mean_abs_error_samples": 0.0,
+          "mean_abs_error_ms": 0.0
+        },
+        "downbeat": {
+          "truth": 16,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 16,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 110250,
+          "beat": {
+            "truth": 5,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 5,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 689062,
+          "end_sample": 1074938,
+          "beat": {
+            "truth": 15,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 11,
+            "precision": 1.0,
+            "recall": 0.2667,
+            "f1": 0.4211,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 1653750,
+          "end_sample": 1764000,
+          "beat": {
+            "truth": 4,
+            "estimated": 2,
+            "matched": 2,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6667,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar8",
+          "start_sample": 854437,
+          "end_sample": 909562,
+          "beat": {
+            "truth": 3,
+            "estimated": 1,
+            "matched": 1,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.3333,
+            "f1": 0.5,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "double",
+        "transform_cost": 1,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 8,
+        "delete": 0,
+        "matched": 8,
+        "total": 9
+      },
+      "editing_time": {
+        "manual_anchors": 16,
+        "manual_s": 48.0,
+        "candidate_s": 22.07,
+        "saved_s": 25.93,
+        "saved_fraction": 0.5402,
+        "cost_model_assumed": true
+      },
+      "manual_wins": true
+    },
+    {
+      "id": "missing-drums-120",
+      "scenario": "missing drums",
+      "split": "held-out",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 24.0,
+      "onset_count": 64,
+      "truth": {
+        "beats": 48,
+        "downbeats": 12
+      },
+      "candidate": {
+        "tempo_bpm": 120.0,
+        "tempo_confidence": 1.4437,
+        "comb_score": 0.4735,
+        "second_comb_score": 0.328,
+        "downbeat_phase": 0,
+        "downbeat_confidence": 0.057,
+        "abstain": {
+          "tempo": false,
+          "downbeat": true
+        },
+        "beats": 48,
+        "downbeats": 0,
+        "runtime_ms": 32.886,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 48,
+          "estimated": 48,
+          "matched": 48,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_abs_error_samples": 0.0,
+          "mean_abs_error_ms": 0.0
+        },
+        "downbeat": {
+          "truth": 12,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 12,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 88200,
+          "beat": {
+            "truth": 5,
+            "estimated": 5,
+            "matched": 5,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 418950,
+          "end_sample": 639450,
+          "beat": {
+            "truth": 11,
+            "estimated": 11,
+            "matched": 11,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 970200,
+          "end_sample": 1058400,
+          "beat": {
+            "truth": 4,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 330750,
+          "end_sample": 374850,
+          "beat": {
+            "truth": 3,
+            "estimated": 3,
+            "matched": 3,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar8",
+          "start_sample": 683550,
+          "end_sample": 727650,
+          "beat": {
+            "truth": 3,
+            "estimated": 3,
+            "matched": 3,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 0.0,
+            "mean_abs_error_ms": 0.0
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "identity",
+        "transform_cost": 0,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 0,
+        "delete": 0,
+        "matched": 12,
+        "total": 0
+      },
+      "editing_time": {
+        "manual_anchors": 12,
+        "manual_s": 36.0,
+        "candidate_s": 3.033,
+        "saved_s": 32.967,
+        "saved_fraction": 0.9158,
+        "cost_model_assumed": true
+      },
+      "manual_wins": false
+    },
+    {
+      "id": "late-drift-100-110",
+      "scenario": "late drift",
+      "split": "held-out",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": false
+      },
+      "duration_s": 36.6,
+      "onset_count": 128,
+      "truth": {
+        "beats": 64,
+        "downbeats": 16
+      },
+      "candidate": {
+        "tempo_bpm": 101.695,
+        "tempo_confidence": 1.5931,
+        "comb_score": 0.196,
+        "second_comb_score": 0.123,
+        "downbeat_phase": 0,
+        "downbeat_confidence": 0.079,
+        "abstain": {
+          "tempo": false,
+          "downbeat": true
+        },
+        "beats": 64,
+        "downbeats": 0,
+        "runtime_ms": 53.198,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 64,
+          "estimated": 64,
+          "matched": 64,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_abs_error_samples": 126.45,
+          "mean_abs_error_ms": 2.867
+        },
+        "downbeat": {
+          "truth": 16,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 16,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 105589,
+          "beat": {
+            "truth": 5,
+            "estimated": 5,
+            "matched": 5,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 71.6,
+            "mean_abs_error_ms": 1.624
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 649217,
+          "end_sample": 1002031,
+          "beat": {
+            "truth": 15,
+            "estimated": 14,
+            "matched": 14,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.9333,
+            "f1": 0.9655,
+            "mean_abs_error_samples": 112.36,
+            "mean_abs_error_ms": 2.548
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 1517632,
+          "end_sample": 1614059,
+          "beat": {
+            "truth": 4,
+            "estimated": 3,
+            "matched": 3,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571,
+            "mean_abs_error_samples": 110.0,
+            "mean_abs_error_ms": 2.494
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar8",
+          "start_sample": 801337,
+          "end_sample": 851776,
+          "beat": {
+            "truth": 3,
+            "estimated": 2,
+            "matched": 2,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "mean_abs_error_samples": 145.0,
+            "mean_abs_error_ms": 3.288
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "identity",
+        "transform_cost": 0,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 0,
+        "delete": 0,
+        "matched": 16,
+        "total": 0
+      },
+      "editing_time": {
+        "manual_anchors": 17,
+        "manual_s": 51.0,
+        "candidate_s": 2.053,
+        "saved_s": 48.947,
+        "saved_fraction": 0.9597,
+        "cost_model_assumed": true
+      },
+      "manual_wins": false
+    },
+    {
+      "id": "downbeat-ambiguous-118",
+      "scenario": "downbeat ambiguity",
+      "split": "held-out",
+      "expected": {
+        "tempo_abstain": false,
+        "downbeat_abstain": true
+      },
+      "duration_s": 16.271,
+      "onset_count": 32,
+      "truth": {
+        "beats": 32,
+        "downbeats": 8
+      },
+      "candidate": {
+        "tempo_bpm": 117.647,
+        "tempo_confidence": 1.8636,
+        "comb_score": 0.6888,
+        "second_comb_score": 0.3696,
+        "downbeat_phase": 1,
+        "downbeat_confidence": 0.0,
+        "abstain": {
+          "tempo": false,
+          "downbeat": true
+        },
+        "beats": 32,
+        "downbeats": 0,
+        "runtime_ms": 22.511,
+        "onsets_unchanged": true
+      },
+      "overall": {
+        "beat": {
+          "truth": 32,
+          "estimated": 32,
+          "matched": 32,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "mean_abs_error_samples": 140.31,
+          "mean_abs_error_ms": 3.182
+        },
+        "downbeat": {
+          "truth": 8,
+          "estimated": 0,
+          "matched": 0,
+          "false_positives": 0,
+          "misses": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": null,
+          "mean_abs_error_samples": null,
+          "mean_abs_error_ms": null
+        }
+      },
+      "regions": [
+        {
+          "name": "start",
+          "start_sample": 0,
+          "end_sample": 89695,
+          "beat": {
+            "truth": 5,
+            "estimated": 5,
+            "matched": 5,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 156.8,
+            "mean_abs_error_ms": 3.556
+          },
+          "downbeat": {
+            "truth": 2,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "middle",
+          "start_sample": 269085,
+          "end_sample": 448475,
+          "beat": {
+            "truth": 9,
+            "estimated": 7,
+            "matched": 7,
+            "false_positives": 0,
+            "misses": 2,
+            "precision": 1.0,
+            "recall": 0.7778,
+            "f1": 0.875,
+            "mean_abs_error_samples": 183.57,
+            "mean_abs_error_ms": 4.163
+          },
+          "downbeat": {
+            "truth": 3,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "end",
+          "start_sample": 627864,
+          "end_sample": 717559,
+          "beat": {
+            "truth": 4,
+            "estimated": 4,
+            "matched": 4,
+            "false_positives": 0,
+            "misses": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "mean_abs_error_samples": 187.0,
+            "mean_abs_error_ms": 4.24
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        },
+        {
+          "name": "loop-boundary-bar4",
+          "start_sample": 336356,
+          "end_sample": 381203,
+          "beat": {
+            "truth": 3,
+            "estimated": 2,
+            "matched": 2,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": 1.0,
+            "recall": 0.6667,
+            "f1": 0.8,
+            "mean_abs_error_samples": 213.0,
+            "mean_abs_error_ms": 4.83
+          },
+          "downbeat": {
+            "truth": 1,
+            "estimated": 0,
+            "matched": 0,
+            "false_positives": 0,
+            "misses": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null,
+            "mean_abs_error_samples": null,
+            "mean_abs_error_ms": null
+          }
+        }
+      ],
+      "corrections": {
+        "transform": "identity",
+        "transform_cost": 0,
+        "phase": 0,
+        "phase_steps": 0,
+        "phase_cost": 0,
+        "add": 0,
+        "delete": 0,
+        "matched": 8,
+        "total": 0
+      },
+      "editing_time": {
+        "manual_anchors": 8,
+        "manual_s": 24.0,
+        "candidate_s": 2.023,
+        "saved_s": 21.977,
+        "saved_fraction": 0.9157,
+        "cost_model_assumed": true
+      },
+      "manual_wins": false
+    }
+  ],
+  "decision": {
+    "outcome": "no-go",
+    "reasons": [
+      "catastrophic beat F1 on ['long-intro-96']"
+    ],
+    "held_out_median_beat_f1": 1.0,
+    "held_out_median_downbeat_f1": 0.9,
+    "held_out_time_saved_fraction": 0.7297,
+    "held_out_fixtures_with_positive_saved": 6,
+    "held_out_fixtures": 7,
+    "held_out_worst_saved_s": -0.012
+  }
+}
