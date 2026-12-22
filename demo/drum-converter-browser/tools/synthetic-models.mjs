@@ -81,6 +81,69 @@ export function identityOnnx({ inputName = "input", outputName = "output", dims 
   ]);
 }
 
+function int64Initializer(name, values) {
+  const raw = Buffer.alloc(values.length * 8);
+  values.forEach((value, index) => raw.writeBigInt64LE(BigInt(value), index * 8));
+  const dims = Buffer.concat([fieldVarint(1, values.length)]);
+  return Buffer.concat([
+    dims,
+    fieldVarint(2, 7), // TensorProto.DataType.INT64
+    stringField(8, name),
+    lengthDelimited(9, raw), // TensorProto.raw_data
+  ]);
+}
+
+/**
+ * Minimal ONNX graph matching the SCNet export contract.
+ *
+ * It reshapes `mix` [1, channels, samples] to [1, 1, channels, samples] and
+ * expands it to `stems` [1, sources, channels, samples]. It is plumbing for the
+ * inference harness, not an SCNet model: the values are copies, not separated
+ * audio.
+ *
+ * @param {{seconds?:number, sampleRate?:number, channels?:number, sources?:number}} [spec]
+ * @returns {Buffer} deterministic ONNX ModelProto bytes
+ */
+export function scnetContractOnnx({
+  seconds = 3,
+  sampleRate = 44100,
+  channels = 2,
+  sources = 4,
+} = {}) {
+  const samples = Math.round(seconds * sampleRate);
+  const reshape = Buffer.concat([
+    stringField(1, "mix"),
+    stringField(1, "reshape_shape"),
+    stringField(2, "flat"),
+    stringField(3, "scnet-contract-reshape"),
+    stringField(4, "Reshape"),
+  ]);
+  const expand = Buffer.concat([
+    stringField(1, "flat"),
+    stringField(1, "target_shape"),
+    stringField(2, "stems"),
+    stringField(3, "scnet-contract-expand"),
+    stringField(4, "Expand"),
+  ]);
+  const graph = Buffer.concat([
+    lengthDelimited(1, reshape),
+    lengthDelimited(1, expand),
+    stringField(2, "synthetic-scnet-contract"),
+    lengthDelimited(5, int64Initializer("reshape_shape", [1, 1, channels, samples])),
+    lengthDelimited(5, int64Initializer("target_shape", [1, sources, channels, samples])),
+    lengthDelimited(11, valueInfo("mix", [1, channels, samples])),
+    lengthDelimited(12, valueInfo("stems", [1, sources, channels, samples])),
+  ]);
+  const opset = fieldVarint(2, 18);
+  return Buffer.concat([
+    fieldVarint(1, 8), // ModelProto.ir_version
+    stringField(2, "drum-converter-synthetic-scnet"),
+    stringField(6, "Synthetic SCNet shape contract for the WASM inference harness; not a Drum Converter model."),
+    lengthDelimited(7, graph),
+    lengthDelimited(8, opset),
+  ]);
+}
+
 /**
  * The two models the page loads, with the tensor shapes it sends.
  *

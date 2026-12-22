@@ -40,7 +40,14 @@ export class ModelUnavailableError extends Error {
  */
 export async function loadModel(
   ort,
-  { modelUrl = DRUMS_MODEL_URL, fetchImpl = fetch, signal, expectedSha256 } = {},
+  {
+    modelUrl = DRUMS_MODEL_URL,
+    fetchImpl = fetch,
+    signal,
+    expectedSha256,
+    role = "drums",
+    label = "Open-Unmix drums core",
+  } = {},
 ) {
   if (signal?.aborted) throw new DOMException("cancelled", "AbortError");
   const startedAt = performance.now();
@@ -58,7 +65,7 @@ export async function loadModel(
   await verifyModelIdentity(
     bytes,
     { sha256: expectedSha256 },
-    { role: "drums", label: "Open-Unmix drums core" },
+    { role, label },
   );
   const verifiedAt = performance.now();
   const session = await ort.InferenceSession.create(bytes, {

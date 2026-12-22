@@ -140,6 +140,7 @@ Historical records are preserved as written; these dated notes correct or supers
 | 2026-12-14 | [MDB Drums full test split, alignment and production](records/2026-12-14-mdb-drums-full-test-split-alignment-production.md) | complete with erratum | Across all 11 test tracks, alignment explains much but not all of the negative drums SI-SDR, production differences are real, and aligned auxiliary values are withdrawn pending regeneration. |
 | 2026-12-17 | [SCNet separation candidate exploration](records/2026-12-17-scnet-separation-model-exploration.md) | partial (metadata-only) | SCNet code and author-confirmed weights are MIT, but the MUSDB18-HQ training-data terms remain unresolved and the model was not run here, so Open-Unmix is not replaced. |
 | 2026-12-21 | [SCNet base ONNX export](records/2026-12-21-scnet-onnx-export.md) | complete | The pinned checkpoint and source export to fp32 and partial-int8 ONNX with an exact `[1, 4, 2, L]` shape contract and 5.5e-4 fp32 parity; no quality, latency or browser claim is made. |
+| 2026-12-21 | [SCNet ONNX Runtime Web inference harness](records/2026-12-21-scnet-web-inference-harness.md) | complete | The exported SCNet graph runs in onnxruntime-web WASM on a 3 s synthetic clip with a finite `[1, 4, 2, 132300]` output; the `SCNet web harness` CI job runs it against the exported fp32 artifact and publishes the probe's latency/memory JSON in the job summary, and none of those numbers are device claims. |
 | 2026-12-15 | [Demucs long-song browser memory](records/2026-12-15-demucs-long-song-browser-memory.md) | complete (bounded) | WASM memory is fixed by the graph rather than the song length, while Demucs separation time stays far over budget. |
 | 2026-12-15 | [Open-Unmix full-pipeline parity and MDB quality](records/2026-12-15-openunmix-full-pipeline-parity-and-mdb-quality.md) | partial | Full-pipeline JavaScript DSP parity and 3 s/30 s browser costs are measured, but 11-track MDB quality and ADTOF transcription were not run in this bounded run. |
 | 2026-12-15 | [Open-Unmix MDB quality and transcription](records/2026-12-15-openunmix-mdb-quality-and-transcription.md) | complete | Across all 11 MDB Drums test tracks Open-Unmix separation and ADTOF transcription are measured, with Demucs compared from its recorded baseline. |
@@ -147,7 +148,7 @@ Historical records are preserved as written; these dated notes correct or supers
 | 2026-12-15 | [Open-Unmix post-filter held-out selection](records/2026-12-15-openunmix-postfilter-heldout-selection.md) | complete | A pre-registered post-filter selected on validation did not justify adoption on the held-out report. |
 | 2026-12-15 | [Open-Unmix residual drum leakage variants](records/2026-12-15-openunmix-residual-drum-leakage-variants.md) | complete (bounded) | A one-variable variant search on 11 MDB test tracks adopted no model and ran no browser rerun. |
 
-SCNet remains **evaluation-only**: its records establish licence/provenance and an ONNX export, not product inclusion. No SCNet artifact is part of the shipped alpha.
+SCNet remains **evaluation-only**: its records establish licence/provenance, an ONNX export and a web inference harness, not product inclusion. No SCNet artifact is part of the shipped alpha.
 
 ### Transcription
 
