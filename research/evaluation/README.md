@@ -18,10 +18,25 @@ machine-readable protocol and validates manifests against it offline.
   saved event packages: frozen 50 ms primary matching plus 20/10 ms auxiliary
   views, dropped/duplicate/simultaneous accounting, per-track and pooled
   per-instrument scores, onset bias, correction burden and a class-merge test.
+- [`blind_compare.mjs`](blind_compare.mjs) - offline blinded backing
+  comparison: validates the 12-passage/6-recording/4-full-song pilot
+  composition and the required musical characters, matches accompaniment
+  levels, counterbalances randomised A/B order deterministically behind an
+  opaque session id that does not encode the seed, keeps the
+  private mapping separate from the public response sheet, and scores solo/kit
+  impressions, usability, A/B/tie preferences and bleed/damaged-accompaniment/
+  pumping/drift/seam defects against the frozen pilot gates. It reuses the
+  DOM-free audition components for level matching and pause/resume, supports
+  baseline-only evaluation, and never counts a tie or a missing trial as a win.
 - [`tests/test_validate_protocol.py`](tests/test_validate_protocol.py) -
   deterministic contract tests.
 - [`tests/test_chart_compare.py`](tests/test_chart_compare.py) - stdlib contract
   tests for the chart comparator and its deterministic fixture.
+- [`tests/test_blind_compare.mjs`](tests/test_blind_compare.mjs) - Node
+  contract tests for the blind comparison: composition, deterministic replay,
+  counterbalancing, identity leaks, reveal, pause/resume, level matching, no
+  network access, the frozen scorecard boundaries, ties, missing trials,
+  baseline-only mode and separate persistence.
 
 ## What the protocol fixes
 
@@ -61,7 +76,15 @@ python3 -m unittest discover -s research/evaluation/tests -p 'test_validate_prot
 python3 research/evaluation/chart_compare.py --fixture \
   --view drums --view mixture --merge-test --output /tmp/chart-report.json
 python3 -m unittest discover -s research/evaluation/tests -p 'test_chart_compare.py'
+
+# Blinded comparison contract tests (Node 24; no browser, model or network)
+node --test research/evaluation/tests/test_blind_compare.mjs
 ```
+
+`blind_compare.mjs` is an offline harness, not a listening result: it prepares
+and scores a pilot, but it reports no listener preference of its own. A real
+pilot still needs authorised held-out material, a listener and a supervisor who
+retains the private mapping until the responses are locked.
 
 The validator exits `0` for a valid manifest (release gates may be `unknown` or
 `fail`), `1` for a contract violation and `2` for a usage or file error. Pass
