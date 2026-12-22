@@ -177,6 +177,28 @@ prediction gives macro F1 1.0. No matches means onset error is `null`.
   signal, plus symmetric log-spectral distance (LSD, dB) as a distortion guard.
 - Silent references return `null` rather than a fabricated number.
 
+### Separation ground-truth controls
+
+`drum_bench/separation_controls.py` builds a deterministic stereo fixture whose
+drum and non-drum buses are known exactly and summed to the mixture. It scores
+the original mixture, true backing, silence, delayed drums, 1.1x
+over-subtraction, damaged bass, anti-phase channel damage and a seam click. Each
+case reports the existing metric keys unchanged plus explicit backing/drums
+SI-SDR, residual projection, non-drum LSD, peak/clipping, seam step and channel
+damage (with a mono fold-down for comparison). Silent references or estimates
+are reported as `None` with a reason, never as a number. Time-aligned values are
+auxiliary and never decide an assertion.
+
+```bash
+cd benchmark
+python -m drum_bench separation-controls \
+  --output records/2026-12-22-separation-ground-truth-controls.json --check
+```
+
+The committed report is the machine-readable output; the `--check` flag exits
+non-zero if any control assertion fails. This validates metric behaviour on
+synthetic additive mixes only; it is not separation accuracy.
+
 ### Combined pipeline
 
 `run` transcribes both the mixture and the separated `drums` stem and reports

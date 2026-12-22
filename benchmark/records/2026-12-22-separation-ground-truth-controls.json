@@ -1,0 +1,557 @@
+{
+  "assertions": [
+    {
+      "detail": "the oracle backing has the best backing SI-SDR and the lowest LSD",
+      "name": "true_backing_wins",
+      "passed": true
+    },
+    {
+      "detail": "silence is unscored with a stated zero denominator, not a number",
+      "name": "silence_is_explicit",
+      "passed": true
+    },
+    {
+      "detail": "delayed drums look acceptable by residual projection but fail backing SI-SDR",
+      "name": "delayed_cannot_pass_on_residual_alone",
+      "passed": true
+    },
+    {
+      "detail": "1.1x over-subtraction leaves a low residual but fails backing SI-SDR",
+      "name": "over_subtraction_cannot_pass_on_residual_alone",
+      "passed": true
+    },
+    {
+      "detail": "bass damage is invisible to residual drums but fails backing SI-SDR",
+      "name": "damaged_bass_cannot_pass_on_residual_alone",
+      "passed": true
+    },
+    {
+      "detail": "anti-phase damage lowers stereo SI-SDR while the mono fold stays clean",
+      "name": "mono_fold_conceals_channel_damage",
+      "passed": true
+    },
+    {
+      "detail": "a one-sample seam click is flagged and the clean backing is not",
+      "name": "seam_click_is_detected",
+      "passed": true
+    }
+  ],
+  "cases": [
+    {
+      "auxiliary": {},
+      "backing_si_sdr": 11.320654548037526,
+      "backing_si_sdr_reason": null,
+      "benchmark_metrics": {
+        "drumless_si_sdr": 11.320654548037526,
+        "drums_si_sdr": -10.324834027238683,
+        "non_drum_damage_lsd_db": 13.109383072483316,
+        "non_drum_damage_si_sdr": 11.320654548037526,
+        "per_stem_sdr": {
+          "drumless": 11.244424615833013,
+          "drums": -11.244424615833015
+        },
+        "per_stem_si_sdr": {
+          "drumless": 11.320654548037526,
+          "drums": -10.324834027238683
+        },
+        "residual_drums_db": 0.9155590801587585
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": null,
+        "left_si_sdr": 11.246632970771454,
+        "mono_fold_reason": null,
+        "mono_fold_si_sdr": 11.151360955131299,
+        "mono_minus_stereo_db": -0.16929359290622692,
+        "right_reason": null,
+        "right_si_sdr": 11.432280681870335,
+        "side_reason": null,
+        "side_si_sdr": 15.360636256654628,
+        "stereo_reason": null,
+        "stereo_si_sdr": 11.320654548037526
+      },
+      "description": "No separation: both estimates are the mixture.",
+      "drums_si_sdr": -10.324834027238683,
+      "drums_si_sdr_reason": null,
+      "name": "original_mix",
+      "non_drum_damage_lsd_db": 13.109383072483316,
+      "non_drum_damage_si_sdr": 11.320654548037526,
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.6450791625147497
+      },
+      "residual_drums_db": 0.9155590801587585,
+      "seam": {
+        "damaged": false,
+        "index": 22050,
+        "local_step_median_abs": 0.004477659551777757,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.004637449713950131,
+        "step_ratio_db": 0.304562868765341
+      },
+      "zero_denominator": false
+    },
+    {
+      "auxiliary": {},
+      "backing_si_sdr": "inf",
+      "backing_si_sdr_reason": null,
+      "benchmark_metrics": {
+        "drumless_si_sdr": "inf",
+        "drums_si_sdr": "inf",
+        "non_drum_damage_lsd_db": 0.0,
+        "non_drum_damage_si_sdr": "inf",
+        "per_stem_sdr": {
+          "drumless": "inf",
+          "drums": "inf"
+        },
+        "per_stem_si_sdr": {
+          "drumless": "inf",
+          "drums": "inf"
+        },
+        "residual_drums_db": -19.08075836686738
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": null,
+        "left_si_sdr": "inf",
+        "mono_fold_reason": null,
+        "mono_fold_si_sdr": "inf",
+        "mono_minus_stereo_db": null,
+        "right_reason": null,
+        "right_si_sdr": "inf",
+        "side_reason": null,
+        "side_si_sdr": "inf",
+        "stereo_reason": null,
+        "stereo_si_sdr": "inf"
+      },
+      "description": "Oracle separation: the exact drum and backing buses.",
+      "drums_si_sdr": "inf",
+      "drums_si_sdr_reason": null,
+      "name": "true_backing",
+      "non_drum_damage_lsd_db": 0.0,
+      "non_drum_damage_si_sdr": "inf",
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.26718319751640324
+      },
+      "residual_drums_db": -19.08075836686738,
+      "seam": {
+        "damaged": false,
+        "index": 22050,
+        "local_step_median_abs": 0.004477659551777757,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.004637449713950131,
+        "step_ratio_db": 0.304562868765341
+      },
+      "zero_denominator": false
+    },
+    {
+      "auxiliary": {},
+      "backing_si_sdr": null,
+      "backing_si_sdr_reason": "silent estimate (zero denominator)",
+      "benchmark_metrics": {
+        "drumless_si_sdr": "inf",
+        "drums_si_sdr": "inf",
+        "non_drum_damage_lsd_db": 56.39458159580875,
+        "non_drum_damage_si_sdr": "inf",
+        "per_stem_sdr": {
+          "drumless": 0.0,
+          "drums": 0.0
+        },
+        "per_stem_si_sdr": {
+          "drumless": "inf",
+          "drums": "inf"
+        },
+        "residual_drums_db": "-inf"
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": "silent estimate (zero denominator)",
+        "left_si_sdr": null,
+        "mono_fold_reason": "silent estimate (zero denominator)",
+        "mono_fold_si_sdr": null,
+        "mono_minus_stereo_db": null,
+        "right_reason": "silent estimate (zero denominator)",
+        "right_si_sdr": null,
+        "side_reason": "silent estimate (zero denominator)",
+        "side_si_sdr": null,
+        "stereo_reason": "silent estimate (zero denominator)",
+        "stereo_si_sdr": null
+      },
+      "description": "All-zero estimate: a zero denominator, never a perfect score.",
+      "drums_si_sdr": null,
+      "drums_si_sdr_reason": "silent estimate (zero denominator)",
+      "name": "silence",
+      "non_drum_damage_lsd_db": 56.39458159580875,
+      "non_drum_damage_si_sdr": null,
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.0
+      },
+      "residual_drums_db": "-inf",
+      "seam": {
+        "damaged": false,
+        "index": 22050,
+        "local_step_median_abs": 0.0,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.0,
+        "step_ratio_db": 0.0
+      },
+      "zero_denominator": true
+    },
+    {
+      "auxiliary": {
+        "note": "auxiliary only: the drums estimate is shifted back by the known delay before scoring; it never decides an assertion",
+        "time_aligned_drums_si_sdr": "inf",
+        "unaligned_drums_si_sdr": -24.92132392188418
+      },
+      "backing_si_sdr": 11.204324848251359,
+      "backing_si_sdr_reason": null,
+      "benchmark_metrics": {
+        "drumless_si_sdr": 11.204324848251359,
+        "drums_si_sdr": -24.92132392188418,
+        "non_drum_damage_lsd_db": 13.307219884951161,
+        "non_drum_damage_si_sdr": 11.204324848251359,
+        "per_stem_sdr": {
+          "drumless": 11.244424615833013,
+          "drums": -2.757007006910892
+        },
+        "per_stem_si_sdr": {
+          "drumless": 11.204324848251359,
+          "drums": -24.92132392188418
+        },
+        "residual_drums_db": -15.503222244526189
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": null,
+        "left_si_sdr": 11.136618466512749,
+        "mono_fold_reason": null,
+        "mono_fold_si_sdr": 11.027880822729228,
+        "mono_minus_stereo_db": -0.17644402552213023,
+        "right_reason": null,
+        "right_si_sdr": 11.306885075308085,
+        "side_reason": null,
+        "side_si_sdr": 15.349438220229182,
+        "stereo_reason": null,
+        "stereo_si_sdr": 11.204324848251359
+      },
+      "description": "Drums remain in the backing but shifted in time.",
+      "drums_si_sdr": -24.92132392188418,
+      "drums_si_sdr_reason": null,
+      "name": "delayed_drums",
+      "non_drum_damage_lsd_db": 13.307219884951161,
+      "non_drum_damage_si_sdr": 11.204324848251359,
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.545873857148124
+      },
+      "residual_drums_db": -15.503222244526189,
+      "seam": {
+        "damaged": false,
+        "index": 22050,
+        "local_step_median_abs": 0.004477659551777757,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.004637449713950131,
+        "step_ratio_db": 0.304562868765341
+      },
+      "zero_denominator": false
+    },
+    {
+      "auxiliary": {},
+      "backing_si_sdr": 31.24120316500235,
+      "backing_si_sdr_reason": null,
+      "benchmark_metrics": {
+        "drumless_si_sdr": 31.24120316500235,
+        "drums_si_sdr": "inf",
+        "non_drum_damage_lsd_db": 9.181846391544454,
+        "non_drum_damage_si_sdr": 31.24120316500235,
+        "per_stem_sdr": {
+          "drumless": 31.244424615833005,
+          "drums": 19.999999999999993
+        },
+        "per_stem_si_sdr": {
+          "drumless": 31.24120316500235,
+          "drums": "inf"
+        },
+        "residual_drums_db": -39.04401845410313
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": null,
+        "left_si_sdr": 31.16502147727114,
+        "mono_fold_reason": null,
+        "mono_fold_si_sdr": 31.066420360489456,
+        "mono_minus_stereo_db": -0.17478280451289407,
+        "right_reason": null,
+        "right_si_sdr": 31.3560148529254,
+        "side_reason": null,
+        "side_si_sdr": 35.36346375896429,
+        "stereo_reason": null,
+        "stereo_si_sdr": 31.24120316500235
+      },
+      "description": "The drums are over-subtracted by 10%.",
+      "drums_si_sdr": "inf",
+      "drums_si_sdr_reason": null,
+      "name": "gain_1_1_over_subtraction",
+      "non_drum_damage_lsd_db": 9.181846391544454,
+      "non_drum_damage_si_sdr": 31.24120316500235,
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.2565109931561287
+      },
+      "residual_drums_db": -39.04401845410313,
+      "seam": {
+        "damaged": false,
+        "index": 22050,
+        "local_step_median_abs": 0.004477659551777757,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.004637449713950131,
+        "step_ratio_db": 0.304562868765341
+      },
+      "zero_denominator": false
+    },
+    {
+      "auxiliary": {},
+      "backing_si_sdr": 4.032060734147872,
+      "backing_si_sdr_reason": null,
+      "benchmark_metrics": {
+        "drumless_si_sdr": 4.032060734147872,
+        "drums_si_sdr": "inf",
+        "non_drum_damage_lsd_db": 9.940633789657635,
+        "non_drum_damage_si_sdr": 4.032060734147872,
+        "per_stem_sdr": {
+          "drumless": 2.0822836310981083,
+          "drums": "inf"
+        },
+        "per_stem_si_sdr": {
+          "drumless": 4.032060734147872,
+          "drums": "inf"
+        },
+        "residual_drums_db": -32.11203235728244
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": null,
+        "left_si_sdr": 21.662408684294654,
+        "mono_fold_reason": null,
+        "mono_fold_si_sdr": 6.143955995799512,
+        "mono_minus_stereo_db": 2.1118952616516404,
+        "right_reason": null,
+        "right_si_sdr": 1.6988921064307028,
+        "side_reason": null,
+        "side_si_sdr": 1.2791090059588854,
+        "stereo_reason": null,
+        "stereo_si_sdr": 4.032060734147872
+      },
+      "description": "The backing keeps its drums but loses most of its bass.",
+      "drums_si_sdr": "inf",
+      "drums_si_sdr_reason": null,
+      "name": "damaged_bass",
+      "non_drum_damage_lsd_db": 9.940633789657635,
+      "non_drum_damage_si_sdr": 4.032060734147872,
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.09730976847086173
+      },
+      "residual_drums_db": -32.11203235728244,
+      "seam": {
+        "damaged": false,
+        "index": 22050,
+        "local_step_median_abs": 0.0017138847988265916,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.0029090648382870594,
+        "step_ratio_db": 4.595435482164202
+      },
+      "zero_denominator": false
+    },
+    {
+      "auxiliary": {},
+      "backing_si_sdr": 4.529989389972987,
+      "backing_si_sdr_reason": null,
+      "benchmark_metrics": {
+        "drumless_si_sdr": 4.529989389972987,
+        "drums_si_sdr": "inf",
+        "non_drum_damage_lsd_db": 7.038532226923846,
+        "non_drum_damage_si_sdr": 4.529989389972987,
+        "per_stem_sdr": {
+          "drumless": 4.529719007627642,
+          "drums": "inf"
+        },
+        "per_stem_si_sdr": {
+          "drumless": 4.529989389972987,
+          "drums": "inf"
+        },
+        "residual_drums_db": -18.87756891767915
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": null,
+        "left_si_sdr": 5.291440603216851,
+        "mono_fold_reason": null,
+        "mono_fold_si_sdr": "inf",
+        "mono_minus_stereo_db": "inf",
+        "right_reason": null,
+        "right_si_sdr": 3.606036861758037,
+        "side_reason": null,
+        "side_si_sdr": -7.487446237530744,
+        "stereo_reason": null,
+        "stereo_si_sdr": 4.529989389972987
+      },
+      "description": "Anti-phase damage: audible in stereo, cancelled by a mono fold.",
+      "drums_si_sdr": "inf",
+      "drums_si_sdr_reason": null,
+      "name": "channel_damage",
+      "non_drum_damage_lsd_db": 7.038532226923846,
+      "non_drum_damage_si_sdr": 4.529989389972987,
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.3988612450344973
+      },
+      "residual_drums_db": -18.87756891767915,
+      "seam": {
+        "damaged": false,
+        "index": 22050,
+        "local_step_median_abs": 0.006974880998401704,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.012498205038247735,
+        "step_ratio_db": 5.066216856588976
+      },
+      "zero_denominator": false
+    },
+    {
+      "auxiliary": {},
+      "backing_si_sdr": 35.98025379479762,
+      "backing_si_sdr_reason": null,
+      "benchmark_metrics": {
+        "drumless_si_sdr": 35.98025379479762,
+        "drums_si_sdr": "inf",
+        "non_drum_damage_lsd_db": 1.2245978598091118,
+        "non_drum_damage_si_sdr": 35.98025379479762,
+        "per_stem_sdr": {
+          "drumless": 35.980211949475695,
+          "drums": "inf"
+        },
+        "per_stem_si_sdr": {
+          "drumless": 35.98025379479762,
+          "drums": "inf"
+        },
+        "residual_drums_db": -19.08075836686738
+      },
+      "channel": {
+        "channels": 2,
+        "left_reason": null,
+        "left_si_sdr": 36.74197454502727,
+        "mono_fold_reason": null,
+        "mono_fold_si_sdr": 35.69865089841403,
+        "mono_minus_stereo_db": -0.28160289638358904,
+        "right_reason": null,
+        "right_si_sdr": 35.05590483505118,
+        "side_reason": null,
+        "side_si_sdr": "inf",
+        "stereo_reason": null,
+        "stereo_si_sdr": 35.98025379479762
+      },
+      "description": "A single-sample click at the seam sample.",
+      "drums_si_sdr": "inf",
+      "drums_si_sdr_reason": null,
+      "name": "seam_click",
+      "non_drum_damage_lsd_db": 1.2245978598091118,
+      "non_drum_damage_si_sdr": 35.98025379479762,
+      "peak_and_clipping": {
+        "clipped_samples": 0,
+        "clipping": false,
+        "peak_abs": 0.5189132932263252
+      },
+      "residual_drums_db": -19.08075836686738,
+      "seam": {
+        "damaged": true,
+        "index": 22050,
+        "local_step_median_abs": 0.0044838269961638925,
+        "reference_step_abs": 0.004637449713950131,
+        "step_abs": 0.5046374497139502,
+        "step_ratio_db": 41.02661258645212
+      },
+      "zero_denominator": false
+    }
+  ],
+  "control": "dc07-additive-ground-truth",
+  "fixture": {
+    "frames": 88200,
+    "identities": {
+      "backing_channels_differ": true,
+      "backing_energy": 1981.4868717588247,
+      "drums_channels_differ": true,
+      "drums_energy": 148.78143312556827,
+      "mixture_energy": 2163.3464246278813,
+      "mixture_equals_drums_plus_backing": true,
+      "mixture_identity_max_abs_error": 0.0,
+      "parameter_sha256": "784c5a7cb70ce3a54579735785b396187024ac4cd70f1a4c32402ad87366d509",
+      "quiet_tail_peak": 0.0004267671618804061,
+      "silent_gap_exact_zero": true
+    },
+    "parameters": {
+      "bass_hz": 55.0,
+      "channel_asymmetry": "drums and bass gains differ per channel",
+      "delay_samples": 211,
+      "duration_seconds": 4.0,
+      "frames": 88200,
+      "harmonic_hz": 110.0,
+      "impulse_frequencies_hz": [
+        70.0,
+        180.0,
+        260.0,
+        420.0,
+        640.0,
+        900.0,
+        120.0,
+        300.0,
+        520.0
+      ],
+      "impulse_times_seconds": [
+        0.2,
+        0.55,
+        0.9,
+        1.3,
+        1.7,
+        2.15,
+        2.6,
+        3.05,
+        3.4
+      ],
+      "over_subtraction_gain": 1.1,
+      "sample_rate": 22050,
+      "seam_time_seconds": 1.0,
+      "seed": 20261222,
+      "shared_transient_hz": 180.0,
+      "shared_transient_time_seconds": 1.3,
+      "silence_seconds": [
+        2.8,
+        3.0
+      ]
+    },
+    "sample_rate": 22050,
+    "seed": 20261222
+  },
+  "limitations": [
+    "Synthetic fixture only: it validates metric behaviour, not separation quality.",
+    "The existing benchmark si_sdr returns +inf for an all-zero estimate; the control layer reports that case as unscored (None) and keeps the legacy value under benchmark_metrics.",
+    "Mono fold-down is a concealment check, not a substitute for stereo evaluation.",
+    "Time-aligned values are auxiliary and never decide an assertion."
+  ],
+  "passed": true,
+  "schema_version": 1,
+  "thresholds": {
+    "backing_si_sdr_pass_db": 40.0,
+    "mono_concealment_margin_db": 20.0,
+    "residual_pass_db": -12.0,
+    "seam_damage_db": 20.0
+  }
+}
