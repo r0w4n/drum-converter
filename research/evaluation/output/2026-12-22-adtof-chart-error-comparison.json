@@ -1,0 +1,6102 @@
+{
+  "auxiliary_tolerances_seconds": [
+    0.02,
+    0.01
+  ],
+  "class_merge_test": {
+    "after": {
+      "macro_f1": 0.84718,
+      "per_instrument": {
+        "cymbal": {
+          "f1": 1.0,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "precision_wilson95": [
+            0.438503,
+            1.0
+          ],
+          "predicted": 3,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.438503,
+            1.0
+          ],
+          "support": 3,
+          "true_positives": 3
+        },
+        "hihat": {
+          "f1": 0.769231,
+          "false_positives": 1,
+          "misses": 2,
+          "precision": 0.833333,
+          "precision_wilson95": [
+            0.436497,
+            0.969947
+          ],
+          "predicted": 6,
+          "recall": 0.714286,
+          "recall_wilson95": [
+            0.358934,
+            0.917781
+          ],
+          "support": 7,
+          "true_positives": 5
+        },
+        "kick": {
+          "f1": 0.666667,
+          "false_positives": 2,
+          "misses": 0,
+          "precision": 0.5,
+          "precision_wilson95": [
+            0.150039,
+            0.849961
+          ],
+          "predicted": 4,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.34238,
+            1.0
+          ],
+          "support": 2,
+          "true_positives": 2
+        },
+        "snare": {
+          "f1": 0.8,
+          "false_positives": 0,
+          "misses": 1,
+          "precision": 1.0,
+          "precision_wilson95": [
+            0.34238,
+            1.0
+          ],
+          "predicted": 2,
+          "recall": 0.666667,
+          "recall_wilson95": [
+            0.20766,
+            0.938508
+          ],
+          "support": 3,
+          "true_positives": 2
+        },
+        "tom": {
+          "f1": 1.0,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "precision_wilson95": [
+            0.206549,
+            1.0
+          ],
+          "predicted": 1,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.206549,
+            1.0
+          ],
+          "support": 1,
+          "true_positives": 1
+        }
+      }
+    },
+    "before": {
+      "macro_f1": 0.62265,
+      "per_instrument": {
+        "crash": {
+          "f1": 0.5,
+          "false_positives": 2,
+          "misses": 0,
+          "precision": 0.333333,
+          "precision_wilson95": [
+            0.061492,
+            0.79234
+          ],
+          "predicted": 3,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.206549,
+            1.0
+          ],
+          "support": 1,
+          "true_positives": 1
+        },
+        "hihat": {
+          "f1": 0.769231,
+          "false_positives": 1,
+          "misses": 2,
+          "precision": 0.833333,
+          "precision_wilson95": [
+            0.436497,
+            0.969947
+          ],
+          "predicted": 6,
+          "recall": 0.714286,
+          "recall_wilson95": [
+            0.358934,
+            0.917781
+          ],
+          "support": 7,
+          "true_positives": 5
+        },
+        "kick": {
+          "f1": 0.666667,
+          "false_positives": 2,
+          "misses": 0,
+          "precision": 0.5,
+          "precision_wilson95": [
+            0.150039,
+            0.849961
+          ],
+          "predicted": 4,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.34238,
+            1.0
+          ],
+          "support": 2,
+          "true_positives": 2
+        },
+        "ride": {
+          "f1": 0.0,
+          "false_positives": 0,
+          "misses": 2,
+          "precision": 0.0,
+          "precision_wilson95": null,
+          "predicted": 0,
+          "recall": 0.0,
+          "recall_wilson95": [
+            0.0,
+            0.65762
+          ],
+          "support": 2,
+          "true_positives": 0
+        },
+        "snare": {
+          "f1": 0.8,
+          "false_positives": 0,
+          "misses": 1,
+          "precision": 1.0,
+          "precision_wilson95": [
+            0.34238,
+            1.0
+          ],
+          "predicted": 2,
+          "recall": 0.666667,
+          "recall_wilson95": [
+            0.20766,
+            0.938508
+          ],
+          "support": 3,
+          "true_positives": 2
+        },
+        "tom": {
+          "f1": 1.0,
+          "false_positives": 0,
+          "misses": 0,
+          "precision": 1.0,
+          "precision_wilson95": [
+            0.206549,
+            1.0
+          ],
+          "predicted": 1,
+          "recall": 1.0,
+          "recall_wilson95": [
+            0.206549,
+            1.0
+          ],
+          "support": 1,
+          "true_positives": 1
+        }
+      }
+    },
+    "macro_f1_delta": 0.22453,
+    "merge": {
+      "crash": "cymbal",
+      "ride": "cymbal"
+    },
+    "merge_raises_f1": true,
+    "onset_multisets_unchanged": true,
+    "tolerance_seconds": 0.05
+  },
+  "kind": "drum-chart-comparison",
+  "limitations": [
+    "Event-list comparison only: no audio, model or separator runs here.",
+    "The deterministic fixture exercises the contract, not model accuracy.",
+    "A real MDB-11 regression or disjoint evaluation needs the pinned audio, weights and an authorised run; it is unmeasured offline.",
+    "The product taxonomy merges crash and ride into one cymbal class; native crash and ride detail is kept alongside it."
+  ],
+  "primary_tolerance_seconds": 0.05,
+  "schema_version": 1,
+  "tolerances_seconds": [
+    0.05,
+    0.02,
+    0.01
+  ],
+  "tracks": [
+    "fixture-groove",
+    "fixture-ballad",
+    "fixture-swing"
+  ],
+  "views": {
+    "drums": {
+      "0.010": {
+        "native": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 8,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 12,
+            "duplicate": 0,
+            "false_hits": 9,
+            "matched": 20,
+            "predicted_total": 29,
+            "reference_total": 32,
+            "simultaneous_predicted": 8,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 21,
+          "correction_burden_per_minute": 63.0,
+          "macro_f1_bootstrap95": [
+            0.42,
+            0.62265
+          ],
+          "macro_f1_mean_over_tracks": 0.503106,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 5,
+                "duplicate": 0,
+                "false_hits": 5,
+                "matched": 11,
+                "predicted_total": 16,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 10,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.62265,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 11,
+                "mean_absolute_seconds": 0.000909,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.005,
+                "signed_bias_seconds": 0.000909
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.5,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.333333,
+                  "precision_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.150039,
+                    0.849961
+                  ],
+                  "predicted": 4,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 4,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 4,
+                "duplicate": 0,
+                "false_hits": 2,
+                "matched": 5,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 4,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 6,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 20.0,
+              "macro_f1": 0.42,
+              "misses_per_minute": 40.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 5,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.5,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 2,
+                "matched": 4,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 5,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.466667,
+              "misses_per_minute": 45.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 4,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "predicted": 3,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 27.0,
+          "pooled_macro_f1": 0.553205,
+          "pooled_misses_per_minute": 36.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 1,
+            "matches": 20,
+            "mean_absolute_seconds": 0.0005,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.0005,
+            "signed_bias_seconds": 0.0005
+          },
+          "pooled_per_instrument": {
+            "crash": {
+              "f1": 0.333333,
+              "false_positives": 4,
+              "misses": 0,
+              "precision": 0.2,
+              "precision_wilson95": [
+                0.036224,
+                0.624465
+              ],
+              "predicted": 5,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.206549,
+                1.0
+              ],
+              "support": 1,
+              "true_positives": 1
+            },
+            "hihat": {
+              "f1": 0.75,
+              "false_positives": 2,
+              "misses": 4,
+              "precision": 0.818182,
+              "precision_wilson95": [
+                0.523019,
+                0.948632
+              ],
+              "predicted": 11,
+              "recall": 0.692308,
+              "recall_wilson95": [
+                0.423693,
+                0.873193
+              ],
+              "support": 13,
+              "true_positives": 9
+            },
+            "kick": {
+              "f1": 0.769231,
+              "false_positives": 2,
+              "misses": 1,
+              "precision": 0.714286,
+              "precision_wilson95": [
+                0.358934,
+                0.917781
+              ],
+              "predicted": 7,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "misses": 4,
+              "precision": 0.0,
+              "precision_wilson95": null,
+              "predicted": 0,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "support": 4,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.666667,
+              "false_positives": 1,
+              "misses": 2,
+              "precision": 0.75,
+              "precision_wilson95": [
+                0.300642,
+                0.954413
+              ],
+              "predicted": 4,
+              "recall": 0.6,
+              "recall_wilson95": [
+                0.230724,
+                0.882379
+              ],
+              "support": 5,
+              "true_positives": 3
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.34238,
+                1.0
+              ],
+              "predicted": 2,
+              "recall": 0.666667,
+              "recall_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "support": 3,
+              "true_positives": 2
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "native",
+          "tolerance_seconds": 0.01,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "drums"
+        },
+        "product": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 8,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 8,
+            "duplicate": 0,
+            "false_hits": 5,
+            "matched": 24,
+            "predicted_total": 29,
+            "reference_total": 32,
+            "simultaneous_predicted": 8,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 13,
+          "correction_burden_per_minute": 39.0,
+          "macro_f1_bootstrap95": [
+            0.775,
+            0.84718
+          ],
+          "macro_f1_mean_over_tracks": 0.818504,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 3,
+                "matched": 13,
+                "predicted_total": 16,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 6,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 18.0,
+              "macro_f1": 0.84718,
+              "misses_per_minute": 18.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 13,
+                "mean_absolute_seconds": 0.000769,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.004,
+                "signed_bias_seconds": 0.000769
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.150039,
+                    0.849961
+                  ],
+                  "predicted": 4,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 4,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 6,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 4,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 4,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 10.0,
+              "macro_f1": 0.775,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 6,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.5,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 2,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 5,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 3,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 15.0,
+              "macro_f1": 0.833333,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 5,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "predicted": 3,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 15.0,
+          "pooled_macro_f1": 0.79718,
+          "pooled_misses_per_minute": 24.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 1,
+            "matches": 24,
+            "mean_absolute_seconds": 0.000417,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.0,
+            "signed_bias_seconds": 0.000417
+          },
+          "pooled_per_instrument": {
+            "cymbal": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "misses": 0,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.565518,
+                1.0
+              ],
+              "predicted": 5,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.565518,
+                1.0
+              ],
+              "support": 5,
+              "true_positives": 5
+            },
+            "hihat": {
+              "f1": 0.75,
+              "false_positives": 2,
+              "misses": 4,
+              "precision": 0.818182,
+              "precision_wilson95": [
+                0.523019,
+                0.948632
+              ],
+              "predicted": 11,
+              "recall": 0.692308,
+              "recall_wilson95": [
+                0.423693,
+                0.873193
+              ],
+              "support": 13,
+              "true_positives": 9
+            },
+            "kick": {
+              "f1": 0.769231,
+              "false_positives": 2,
+              "misses": 1,
+              "precision": 0.714286,
+              "precision_wilson95": [
+                0.358934,
+                0.917781
+              ],
+              "predicted": 7,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "snare": {
+              "f1": 0.666667,
+              "false_positives": 1,
+              "misses": 2,
+              "precision": 0.75,
+              "precision_wilson95": [
+                0.300642,
+                0.954413
+              ],
+              "predicted": 4,
+              "recall": 0.6,
+              "recall_wilson95": [
+                0.230724,
+                0.882379
+              ],
+              "support": 5,
+              "true_positives": 3
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.34238,
+                1.0
+              ],
+              "predicted": 2,
+              "recall": 0.666667,
+              "recall_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "support": 3,
+              "true_positives": 2
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "product",
+          "tolerance_seconds": 0.01,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "drums"
+        }
+      },
+      "0.020": {
+        "native": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 8,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 11,
+            "duplicate": 0,
+            "false_hits": 8,
+            "matched": 21,
+            "predicted_total": 29,
+            "reference_total": 32,
+            "simultaneous_predicted": 8,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 19,
+          "correction_burden_per_minute": 57.0,
+          "macro_f1_bootstrap95": [
+            0.42,
+            0.62265
+          ],
+          "macro_f1_mean_over_tracks": 0.525328,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 5,
+                "duplicate": 0,
+                "false_hits": 5,
+                "matched": 11,
+                "predicted_total": 16,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 10,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.62265,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 11,
+                "mean_absolute_seconds": 0.000909,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.005,
+                "signed_bias_seconds": 0.000909
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.5,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.333333,
+                  "precision_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.150039,
+                    0.849961
+                  ],
+                  "predicted": 4,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 4,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 4,
+                "duplicate": 0,
+                "false_hits": 2,
+                "matched": 5,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 4,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 6,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 20.0,
+              "macro_f1": 0.42,
+              "misses_per_minute": 40.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 5,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.5,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 2,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 5,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 3,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 15.0,
+              "macro_f1": 0.533333,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 5,
+                "mean_absolute_seconds": 0.0034,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0136,
+                "signed_bias_seconds": 0.0034
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 24.0,
+          "pooled_macro_f1": 0.567094,
+          "pooled_misses_per_minute": 33.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 2,
+            "matches": 21,
+            "mean_absolute_seconds": 0.001286,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.01,
+            "signed_bias_seconds": 0.001286
+          },
+          "pooled_per_instrument": {
+            "crash": {
+              "f1": 0.333333,
+              "false_positives": 4,
+              "misses": 0,
+              "precision": 0.2,
+              "precision_wilson95": [
+                0.036224,
+                0.624465
+              ],
+              "predicted": 5,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.206549,
+                1.0
+              ],
+              "support": 1,
+              "true_positives": 1
+            },
+            "hihat": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.909091,
+              "precision_wilson95": [
+                0.622642,
+                0.983768
+              ],
+              "predicted": 11,
+              "recall": 0.769231,
+              "recall_wilson95": [
+                0.497436,
+                0.918205
+              ],
+              "support": 13,
+              "true_positives": 10
+            },
+            "kick": {
+              "f1": 0.769231,
+              "false_positives": 2,
+              "misses": 1,
+              "precision": 0.714286,
+              "precision_wilson95": [
+                0.358934,
+                0.917781
+              ],
+              "predicted": 7,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "misses": 4,
+              "precision": 0.0,
+              "precision_wilson95": null,
+              "predicted": 0,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "support": 4,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.666667,
+              "false_positives": 1,
+              "misses": 2,
+              "precision": 0.75,
+              "precision_wilson95": [
+                0.300642,
+                0.954413
+              ],
+              "predicted": 4,
+              "recall": 0.6,
+              "recall_wilson95": [
+                0.230724,
+                0.882379
+              ],
+              "support": 5,
+              "true_positives": 3
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.34238,
+                1.0
+              ],
+              "predicted": 2,
+              "recall": 0.666667,
+              "recall_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "support": 3,
+              "true_positives": 2
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "native",
+          "tolerance_seconds": 0.02,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "drums"
+        },
+        "product": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 8,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 7,
+            "duplicate": 0,
+            "false_hits": 4,
+            "matched": 25,
+            "predicted_total": 29,
+            "reference_total": 32,
+            "simultaneous_predicted": 8,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 11,
+          "correction_burden_per_minute": 33.0,
+          "macro_f1_bootstrap95": [
+            0.775,
+            0.916667
+          ],
+          "macro_f1_mean_over_tracks": 0.846282,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 3,
+                "matched": 13,
+                "predicted_total": 16,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 6,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 18.0,
+              "macro_f1": 0.84718,
+              "misses_per_minute": 18.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 13,
+                "mean_absolute_seconds": 0.000769,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.004,
+                "signed_bias_seconds": 0.000769
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.150039,
+                    0.849961
+                  ],
+                  "predicted": 4,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 4,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 6,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 4,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 4,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 10.0,
+              "macro_f1": 0.775,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 6,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.5,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 1,
+                "duplicate": 0,
+                "false_hits": 0,
+                "matched": 6,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 1,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 0.0,
+              "macro_f1": 0.916667,
+              "misses_per_minute": 15.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 6,
+                "mean_absolute_seconds": 0.002833,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.01275,
+                "signed_bias_seconds": 0.002833
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 12.0,
+          "pooled_macro_f1": 0.813846,
+          "pooled_misses_per_minute": 21.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 2,
+            "matches": 25,
+            "mean_absolute_seconds": 0.00108,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.008,
+            "signed_bias_seconds": 0.00108
+          },
+          "pooled_per_instrument": {
+            "cymbal": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "misses": 0,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.565518,
+                1.0
+              ],
+              "predicted": 5,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.565518,
+                1.0
+              ],
+              "support": 5,
+              "true_positives": 5
+            },
+            "hihat": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.909091,
+              "precision_wilson95": [
+                0.622642,
+                0.983768
+              ],
+              "predicted": 11,
+              "recall": 0.769231,
+              "recall_wilson95": [
+                0.497436,
+                0.918205
+              ],
+              "support": 13,
+              "true_positives": 10
+            },
+            "kick": {
+              "f1": 0.769231,
+              "false_positives": 2,
+              "misses": 1,
+              "precision": 0.714286,
+              "precision_wilson95": [
+                0.358934,
+                0.917781
+              ],
+              "predicted": 7,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "snare": {
+              "f1": 0.666667,
+              "false_positives": 1,
+              "misses": 2,
+              "precision": 0.75,
+              "precision_wilson95": [
+                0.300642,
+                0.954413
+              ],
+              "predicted": 4,
+              "recall": 0.6,
+              "recall_wilson95": [
+                0.230724,
+                0.882379
+              ],
+              "support": 5,
+              "true_positives": 3
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.34238,
+                1.0
+              ],
+              "predicted": 2,
+              "recall": 0.666667,
+              "recall_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "support": 3,
+              "true_positives": 2
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "product",
+          "tolerance_seconds": 0.02,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "drums"
+        }
+      },
+      "0.050": {
+        "native": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 8,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 10,
+            "duplicate": 1,
+            "false_hits": 7,
+            "matched": 22,
+            "predicted_total": 29,
+            "reference_total": 32,
+            "simultaneous_predicted": 8,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 17,
+          "correction_burden_per_minute": 51.0,
+          "macro_f1_bootstrap95": [
+            0.52,
+            0.62265
+          ],
+          "macro_f1_mean_over_tracks": 0.558661,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 5,
+                "duplicate": 1,
+                "false_hits": 5,
+                "matched": 11,
+                "predicted_total": 16,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 10,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.62265,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 11,
+                "mean_absolute_seconds": 0.000909,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.005,
+                "signed_bias_seconds": 0.000909
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.5,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.333333,
+                  "precision_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.150039,
+                    0.849961
+                  ],
+                  "predicted": 4,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 4,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 6,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 4,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 4,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 10.0,
+              "macro_f1": 0.52,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 1,
+                "late": 0,
+                "matches": 6,
+                "mean_absolute_seconds": 0.003333,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.015,
+                "signed_bias_seconds": -0.003333
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 2,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 5,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 3,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 15.0,
+              "macro_f1": 0.533333,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 5,
+                "mean_absolute_seconds": 0.0034,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0136,
+                "signed_bias_seconds": 0.0034
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 21.0,
+          "pooled_macro_f1": 0.604131,
+          "pooled_misses_per_minute": 30.0,
+          "pooled_onset_errors": {
+            "early": 1,
+            "late": 2,
+            "matches": 22,
+            "mean_absolute_seconds": 0.002136,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.01665,
+            "signed_bias_seconds": 0.000318
+          },
+          "pooled_per_instrument": {
+            "crash": {
+              "f1": 0.333333,
+              "false_positives": 4,
+              "misses": 0,
+              "precision": 0.2,
+              "precision_wilson95": [
+                0.036224,
+                0.624465
+              ],
+              "predicted": 5,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.206549,
+                1.0
+              ],
+              "support": 1,
+              "true_positives": 1
+            },
+            "hihat": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.909091,
+              "precision_wilson95": [
+                0.622642,
+                0.983768
+              ],
+              "predicted": 11,
+              "recall": 0.769231,
+              "recall_wilson95": [
+                0.497436,
+                0.918205
+              ],
+              "support": 13,
+              "true_positives": 10
+            },
+            "kick": {
+              "f1": 0.769231,
+              "false_positives": 2,
+              "misses": 1,
+              "precision": 0.714286,
+              "precision_wilson95": [
+                0.358934,
+                0.917781
+              ],
+              "predicted": 7,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "misses": 4,
+              "precision": 0.0,
+              "precision_wilson95": null,
+              "predicted": 0,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "support": 4,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.888889,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.510109,
+                1.0
+              ],
+              "predicted": 4,
+              "recall": 0.8,
+              "recall_wilson95": [
+                0.375535,
+                0.963776
+              ],
+              "support": 5,
+              "true_positives": 4
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.34238,
+                1.0
+              ],
+              "predicted": 2,
+              "recall": 0.666667,
+              "recall_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "support": 3,
+              "true_positives": 2
+            }
+          },
+          "role": "primary",
+          "taxonomy": "native",
+          "tolerance_seconds": 0.05,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "drums"
+        },
+        "product": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 8,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 6,
+            "duplicate": 1,
+            "false_hits": 3,
+            "matched": 26,
+            "predicted_total": 29,
+            "reference_total": 32,
+            "simultaneous_predicted": 8,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 9,
+          "correction_burden_per_minute": 27.0,
+          "macro_f1_bootstrap95": [
+            0.84718,
+            0.916667
+          ],
+          "macro_f1_mean_over_tracks": 0.887949,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 3,
+                "duplicate": 1,
+                "false_hits": 3,
+                "matched": 13,
+                "predicted_total": 16,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 6,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 18.0,
+              "macro_f1": 0.84718,
+              "misses_per_minute": 18.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 13,
+                "mean_absolute_seconds": 0.000769,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.004,
+                "signed_bias_seconds": 0.000769
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 2,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.150039,
+                    0.849961
+                  ],
+                  "predicted": 4,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 4,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 2,
+                "duplicate": 0,
+                "false_hits": 0,
+                "matched": 7,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 4,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 2,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 0.0,
+              "macro_f1": 0.9,
+              "misses_per_minute": 20.0,
+              "onset_errors": {
+                "early": 1,
+                "late": 0,
+                "matches": 7,
+                "mean_absolute_seconds": 0.002857,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.014,
+                "signed_bias_seconds": -0.002857
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "kick": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 1,
+                "duplicate": 0,
+                "false_hits": 0,
+                "matched": 6,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 1,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 0.0,
+              "macro_f1": 0.916667,
+              "misses_per_minute": 15.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 6,
+                "mean_absolute_seconds": 0.002833,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.01275,
+                "signed_bias_seconds": 0.002833
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 9.0,
+          "pooled_macro_f1": 0.858291,
+          "pooled_misses_per_minute": 18.0,
+          "pooled_onset_errors": {
+            "early": 1,
+            "late": 2,
+            "matches": 26,
+            "mean_absolute_seconds": 0.001808,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.01525,
+            "signed_bias_seconds": 0.000269
+          },
+          "pooled_per_instrument": {
+            "cymbal": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "misses": 0,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.565518,
+                1.0
+              ],
+              "predicted": 5,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.565518,
+                1.0
+              ],
+              "support": 5,
+              "true_positives": 5
+            },
+            "hihat": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.909091,
+              "precision_wilson95": [
+                0.622642,
+                0.983768
+              ],
+              "predicted": 11,
+              "recall": 0.769231,
+              "recall_wilson95": [
+                0.497436,
+                0.918205
+              ],
+              "support": 13,
+              "true_positives": 10
+            },
+            "kick": {
+              "f1": 0.769231,
+              "false_positives": 2,
+              "misses": 1,
+              "precision": 0.714286,
+              "precision_wilson95": [
+                0.358934,
+                0.917781
+              ],
+              "predicted": 7,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "snare": {
+              "f1": 0.888889,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.510109,
+                1.0
+              ],
+              "predicted": 4,
+              "recall": 0.8,
+              "recall_wilson95": [
+                0.375535,
+                0.963776
+              ],
+              "support": 5,
+              "true_positives": 4
+            },
+            "tom": {
+              "f1": 0.8,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.34238,
+                1.0
+              ],
+              "predicted": 2,
+              "recall": 0.666667,
+              "recall_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "support": 3,
+              "true_positives": 2
+            }
+          },
+          "role": "primary",
+          "taxonomy": "product",
+          "tolerance_seconds": 0.05,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "drums"
+        }
+      }
+    },
+    "mixture": {
+      "0.010": {
+        "native": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 4,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 19,
+            "duplicate": 0,
+            "false_hits": 14,
+            "matched": 13,
+            "predicted_total": 27,
+            "reference_total": 32,
+            "simultaneous_predicted": 4,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 33,
+          "correction_burden_per_minute": 99.0,
+          "macro_f1_bootstrap95": [
+            0.28,
+            0.380342
+          ],
+          "macro_f1_mean_over_tracks": 0.33567,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 9,
+                "duplicate": 0,
+                "false_hits": 7,
+                "matched": 7,
+                "predicted_total": 14,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 16,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 42.0,
+              "macro_f1": 0.380342,
+              "misses_per_minute": 54.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 7,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.615385,
+                  "false_positives": 2,
+                  "misses": 3,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.299993,
+                    0.903229
+                  ],
+                  "predicted": 6,
+                  "recall": 0.571429,
+                  "recall_wilson95": [
+                    0.250458,
+                    0.84178
+                  ],
+                  "support": 7,
+                  "true_positives": 4
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 3,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.561497
+                  ],
+                  "support": 3,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 5,
+                "duplicate": 0,
+                "false_hits": 3,
+                "matched": 4,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 8,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.346667,
+              "misses_per_minute": 50.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 4,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "predicted": 3,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 0,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 5,
+                "duplicate": 0,
+                "false_hits": 4,
+                "matched": 2,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 0,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 9,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 60.0,
+              "macro_f1": 0.28,
+              "misses_per_minute": 75.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 2,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 42.0,
+          "pooled_macro_f1": 0.315131,
+          "pooled_misses_per_minute": 57.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 0,
+            "matches": 13,
+            "mean_absolute_seconds": 0.0,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.0,
+            "signed_bias_seconds": 0.0
+          },
+          "pooled_per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 4,
+              "misses": 1,
+              "precision": 0.0,
+              "precision_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "predicted": 4,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.793451
+              ],
+              "support": 1,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.521739,
+              "false_positives": 4,
+              "misses": 7,
+              "precision": 0.6,
+              "precision_wilson95": [
+                0.312674,
+                0.83182
+              ],
+              "predicted": 10,
+              "recall": 0.461538,
+              "recall_wilson95": [
+                0.232061,
+                0.708562
+              ],
+              "support": 13,
+              "true_positives": 6
+            },
+            "kick": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 1,
+              "precision": 0.833333,
+              "precision_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "predicted": 6,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "misses": 4,
+              "precision": 0.0,
+              "precision_wilson95": null,
+              "predicted": 0,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "support": 4,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.25,
+              "false_positives": 2,
+              "misses": 4,
+              "precision": 0.333333,
+              "precision_wilson95": [
+                0.061492,
+                0.79234
+              ],
+              "predicted": 3,
+              "recall": 0.2,
+              "recall_wilson95": [
+                0.036224,
+                0.624465
+              ],
+              "support": 5,
+              "true_positives": 1
+            },
+            "tom": {
+              "f1": 0.285714,
+              "false_positives": 3,
+              "misses": 2,
+              "precision": 0.25,
+              "precision_wilson95": [
+                0.045587,
+                0.699358
+              ],
+              "predicted": 4,
+              "recall": 0.333333,
+              "recall_wilson95": [
+                0.061492,
+                0.79234
+              ],
+              "support": 3,
+              "true_positives": 1
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "native",
+          "tolerance_seconds": 0.01,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "mixture"
+        },
+        "product": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 4,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 15,
+            "duplicate": 0,
+            "false_hits": 10,
+            "matched": 17,
+            "predicted_total": 27,
+            "reference_total": 32,
+            "simultaneous_predicted": 4,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 25,
+          "correction_burden_per_minute": 75.0,
+          "macro_f1_bootstrap95": [
+            0.6,
+            0.683334
+          ],
+          "macro_f1_mean_over_tracks": 0.633248,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 7,
+                "duplicate": 0,
+                "false_hits": 5,
+                "matched": 9,
+                "predicted_total": 14,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 12,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.61641,
+              "misses_per_minute": 42.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 9,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "hihat": {
+                  "f1": 0.615385,
+                  "false_positives": 2,
+                  "misses": 3,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.299993,
+                    0.903229
+                  ],
+                  "predicted": 6,
+                  "recall": 0.571429,
+                  "recall_wilson95": [
+                    0.250458,
+                    0.84178
+                  ],
+                  "support": 7,
+                  "true_positives": 4
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 3,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.561497
+                  ],
+                  "support": 3,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 4,
+                "duplicate": 0,
+                "false_hits": 2,
+                "matched": 5,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 6,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 20.0,
+              "macro_f1": 0.683334,
+              "misses_per_minute": 40.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 5,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "predicted": 3,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 0,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 4,
+                "duplicate": 0,
+                "false_hits": 3,
+                "matched": 3,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 0,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 7,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 45.0,
+              "macro_f1": 0.6,
+              "misses_per_minute": 60.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 3,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 30.0,
+          "pooled_macro_f1": 0.555935,
+          "pooled_misses_per_minute": 45.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 0,
+            "matches": 17,
+            "mean_absolute_seconds": 0.0,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.0,
+            "signed_bias_seconds": 0.0
+          },
+          "pooled_per_instrument": {
+            "cymbal": {
+              "f1": 0.888889,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.510109,
+                1.0
+              ],
+              "predicted": 4,
+              "recall": 0.8,
+              "recall_wilson95": [
+                0.375535,
+                0.963776
+              ],
+              "support": 5,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.521739,
+              "false_positives": 4,
+              "misses": 7,
+              "precision": 0.6,
+              "precision_wilson95": [
+                0.312674,
+                0.83182
+              ],
+              "predicted": 10,
+              "recall": 0.461538,
+              "recall_wilson95": [
+                0.232061,
+                0.708562
+              ],
+              "support": 13,
+              "true_positives": 6
+            },
+            "kick": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 1,
+              "precision": 0.833333,
+              "precision_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "predicted": 6,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "snare": {
+              "f1": 0.25,
+              "false_positives": 2,
+              "misses": 4,
+              "precision": 0.333333,
+              "precision_wilson95": [
+                0.061492,
+                0.79234
+              ],
+              "predicted": 3,
+              "recall": 0.2,
+              "recall_wilson95": [
+                0.036224,
+                0.624465
+              ],
+              "support": 5,
+              "true_positives": 1
+            },
+            "tom": {
+              "f1": 0.285714,
+              "false_positives": 3,
+              "misses": 2,
+              "precision": 0.25,
+              "precision_wilson95": [
+                0.045587,
+                0.699358
+              ],
+              "predicted": 4,
+              "recall": 0.333333,
+              "recall_wilson95": [
+                0.061492,
+                0.79234
+              ],
+              "support": 3,
+              "true_positives": 1
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "product",
+          "tolerance_seconds": 0.01,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "mixture"
+        }
+      },
+      "0.020": {
+        "native": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 4,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 18,
+            "duplicate": 1,
+            "false_hits": 13,
+            "matched": 14,
+            "predicted_total": 27,
+            "reference_total": 32,
+            "simultaneous_predicted": 4,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 31,
+          "correction_burden_per_minute": 93.0,
+          "macro_f1_bootstrap95": [
+            0.28,
+            0.447009
+          ],
+          "macro_f1_mean_over_tracks": 0.357892,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 8,
+                "duplicate": 1,
+                "false_hits": 6,
+                "matched": 8,
+                "predicted_total": 14,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 14,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 36.0,
+              "macro_f1": 0.447009,
+              "misses_per_minute": 48.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 8,
+                "mean_absolute_seconds": 0.00125,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0065,
+                "signed_bias_seconds": 0.00125
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.615385,
+                  "false_positives": 2,
+                  "misses": 3,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.299993,
+                    0.903229
+                  ],
+                  "predicted": 6,
+                  "recall": 0.571429,
+                  "recall_wilson95": [
+                    0.250458,
+                    0.84178
+                  ],
+                  "support": 7,
+                  "true_positives": 4
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 5,
+                "duplicate": 0,
+                "false_hits": 3,
+                "matched": 4,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 8,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.346667,
+              "misses_per_minute": 50.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 4,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "predicted": 3,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 0,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 5,
+                "duplicate": 0,
+                "false_hits": 4,
+                "matched": 2,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 0,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 9,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 60.0,
+              "macro_f1": 0.28,
+              "misses_per_minute": 75.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 2,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 39.0,
+          "pooled_macro_f1": 0.356798,
+          "pooled_misses_per_minute": 54.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 1,
+            "matches": 14,
+            "mean_absolute_seconds": 0.000714,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.0035,
+            "signed_bias_seconds": 0.000714
+          },
+          "pooled_per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 4,
+              "misses": 1,
+              "precision": 0.0,
+              "precision_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "predicted": 4,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.793451
+              ],
+              "support": 1,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.521739,
+              "false_positives": 4,
+              "misses": 7,
+              "precision": 0.6,
+              "precision_wilson95": [
+                0.312674,
+                0.83182
+              ],
+              "predicted": 10,
+              "recall": 0.461538,
+              "recall_wilson95": [
+                0.232061,
+                0.708562
+              ],
+              "support": 13,
+              "true_positives": 6
+            },
+            "kick": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 1,
+              "precision": 0.833333,
+              "precision_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "predicted": 6,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "misses": 4,
+              "precision": 0.0,
+              "precision_wilson95": null,
+              "predicted": 0,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "support": 4,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.5,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.666667,
+              "precision_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "predicted": 3,
+              "recall": 0.4,
+              "recall_wilson95": [
+                0.117621,
+                0.769276
+              ],
+              "support": 5,
+              "true_positives": 2
+            },
+            "tom": {
+              "f1": 0.285714,
+              "false_positives": 3,
+              "misses": 2,
+              "precision": 0.25,
+              "precision_wilson95": [
+                0.045587,
+                0.699358
+              ],
+              "predicted": 4,
+              "recall": 0.333333,
+              "recall_wilson95": [
+                0.061492,
+                0.79234
+              ],
+              "support": 3,
+              "true_positives": 1
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "native",
+          "tolerance_seconds": 0.02,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "mixture"
+        },
+        "product": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 4,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 14,
+            "duplicate": 1,
+            "false_hits": 9,
+            "matched": 18,
+            "predicted_total": 27,
+            "reference_total": 32,
+            "simultaneous_predicted": 4,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 23,
+          "correction_burden_per_minute": 69.0,
+          "macro_f1_bootstrap95": [
+            0.6,
+            0.69641
+          ],
+          "macro_f1_mean_over_tracks": 0.659915,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 6,
+                "duplicate": 1,
+                "false_hits": 4,
+                "matched": 10,
+                "predicted_total": 14,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 10,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 24.0,
+              "macro_f1": 0.69641,
+              "misses_per_minute": 36.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 10,
+                "mean_absolute_seconds": 0.001,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0055,
+                "signed_bias_seconds": 0.001
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "hihat": {
+                  "f1": 0.615385,
+                  "false_positives": 2,
+                  "misses": 3,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.299993,
+                    0.903229
+                  ],
+                  "predicted": 6,
+                  "recall": 0.571429,
+                  "recall_wilson95": [
+                    0.250458,
+                    0.84178
+                  ],
+                  "support": 7,
+                  "true_positives": 4
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 4,
+                "duplicate": 0,
+                "false_hits": 2,
+                "matched": 5,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 6,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 20.0,
+              "macro_f1": 0.683334,
+              "misses_per_minute": 40.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 5,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 1,
+                  "precision": 0.666667,
+                  "precision_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "predicted": 3,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 0,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 4,
+                "duplicate": 0,
+                "false_hits": 3,
+                "matched": 3,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 0,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 7,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 45.0,
+              "macro_f1": 0.6,
+              "misses_per_minute": 60.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 0,
+                "matches": 3,
+                "mean_absolute_seconds": 0.0,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0,
+                "signed_bias_seconds": 0.0
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 27.0,
+          "pooled_macro_f1": 0.605935,
+          "pooled_misses_per_minute": 42.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 1,
+            "matches": 18,
+            "mean_absolute_seconds": 0.000556,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.0015,
+            "signed_bias_seconds": 0.000556
+          },
+          "pooled_per_instrument": {
+            "cymbal": {
+              "f1": 0.888889,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.510109,
+                1.0
+              ],
+              "predicted": 4,
+              "recall": 0.8,
+              "recall_wilson95": [
+                0.375535,
+                0.963776
+              ],
+              "support": 5,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.521739,
+              "false_positives": 4,
+              "misses": 7,
+              "precision": 0.6,
+              "precision_wilson95": [
+                0.312674,
+                0.83182
+              ],
+              "predicted": 10,
+              "recall": 0.461538,
+              "recall_wilson95": [
+                0.232061,
+                0.708562
+              ],
+              "support": 13,
+              "true_positives": 6
+            },
+            "kick": {
+              "f1": 0.833333,
+              "false_positives": 1,
+              "misses": 1,
+              "precision": 0.833333,
+              "precision_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "predicted": 6,
+              "recall": 0.833333,
+              "recall_wilson95": [
+                0.436497,
+                0.969947
+              ],
+              "support": 6,
+              "true_positives": 5
+            },
+            "snare": {
+              "f1": 0.5,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.666667,
+              "precision_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "predicted": 3,
+              "recall": 0.4,
+              "recall_wilson95": [
+                0.117621,
+                0.769276
+              ],
+              "support": 5,
+              "true_positives": 2
+            },
+            "tom": {
+              "f1": 0.285714,
+              "false_positives": 3,
+              "misses": 2,
+              "precision": 0.25,
+              "precision_wilson95": [
+                0.045587,
+                0.699358
+              ],
+              "predicted": 4,
+              "recall": 0.333333,
+              "recall_wilson95": [
+                0.061492,
+                0.79234
+              ],
+              "support": 3,
+              "true_positives": 1
+            }
+          },
+          "role": "auxiliary",
+          "taxonomy": "product",
+          "tolerance_seconds": 0.02,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "mixture"
+        }
+      },
+      "0.050": {
+        "native": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 4,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 14,
+            "duplicate": 1,
+            "false_hits": 9,
+            "matched": 18,
+            "predicted_total": 27,
+            "reference_total": 32,
+            "simultaneous_predicted": 4,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 23,
+          "correction_burden_per_minute": 69.0,
+          "macro_f1_bootstrap95": [
+            0.413333,
+            0.48
+          ],
+          "macro_f1_mean_over_tracks": 0.455328,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 7,
+                "duplicate": 1,
+                "false_hits": 5,
+                "matched": 9,
+                "predicted_total": 14,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 12,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.47265,
+              "misses_per_minute": 42.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 2,
+                "matches": 9,
+                "mean_absolute_seconds": 0.006667,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.034,
+                "signed_bias_seconds": 0.006667
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 2,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "predicted": 2,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 2,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.65762
+                  ],
+                  "support": 2,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 4,
+                "duplicate": 0,
+                "false_hits": 2,
+                "matched": 5,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 6,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 20.0,
+              "macro_f1": 0.413333,
+              "misses_per_minute": 40.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 5,
+                "mean_absolute_seconds": 0.01,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.04,
+                "signed_bias_seconds": 0.01
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "snare": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 0,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 2,
+                "matched": 4,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 0,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 5,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 30.0,
+              "macro_f1": 0.48,
+              "misses_per_minute": 45.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 2,
+                "matches": 4,
+                "mean_absolute_seconds": 0.015,
+                "median_absolute_seconds": 0.01,
+                "p95_absolute_seconds": 0.037,
+                "signed_bias_seconds": 0.015
+              },
+              "per_instrument": {
+                "crash": {
+                  "f1": 0.0,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.0,
+                  "precision_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "predicted": 1,
+                  "recall": 0.0,
+                  "recall_wilson95": null,
+                  "support": 0,
+                  "true_positives": 0
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "ride": {
+                  "f1": 0.0,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 0.0,
+                  "precision_wilson95": null,
+                  "predicted": 0,
+                  "recall": 0.0,
+                  "recall_wilson95": [
+                    0.0,
+                    0.793451
+                  ],
+                  "support": 1,
+                  "true_positives": 0
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 27.0,
+          "pooled_macro_f1": 0.494306,
+          "pooled_misses_per_minute": 42.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 5,
+            "matches": 18,
+            "mean_absolute_seconds": 0.009444,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.05,
+            "signed_bias_seconds": 0.009444
+          },
+          "pooled_per_instrument": {
+            "crash": {
+              "f1": 0.0,
+              "false_positives": 4,
+              "misses": 1,
+              "precision": 0.0,
+              "precision_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "predicted": 4,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.793451
+              ],
+              "support": 1,
+              "true_positives": 0
+            },
+            "hihat": {
+              "f1": 0.608696,
+              "false_positives": 3,
+              "misses": 6,
+              "precision": 0.7,
+              "precision_wilson95": [
+                0.396778,
+                0.892209
+              ],
+              "predicted": 10,
+              "recall": 0.538462,
+              "recall_wilson95": [
+                0.291438,
+                0.767939
+              ],
+              "support": 13,
+              "true_positives": 7
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "misses": 0,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.609666,
+                1.0
+              ],
+              "predicted": 6,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.609666,
+                1.0
+              ],
+              "support": 6,
+              "true_positives": 6
+            },
+            "ride": {
+              "f1": 0.0,
+              "false_positives": 0,
+              "misses": 4,
+              "precision": 0.0,
+              "precision_wilson95": null,
+              "predicted": 0,
+              "recall": 0.0,
+              "recall_wilson95": [
+                0.0,
+                0.489891
+              ],
+              "support": 4,
+              "true_positives": 0
+            },
+            "snare": {
+              "f1": 0.5,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.666667,
+              "precision_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "predicted": 3,
+              "recall": 0.4,
+              "recall_wilson95": [
+                0.117621,
+                0.769276
+              ],
+              "support": 5,
+              "true_positives": 2
+            },
+            "tom": {
+              "f1": 0.857143,
+              "false_positives": 1,
+              "misses": 0,
+              "precision": 0.75,
+              "precision_wilson95": [
+                0.300642,
+                0.954413
+              ],
+              "predicted": 4,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.438503,
+                1.0
+              ],
+              "support": 3,
+              "true_positives": 3
+            }
+          },
+          "role": "primary",
+          "taxonomy": "native",
+          "tolerance_seconds": 0.05,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "mixture"
+        },
+        "product": {
+          "accounting_totals": {
+            "coincident_cross_instrument_predicted": 4,
+            "coincident_cross_instrument_reference": 12,
+            "dropped": 10,
+            "duplicate": 1,
+            "false_hits": 5,
+            "matched": 22,
+            "predicted_total": 27,
+            "reference_total": 32,
+            "simultaneous_predicted": 4,
+            "simultaneous_reference": 12
+          },
+          "correction_burden": 15,
+          "correction_burden_per_minute": 45.0,
+          "macro_f1_bootstrap95": [
+            0.72718,
+            0.85
+          ],
+          "macro_f1_mean_over_tracks": 0.781282,
+          "per_track": [
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 4,
+                "dropped": 5,
+                "duplicate": 1,
+                "false_hits": 3,
+                "matched": 11,
+                "predicted_total": 14,
+                "reference_total": 16,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 4
+              },
+              "correction_burden": 8,
+              "duration_seconds": 10.0,
+              "false_hits_per_minute": 18.0,
+              "macro_f1": 0.72718,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 2,
+                "matches": 11,
+                "mean_absolute_seconds": 0.005455,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.03,
+                "signed_bias_seconds": 0.005455
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 0.8,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 0.666667,
+                  "recall_wilson95": [
+                    0.20766,
+                    0.938508
+                  ],
+                  "support": 3,
+                  "true_positives": 2
+                },
+                "hihat": {
+                  "f1": 0.769231,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.833333,
+                  "precision_wilson95": [
+                    0.436497,
+                    0.969947
+                  ],
+                  "predicted": 6,
+                  "recall": 0.714286,
+                  "recall_wilson95": [
+                    0.358934,
+                    0.917781
+                  ],
+                  "support": 7,
+                  "true_positives": 5
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                },
+                "snare": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 0.666667,
+                  "false_positives": 1,
+                  "misses": 0,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-groove"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 2,
+                "coincident_cross_instrument_reference": 6,
+                "dropped": 3,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 6,
+                "predicted_total": 7,
+                "reference_total": 9,
+                "simultaneous_predicted": 2,
+                "simultaneous_reference": 6
+              },
+              "correction_burden": 4,
+              "duration_seconds": 6.0,
+              "false_hits_per_minute": 10.0,
+              "macro_f1": 0.766667,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 1,
+                "matches": 6,
+                "mean_absolute_seconds": 0.008333,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.0375,
+                "signed_bias_seconds": 0.008333
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "predicted": 3,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.438503,
+                    1.0
+                  ],
+                  "support": 3,
+                  "true_positives": 3
+                },
+                "snare": {
+                  "f1": 0.666667,
+                  "false_positives": 0,
+                  "misses": 1,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 0.5,
+                  "recall_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "support": 2,
+                  "true_positives": 1
+                }
+              },
+              "track_id": "fixture-ballad"
+            },
+            {
+              "accounting": {
+                "coincident_cross_instrument_predicted": 0,
+                "coincident_cross_instrument_reference": 2,
+                "dropped": 2,
+                "duplicate": 0,
+                "false_hits": 1,
+                "matched": 5,
+                "predicted_total": 6,
+                "reference_total": 7,
+                "simultaneous_predicted": 0,
+                "simultaneous_reference": 2
+              },
+              "correction_burden": 3,
+              "duration_seconds": 4.0,
+              "false_hits_per_minute": 15.0,
+              "macro_f1": 0.85,
+              "misses_per_minute": 30.0,
+              "onset_errors": {
+                "early": 0,
+                "late": 2,
+                "matches": 5,
+                "mean_absolute_seconds": 0.012,
+                "median_absolute_seconds": 0.0,
+                "p95_absolute_seconds": 0.036,
+                "signed_bias_seconds": 0.012
+              },
+              "per_instrument": {
+                "cymbal": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "hihat": {
+                  "f1": 0.4,
+                  "false_positives": 1,
+                  "misses": 2,
+                  "precision": 0.5,
+                  "precision_wilson95": [
+                    0.094531,
+                    0.905469
+                  ],
+                  "predicted": 2,
+                  "recall": 0.333333,
+                  "recall_wilson95": [
+                    0.061492,
+                    0.79234
+                  ],
+                  "support": 3,
+                  "true_positives": 1
+                },
+                "kick": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "predicted": 1,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.206549,
+                    1.0
+                  ],
+                  "support": 1,
+                  "true_positives": 1
+                },
+                "tom": {
+                  "f1": 1.0,
+                  "false_positives": 0,
+                  "misses": 0,
+                  "precision": 1.0,
+                  "precision_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "predicted": 2,
+                  "recall": 1.0,
+                  "recall_wilson95": [
+                    0.34238,
+                    1.0
+                  ],
+                  "support": 2,
+                  "true_positives": 2
+                }
+              },
+              "track_id": "fixture-swing"
+            }
+          ],
+          "pooled_false_hits_per_minute": 15.0,
+          "pooled_macro_f1": 0.770946,
+          "pooled_misses_per_minute": 30.0,
+          "pooled_onset_errors": {
+            "early": 0,
+            "late": 5,
+            "matches": 22,
+            "mean_absolute_seconds": 0.007727,
+            "median_absolute_seconds": 0.0,
+            "p95_absolute_seconds": 0.0495,
+            "signed_bias_seconds": 0.007727
+          },
+          "pooled_per_instrument": {
+            "cymbal": {
+              "f1": 0.888889,
+              "false_positives": 0,
+              "misses": 1,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.510109,
+                1.0
+              ],
+              "predicted": 4,
+              "recall": 0.8,
+              "recall_wilson95": [
+                0.375535,
+                0.963776
+              ],
+              "support": 5,
+              "true_positives": 4
+            },
+            "hihat": {
+              "f1": 0.608696,
+              "false_positives": 3,
+              "misses": 6,
+              "precision": 0.7,
+              "precision_wilson95": [
+                0.396778,
+                0.892209
+              ],
+              "predicted": 10,
+              "recall": 0.538462,
+              "recall_wilson95": [
+                0.291438,
+                0.767939
+              ],
+              "support": 13,
+              "true_positives": 7
+            },
+            "kick": {
+              "f1": 1.0,
+              "false_positives": 0,
+              "misses": 0,
+              "precision": 1.0,
+              "precision_wilson95": [
+                0.609666,
+                1.0
+              ],
+              "predicted": 6,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.609666,
+                1.0
+              ],
+              "support": 6,
+              "true_positives": 6
+            },
+            "snare": {
+              "f1": 0.5,
+              "false_positives": 1,
+              "misses": 3,
+              "precision": 0.666667,
+              "precision_wilson95": [
+                0.20766,
+                0.938508
+              ],
+              "predicted": 3,
+              "recall": 0.4,
+              "recall_wilson95": [
+                0.117621,
+                0.769276
+              ],
+              "support": 5,
+              "true_positives": 2
+            },
+            "tom": {
+              "f1": 0.857143,
+              "false_positives": 1,
+              "misses": 0,
+              "precision": 0.75,
+              "precision_wilson95": [
+                0.300642,
+                0.954413
+              ],
+              "predicted": 4,
+              "recall": 1.0,
+              "recall_wilson95": [
+                0.438503,
+                1.0
+              ],
+              "support": 3,
+              "true_positives": 3
+            }
+          },
+          "role": "primary",
+          "taxonomy": "product",
+          "tolerance_seconds": 0.05,
+          "total_duration_seconds": 20.0,
+          "tracks": 3,
+          "view": "mixture"
+        }
+      }
+    }
+  }
+}
