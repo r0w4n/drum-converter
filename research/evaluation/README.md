@@ -14,8 +14,14 @@ machine-readable protocol and validates manifests against it offline.
   metadata-only fixture: MDB-11 as regression-only material, a MedleyDB
   relative, development/evaluation/reserve material, the fixed pilot and
   release-gate boundary values.
+- [`chart_compare.py`](chart_compare.py) - reusable chart-error comparator for
+  saved event packages: frozen 50 ms primary matching plus 20/10 ms auxiliary
+  views, dropped/duplicate/simultaneous accounting, per-track and pooled
+  per-instrument scores, onset bias, correction burden and a class-merge test.
 - [`tests/test_validate_protocol.py`](tests/test_validate_protocol.py) -
   deterministic contract tests.
+- [`tests/test_chart_compare.py`](tests/test_chart_compare.py) - stdlib contract
+  tests for the chart comparator and its deterministic fixture.
 
 ## What the protocol fixes
 
@@ -50,6 +56,11 @@ python3 research/evaluation/validate_protocol.py
 
 # Contract tests
 python3 -m unittest discover -s research/evaluation/tests -p 'test_validate_protocol.py'
+
+# Chart-error contract fixture and its tests
+python3 research/evaluation/chart_compare.py --fixture \
+  --view drums --view mixture --merge-test --output /tmp/chart-report.json
+python3 -m unittest discover -s research/evaluation/tests -p 'test_chart_compare.py'
 ```
 
 The validator exits `0` for a valid manifest (release gates may be `unknown` or

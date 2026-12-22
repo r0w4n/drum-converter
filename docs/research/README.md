@@ -171,6 +171,7 @@ SCNet remains **evaluation-only**: its records establish licence/provenance and 
 | 2026-12-15 | [Research-record lint before submission](records/2026-12-15-research-record-lint-pre-submission.md) | complete | The current set lints with 0 errors and the pre-submission lint command is documented; owner CI wiring remains. |
 | 2026-12-22 | [Evaluation protocol freeze](records/2026-12-22-evaluation-protocol-freeze.md) | complete (offline contract) | Protocol `dc02-v1` freezes ancestry-safe splits, predeclared metrics, the fixed pilot and release thresholds, and its validator rejects cross-split relatives and unlicensed fixtures while treating missing proof as unknown. |
 | 2026-12-22 | [Separation-metric ground-truth controls](records/2026-12-22-separation-metric-ground-truth-controls.md) | complete (offline synthetic controls) | On exact additive stereo mixes the oracle backing wins, silence is explicitly unscored, and low residual drums cannot hide delayed or damaged backing; a mono fold-down conceals anti-phase channel damage. |
+| 2026-12-22 | [ADTOF chart errors on the mix and drum stem](records/2026-12-22-adtof-chart-error-comparison.md) | complete for the offline contract; real-audio regression unmeasured | A reusable package-compatible comparator keeps the frozen 50 ms score, adds 20/10 ms views, drops/duplicates/simultaneous accounting and correction burden, and shows a crash+ride merge raising fixture macro F1 from 0.6227 to 0.8472 with identical onsets; MDB-11 and disjoint evaluation were not run offline. |
 
 ### Browser and runtime
 
