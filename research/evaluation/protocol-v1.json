@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "protocol_version": "dc02-v1",
+  "frozen": true,
+  "splits": {
+    "roles": [
+      "development",
+      "validation",
+      "evaluation",
+      "reserve"
+    ],
+    "regression": "regression",
+    "mdb_regression_only": true,
+    "mdb_fills_missing_material": false,
+    "untouched_evaluation": true,
+    "reserve_untouched": true
+  },
+  "ancestry": {
+    "group_keys": [
+      "recording",
+      "ancestry",
+      "midi_performance"
+    ],
+    "reject_cross_split_relatives": true
+  },
+  "rights": {
+    "require_licence": true,
+    "reject_licence_values": [
+      "unknown",
+      "unlicensed",
+      "none",
+      "proprietary"
+    ],
+    "require_cleared": true,
+    "pretraining_overlap_labels": [
+      "known-none",
+      "known-overlap",
+      "unknown"
+    ]
+  },
+  "metrics": {
+    "separation_measures": {
+      "stereo": [
+        "si_sdr",
+        "sdr",
+        "residual_drums_db",
+        "non_drum_damage_si_sdr",
+        "non_drum_damage_lsd_db"
+      ],
+      "mono": [
+        "si_sdr",
+        "sdr",
+        "residual_drums_db",
+        "non_drum_damage_si_sdr",
+        "non_drum_damage_lsd_db"
+      ]
+    },
+    "class_mapping": {
+      "source": "research/datasets/instrument-taxonomy.yaml",
+      "status": "proposed",
+      "unmapped_policy": "drop_and_report_count"
+    },
+    "matching": {
+      "primary_tolerance_ms": 50,
+      "auxiliary_tolerances_ms": [
+        20,
+        10
+      ],
+      "one_to_one": true,
+      "per_instrument": true
+    },
+    "velocity": {
+      "report_matched_coverage": true,
+      "error_only_with_reliable_truth": true,
+      "source_label": "midi-derived"
+    },
+    "aggregation": {
+      "per_song": true,
+      "song_unit": "recording",
+      "then": "macro_mean",
+      "report_per_instrument_support": true
+    },
+    "runs": {
+      "count": 3,
+      "aggregate": "median",
+      "report_spread": true,
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "paired_comparisons": {
+      "same_songs": true,
+      "same_runs": true,
+      "report_wins_losses_ties": true,
+      "tie_policy": "retain_qualifying_baseline"
+    },
+    "missing_data": {
+      "policy": "exclude_with_reason",
+      "never_impute": true,
+      "report_coverage": true
+    }
+  },
+  "pilot": {
+    "passages": 12,
+    "min_recordings": 6,
+    "full_songs": 4,
+    "min_usable": 9,
+    "min_candidate_wins": 8,
+    "max_formerly_usable_lost": 1,
+    "tie_policy": "retain_qualifying_baseline",
+    "reject_artifacts": [
+      "repeated_click",
+      "sustained_drift"
+    ]
+  },
+  "release_gates": [
+    {
+      "id": "B1-first-result-model-size",
+      "metric": "first_result_model_size_mb",
+      "operator": "<=",
+      "limit": 50,
+      "unit": "MB",
+      "source": "ADR-0003 B1"
+    },
+    {
+      "id": "B2-wasm-memory-desktop",
+      "metric": "wasm_peak_memory_mib",
+      "platform": "desktop",
+      "operator": "<=",
+      "limit": 1024,
+      "unit": "MiB",
+      "source": "ADR-0003 B2"
+    },
+    {
+      "id": "B2-wasm-memory-mobile",
+      "metric": "wasm_peak_memory_mib",
+      "platform": "mobile",
+      "operator": "<=",
+      "limit": 512,
+      "unit": "MiB",
+      "source": "ADR-0003 B2"
+    },
+    {
+      "id": "B3a-transcription-desktop-1t",
+      "metric": "transcription_seconds_per_minute",
+      "threads": 1,
+      "operator": "<=",
+      "limit": 2,
+      "unit": "s/min",
+      "source": "ADR-0003 B3a"
+    },
+    {
+      "id": "B3a-transcription-desktop-4t",
+      "metric": "transcription_seconds_per_minute",
+      "threads": 4,
+      "operator": "<=",
+      "limit": 1,
+      "unit": "s/min",
+      "source": "ADR-0003 B3a"
+    },
+    {
+      "id": "B3b-desktop-separation-time",
+      "metric": "desktop_separation_seconds_per_minute",
+      "operator": "<=",
+      "limit": 30,
+      "unit": "s/min",
+      "source": "ADR-0003 B3b"
+    },
+    {
+      "id": "B4a-cold-load",
+      "metric": "cold_load_seconds",
+      "operator": "<=",
+      "limit": 5,
+      "unit": "s",
+      "source": "ADR-0003 B4a"
+    },
+    {
+      "id": "B4b-warm-load",
+      "metric": "warm_load_seconds",
+      "operator": "<=",
+      "limit": 1.5,
+      "unit": "s",
+      "source": "ADR-0003 B4b"
+    },
+    {
+      "id": "B5-browser-parity",
+      "metric": "browser_parity_snr_db",
+      "operator": ">=",
+      "limit": 40,
+      "unit": "dB",
+      "source": "ADR-0003 B5"
+    },
+    {
+      "id": "B7-full-180s-conversion",
+      "metric": "full_conversion_seconds",
+      "input_duration_seconds": 180,
+      "operator": "<",
+      "limit": 90,
+      "unit": "s",
+      "source": "issue #148 release threshold"
+    }
+  ]
+}

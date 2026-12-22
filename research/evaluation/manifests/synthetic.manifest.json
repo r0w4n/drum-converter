@@ -1,0 +1,843 @@
+{
+  "description": "Metadata-only fixture for the DC02 protocol. It contains no audio, MIDI, annotations or model weights, and its overlap labels exercise the contract rather than describing real training data.",
+  "fixtures": [
+    {
+      "ancestry": "medleydb-Beatles",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-beatles",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-beatles",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_Beatles",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-Country1",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-country1",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-country1",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_Country1",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-FreeJazz",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-freejazz",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-freejazz",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_FreeJazz",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-Gospel",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-gospel",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-gospel",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_Gospel",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-Grunge",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-grunge",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-grunge",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_Grunge",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-Hendrix",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-hendrix",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-hendrix",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_Hendrix",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-LatinJazz",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-latinjazz",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-latinjazz",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_LatinJazz",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-ModalJazz",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-modaljazz",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-modaljazz",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_ModalJazz",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-Punk",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-punk",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-punk",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_Punk",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-SpeedMetal",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-speedmetal",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-speedmetal",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_SpeedMetal",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-SwingJazz",
+      "artifacts": [],
+      "dataset": "MDB Drums",
+      "duration_seconds": 30.0,
+      "id": "mdb-swingjazz",
+      "kind": "full_song",
+      "midi_performance": "mdb-midi-swingjazz",
+      "pretraining_overlap": "unknown",
+      "recording": "MusicDelta_SwingJazz",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "medleydb-Beatles",
+      "artifacts": [],
+      "dataset": "MedleyDB",
+      "duration_seconds": 30.0,
+      "id": "medleydb-beatles-relative",
+      "kind": "full_song",
+      "midi_performance": "medleydb-midi-beatles",
+      "pretraining_overlap": "unknown",
+      "recording": "MedleyDB_Beatles_relative",
+      "rights": {
+        "basis": "research use under ADR-0001; payload is not redistributed",
+        "cleared": true,
+        "commercial_use": false,
+        "licence": "CC BY-NC-SA 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "redistributable": false
+      },
+      "source": "synthetic-metadata",
+      "split": "regression",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "dev-rec-1",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "dev-excerpt-1",
+      "kind": "passage",
+      "midi_performance": "dev-midi-shared",
+      "pretraining_overlap": "unknown",
+      "recording": "dev-rec-1",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "development",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "dev-rec-1",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "dev-alternate-mix-1",
+      "kind": "passage",
+      "midi_performance": "dev-midi-alternate",
+      "pretraining_overlap": "unknown",
+      "recording": "dev-rec-1",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "development",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "dev-rec-2",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "dev-excerpt-2",
+      "kind": "passage",
+      "midi_performance": "dev-midi-shared",
+      "pretraining_overlap": "unknown",
+      "recording": "dev-rec-2",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "development",
+      "unfamiliar": false
+    },
+    {
+      "ancestry": "pilot-rec-1",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r1-p1",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-1",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-1",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-1",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r1-p2",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-1",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-1",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-2",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r2-p1",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-2",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-2",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-2",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r2-p2",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-2",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-2",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-3",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r3-p1",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-3",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-3",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-3",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r3-p2",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-3",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-3",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-4",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r4-p1",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-4",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-4",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-4",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r4-p2",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-4",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-4",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-5",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r5-p1",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-5",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-5",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-5",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r5-p2",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-5",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-5",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-6",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r6-p1",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-6",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-6",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-6",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-r6-p2",
+      "kind": "passage",
+      "midi_performance": "pilot-midi-6",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-6",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-1",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-song-1",
+      "kind": "full_song",
+      "midi_performance": "pilot-midi-1",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-1",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-2",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-song-2",
+      "kind": "full_song",
+      "midi_performance": "pilot-midi-2",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-2",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-3",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-song-3",
+      "kind": "full_song",
+      "midi_performance": "pilot-midi-3",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-3",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "pilot-rec-4",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "pilot-song-4",
+      "kind": "full_song",
+      "midi_performance": "pilot-midi-4",
+      "pretraining_overlap": "unknown",
+      "recording": "pilot-rec-4",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "validation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "eval-rec-1",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "evaluation-1",
+      "kind": "full_song",
+      "midi_performance": "eval-midi-1",
+      "pretraining_overlap": "unknown",
+      "recording": "eval-rec-1",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "evaluation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "eval-rec-2",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "evaluation-2",
+      "kind": "full_song",
+      "midi_performance": "eval-midi-2",
+      "pretraining_overlap": "unknown",
+      "recording": "eval-rec-2",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "evaluation",
+      "unfamiliar": true
+    },
+    {
+      "ancestry": "reserve-rec-1",
+      "artifacts": [],
+      "dataset": "SyntheticKit",
+      "duration_seconds": 30.0,
+      "id": "reserve-1",
+      "kind": "full_song",
+      "midi_performance": "reserve-midi-1",
+      "pretraining_overlap": "unknown",
+      "recording": "reserve-rec-1",
+      "rights": {
+        "basis": "synthetic metadata fixture",
+        "cleared": true,
+        "commercial_use": true,
+        "licence": "CC BY 4.0",
+        "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+        "redistributable": true
+      },
+      "source": "synthetic-metadata",
+      "split": "reserve",
+      "unfamiliar": true
+    }
+  ],
+  "pilot": {
+    "baseline": "baseline-v1",
+    "candidate": "candidate-v1",
+    "full_song_ids": [
+      "pilot-song-1",
+      "pilot-song-2",
+      "pilot-song-3",
+      "pilot-song-4"
+    ],
+    "passage_ids": [
+      "pilot-r1-p1",
+      "pilot-r1-p2",
+      "pilot-r2-p1",
+      "pilot-r2-p2",
+      "pilot-r3-p1",
+      "pilot-r3-p2",
+      "pilot-r4-p1",
+      "pilot-r4-p2",
+      "pilot-r5-p1",
+      "pilot-r5-p2",
+      "pilot-r6-p1",
+      "pilot-r6-p2"
+    ],
+    "results": {
+      "baseline_qualifies": true,
+      "baseline_wins": 3,
+      "candidate_wins": 8,
+      "formerly_usable_ids": [
+        "pilot-r1-p1",
+        "pilot-r1-p2",
+        "pilot-r2-p1",
+        "pilot-r2-p2",
+        "pilot-r3-p1",
+        "pilot-r3-p2",
+        "pilot-r4-p1",
+        "pilot-r4-p2",
+        "pilot-r5-p1",
+        "pilot-r5-p2",
+        "pilot-r6-p1",
+        "pilot-r6-p2"
+      ],
+      "ties": 1,
+      "usable_ids": [
+        "pilot-r1-p1",
+        "pilot-r1-p2",
+        "pilot-r2-p1",
+        "pilot-r2-p2",
+        "pilot-r3-p1",
+        "pilot-r3-p2",
+        "pilot-r4-p1",
+        "pilot-r4-p2",
+        "pilot-r5-p1",
+        "pilot-r5-p2",
+        "pilot-r6-p1"
+      ]
+    }
+  },
+  "protocol_version": "dc02-v1",
+  "release_evidence": {
+    "B1-first-result-model-size": {
+      "value": 50.0
+    },
+    "B2-wasm-memory-desktop": {
+      "value": 1024.0
+    },
+    "B2-wasm-memory-mobile": {
+      "value": 512.0
+    },
+    "B3a-transcription-desktop-1t": {
+      "value": 2.0
+    },
+    "B3a-transcription-desktop-4t": {
+      "value": 1.0
+    },
+    "B3b-desktop-separation-time": {
+      "value": 30.0
+    },
+    "B4a-cold-load": {
+      "value": 5.0
+    },
+    "B4b-warm-load": null,
+    "B5-browser-parity": {
+      "value": 40.0
+    },
+    "B7-full-180s-conversion": {
+      "value": 89.999
+    }
+  },
+  "schema_version": 1,
+  "synthetic": true
+}

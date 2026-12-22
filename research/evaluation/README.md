@@ -1,0 +1,60 @@
+# Evaluation protocol (DC02)
+
+This directory freezes the Drum Converter evaluation contract as a versioned,
+machine-readable protocol and validates manifests against it offline.
+
+- [`protocol-v1.json`](protocol-v1.json) - protocol `dc02-v1`: split roles and
+  ancestry grouping, rights and pretraining-overlap labels, predeclared
+  separation/transcription measures, pilot gates and release thresholds.
+- [`validate_protocol.py`](validate_protocol.py) - standard-library validator.
+  It reads metadata only: no audio, MIDI, model weights or network.
+- [`make_synthetic_manifest.py`](make_synthetic_manifest.py) - deterministic
+  generator for the committed synthetic manifest.
+- [`manifests/synthetic.manifest.json`](manifests/synthetic.manifest.json) -
+  metadata-only fixture: MDB-11 as regression-only material, a MedleyDB
+  relative, development/evaluation/reserve material, the fixed pilot and
+  release-gate boundary values.
+- [`tests/test_validate_protocol.py`](tests/test_validate_protocol.py) -
+  deterministic contract tests.
+
+## What the protocol fixes
+
+- **Splits**: development, validation, untouched evaluation and reserve material
+  stay distinct. MDB-11 is regression-only and never fills a missing
+  independent cell. Relatives are grouped by recording, ancestry and shared MIDI
+  performance, so an excerpt, alternate mix, MedleyDB relative or shared
+  performance cannot cross a split.
+- **Rights**: every fixture needs a non-unknown licence and an explicit
+  clearance, and must record a known or unknown pretraining overlap.
+- **Metrics**: stereo and mono separation measures, class mapping, 50 ms
+  primary onset matching with 20/10 ms auxiliary tolerances, matched velocity
+  coverage, per-song aggregation, three runs aggregated by median, paired
+  comparisons and explicit missing-data treatment.
+- **Pilot**: 12 unfamiliar passages from at least six recordings plus four full
+  songs; at least 9 usable, at least 8 candidate wins and at most 1 formerly
+  usable passage lost. Ties retain a qualifying baseline. Repeated clicks and
+  sustained drift are rejected.
+- **Release gates**: first-result models at most 50 MB, WASM at most 1 GiB
+  desktop or 512 MiB mobile, desktop separation at most 30 s/min, and a full
+  180 s conversion strictly under 90 s. Missing proof is `unknown`, never a
+  pass. The other ADR-0003 gates are carried unchanged.
+
+## Commands
+
+```bash
+# Regenerate the synthetic manifest (deterministic)
+python3 research/evaluation/make_synthetic_manifest.py
+
+# Validate it against the protocol
+python3 research/evaluation/validate_protocol.py
+
+# Contract tests
+python3 -m unittest discover -s research/evaluation/tests -p 'test_validate_protocol.py'
+```
+
+The validator exits `0` for a valid manifest (release gates may be `unknown` or
+`fail`), `1` for a contract violation and `2` for a usage or file error. Pass
+`--require-release-gates` to exit `1` when any gate fails.
+
+This directory is documentation and tooling only. It does not adopt a dataset or
+model, and it reports no accuracy measurement.
