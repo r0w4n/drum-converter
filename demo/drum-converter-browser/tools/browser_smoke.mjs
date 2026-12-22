@@ -461,7 +461,10 @@ try {
       result.downloads = {
         drumless: await readDownload("download-drumless", 8, 4),
         drumsMidi: await readDownload("download-drums-midi", 0, 4),
-        mixtureMidi: await readDownload("download-mixture-midi", 0, 4),
+        // The mixture chart only exists on the explicit comparison path.
+        mixtureMidi: document.getElementById("download-mixture-midi").href
+          ? await readDownload("download-mixture-midi", 0, 4)
+          : null,
       };
       return result;
     });
@@ -473,7 +476,9 @@ try {
       report.fullRun.downloadProblems = [
         ...downloadProblems(drumless, { extension: ".wav", magic: "RIFF", format: "WAVE" }),
         ...downloadProblems(drumsMidi, { extension: ".mid", magic: "MThd" }),
-        ...downloadProblems(mixtureMidi, { extension: ".mid", magic: "MThd" }),
+        ...(mixtureMidi
+          ? downloadProblems(mixtureMidi, { extension: ".mid", magic: "MThd" })
+          : []),
       ];
       if (report.fullRun.downloadProblems.length) failed = true;
       if (!report.fullRun.timing.includes("End-to-end")) failed = true;

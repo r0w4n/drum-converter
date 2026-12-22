@@ -17,7 +17,8 @@ Pipeline:
 WAV/MP3 ──Web Audio──▶ stereo + mono 44.1 kHz
          ──Open-Unmix DSP + ONNX WASM──▶ drums stem
          ──mixture - drums──▶ drumless WAV download
-         ──ADTOF features + ONNX WASM──▶ onsets (drum stem and mixture)
+         ──ADTOF features + ONNX WASM──▶ onsets (drum stem by default;
+                                          mixture only with ?compare=mixture)
          ──MIDI writer──▶ MIDI downloads
 ```
 
@@ -43,7 +44,9 @@ Headline results from those records:
   synthetic, licence-free WAV: 5.69 s end to end (decode 0.12 s, model load
   0.79 s, separation 2.19 s, drumless WAV 0.05 s, ADTOF 2.53 s for both passes,
   MIDI 0.01 s), 184.8 MiB WASM memory and 440.5 MiB JS heap. The drumless WAV and
-  both MIDI downloads passed structural checks.
+  both MIDI downloads passed structural checks. That recorded ADTOF figure is
+  for the two-pass comparator; the production path now transcribes only the
+  drum stem once.
 - Headless Chromium DSP probe on a 30 s stereo synthetic signal: 2330.5 ms
   median for STFT + mask + iSTFT (1292 frames, 2049 bins), 449.4 MiB JS heap
   after the run. This uses a stub magnitude model, not ONNX.
@@ -85,6 +88,8 @@ page, not musical quality. The taxonomy decision and its evidence are in
 | `src/job-runner.js` | Page-side worker lifecycle: message dispatch, cancel, termination |
 | `src/cancel-control.js` | Cancel button and Escape wiring; terminates the active job and aborts preflight/decode |
 | `src/pipeline-worker.js` | Web Worker: separation, transcription, WAV/MIDI encoding |
+| `src/transcription.js` | One-pass production transcription, explicit two-pass comparator and the chart-stage failure contract |
+| `src/conversion-plan.js` | What a run can do with the available models (separation required, ADTOF optional) |
 | `src/worker-protocol.js` | Page/worker message protocol (progress, partial, result, cancel, error) |
 | `src/chunking.js` | Chunk planning, seam weights and overlap-add stitching |
 | `src/wasm-memory.js` | Observable WASM linear-memory capture for the worker |
@@ -553,8 +558,9 @@ Headless browser smoke test (needs `node_modules` and Chromium; the full flow
 also needs both exported models):
 
 ```bash
-# Full page: separation, drumless WAV, ADTOF on stem and mixture, MIDI downloads.
-# Fails when either model is missing. --seconds sets the deterministic,
+# Full page: separation, drumless WAV, ADTOF on the drum stem, MIDI downloads.
+# Add ?compare=mixture to the page URL for the two-pass comparator.
+# Fails when the separator model is missing. --seconds sets the deterministic,
 # licence-free synthetic WAV length (default 2; use 30 for the recorded run).
 CHROME_PATH=/usr/bin/chromium npm run browser-smoke -- --seconds 30
 
@@ -593,8 +599,9 @@ CHROME_PATH=/usr/bin/chromium node tools/model_probe.mjs --mode memory --seconds
 ```
 
 The full run selects a WAV file, waits for the page to separate and transcribe,
-then asserts the drumless WAV and both MIDI downloads have the expected RIFF/
-`MThd` signatures and that the onset table matches the summary. It also reports
+then asserts the drumless WAV and the drum-stem MIDI download have the expected
+RIFF/`MThd` signatures (the mixture MIDI is checked when the comparator is
+enabled) and that the onset table matches the summary. It also reports
 stage timings and WASM memory. The partial run checks the page's missing-model
 state and actionable error, then runs the merged DSP on a 30 s stereo signal in
 Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
@@ -604,6 +611,14 @@ Chromium (`test/dsp-browser.html`) and reports timings and JS heap. Add
 
 - **Stereo input:** mono files are duplicated to stereo for Open-Unmix; files
   with more than two channels keep the first two. ADTOF uses the channel average.
+- **One transcription pass by default:** the production worker transcribes the
+  drum stem once. Transcribing the mixture as well is the explicit research /
+  comparison path, requested with `?compare=mixture` (used by `e2e_mdb.mjs`); it
+  is never what the default page calls.
+- **ADTOF is optional:** with the separator available but ADTOF absent or
+  failing, the run still exports the drumless WAV and the backing stays
+  playable, seekable and loopable without a chart. Run is enabled when the
+  separator is available; only a missing separator blocks a conversion.
 - **Drums-only configuration:** separation uses one target with `niter=0`
   (Wiener EM needs more than one target), the configuration measured in the
   merged Open-Unmix browser record.

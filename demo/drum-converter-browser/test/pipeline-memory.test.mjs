@@ -42,6 +42,33 @@ test("a failing release is contained so a completed job is not lost", async () =
   assert.deepEqual(errors, []);
 });
 
+test("an unmeasured buffer is reported as unknown, never as zero", () => {
+  const ledger = createBufferLedger();
+  // Nothing has been measured yet: the peak is unknown, not a measured 0.
+  assert.equal(ledger.snapshot().peakBytes, null);
+
+  const known = ledger.acquire("mixture", 100);
+  assert.equal(ledger.snapshot().peakBytes, 100);
+
+  const unknown = ledger.acquire("opaque-wasm-buffer", null);
+  const partial = ledger.snapshot();
+  assert.equal(partial.peakBytes, null, "the peak is unknown while a buffer has no size");
+  assert.equal(partial.liveBytes, null);
+  assert.equal(partial.totalAcquiredBytes, null);
+  assert.equal(partial.complete, false);
+  assert.equal(partial.unmeasuredAcquisitions, 1);
+  assert.equal(partial.measuredPeakBytes, 100, "the measured lower bound stays separate");
+
+  ledger.release(unknown);
+  const afterRelease = ledger.snapshot();
+  assert.equal(afterRelease.liveBytes, 100, "the measured buffers are still attributed");
+  assert.equal(afterRelease.peakBytes, null, "history cannot become measured again");
+  ledger.release(known);
+  assert.equal(ledger.snapshot().peakBytes, null);
+
+  assert.throws(() => ledger.acquire("negative", -1), RangeError);
+});
+
 test("the ledger tracks live buffers, a peak and released totals", () => {
   const ledger = createBufferLedger();
   const a = ledger.acquire("mixture", 100);

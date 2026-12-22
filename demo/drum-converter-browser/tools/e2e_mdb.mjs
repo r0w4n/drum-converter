@@ -90,7 +90,12 @@ try {
     requests.push(entry);
   });
 
-  await page.goto(`http://localhost:${port}/index.html`, { waitUntil: "load" });
+  // This validator scores both the drum stem and the mixture, so it explicitly
+  // opts into the research/comparison transcription path. The production page
+  // runs only the drum-stem pass.
+  await page.goto(`http://localhost:${port}/index.html?compare=mixture`, {
+    waitUntil: "load",
+  });
   await page.waitForFunction(
     () => {
       const text = document.getElementById("model-status").textContent;

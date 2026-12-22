@@ -19,7 +19,9 @@ const CHANNELS = 2;
 const DURATIONS = [30, 180, 300];
 const CHUNK_SECONDS = 10;
 const OVERLAP_SECONDS = 2;
-const GAIN = 0.5;
+// Not 0.5: the drum stem must be numerically distinct from the backing
+// (mixture - stem) so the export assertion can fail on a wrong operand.
+const GAIN = 0.3;
 
 function makeSignal(nSamples) {
   const samples = new Float64Array(CHANNELS * nSamples);
@@ -79,30 +81,44 @@ function toInt16(value) {
   return Math.max(-32768, Math.min(32767, Math.round(clamped * 32767)));
 }
 
-function runExport(duration) {
+function runExport(duration, { retainChunks = false, blockFrames = 512 } = {}) {
   const nSamples = duration * RATE;
   const samples = makeSignal(nSamples);
   const reference = Float64Array.from(samples, (value) => value * GAIN);
-  const ranges = [];
   const progress = [];
+  const ledger = createBufferLedger();
+  // The mixture input is a real, already allocated buffer: count it once.
+  ledger.acquire("mixture", samples.byteLength);
+  const chunkIds = new Set();
 
   return processChunked({
     nSamples,
     channels: CHANNELS,
     chunkSamples: CHUNK_SECONDS * RATE,
     overlapSamples: OVERLAP_SECONDS * RATE,
+    // Instrument the allocation sites instead of asserting a hand-written sum.
+    onAllocate: (entry) => {
+      const id = ledger.acquire(entry.label, entry.bytes);
+      if (entry.label === "chunk") chunkIds.add(id);
+      return id;
+    },
+    onRelease: (id) => {
+      // Mutant control: keeping every chunk alive must make the peak grow.
+      if (!retainChunks || !chunkIds.has(id)) ledger.release(id);
+    },
     processChunk: async (start, end) => {
       const slice = sliceChannels(samples, nSamples, start, end);
-      return Float64Array.from(slice, (value) => value * GAIN);
+      const sliceId = ledger.acquire("chunk-slice", slice.byteLength);
+      const out = Float64Array.from(slice, (value) => value * GAIN);
+      ledger.release(sliceId);
+      return out;
     },
-    onProgress: (done, total) => {
-      progress.push([done, total]);
-      ranges.push(done);
-    },
+    onProgress: (done, total) => progress.push([done, total]),
   }).then(({ samples: stitched }) => {
-    const ledger = createBufferLedger();
-    ledger.acquire("mixture", samples.byteLength);
-    ledger.acquire("drums", stitched.byteLength);
+    // Find the chunk allocations from the history so the mutant can leak them.
+    for (const entry of ledger.snapshot().history) {
+      if (entry.type === "acquire" && entry.label === "chunk") chunkIds.add(entry.id);
+    }
     let wavBytes = 0;
     let wavId = null;
     const wav = encodeDrumlessWav({
@@ -111,7 +127,7 @@ function runExport(duration) {
       channels: CHANNELS,
       nSamples,
       sampleRate: RATE,
-      blockFrames: 512,
+      blockFrames,
       onAllocate: (entry) => {
         wavBytes = entry.bytes;
         wavId = ledger.acquire(entry.label, entry.bytes);
@@ -120,6 +136,10 @@ function runExport(duration) {
     const peak = ledger.snapshot();
     ledger.release(wavId);
     const afterWav = ledger.snapshot();
+    const stitchedId = peak.history.find(
+      (entry) => entry.type === "acquire" && entry.label === "overlap-output",
+    )?.id;
+    ledger.release(stitchedId);
     ledger.releaseAll();
     return {
       nSamples,
@@ -174,7 +194,7 @@ for (const duration of DURATIONS) {
       const i = second * RATE;
       assert.ok(Math.abs(stitched[i] - reference[i]) < 1e-9, `left transient ${second}`);
       assert.ok(Math.abs(stitched[nSamples + i] - reference[nSamples + i]) < 1e-9);
-      assert.ok(Math.abs(stitched[i]) > 0.3, `left transient magnitude ${second}`);
+      assert.ok(Math.abs(stitched[i]) > 0.15, `left transient magnitude ${second}`);
     }
 
     // Seam accuracy: the overlap-add region matches the direct transform.
@@ -196,7 +216,8 @@ for (const duration of DURATIONS) {
       for (let c = 0; c < CHANNELS; c++) {
         assert.equal(
           parsed.samples[frame * CHANNELS + c],
-          toInt16(GAIN * samples[c * nSamples + frame]),
+          // The backing is (1 - GAIN) * mixture, not the drum stem.
+          toInt16((1 - GAIN) * samples[c * nSamples + frame]),
           `wav frame ${frame} channel ${c}`,
         );
       }
@@ -206,16 +227,66 @@ for (const duration of DURATIONS) {
       parsed.samples[(RATE) * CHANNELS + 1],
       "the exported WAV keeps the stereo transient",
     );
-
-    // Allocation bound: mixture + stem + one WAV, never a per-block buffer.
-    assert.equal(
-      run.peak.totalAcquiredBytes,
-      samples.byteLength + stitched.byteLength + run.wavBytes,
+    // Gain-test mutant check: with GAIN != 0.5 the stem and the backing are
+    // numerically distinct, so an export that wrote the stem would fail the
+    // assertion above. Prove that distinction at a transient.
+    assert.notEqual(
+      toInt16((1 - GAIN) * samples[RATE]),
+      toInt16(GAIN * samples[RATE]),
+      "the fixture distinguishes the backing from the drum stem",
     );
-    assert.equal(run.peak.peakBytes, run.peak.liveBytes);
-    assert.equal(run.peak.liveCount, 3);
+    const stemOnly = parseWav(
+      encodeDrumlessWav({
+        mixture: stitched,
+        drums: new Float64Array(stitched.length),
+        channels: CHANNELS,
+        nSamples,
+        sampleRate: RATE,
+      }),
+      CHANNELS,
+    );
+    assert.notEqual(
+      stemOnly.samples[RATE * CHANNELS],
+      parsed.samples[RATE * CHANNELS],
+      "the mutant that exports the stem is rejected",
+    );
+
+    // Allocation measurement is fed by the real allocation sites: the
+    // accumulator's buffers, each returned chunk, the test's chunk slice and
+    // the encoder output. Nothing is acquired by hand except the mixture.
+    const peak = run.peak;
+    assert.equal(peak.complete, true);
+    assert.ok(peak.peakBytes >= peak.liveBytes, "the peak is at least the final live set");
+    assert.equal(peak.liveCount, 3, "mixture + stitched output + WAV");
     assert.equal(run.afterWav.liveCount, 2, "the WAV is released when the transfer owns it");
     assert.equal(run.final.liveBytes, 0, "nothing outlives the export");
+
+    const acquired = (label) =>
+      peak.history.filter((entry) => entry.type === "acquire" && entry.label === label);
+    const released = (label) =>
+      peak.history.filter((entry) => entry.type === "release" && entry.label === label);
+    assert.equal(acquired("chunk").length, released("chunk").length, "every chunk is released");
+    assert.equal(
+      acquired("chunk-slice").length,
+      released("chunk-slice").length,
+      "every chunk slice is released",
+    );
+    const weightsBytes = acquired("seam-weights").reduce((total, entry) => total + entry.bytes, 0);
+    const normBytes = nSamples * Float64Array.BYTES_PER_ELEMENT;
+    const maxChunkBytes = Math.max(
+      ...acquired("chunk").map((entry) => entry.bytes),
+      ...acquired("chunk-slice").map((entry) => entry.bytes),
+    );
+    const processingBaseline =
+      samples.byteLength + stitched.byteLength + normBytes + weightsBytes;
+    assert.ok(
+      peak.peakBytes > processingBaseline,
+      "the chunk buffers are attributed, not treated as unmeasured",
+    );
+    assert.ok(
+      peak.peakBytes <= processingBaseline + 2 * maxChunkBytes,
+      "at most one chunk and its slice are live at once",
+    );
 
     // Repeated jobs: a second identical run has the same peak, no accumulation.
     const again = await runExport(duration);
@@ -224,6 +295,26 @@ for (const duration of DURATIONS) {
     assert.deepEqual(again.stitched, stitched);
   });
 }
+
+test("the allocation bound is a real check: retaining chunks fails it", async () => {
+  const clean = await runExport(60);
+  const leaky = await runExport(60, { retainChunks: true });
+  assert.equal(clean.peak.complete, true);
+  assert.equal(leaky.peak.complete, true);
+  assert.ok(
+    leaky.peak.peakBytes > clean.peak.peakBytes,
+    `retained chunks must raise the peak (${leaky.peak.peakBytes} > ${clean.peak.peakBytes})`,
+  );
+  assert.ok(leaky.peak.liveCount > clean.peak.liveCount);
+});
+
+test("the encoder's allocation does not depend on the write block size", async () => {
+  const fine = await runExport(10, { blockFrames: 1 });
+  const coarse = await runExport(10, { blockFrames: 512 });
+  assert.equal(fine.wavBytes, coarse.wavBytes);
+  assert.equal(fine.peak.peakBytes, coarse.peak.peakBytes);
+  assert.equal(fine.peak.totalAcquiredBytes, coarse.peak.totalAcquiredBytes);
+});
 
 test("cancel and retry leaves no partial output or retained buffers", async () => {
   const nSamples = 60 * RATE;

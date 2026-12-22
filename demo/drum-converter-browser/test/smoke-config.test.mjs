@@ -127,5 +127,10 @@ test("onset row count is parsed and capped at the table limit", () => {
     expectedOnsetRows("400 onsets on the drum stem (BD 400); 400 on the mixture (BD 400)"),
     500,
   );
+  assert.equal(
+    expectedOnsetRows("12 onsets on the drum stem (BD 12); the mixture pass was not run"),
+    12,
+    "the default one-pass summary is valid",
+  );
   assert.equal(expectedOnsetRows("not a summary"), null);
 });
