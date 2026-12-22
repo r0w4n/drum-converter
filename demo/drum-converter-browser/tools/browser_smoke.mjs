@@ -17,7 +17,7 @@
 // Usage: node tools/browser_smoke.mjs [--port 8099] [--chrome /usr/bin/chromium]
 //        [--seconds 30] [--audio clip.wav] [--json-out file]
 //        [--root DIR] [--base-url URL]
-//        [--allow-missing-models] [--synthetic-models]
+//        [--allow-missing-models] [--synthetic-models] [--backing]
 //
 // --root serves another directory (for example a static build artifact from
 // `tools/build-static.mjs --include-models`) instead of this demo directory.
@@ -39,10 +39,16 @@
 // timing and memory measurement. --audio uploads an existing WAV instead, so a
 // licensed multi-minute clip can be driven through the same worker path; the
 // clip itself stays outside the repository.
+//
+// --backing additionally exports the local song package from the run, resets to
+// a fresh page session, reopens the package (with the models removed when they
+// are synthetic) and drives the backing transport. It also imports a plain
+// backing WAV with known silence to verify the first/last markers, seek, loop
+// and restart on the original sample clock.
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,6 +61,7 @@ import {
   resolveBaseUrl,
 } from "./smoke-config.mjs";
 import { parseModelManifest } from "../src/model-manifest.js";
+import { encodeWav } from "../src/wav.js";
 import { syntheticModels } from "./synthetic-models.mjs";
 
 function makeWav(seconds = 1, sampleRate = 44100) {
@@ -457,6 +464,113 @@ try {
       if (!report.fullRun.heap.includes("After the run")) failed = true;
       const rows = expectedOnsetRows(report.fullRun.onsetSummary);
       if (rows === null || report.fullRun.onsetRows !== rows) failed = true;
+
+      // --backing: export the local package, reset to a fresh session, reopen
+      // it (without models when they are synthetic) and drive the backing
+      // transport. This exercises the offline reopen path end to end.
+      if (args.includes("--backing")) {
+        const downloadDir = mkdtempSync(join(tmpdir(), "drum-converter-package-"));
+        const client = await page.createCDPSession();
+        await client.send("Browser.setDownloadBehavior", {
+          behavior: "allow",
+          downloadPath: downloadDir,
+        });
+        const packageHref = await page.$eval("#download-package", (anchor) => anchor.href);
+        const backing = { packageHref: Boolean(packageHref) };
+        if (!packageHref) {
+          failed = true;
+          backing.error = "the page did not publish a song package download";
+        } else {
+          await page.click("#download-package");
+          const deadline = Date.now() + 30000;
+          let packagePath = null;
+          while (Date.now() < deadline && !packagePath) {
+            const files = existsSync(downloadDir)
+              ? readdirSync(downloadDir).filter((name) => !name.endsWith(".crdownload"))
+              : [];
+            if (files.length) packagePath = join(downloadDir, files[0]);
+            else await new Promise((resolve) => setTimeout(resolve, 50));
+          }
+          if (!packagePath) {
+            failed = true;
+            backing.error = "the package download did not finish";
+          } else {
+            backing.packageBytes = readFileSync(packagePath).byteLength;
+            // A synthetic-model run is disposable: remove the models so the
+            // reopen proves the backing needs neither models nor inference.
+            if (useSyntheticModels) rmSync(modelDir, { recursive: true, force: true });
+            await page.reload({ waitUntil: "load" });
+            if (useSyntheticModels) {
+              await page.waitForFunction(
+                () => document.getElementById("model-status").textContent.includes("missing at"),
+                { timeout: 60000 },
+              );
+            }
+            await (await page.$("#package-input")).uploadFile(packagePath);
+            await page.waitForFunction(
+              () => document.getElementById("backing-facts").textContent.includes("samples"),
+              { timeout: 60000 },
+            );
+            backing.packageFacts = await page.$eval("#backing-facts", (element) => element.textContent);
+            backing.packageStatus = await page.$eval("#backing-status", (element) => element.textContent);
+
+            // A plain backing WAV with known leading/trailing silence verifies
+            // the audible first/last markers against the sample clock (an
+            // identity separator can legitimately produce a silent backing).
+            const markerRate = 44100;
+            const markerFrames = markerRate; // 1 s
+            const left = new Float32Array(markerFrames);
+            const right = new Float32Array(markerFrames);
+            for (let i = 1000; i < markerFrames - 2000; i++) {
+              const tone = Math.sin((2 * Math.PI * i) / 97) * 0.3;
+              left[i] = tone;
+              right[i] = -tone;
+            }
+            const markerPath = join(directory, "marker-backing.wav");
+            writeFileSync(markerPath, encodeWav([left, right], markerRate));
+            await (await page.$("#backing-input")).uploadFile(markerPath);
+            await page.waitForFunction(
+              () => document.getElementById("backing-facts").textContent.includes("first marker"),
+              { timeout: 60000 },
+            );
+            backing.facts = await page.$eval("#backing-facts", (element) => element.textContent);
+            backing.status = await page.$eval("#backing-status", (element) => element.textContent);
+            backing.playEnabled = await page.$eval("#audition-play", (button) => !button.disabled);
+            backing.seekEnabled = await page.$eval("#audition-seek", (input) => !input.disabled);
+            // Seek to the middle of the passage on the shared sample clock.
+            await page.$eval("#audition-seek", (input) => {
+              input.value = "500";
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+            backing.timeAfterSeek = await page.$eval("#audition-time", (element) => element.textContent);
+            backing.loopBefore = await page.$eval("#audition-loop", (element) =>
+              element.getAttribute("aria-pressed"),
+            );
+            await page.click("#audition-loop");
+            backing.loopAfter = await page.$eval("#audition-loop", (element) =>
+              element.getAttribute("aria-pressed"),
+            );
+            await page.click("#audition-play");
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            backing.playLabel = await page.$eval("#audition-play", (element) => element.textContent);
+            backing.timeAfterPlay = await page.$eval("#audition-time", (element) => element.textContent);
+            // Pause, then restart from the first marker.
+            await page.click("#audition-pause");
+            await page.$eval("#audition-seek", (input) => {
+              input.value = "0";
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+            backing.timeAfterRestart = await page.$eval("#audition-time", (element) => element.textContent);
+            if (!backing.playEnabled || !backing.seekEnabled) failed = true;
+            if (backing.loopBefore === backing.loopAfter) failed = true;
+            if (!/first marker/.test(backing.facts) || !/last marker/.test(backing.facts)) failed = true;
+            if (!/1000 leading silent samples/.test(backing.facts)) failed = true;
+            if (!/2000 trailing silent samples/.test(backing.facts)) failed = true;
+            if (!backing.timeAfterSeek || !backing.timeAfterRestart.startsWith("0.00 s")) failed = true;
+          }
+        }
+        report.backing = backing;
+      }
     }
   } else {
     report.modelDetection = {

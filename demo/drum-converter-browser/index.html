@@ -162,6 +162,7 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
           <a id="download-drumless" download="drumless.wav">Download drumless WAV</a>
           <a id="download-drums-midi" download="drums.mid">Download drum-stem MIDI</a>
           <a id="download-mixture-midi" download="mixture.mid">Download mixture MIDI</a>
+          <a id="download-package" download="song.rudimentsong">Download song package</a>
         </p>
         <div class="table-wrap">
           <table>
@@ -213,6 +214,32 @@ Nothing is uploaded: model files are read locally in this tab.</pre>
         <p class="muted">
           Keyboard: Space play/pause, Left/Right seek 1 s, L loop, [ and ] drum level.
           All buttons also work by touch.
+        </p>
+      </section>
+
+      <section id="backing" class="card">
+        <h2>6. Backing without a chart</h2>
+        <p class="muted">
+          Reopen a saved <code>.rudimentsong</code> package or import a plain WAV backing
+          even when the models are unavailable. Playback, seek and loop are local and need
+          no separation or network access. A package without a drum chart still plays; an
+          invalid file leaves the previous backing unchanged.
+        </p>
+        <div class="row backing-inputs">
+          <label>
+            Song package
+            <input id="package-input" type="file" accept=".rudimentsong,application/zip" />
+          </label>
+          <label>
+            Backing WAV
+            <input id="backing-input" type="file" accept=".wav,audio/wav" />
+          </label>
+        </div>
+        <p id="backing-status" class="muted">No backing loaded.</p>
+        <p id="backing-facts" class="muted"></p>
+        <p class="muted">
+          The facts above are the exact sample clock: frame count, channels, sample rate,
+          audible first/last markers and leading/trailing silence.
         </p>
       </section>
 

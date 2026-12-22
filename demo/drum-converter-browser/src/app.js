@@ -31,6 +31,7 @@ import {
   subtractSamples,
 } from "./audition.js";
 import { createAuditionPlayer } from "./audition-player.js";
+import { createBackingSession } from "./backing-session.js";
 import {
   MODEL_MANIFEST_URL,
   loadModelManifest,
@@ -58,6 +59,11 @@ const elements = {
   downloadDrumless: document.getElementById("download-drumless"),
   downloadDrumsMidi: document.getElementById("download-drums-midi"),
   downloadMixtureMidi: document.getElementById("download-mixture-midi"),
+  downloadPackage: document.getElementById("download-package"),
+  packageInput: document.getElementById("package-input"),
+  backingInput: document.getElementById("backing-input"),
+  backingStatus: document.getElementById("backing-status"),
+  backingFacts: document.getElementById("backing-facts"),
   heap: document.getElementById("heap"),
   audition: document.getElementById("audition"),
   excerptStart: document.getElementById("excerpt-start"),
@@ -107,12 +113,22 @@ const state = {
   originalExcerpt: null,
   originalChannels: 2,
   region: null,
+  backing: createBackingSession({
+    onRelease: () => {
+      // The replaced backing owns the current playback graph and samples.
+      state.audition.player?.stop();
+      state.audition.player = null;
+      state.audition.data = null;
+      state.audition.session.begin();
+    },
+  }),
   audition: {
     session: createAuditionSession(),
     context: null,
     player: null,
     data: null,
     loop: true,
+    sampleRate: SAMPLE_RATE,
   },
 };
 
@@ -155,6 +171,7 @@ function clearDownloads() {
     elements.downloadDrumless,
     elements.downloadDrumsMidi,
     elements.downloadMixtureMidi,
+    elements.downloadPackage,
   ]) {
     link.removeAttribute("href");
   }
@@ -317,10 +334,11 @@ function finishJob() {
 }
 
 function excerptRegion(totalSamples) {
-  const start = Math.max(0, Number(elements.excerptStart.value) || 0) * SAMPLE_RATE;
+  const rate = state.audition.sampleRate || SAMPLE_RATE;
+  const start = Math.max(0, Number(elements.excerptStart.value) || 0) * rate;
   const endValue = elements.excerptEnd.value;
-  const end = endValue === "" ? undefined : Math.max(0, Number(endValue)) * SAMPLE_RATE;
-  const context = Math.max(0, Number(elements.excerptContext.value) || 0) * SAMPLE_RATE;
+  const end = endValue === "" ? undefined : Math.max(0, Number(endValue)) * rate;
+  const context = Math.max(0, Number(elements.excerptContext.value) || 0) * rate;
   return selectExcerpt({ startSample: start, endSample: end, totalSamples, contextSamples: context });
 }
 
@@ -369,7 +387,8 @@ function resetAudition() {
 }
 
 function auditionDuration() {
-  return state.audition.data ? state.audition.data.nSamples / SAMPLE_RATE : 0;
+  const rate = state.audition.sampleRate || SAMPLE_RATE;
+  return state.audition.data ? state.audition.data.nSamples / rate : 0;
 }
 
 function ensureAuditionPlayer() {
@@ -383,7 +402,7 @@ function ensureAuditionPlayer() {
   state.audition.context ||= new AudioContextClass();
   const player = createAuditionPlayer({
     context: state.audition.context,
-    sampleRate: SAMPLE_RATE,
+    sampleRate: state.audition.sampleRate || SAMPLE_RATE,
   });
   const matching = player.load(state.audition.data);
   player.setLoop(state.audition.loop);
@@ -399,6 +418,7 @@ function ensureAuditionPlayer() {
 
 /** Publish playable excerpt data and keep the existing player in sync. */
 function setAuditionData(data, region, note = "") {
+  const rate = state.audition.sampleRate || SAMPLE_RATE;
   state.audition.data = data;
   state.audition.region = region;
   if (state.audition.player) {
@@ -410,11 +430,11 @@ function setAuditionData(data, region, note = "") {
   elements.audition.hidden = false;
   setAuditionEnabled(true);
   elements.auditionSeek.value = "0";
-  elements.auditionTime.textContent = `0.00 s / ${(region.length / SAMPLE_RATE).toFixed(2)} s`;
-  const trimmed = (region.contextLength - region.length) / SAMPLE_RATE;
+  elements.auditionTime.textContent = `0.00 s / ${(region.length / rate).toFixed(2)} s`;
+  const trimmed = (region.contextLength - region.length) / rate;
   elements.auditionStatus.textContent =
-    `Passage loaded: ${(region.length / SAMPLE_RATE).toFixed(2)} s at source ` +
-    `${(region.start / SAMPLE_RATE).toFixed(2)} s ` +
+    `Passage loaded: ${(region.length / rate).toFixed(2)} s at source ` +
+    `${(region.start / rate).toFixed(2)} s ` +
     `(${trimmed > 0 ? `${trimmed.toFixed(2)} s context trimmed exactly` : "no context"}).` +
     (note ? ` ${note}` : "");
 }
@@ -424,14 +444,19 @@ function setAuditionData(data, region, note = "") {
  * makes changing the excerpt fields cheap: the decoded original and the full
  * separation are reused instead of running the pipeline again.
  */
-function applyRegionToAudition(region = state.region) {
-  if (!region || !state.fullBacking || !state.audioBuffer) return false;
-  const original = sliceAudioBuffer(
-    state.audioBuffer,
-    state.originalChannels,
-    region.start,
-    region.end,
-  );
+function applyRegionToAudition(region = state.region, note = "Re-sliced from the loaded separation.") {
+  if (!region || !state.fullBacking) return false;
+  // A normal run re-slices the decoded original; an imported backing has no
+  // separate original, so the backing itself is the original (drums are zero).
+  const original = state.audioBuffer
+    ? sliceAudioBuffer(state.audioBuffer, state.originalChannels, region.start, region.end)
+    : sliceChannelMajor(
+        state.fullBacking.samples,
+        state.fullBacking.channels,
+        state.fullBacking.nSamples,
+        region.start,
+        region.end,
+      );
   const backingContext = sliceChannelMajor(
     state.fullBacking.samples,
     state.fullBacking.channels,
@@ -448,7 +473,7 @@ function applyRegionToAudition(region = state.region) {
   state.region = region;
   state.originalExcerpt = original;
   state.audition.session.setSeparation(state.audition.session.generation, data);
-  setAuditionData(data, region, "Re-sliced from the loaded separation.");
+  setAuditionData(data, region, note);
   return true;
 }
 
@@ -466,32 +491,6 @@ function applyAuditionPreview(preview, token) {
   };
   if (!state.audition.session.setSeparation(token, data)) return;
   setAuditionData(data, region, "Preview separated from the excerpt plus context.");
-}
-
-async function prepareAudition(drumlessWav, token) {
-  try {
-    const region = state.region;
-    if (!region) return;
-    const bytes = drumlessWav instanceof Uint8Array ? drumlessWav.slice() : new Uint8Array(drumlessWav);
-    const backingBuffer = await decodeAudioData(bytes.buffer);
-    // A newer run (or a cancel) invalidates this decode.
-    if (!state.audition.session.isCurrent(token)) return;
-    const backingFull = toStereo(backingBuffer);
-    if (backingFull.nSamples !== region.totalSamples) {
-      throw new Error(
-        `separated audio is ${backingFull.nSamples} samples but the source is ${region.totalSamples}`,
-      );
-    }
-    // Keep the whole separation so later excerpt edits only re-slice.
-    state.fullBacking = backingFull;
-    // The excerpt may have changed while separation ran; apply the current one.
-    applyRegionToAudition(excerptRegion(backingFull.nSamples));
-  } catch (error) {
-    if (state.audition.session.isCurrent(token)) {
-      elements.audition.hidden = false;
-      elements.auditionStatus.textContent = `Audition unavailable: ${error.message}`;
-    }
-  }
 }
 
 function updateAuditionTime() {
@@ -554,6 +553,105 @@ function toggleAuditionLoop() {
 function setAuditionMode(matched) {
   state.audition.player?.setMode(matched ? "matched" : "original");
 }
+
+/** Manifest facts for a package built from a finished run. */
+function packageManifest() {
+  return {
+    processing: {
+      identity: "drum-converter-browser-alpha",
+      pipeline: "drum-converter",
+      pipelineVersion: "0.1.0",
+    },
+    timeline: { timeOriginSample: 0 },
+  };
+}
+
+function publishPackageDownload(entry) {
+  if (!entry?.packageBytes) {
+    elements.downloadPackage.removeAttribute("href");
+    return;
+  }
+  elements.downloadPackage.href = objectUrl(
+    new Blob([entry.packageBytes], { type: "application/zip" }),
+  );
+  elements.downloadPackage.download = `${baseName()}${".rudimentsong"}`;
+}
+
+/** Report the exact sample clock and chart state of the current backing. */
+function renderBacking(entry) {
+  if (!entry) return;
+  const { timeline, markers } = entry;
+  const rate = entry.sampleRate;
+  const marker = (sample) => `${sample} (${(sample / rate).toFixed(3)} s)`;
+  const facts = [
+    `${timeline.nSamples} samples`,
+    `${entry.channels} ch @ ${rate} Hz`,
+    `${timeline.duration.toFixed(3)} s`,
+    markers.firstAudibleSample >= 0
+      ? `first marker ${marker(markers.firstAudibleSample)}, last marker ${marker(markers.lastAudibleSample)}`
+      : "silent backing",
+  ];
+  if (markers.leadingSilentSamples) facts.push(`${markers.leadingSilentSamples} leading silent samples`);
+  if (markers.trailingSilentSamples) facts.push(`${markers.trailingSilentSamples} trailing silent samples`);
+  elements.backingFacts.textContent = facts.join(" · ");
+
+  const chart = entry.chart.available
+    ? "Drum chart attached."
+    : "No drum chart: the backing still plays, seeks and loops.";
+  const warnings = entry.warnings.length ? ` ${entry.warnings.join("; ")}.` : "";
+  elements.backingStatus.textContent = `${entry.label}. ${chart}${warnings}`;
+}
+
+/**
+ * Make an opened backing playable. A normal run keeps the decoded original so
+ * the excerpt fields still re-slice it; an imported package/WAV has no separate
+ * original and uses the backing itself.
+ */
+function loadBackingEntry(entry, { fromRun = false } = {}) {
+  state.audition.sampleRate = entry.sampleRate;
+  state.originalChannels = entry.channels;
+  if (!fromRun) state.audioBuffer = null;
+  state.fullBacking = {
+    samples: entry.samples,
+    channels: entry.channels,
+    nSamples: entry.nSamples,
+  };
+  state.audition.session.begin();
+  const region = fromRun
+    ? excerptRegion(entry.nSamples)
+    : selectExcerpt({
+        startSample: 0,
+        endSample: entry.nSamples,
+        totalSamples: entry.nSamples,
+        contextSamples: 0,
+      });
+  applyRegionToAudition(
+    region,
+    fromRun ? "" : "Opened locally without models or network.",
+  );
+}
+
+/** Import a saved package or a plain backing WAV; a bad file keeps the old one. */
+async function openLocalBacking(kind, file) {
+  if (!file) return;
+  elements.backingStatus.textContent = `Reading ${file.name}…`;
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const entry =
+      kind === "package"
+        ? state.backing.openPackage(bytes)
+        : state.backing.openBackingWav(bytes, { label: `Imported backing WAV (${file.name}, no chart)` });
+    loadBackingEntry(entry);
+    renderBacking(entry);
+    publishPackageDownload(entry);
+  } catch (error) {
+    // The session is transactional, so the previous backing is still loaded.
+    elements.backingStatus.textContent =
+      `Could not open ${file.name}: ${error?.message || error}. ` +
+      (state.backing.hasBacking ? "The previous backing is unchanged." : "No backing is loaded.");
+  }
+}
+
 
 function renderResult(result) {
   const timings = { decode: state.decodeMs, ...result.timings };
@@ -618,6 +716,7 @@ async function run() {
     // (or separating) the file again. `stereo.samples` is a separate copy.
     state.audioBuffer = audioBuffer;
     state.fullBacking = null;
+    state.audition.sampleRate = SAMPLE_RATE;
     const stereo = toStereo(audioBuffer);
     const monoMixture = toMono(audioBuffer);
     state.region = excerptRegion(stereo.nSamples);
@@ -650,13 +749,30 @@ async function run() {
           // later transcription error or cancellation. MIDI links stay absent
           // until the final result fills them in.
           elements.results.hidden = false;
-          // The audition is prepared from separation alone; a later
-          // transcription failure must not remove it.
-          prepareAudition(message.payload.drumlessWav, auditionToken);
+          // The audition and the local package are prepared from separation
+          // alone; a later transcription failure must not remove them.
+          const entry = state.backing.fromResult({
+            backingWav: message.payload.drumlessWav,
+            manifest: packageManifest(),
+            label: "Separated backing",
+          });
+          loadBackingEntry(entry, { fromRun: true });
+          renderBacking(entry);
+          publishPackageDownload(entry);
         }
       },
       onResult: (message) => {
         renderResult(message.payload);
+        const entry = state.backing.current
+          ? state.backing.updateChart({
+              drumsMidi: message.payload.exports?.drumsMidi,
+              manifest: packageManifest(),
+            })
+          : null;
+        if (entry) {
+          renderBacking(entry);
+          publishPackageDownload(entry);
+        }
         finishJob();
       },
       onError: (message) => {
@@ -715,15 +831,20 @@ async function run() {
 
 elements.fileInput.addEventListener("change", () => {
   state.file = elements.fileInput.files?.[0] || null;
-  // A new file invalidates the decoded source and any loaded separation.
+  // A new file invalidates the decoded source, the loaded separation and any
+  // imported backing, and releases their playback resources.
   state.audioBuffer = null;
   state.fullBacking = null;
   state.region = null;
+  state.backing.clear();
+  state.audition.sampleRate = SAMPLE_RATE;
   state.audition.player?.stop();
   state.audition.player = null;
   state.audition.data = null;
   state.audition.session.begin();
   elements.audition.hidden = true;
+  elements.backingStatus.textContent = "No backing loaded.";
+  elements.backingFacts.textContent = "";
   setAuditionEnabled(false);
   elements.fileName.textContent = state.file
     ? `${state.file.name} (${state.file.size} bytes)`
@@ -740,6 +861,19 @@ elements.cancelButton.addEventListener("click", () => {
 for (const def of MODEL_DEFS) {
   def.input?.addEventListener("change", () => {
     acceptModelFile(def, def.input.files?.[0] || null);
+  });
+}
+
+// Local backing import works without models or network: a saved package or a
+// plain WAV can be reopened and played in a fresh session.
+for (const [kind, input] of [
+  ["package", elements.packageInput],
+  ["backing", elements.backingInput],
+]) {
+  input?.addEventListener("change", async () => {
+    const file = input.files?.[0] || null;
+    await openLocalBacking(kind, file);
+    input.value = "";
   });
 }
 
