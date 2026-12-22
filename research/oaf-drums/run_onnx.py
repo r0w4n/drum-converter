@@ -174,7 +174,7 @@ def probe(model: Path) -> dict[str, object]:
             "velocity_frames": int(velocity.shape[0]),
             "columns": int(onset.shape[1]),
             "matches": int(onset.shape[0]) == frames and int(velocity.shape[0]) == frames,
-            "time_origin": "frame i is i / 100 s; the centred front end gives the first and last frames less than 10 ms of context",
+            "time_origin": "frame i is i / 100 s (package convention); front-end parameters are recorded in the research record",
         },
         "determinism": {
             "onset_bit_exact": bool(np.array_equal(onset, onset2)),

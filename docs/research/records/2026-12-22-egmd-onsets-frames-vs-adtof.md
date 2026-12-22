@@ -1,7 +1,7 @@
 # Experiment: compare E-GMD Onsets and Frames drums with ADTOF
 
-- **Status:** complete for the offline contract, mapping and deterministic fixtures; feature extraction, real identical-stem comparison, disjoint evaluation, memory/cost and corrected-chart burden are unmeasured or unverified
-- **Owner / issue:** [r0w4n/drum-converter#161](https://github.com/r0w4n/drum-converter/issues/161), under DC16; primary dependency [#160](https://github.com/r0w4n/drum-converter/issues/160) (DC15), whose closed state could not be verified from this checkout
+- **Status:** complete for the offline contract, graph front end, mapping and deterministic fixtures; hop provenance, real identical-stem comparison, disjoint evaluation, memory/cost and corrected-chart burden are unmeasured or unconfirmed
+- **Owner / issue:** [r0w4n/drum-converter#161](https://github.com/r0w4n/drum-converter/issues/161), under DC16; primary dependency [#160](https://github.com/r0w4n/drum-converter/issues/160) (DC15) is **closed as completed** (state `closed`, reason `completed`, closed 2026-12-22T16:57:24Z; checked against the GitHub issue API on 2026-12-22)
 - **Date:** 2026-12-22
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) (accepted) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model or dataset is adopted here.
 - **Tool:** [`research/oaf-drums/oaf_contract.py`](../../../research/oaf-drums/oaf_contract.py), [`research/oaf-drums/compare_oaf_adtof.py`](../../../research/oaf-drums/compare_oaf_adtof.py) and [`research/oaf-drums/run_onnx.py`](../../../research/oaf-drums/run_onnx.py)
@@ -44,7 +44,7 @@ Development, validation and held-out data are not used here: the only inputs are
 ## Parameters
 
 - Input contract: mono, 44.1 kHz, float32 in `[-1, 1]`, at least 2049 samples. The documented minimum is enforced even though the measured graph accepted 2048 samples.
-- Output contract: `samples // 441 + 1` frames at 100 fps; frame `i` is `i / 100` s as a package convention; eight columns in the order 36, 38, 48, 42, 51, 53, 49, 75. The log-mel front end (window, hop, mel bands, normalisation, centring) is **unverified**: it was not compared with the Magenta source, so no context claim is made for the first or last frame.
+- Output contract: `samples // 441 + 1` frames at 100 fps; frame `i` is `i / 100` s as a package convention; eight columns in the order 36, 38, 48, 42, 51, 53, 49, 75. Inspecting the pinned ONNX graph (SHA-256 above) on 2026-12-22 shows a reflect pad of 1024 samples on each side, an STFT with frame length 2048, hop 441, periodic Hann window and one-sided output, a 250-bin mel matrix of shape 1025x250, then `10*log10(max(mel, 1e-10))` and a per-input max normalisation with an 80 dB floor. The pinned Magenta `drums` config (`c15687e`) sets `sample_rate=44100`, `spec_type='mel'`, `spec_mel_htk=True`, `spec_log_amplitude=True`, `spec_n_bins=250`, `spec_fmin=30.0`, `hop_length=441` and the inherited default `spec_hop_length=512`; `data.wav_to_spec` uses `librosa.feature.melspectrogram` (n_fft default 2048, `hop_length=spec_hop_length`, centred framing) then `librosa.power_to_db`. The export's window length, centred framing, mel bands and dB floor are consistent with that Magenta path, but its 441-sample hop matches `hop_length`, not the `spec_hop_length` that `data.wav_to_spec` reads, and the export's reflect padding is not asserted to equal librosa's version-dependent pad mode; the converter repository is unreachable, so the hop choice and the mel filter coefficients are not confirmed against the converter.
 - Onset threshold 0.5, strictly greater. Velocity `int(clip(v, 0, 1) * 127)`; missing or non-finite velocity stays `null`.
 - Product projection: kick, snare, tom, hi-hat stay; ride, ride bell and crash become cymbal; clave is excluded because it is not a product class.
 - Detailed truth is disjoint: only reference ride and crash events are scored. Reference ride bell is excluded as ambiguous, and an unlabeled cymbal is not ride or crash truth.
@@ -53,7 +53,7 @@ Development, validation and held-out data are not used here: the only inputs are
 
 ## Execution environment
 
-- Code commit: the central workflow snapshot for issue 161, based on `e8456ec`.
+- Code commit: the central workflow snapshot for issue 161, revision head `91038e7` on base `8feb59f`.
 - OS / hardware: Central AI Workflow CI runner, Linux x86_64, CPU only.
 - Browser and version: not applicable; no browser run.
 - Runtime: Python 3.14.4 for the stdlib contract; ONNX Runtime 1.32.0 with NumPy 2.5.5 in a scratch virtualenv under `/tmp` for the optional graph probe.
@@ -65,7 +65,7 @@ Development, validation and held-out data are not used here: the only inputs are
 Run from the repository root:
 
 ```bash
-# Contract and comparison tests (24 tests, stdlib unittest).
+# Contract and comparison tests (25 tests, stdlib unittest).
 python3 -m unittest discover -s research/oaf-drums/tests -p 'test_oaf_contract.py' -v
 
 # Regenerate the committed deterministic comparison report.
@@ -159,8 +159,8 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 | Browser latency, peak memory, end-to-end cost | unmeasured | No browser or device run; only one CPU ONNX Runtime probe |
 | Real corrected-chart burden | unmeasured | Fixture burden is not a user study |
 | Checkpoint and converter rights | unverified | Checkpoint not downloaded or hashed; converter repository returns HTTP 404, so its source and terms could not be read |
-| Feature extraction front end | unverified | No window, hop, mel-band, normalisation or centring parameters were compared with the Magenta source |
-| Primary dependency #160 | unverified here | The record links #160, but its closed state is not available in this checkout and could not be confirmed offline |
+| Feature extraction front end | verified in the graph; hop provenance unconfirmed | Graph inspection gives a 2048-sample periodic Hann STFT at hop 441 with 1024-sample reflect padding, 250 mel bins, log10 dB and an 80 dB floor. The Magenta `drums` config also defines `hop_length=441`, but `data.wav_to_spec` reads `spec_hop_length=512`; the unreachable converter prevents confirming which value was exported |
+| Primary dependency #160 | satisfied | GitHub reports #160 `closed` with reason `completed` (closed 2026-12-22T16:57:24Z); the checkout itself carries no issue state |
 
 ## Limitations
 
@@ -171,6 +171,7 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 - ADTOF's merged cymbal class makes native ride/crash comparison impossible; only the merged view is meaningful for ADTOF.
 - E-GMD derives from Groove MIDI. Overlapping Groove performances must be excluded from independent claims, and no split was used here.
 - The Magenta checkpoint is the ONNX `NOTICE.md` claim; the checkpoint bytes, its licence and the converter's terms were not independently verified. E-GMD's CC BY 4.0 covers the data, not the weights.
+- The probe JSON was regenerated on the CI runner. Repeated runs on one machine are bit-exact, but a few last-bit float values differ from the earlier committed run (at most 1.2e-7) because ONNX Runtime CPU kernels are not bit-identical across hardware; every value quoted in this record is unchanged at its reported precision.
 - No weights or audio are committed. The probe JSON is reproducible only with the pinned ONNX file in a local cache.
 
 ## Adoption recommendation

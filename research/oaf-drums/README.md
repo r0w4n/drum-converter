@@ -30,9 +30,12 @@ model card. E-GMD's CC BY 4.0 covers the data, not the weights or the code.
 - Column order is `36, 38, 48, 42, 51, 53, 49, 75` (kick, snare, tom, hi-hat,
   ride, ride bell/cowbell, crash, clave). It is **not** ascending pitch order.
 - A hit is `onset_prob > 0.5`; velocity is `int(clip(v, 0, 1) * 127)`.
-- Frame `i` is `i / 100` s as a package convention. The log-mel front end
-  (window, hop, mel bands, normalisation, centring) is **unverified**: it was
-  not compared with the Magenta source, so no frame-context claim is made.
+- Frame `i` is `i / 100` s as a package convention. The pinned ONNX graph
+  (verified by SHA-256) uses a 1024-sample reflect pad, a 2048-sample periodic
+  Hann STFT at hop 441, 250 mel bins, log10 dB and an 80 dB floor. The hop
+  matches the Magenta `drums` config's `hop_length=441` but not its default
+  `spec_hop_length=512`; the converter repository is unreachable, so hop
+  provenance and the mel filter coefficients are unconfirmed.
 
 The measured graph emitted raw velocity below 0 and above 1, so clipping is
 required. Missing velocity stays `null`; it is never turned into 0.
@@ -40,7 +43,7 @@ required. Missing velocity stays `null`; it is never turned into 0.
 ## Commands
 
 ```bash
-# Stdlib contract tests (24 tests).
+# Stdlib contract tests (25 tests).
 python3 -m unittest discover -s research/oaf-drums/tests -p 'test_oaf_contract.py' -v
 
 # Deterministic event-fixture comparison (writes the committed JSON).

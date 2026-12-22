@@ -4,7 +4,7 @@
     "run_peak_0_5_onset_max": 0.396563828,
     "run_peak_0_5_onset_mean": 0.012917259,
     "run_peak_1_0_onset_max": 0.421589315,
-    "run_peak_1_0_onset_mean": 0.009163615
+    "run_peak_1_0_onset_mean": 0.009163616
   },
   "chunk_edges": {
     "chunk_frame_counts": [
@@ -19,14 +19,14 @@
     "naive_chunk_parity": false,
     "note": "every frame can change when the input window changes; single-pass inference is the parity reference",
     "onset_frames_over_epsilon": 204,
-    "onset_max_abs_diff": 0.32349807,
+    "onset_max_abs_diff": 0.323497981,
     "velocity_max_abs_diff": 2.119421005
   },
   "columns": {
     "36": {
       "frames_above_0_5": 0,
       "instrument": "kick",
-      "max_onset_probability": 0.016163111
+      "max_onset_probability": 0.016163081
     },
     "38": {
       "frames_above_0_5": 0,
@@ -46,12 +46,12 @@
     "49": {
       "frames_above_0_5": 0,
       "instrument": "crash",
-      "max_onset_probability": 0.001380593
+      "max_onset_probability": 0.001380563
     },
     "51": {
       "frames_above_0_5": 0,
       "instrument": "ride",
-      "max_onset_probability": 0.064920217
+      "max_onset_probability": 0.064920276
     },
     "53": {
       "frames_above_0_5": 0,
@@ -82,7 +82,7 @@
     "onset_frames": 201,
     "samples": 88200,
     "samples_per_frame": 441,
-    "time_origin": "frame i is i / 100 s; the centred front end gives the first and last frames less than 10 ms of context",
+    "time_origin": "frame i is i / 100 s (package convention); front-end parameters are recorded in the research record",
     "velocity_frames": 201
   },
   "graph": {
@@ -274,7 +274,7 @@
     "note": "the graph does not clip velocity; int(clip(v,0,1)*127) is the contract",
     "raw_above_one": 10,
     "raw_below_zero": 299,
-    "raw_max": 1.129431844,
-    "raw_min": -1.01954782
+    "raw_max": 1.129431963,
+    "raw_min": -1.019548059
   }
 }
