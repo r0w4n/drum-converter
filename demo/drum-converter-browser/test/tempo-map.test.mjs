@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { createChartAuditioner, createDraftChart } from "../src/chart-editor.js";
 import { anchorsFromTempoEntries, createTempoMap } from "../src/tempo-map.js";
 
 const RATE = 44100;
@@ -166,32 +167,83 @@ test("seek, restart and loop across an anchor never accumulate drift", () => {
     sampleRate: RATE,
     anchors: [
       { sample: 0, beat: 0 },
-      { sample: 30000, beat: 1 },
-      { sample: 50000, beat: 2 },
+      { sample: 30000, beat: 1 }, // 88.2 BPM
+      { sample: 50000, beat: 2 }, // 132.3 BPM
     ],
   });
+
+  // Independent expectations written from the anchor table (samples per beat),
+  // never read back through the map:
+  //   0..30000 samples -> 30000 samples per beat
+  //   30000..50000 samples -> 20000 samples per beat
+  const expectedBeat = (sample) =>
+    sample <= 30000 ? sample / 30000 : 1 + (sample - 30000) / 20000;
+  const expectedSecondsFromBeat = (beat) =>
+    beat <= 1 ? (beat * 30000) / RATE : 30000 / RATE + ((beat - 1) * 20000) / RATE;
+
+  // Drive the real chart audition transport (seek/play/pause/loop) over a
+  // window that contains the tempo anchor.
   const loopStart = 10000;
   const loopEnd = 45000;
   const length = loopEnd - loopStart;
-  const wrap = (sample) => loopStart + ((((sample - loopStart) % length) + length) % length);
+  const expectedSample = (clockSeconds) => {
+    const raw = 12000 + clockSeconds * RATE;
+    return loopStart + ((((raw - loopStart) % length) + length) % length);
+  };
+  const clock = { seconds: 0 };
+  const auditioner = createChartAuditioner({
+    chart: createDraftChart({ sampleRate: RATE, sampleCount: 60000 }),
+    now: () => clock.seconds,
+    loop: true,
+    startSample: loopStart,
+    endSample: loopEnd,
+  });
+  auditioner.seekSample(12000);
+  assert.equal(auditioner.play(), true);
 
-  // Absolute derivation: every seek/restart/loop recomputes from the sample
-  // clock through the map, never by adding a per-step delta.
-  let clockSample = 12000;
-  const history = [];
-  for (let index = 0; index < 500; index++) {
-    const elapsed = index * 137; // arbitrary sample steps crossing the anchor
-    const absolute = wrap(clockSample + elapsed);
-    const roundTrip = map.sampleAtBeat(map.beatAtSample(absolute));
-    assert.ok(Math.abs(roundTrip - absolute) < 1e-9, `round trip at ${absolute}`);
-    history.push(roundTrip);
+  let crossings = 0;
+  let previous = 12000;
+  for (let step = 1; step <= 700; step++) {
+    clock.seconds = step * 0.05; // 2205 samples per step, ~44 loops in total
+    const position = auditioner.positionSample();
+    const expected = expectedSample(clock.seconds);
+    assert.ok(Math.abs(position - expected) < 1e-6, `position at step ${step}`);
+    if (previous <= 30000 && expected > 30000) crossings += 1;
+    previous = expected;
+
+    const beat = map.beatAtSample(expected);
+    assert.ok(Math.abs(beat - expectedBeat(expected)) < 1e-9, `beat at ${expected}`);
+    // Elapsed time comes from integrating the anchor tempos, not from the map's
+    // own sample inverse.
+    assert.ok(
+      Math.abs(auditioner.positionSeconds() - expectedSecondsFromBeat(beat)) < 1e-9,
+      `elapsed time at ${expected}`,
+    );
   }
-  // Restart and seek back to the same absolute position reproduce the exact
-  // earlier value: no cumulative drift from the anchor crossing.
-  const seek = wrap(30000 + 17);
-  const first = map.sampleAtBeat(map.beatAtSample(seek));
+  assert.ok(crossings > 10, `the loop crossed the anchor ${crossings} times`);
+
+  // Known values after crossing the anchor, not a round trip through the map.
+  assert.equal(map.beatAtSample(20000), 20000 / 30000);
+  assert.equal(map.beatAtSample(30000), 1);
+  assert.equal(map.beatAtSample(40000), 1.5);
+  assert.equal(expectedSecondsFromBeat(1.5), 40000 / RATE);
+
+  // Restart (pause/play) and repeated seeks reproduce the same absolute
+  // position, beat and elapsed time: no cumulative drift.
+  auditioner.pause();
+  const restart = auditioner.positionSample();
+  auditioner.play();
+  assert.equal(auditioner.positionSample(), restart);
+
+  auditioner.seekSample(30017);
+  const seekBeat = map.beatAtSample(30017);
+  const seekSeconds = auditioner.positionSeconds();
+  assert.ok(Math.abs(seekBeat - (1 + 17 / 20000)) < 1e-12);
+  assert.ok(Math.abs(seekSeconds - 30017 / RATE) < 1e-12);
   for (let index = 0; index < 20; index++) {
-    assert.equal(map.sampleAtBeat(map.beatAtSample(seek)), first);
+    auditioner.seekSample(30017);
+    assert.equal(auditioner.positionSample(), 30017);
+    assert.equal(map.beatAtSample(auditioner.positionSample()), seekBeat);
+    assert.equal(auditioner.positionSeconds(), seekSeconds);
   }
-  assert.equal(history.length, 500);
 });
