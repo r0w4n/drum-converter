@@ -1,7 +1,7 @@
 # Experiment: compare E-GMD Onsets and Frames drums with ADTOF
 
-- **Status:** complete for the offline contract, mapping and deterministic fixtures; real identical-stem comparison and disjoint evaluation are unmeasured
-- **Owner / issue:** [r0w4n/drum-converter#161](https://github.com/r0w4n/drum-converter/issues/161), under DC16; primary dependency [#160](https://github.com/r0w4n/drum-converter/issues/160) (DC15) is closed as completed
+- **Status:** complete for the offline contract, mapping and deterministic fixtures; feature extraction, real identical-stem comparison, disjoint evaluation, memory/cost and corrected-chart burden are unmeasured or unverified
+- **Owner / issue:** [r0w4n/drum-converter#161](https://github.com/r0w4n/drum-converter/issues/161), under DC16; primary dependency [#160](https://github.com/r0w4n/drum-converter/issues/160) (DC15), whose closed state could not be verified from this checkout
 - **Date:** 2026-12-22
 - **Related decision:** [`ADR-0001-noncommercial-distribution-policy.md`](../decisions/ADR-0001-noncommercial-distribution-policy.md) (accepted) and [`ADR-0003-browser-runtime-and-delivery-architecture.md`](../decisions/ADR-0003-browser-runtime-and-delivery-architecture.md) (proposed). No model or dataset is adopted here.
 - **Tool:** [`research/oaf-drums/oaf_contract.py`](../../../research/oaf-drums/oaf_contract.py), [`research/oaf-drums/compare_oaf_adtof.py`](../../../research/oaf-drums/compare_oaf_adtof.py) and [`research/oaf-drums/run_onnx.py`](../../../research/oaf-drums/run_onnx.py)
@@ -44,7 +44,7 @@ Development, validation and held-out data are not used here: the only inputs are
 ## Parameters
 
 - Input contract: mono, 44.1 kHz, float32 in `[-1, 1]`, at least 2049 samples. The documented minimum is enforced even though the measured graph accepted 2048 samples.
-- Output contract: `samples // 441 + 1` frames at 100 fps; frame `i` is `i / 100` s; eight columns in the order 36, 38, 48, 42, 51, 53, 49, 75.
+- Output contract: `samples // 441 + 1` frames at 100 fps; frame `i` is `i / 100` s as a package convention; eight columns in the order 36, 38, 48, 42, 51, 53, 49, 75. The log-mel front end (window, hop, mel bands, normalisation, centring) is **unverified**: it was not compared with the Magenta source, so no context claim is made for the first or last frame.
 - Onset threshold 0.5, strictly greater. Velocity `int(clip(v, 0, 1) * 127)`; missing or non-finite velocity stays `null`.
 - Product projection: kick, snare, tom, hi-hat stay; ride, ride bell and crash become cymbal; clave is excluded because it is not a product class.
 - Detailed truth is disjoint: only reference ride and crash events are scored. Reference ride bell is excluded as ambiguous, and an unlabeled cymbal is not ride or crash truth.
@@ -86,9 +86,9 @@ python3 scripts/lint_research_records.py --strict docs/research/records/2026-12-
 
 | Metric | Definition | Baseline | Change | Delta |
 | --- | --- | --- | --- | --- |
-| Precision / recall / F1 | Pooled per class at 50 ms | ADTOF merged cymbal | OAF five-class and native detail | five-class OAF macro F1 0.8125; naive sorted columns 0.479167 |
+| Precision / recall / F1 | Pooled per class at 50 ms | ADTOF merged cymbal | OAF five-class and native detail | five-class OAF macro F1 0.975; naive sorted columns 0.575. Clave is excluded, so OAF is a mean of five classes like ADTOF |
 | Onset error | Signed bias and absolute error on matches | ADTOF chart comparison | OAF event fixture | OAF ride/crash detail macro F1 0.392857 versus naive 0.2 |
-| False positives / misses | Unmatched predictions and references, plus correction burden | ADTOF chart comparison | OAF event fixture | OAF five-class correction burden 3 events; naive 9 |
+| False positives / misses | Unmatched predictions and references, plus correction burden | ADTOF chart comparison | OAF event fixture | OAF five-class correction burden 2 events; naive 8 |
 | Velocity error | Only with reliable truth | ADTOF predicts none | OAF raw velocity measured, no truth | 15 of 16 fixture events carry velocity; one missing stays null |
 | SDR / SI-SDR | Separation quality | not applicable because this is event and graph contract work | not applicable because no separation runs | not measured |
 | Residual drums | Separation quality | not applicable because no separator runs | not applicable because no separator runs | not measured |
@@ -129,10 +129,10 @@ The deterministic event fixture has one track of 10 s. Values are at the 50 ms p
 | View | Macro F1 | Pooled F1 | Correction burden |
 | --- | ---: | ---: | ---: |
 | ADTOF merged cymbal | 0.975000 | 0.975000 | 2 |
-| OAF correct column order | 0.812500 | 0.812500 | 3 |
-| OAF naive ascending columns | 0.479167 | 0.479167 | 9 |
+| OAF correct column order | 0.975000 | 0.975000 | 2 |
+| OAF naive ascending columns | 0.575000 | 0.575000 | 8 |
 
-The five-class view already penalises the naive order through the hi-hat/tom swap, but it cannot show a ride/crash swap because both project to cymbal.
+The fixture's single clave prediction is dropped before scoring, so every OAF macro F1 here is a mean over the same five product classes as ADTOF; the exclusion count (one for OAF, zero for ADTOF) is recorded in the report. The five-class view already penalises the naive order through the hi-hat/tom swap, but it cannot show a ride/crash swap because both project to cymbal.
 
 ### Detailed ride, crash and bell on disjoint truth
 
@@ -158,7 +158,9 @@ Pitch 53 is GM ride bell, but the model card names both ride bell and cowbell. T
 | Disjoint held-out evaluation | unmeasured | Needs the protocol lock, an authorised run and held-out access |
 | Browser latency, peak memory, end-to-end cost | unmeasured | No browser or device run; only one CPU ONNX Runtime probe |
 | Real corrected-chart burden | unmeasured | Fixture burden is not a user study |
-| Checkpoint and converter rights | unverified | Checkpoint not downloaded; converter repository returns HTTP 404 |
+| Checkpoint and converter rights | unverified | Checkpoint not downloaded or hashed; converter repository returns HTTP 404, so its source and terms could not be read |
+| Feature extraction front end | unverified | No window, hop, mel-band, normalisation or centring parameters were compared with the Magenta source |
+| Primary dependency #160 | unverified here | The record links #160, but its closed state is not available in this checkout and could not be confirmed offline |
 
 ## Limitations
 

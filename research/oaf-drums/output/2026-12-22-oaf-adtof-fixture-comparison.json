@@ -1,5 +1,11 @@
 {
   "common_five_class": {
+    "excluded_events": {
+      "adtof": 0,
+      "oaf": 1,
+      "oaf_naive_pitch_order": 1,
+      "why": "clave is not a product class, so it is dropped before macro F1"
+    },
     "taxonomy": {
       "crash": "cymbal",
       "cymbal": "cymbal",
@@ -136,16 +142,16 @@
           "coincident_cross_instrument_reference": 7,
           "dropped": 1,
           "duplicate": 0,
-          "false_hits": 2,
+          "false_hits": 1,
           "matched": 14,
-          "predicted_total": 16,
+          "predicted_total": 15,
           "reference_total": 15,
           "simultaneous_predicted": 5,
           "simultaneous_reference": 11
         },
-        "correction_burden": 3,
-        "macro_f1_mean_over_tracks": 0.8125,
-        "pooled_macro_f1": 0.8125,
+        "correction_burden": 2,
+        "macro_f1_mean_over_tracks": 0.975,
+        "pooled_macro_f1": 0.975,
         "pooled_onset_errors": {
           "early": 1,
           "late": 4,
@@ -156,21 +162,6 @@
           "signed_bias_seconds": 0.006429
         },
         "pooled_per_instrument": {
-          "clave": {
-            "f1": 0.0,
-            "false_positives": 1,
-            "misses": 0,
-            "precision": 0.0,
-            "precision_wilson95": [
-              0.0,
-              0.793451
-            ],
-            "predicted": 1,
-            "recall": 0.0,
-            "recall_wilson95": null,
-            "support": 0,
-            "true_positives": 0
-          },
           "cymbal": {
             "f1": 0.875,
             "false_positives": 1,
@@ -269,16 +260,16 @@
           "coincident_cross_instrument_reference": 7,
           "dropped": 4,
           "duplicate": 0,
-          "false_hits": 5,
+          "false_hits": 4,
           "matched": 11,
-          "predicted_total": 16,
+          "predicted_total": 15,
           "reference_total": 15,
           "simultaneous_predicted": 5,
           "simultaneous_reference": 11
         },
-        "correction_burden": 9,
-        "macro_f1_mean_over_tracks": 0.479167,
-        "pooled_macro_f1": 0.479167,
+        "correction_burden": 8,
+        "macro_f1_mean_over_tracks": 0.575,
+        "pooled_macro_f1": 0.575,
         "pooled_onset_errors": {
           "early": 1,
           "late": 4,
@@ -289,21 +280,6 @@
           "signed_bias_seconds": 0.008182
         },
         "pooled_per_instrument": {
-          "clave": {
-            "f1": 0.0,
-            "false_positives": 1,
-            "misses": 0,
-            "precision": 0.0,
-            "precision_wilson95": [
-              0.0,
-              0.793451
-            ],
-            "predicted": 1,
-            "recall": 0.0,
-            "recall_wilson95": null,
-            "support": 0,
-            "true_positives": 0
-          },
           "cymbal": {
             "f1": 0.875,
             "false_positives": 1,

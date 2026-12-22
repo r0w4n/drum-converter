@@ -213,6 +213,18 @@ class ComparisonTests(unittest.TestCase):
             five["oaf_naive_pitch_order"]["macro_f1_mean_over_tracks"],
         )
 
+    def test_clave_is_excluded_from_the_five_class_view(self) -> None:
+        report = build_report()
+        five = report["common_five_class"]
+        self.assertEqual(five["excluded_events"]["oaf"], 1)
+        for view in ("oaf", "oaf_naive_pitch_order", "adtof"):
+            self.assertNotIn("clave", five["views"][view]["pooled_per_instrument"])
+        # The macro F1 is the mean over exactly the five product classes.
+        oaf = five["views"]["oaf"]
+        per_class = [entry["f1"] for entry in oaf["pooled_per_instrument"].values()]
+        self.assertEqual(len(per_class), 5)
+        self.assertAlmostEqual(oaf["macro_f1_mean_over_tracks"], sum(per_class) / 5, places=6)
+
     def test_bell_is_not_scored(self) -> None:
         bell = build_report()["detailed_disjoint_truth"]["bell_ambiguity"]
         self.assertFalse(bell["scored"])

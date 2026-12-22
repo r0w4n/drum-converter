@@ -99,9 +99,10 @@ def frame_time(frame: int) -> float:
     """Onset time in seconds for a frame index.
 
     Frame ``i`` is the model's 100 Hz frame ``i``, so its time origin is 0 s and
-    its nominal time is ``i / 100``.  This is a package convention: the graph's
-    log-mel front end is centred, so the first and last frames have less than a
-    full 10 ms of context.
+    its nominal time is ``i / 100``.  This is a package convention: the exact
+    log-mel front end (window, hop, mel bands, normalisation and centring) has
+    not been verified against the Magenta source, so no claim is made here
+    about how much context the first and last frames carry.
     """
 
     if frame < 0:

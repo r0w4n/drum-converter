@@ -30,8 +30,9 @@ model card. E-GMD's CC BY 4.0 covers the data, not the weights or the code.
 - Column order is `36, 38, 48, 42, 51, 53, 49, 75` (kick, snare, tom, hi-hat,
   ride, ride bell/cowbell, crash, clave). It is **not** ascending pitch order.
 - A hit is `onset_prob > 0.5`; velocity is `int(clip(v, 0, 1) * 127)`.
-- Frame `i` is `i / 100` s. The centred front end gives the first and last
-  frames less than 10 ms of context.
+- Frame `i` is `i / 100` s as a package convention. The log-mel front end
+  (window, hop, mel bands, normalisation, centring) is **unverified**: it was
+  not compared with the Magenta source, so no frame-context claim is made.
 
 The measured graph emitted raw velocity below 0 and above 1, so clipping is
 required. Missing velocity stays `null`; it is never turned into 0.

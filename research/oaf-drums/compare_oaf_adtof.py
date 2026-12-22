@@ -52,6 +52,18 @@ FIVE_CLASS: dict[str, str] = {
 }
 
 
+def product_view(events: Sequence[ChartEvent]) -> tuple[list[ChartEvent], int]:
+    """Keep only events the five-class product taxonomy can score.
+
+    Clave is not a product class, so it is dropped before scoring instead of
+    becoming an accidental sixth class in the macro F1.  The number of dropped
+    events is returned so the exclusion stays visible in the report.
+    """
+
+    kept = [event for event in events if event.instrument in FIVE_CLASS]
+    return kept, len(events) - len(kept)
+
+
 def ev(onset: float, instrument: str, velocity: int | None = None) -> ChartEvent:
     return ChartEvent(onset=round(onset, 6), instrument=instrument, velocity=velocity)
 
@@ -168,8 +180,18 @@ def build_report() -> dict[str, object]:
     oaf_naive = oaf_events(naive_order=True)
     adtof = adtof_events()
 
+    oaf_five, oaf_excluded = product_view(oaf)
+    oaf_naive_five, oaf_naive_excluded = product_view(oaf_naive)
+    adtof_five, adtof_excluded = product_view(adtof)
     five_class = {
-        "tracks": _tracks(reference, {"oaf": oaf, "oaf_naive_pitch_order": oaf_naive, "adtof": adtof}),
+        "tracks": _tracks(
+            reference,
+            {
+                "oaf": oaf_five,
+                "oaf_naive_pitch_order": oaf_naive_five,
+                "adtof": adtof_five,
+            },
+        ),
     }
     five_report = {
         view: _summary(score_view(five_class["tracks"], view, 0.05, taxonomy=FIVE_CLASS))
@@ -204,6 +226,12 @@ def build_report() -> dict[str, object]:
         "primary_tolerance_seconds": 0.05,
         "common_five_class": {
             "taxonomy": dict(sorted(FIVE_CLASS.items())),
+            "excluded_events": {
+                "oaf": oaf_excluded,
+                "oaf_naive_pitch_order": oaf_naive_excluded,
+                "adtof": adtof_excluded,
+                "why": "clave is not a product class, so it is dropped before macro F1",
+            },
             "views": five_report,
         },
         "detailed_disjoint_truth": {
