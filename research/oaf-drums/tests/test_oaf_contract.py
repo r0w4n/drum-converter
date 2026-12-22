@@ -5,10 +5,13 @@ Standard library only: no ONNX graph, audio download or model runtime.
 
 from __future__ import annotations
 
+import hashlib
 import math
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+import zipfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -16,6 +19,7 @@ sys.path.insert(0, str(HERE.parent.parent / "evaluation"))
 
 from compare_oaf_adtof import build_report, disjoint_reference, reference_events  # noqa: E402
 from run_onnx import _mib, peak_rss_bytes  # noqa: E402
+from verify_checkpoint import MANIFEST_MEMBER, verify_archive  # noqa: E402
 from oaf_contract import (  # noqa: E402
     AMBIGUOUS_INSTRUMENTS,
     ContractError,
@@ -248,6 +252,75 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(coverage["missing"], 1)
         self.assertEqual(coverage["oaf_events"], 16)
         self.assertAlmostEqual(coverage["fraction_present"], 15 / 16)
+
+
+class CheckpointProvenanceTests(unittest.TestCase):
+    def _archive(self, directory: str, payload: dict[str, bytes]) -> Path:
+        path = Path(directory) / "checkpoint.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, data in payload.items():
+                archive.writestr(name, data)
+        return path
+
+    def test_matching_archive_members_and_manifest_verify(self) -> None:
+        manifest = 'model_checkpoint_path: "model.ckpt-1"\n'
+        weights = b"weights"
+        payload = {MANIFEST_MEMBER: manifest.encode(), "model.ckpt-1.data": weights}
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._archive(directory, payload)
+            report = verify_archive(
+                path,
+                archive_size=path.stat().st_size,
+                archive_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                members={
+                    "model.ckpt-1.data": (
+                        len(weights),
+                        hashlib.sha256(weights).hexdigest(),
+                    )
+                },
+                manifest_text=manifest,
+                manifest_sha256=hashlib.sha256(manifest.encode()).hexdigest(),
+            )
+        self.assertTrue(report["verified"])
+        self.assertEqual(report["errors"], [])
+
+    def test_corrupted_member_and_manifest_are_reported(self) -> None:
+        manifest = 'model_checkpoint_path: "model.ckpt-1"\n'
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._archive(
+                directory,
+                {MANIFEST_MEMBER: b"tampered\n", "model.ckpt-1.data": b"weights"},
+            )
+            report = verify_archive(
+                path,
+                archive_size=path.stat().st_size,
+                archive_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                members={"model.ckpt-1.data": (7, "0" * 64)},
+                manifest_text=manifest,
+                manifest_sha256=hashlib.sha256(manifest.encode()).hexdigest(),
+            )
+        self.assertFalse(report["verified"])
+        self.assertFalse(report["manifest"]["verified"])
+        self.assertFalse(report["members"][0]["verified"])
+        self.assertTrue(any("model.ckpt-1.data SHA-256" in e for e in report["errors"]))
+
+    def test_unexpected_member_is_reported(self) -> None:
+        manifest = 'model_checkpoint_path: "model.ckpt-1"\n'
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._archive(
+                directory,
+                {MANIFEST_MEMBER: manifest.encode(), "extra.bin": b"x"},
+            )
+            report = verify_archive(
+                path,
+                archive_size=path.stat().st_size,
+                archive_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                members={},
+                manifest_text=manifest,
+                manifest_sha256=hashlib.sha256(manifest.encode()).hexdigest(),
+            )
+        self.assertFalse(report["verified"])
+        self.assertIn("unexpected member extra.bin", report["errors"])
 
 
 if __name__ == "__main__":

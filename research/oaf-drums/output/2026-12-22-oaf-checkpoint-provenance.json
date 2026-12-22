@@ -1,0 +1,55 @@
+{
+  "archive": {
+    "bytes": 25658703,
+    "expected_bytes": 25658703,
+    "expected_sha256": "09765ae0ff19c7d769a3c20e158eba3b9cd279429b02e498b1e911d16f82e2c0",
+    "sha256": "09765ae0ff19c7d769a3c20e158eba3b9cd279429b02e498b1e911d16f82e2c0",
+    "verified": true
+  },
+  "errors": [],
+  "limitations": [
+    "The archive was downloaded to a temporary directory and is not committed.",
+    "Hashes prove byte identity of the pinned payload, not its accuracy or licence.",
+    "The ONNX export is a separate artifact; this report does not reproduce it."
+  ],
+  "manifest": {
+    "model_checkpoint_path": "model.ckpt-569400",
+    "name": "checkpoint",
+    "sha256": "c4afc7e992f63a290fc9b061bc36582eb08db5f4c10f8b79971982217f039a2b",
+    "verified": true
+  },
+  "members": [
+    {
+      "bytes": 27793012,
+      "name": "model.ckpt-569400.data-00000-of-00001",
+      "sha256": "6312cd6f8e29ee6f21f4a763822d554f46393e0e336812ba4a8cb324d2e8b0b5",
+      "verified": true
+    },
+    {
+      "bytes": 2713,
+      "name": "model.ckpt-569400.index",
+      "sha256": "475ca21993e102d52e2e6c7066b598b9b9e9a097bfb2fa6b770d40eedaa6139a",
+      "verified": true
+    },
+    {
+      "bytes": 3640417,
+      "name": "model.ckpt-569400.meta",
+      "sha256": "e36105b27c17f2367292682df825b8ad16eb887ccad465bbb5ddf955ef75d422",
+      "verified": true
+    }
+  ],
+  "rights": {
+    "checkpoint_archive_license": "not stated in the archive",
+    "egmd_data_license": "CC BY 4.0",
+    "magenta_code_license": "Apache-2.0",
+    "note": "The Magenta code licence does not establish checkpoint weight redistribution rights. E-GMD's CC BY 4.0 covers the data, not the weights. This remains a documented rights limitation, not clearance.",
+    "weight_redistribution_cleared": false
+  },
+  "schema": 1,
+  "source": {
+    "archive_url": "https://storage.googleapis.com/magentadata/models/onsets_frames_transcription/e-gmd_checkpoint.zip",
+    "documented_in": "https://github.com/magenta/magenta/blob/c15687ebd1c1cc12658cd468c737d3c24c02b918/magenta/models/onsets_frames_transcription/README.md",
+    "magenta_commit": "c15687ebd1c1cc12658cd468c737d3c24c02b918"
+  },
+  "verified": true
+}
