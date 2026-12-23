@@ -99,9 +99,10 @@ def test_silence_and_zero_denominators_are_explicit(report):
     assert silence["zero_denominator"] is True
     assert "zero denominator" in silence["backing_si_sdr_reason"]
 
-    # The legacy metric returns +inf for an all-zero estimate. The control
-    # reports it as unscored while preserving the legacy value for comparison.
-    assert silence["benchmark_metrics"]["drumless_si_sdr"] == "inf"
+    # The legacy metric returns -inf for an all-zero estimate (it must never
+    # look perfect). The control reports it as unscored while preserving the
+    # legacy value for comparison.
+    assert silence["benchmark_metrics"]["drumless_si_sdr"] == "-inf"
     assert explicit_si_sdr([1.0, 1.0], [0.0, 0.0]) == (
         None,
         "silent estimate (zero denominator)",

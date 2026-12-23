@@ -152,17 +152,17 @@
       "backing_si_sdr": null,
       "backing_si_sdr_reason": "silent estimate (zero denominator)",
       "benchmark_metrics": {
-        "drumless_si_sdr": "inf",
-        "drums_si_sdr": "inf",
+        "drumless_si_sdr": "-inf",
+        "drums_si_sdr": "-inf",
         "non_drum_damage_lsd_db": 56.394582,
-        "non_drum_damage_si_sdr": "inf",
+        "non_drum_damage_si_sdr": "-inf",
         "per_stem_sdr": {
           "drumless": 0.0,
           "drums": 0.0
         },
         "per_stem_si_sdr": {
-          "drumless": "inf",
-          "drums": "inf"
+          "drumless": "-inf",
+          "drums": "-inf"
         },
         "residual_drums_db": "-inf"
       },
