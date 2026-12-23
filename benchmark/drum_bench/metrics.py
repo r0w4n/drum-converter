@@ -218,10 +218,12 @@ def si_sdr(reference: np.ndarray, estimate: np.ndarray) -> float | None:
     noise = estimate - target
     target_energy = float(np.dot(target, target))
     noise_energy = float(np.dot(noise, noise))
-    if noise_energy <= _EPS:
-        return float("inf")
+    # Check the degenerate target first: an all-zero estimate has both energies
+    # zero and must score as worst, not as a perfect (noise-free) estimate.
     if target_energy <= _EPS:
         return float("-inf")
+    if noise_energy <= _EPS:
+        return float("inf")
     return float(10.0 * math.log10(target_energy / noise_energy))
 
 

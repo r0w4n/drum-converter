@@ -76,6 +76,8 @@ def test_transcription_empty_cases():
 
 
 def test_si_sdr_and_sdr_hand_computed():
+    # A silent estimate must never score as a perfect estimate.
+    assert si_sdr([1.0, 2.0], [0.0, 0.0]) == -math.inf
     assert si_sdr([1.0, 1.0], [1.0, 1.0]) == math.inf
     assert si_sdr([0.0, 0.0], [1.0, 1.0]) is None
     # alpha=0.5, target=[.5,.5], noise=[.5,-.5] -> 0 dB
