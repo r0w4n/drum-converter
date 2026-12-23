@@ -154,6 +154,32 @@ detector precision/recall, onset-time error, instrument agreement, and an
 additive attribution of the oracle-versus-matched MAE gap. See
 `docs/research/records/2026-12-16-velocity-matched-adtof-production.md`.
 
+## Dynamics comparison and blind trial (issue #165)
+
+`run_dynamics.py` compares fixed 100, the calibrated energy heuristic and the
+per-instrument learned estimator on oracle, matched and common-support views,
+runs the missing-hit, class-confusion, swapped-dynamics and soft-drop checks, and
+renders level-matched blind audition pairs whose notes, samples and timing are
+identical while only velocity differs. The default run is a deterministic
+fixture that exercises the contract offline; fixture numbers are not dataset
+evidence.
+
+```bash
+BASE=$RUNNER_TEMP/velocity
+"$BASE/venv/bin/python" research/velocity/run_dynamics.py \
+  --output research/velocity/results/velocity-dynamics.json \
+  --markdown research/velocity/results/velocity-dynamics.md \
+  --audition-dir "$BASE/audition" \
+  --audition-key research/velocity/results/velocity-dynamics-audition-key.json
+```
+
+The audition WAVs go to `$BASE/audition` (never committed); the blinded key is
+written separately to `research/velocity/results/velocity-dynamics-audition-key.json`.
+When a real feature cache exists, add `--cache <features.json>` (and optionally
+`--metadata <recordings.json>` with `performance_id`/`session` for GMD/E-GMD
+grouping) to score it. The matched real view still needs ADTOF events and lives
+in `run_matched.py`.
+
 ## Tests
 
 ```bash

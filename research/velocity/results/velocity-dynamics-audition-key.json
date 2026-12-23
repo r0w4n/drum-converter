@@ -1,0 +1,89 @@
+{
+  "chart_sha256": "d4728519ff84ac00f966681ceacd25db505031c1e244fd5422993a7e01b1270f",
+  "pairs": [
+    {
+      "a": "variant",
+      "b": "reference",
+      "pair": "pair-00",
+      "reference_gain_db": -4.681473963068489,
+      "reference_velocity": {
+        "max": 118,
+        "mean": 73.9047619047619,
+        "min": 22
+      },
+      "source": "compress",
+      "timing": {
+        "count_equal": true,
+        "events_reference": 42,
+        "events_variant": 42,
+        "instruments_equal": true,
+        "max_onset_delta_s": 0.0,
+        "onsets_equal": true,
+        "velocities_equal": false
+      },
+      "variant_gain_db": -3.918076350299117,
+      "variant_velocity": {
+        "max": 98,
+        "mean": 75.95238095238095,
+        "min": 50
+      }
+    },
+    {
+      "a": "variant",
+      "b": "reference",
+      "pair": "pair-01",
+      "reference_gain_db": -4.681473963068489,
+      "reference_velocity": {
+        "max": 118,
+        "mean": 73.9047619047619,
+        "min": 22
+      },
+      "source": "expand",
+      "timing": {
+        "count_equal": true,
+        "events_reference": 42,
+        "events_variant": 42,
+        "instruments_equal": true,
+        "max_onset_delta_s": 0.0,
+        "onsets_equal": true,
+        "velocities_equal": false
+      },
+      "variant_gain_db": -5.3152224477410375,
+      "variant_velocity": {
+        "max": 127,
+        "mean": 71.88095238095238,
+        "min": 1
+      }
+    },
+    {
+      "a": "variant",
+      "b": "reference",
+      "pair": "pair-02",
+      "reference_gain_db": -4.681473963068489,
+      "reference_velocity": {
+        "max": 118,
+        "mean": 73.9047619047619,
+        "min": 22
+      },
+      "source": "invert",
+      "timing": {
+        "count_equal": true,
+        "events_reference": 42,
+        "events_variant": 42,
+        "instruments_equal": true,
+        "max_onset_delta_s": 0.0,
+        "onsets_equal": true,
+        "velocities_equal": false
+      },
+      "variant_gain_db": 0.06400987783116818,
+      "variant_velocity": {
+        "max": 106,
+        "mean": 54.095238095238095,
+        "min": 10
+      }
+    }
+  ],
+  "schema_version": 1,
+  "seed": 0,
+  "target_dbfs": -20.0
+}

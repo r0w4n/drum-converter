@@ -1,0 +1,2083 @@
+{
+  "audition": {
+    "key": {
+      "chart_sha256": "d4728519ff84ac00f966681ceacd25db505031c1e244fd5422993a7e01b1270f",
+      "pairs": [
+        {
+          "a": "variant",
+          "b": "reference",
+          "pair": "pair-00",
+          "reference_gain_db": -4.681473963068489,
+          "reference_velocity": {
+            "max": 118,
+            "mean": 73.9047619047619,
+            "min": 22
+          },
+          "source": "compress",
+          "timing": {
+            "count_equal": true,
+            "events_reference": 42,
+            "events_variant": 42,
+            "instruments_equal": true,
+            "max_onset_delta_s": 0.0,
+            "onsets_equal": true,
+            "velocities_equal": false
+          },
+          "variant_gain_db": -3.918076350299117,
+          "variant_velocity": {
+            "max": 98,
+            "mean": 75.95238095238095,
+            "min": 50
+          }
+        },
+        {
+          "a": "variant",
+          "b": "reference",
+          "pair": "pair-01",
+          "reference_gain_db": -4.681473963068489,
+          "reference_velocity": {
+            "max": 118,
+            "mean": 73.9047619047619,
+            "min": 22
+          },
+          "source": "expand",
+          "timing": {
+            "count_equal": true,
+            "events_reference": 42,
+            "events_variant": 42,
+            "instruments_equal": true,
+            "max_onset_delta_s": 0.0,
+            "onsets_equal": true,
+            "velocities_equal": false
+          },
+          "variant_gain_db": -5.3152224477410375,
+          "variant_velocity": {
+            "max": 127,
+            "mean": 71.88095238095238,
+            "min": 1
+          }
+        },
+        {
+          "a": "variant",
+          "b": "reference",
+          "pair": "pair-02",
+          "reference_gain_db": -4.681473963068489,
+          "reference_velocity": {
+            "max": 118,
+            "mean": 73.9047619047619,
+            "min": 22
+          },
+          "source": "invert",
+          "timing": {
+            "count_equal": true,
+            "events_reference": 42,
+            "events_variant": 42,
+            "instruments_equal": true,
+            "max_onset_delta_s": 0.0,
+            "onsets_equal": true,
+            "velocities_equal": false
+          },
+          "variant_gain_db": 0.06400987783116818,
+          "variant_velocity": {
+            "max": 106,
+            "mean": 54.095238095238095,
+            "min": 10
+          }
+        }
+      ],
+      "schema_version": 1,
+      "seed": 0,
+      "target_dbfs": -20.0
+    },
+    "manifest": {
+      "audio_committed": false,
+      "audio_location": "/tmp/opencode/velocity-dynamics-audition",
+      "files": {
+        "pair-00-A.wav": {
+          "bytes_estimate": 133004,
+          "rms_dbfs": -20.000000001734627,
+          "samples": 66480,
+          "seconds": 4.155
+        },
+        "pair-00-B.wav": {
+          "bytes_estimate": 133004,
+          "rms_dbfs": -19.999999996741128,
+          "samples": 66480,
+          "seconds": 4.155
+        },
+        "pair-01-A.wav": {
+          "bytes_estimate": 133004,
+          "rms_dbfs": -20.00000000188396,
+          "samples": 66480,
+          "seconds": 4.155
+        },
+        "pair-01-B.wav": {
+          "bytes_estimate": 133004,
+          "rms_dbfs": -19.999999996741128,
+          "samples": 66480,
+          "seconds": 4.155
+        },
+        "pair-02-A.wav": {
+          "bytes_estimate": 133004,
+          "rms_dbfs": -20.00000000793105,
+          "samples": 66480,
+          "seconds": 4.155
+        },
+        "pair-02-B.wav": {
+          "bytes_estimate": 133004,
+          "rms_dbfs": -19.999999996741128,
+          "samples": 66480,
+          "seconds": 4.155
+        }
+      },
+      "instrument_counts": {
+        "crash": 1,
+        "hihat": 16,
+        "kick": 4,
+        "ride": 2,
+        "snare": 16,
+        "tom": 3
+      },
+      "notes": 42,
+      "runtime_seconds": 0.006244223999999576,
+      "sample_rate": 16000,
+      "total_bytes_estimate": 798024
+    }
+  },
+  "baseline_snapshot": {
+    "constant_matched_mae": 37.86707983011181,
+    "heuristic_matched_mae": 23.5683927514444,
+    "learned_minus_constant": -22.434865166711518,
+    "learned_minus_heuristic": -8.136178088044105,
+    "learned_per_instrument_matched_mae": 15.432214663400295,
+    "learned_shared_matched_mae": 17.172214533241174,
+    "matched_support": 23074,
+    "source": "research/velocity/results/velocity-adtof-matched.json",
+    "split": "held-out",
+    "tolerance_s": 0.05
+  },
+  "evidence_kind": "deterministic-contract-fixture",
+  "fixture": {
+    "estimators": [
+      "fixed_100",
+      "calibrated_energy",
+      "learned_per_instrument"
+    ],
+    "note": "hand-shaped predictions exercise the metrics; they are not model evidence",
+    "onsets": 240
+  },
+  "limitations": [
+    "Fixture predictions are hand-shaped to exercise the metrics; no dataset or model quality is claimed.",
+    "GMD/E-GMD audio, MIDI and E-GMD metadata were not available, so the real oracle, matched and common-support comparison is unmeasured.",
+    "MIDI velocity is the performer's or renderer's MIDI value, not measured acoustic force; nothing here infers acoustic truth from a mastered record.",
+    "The audition WAVs are synthetic sample renderings, not recorded drums; listening evidence belongs outside PR acceptance.",
+    "Browser playback, latency and memory of the audition set were not measured; only offline render bytes and runtime are reported."
+  ],
+  "real_data_status": "unmeasured",
+  "robustness": {
+    "class_confusion": {
+      "agreed": 210,
+      "agreement": 0.875,
+      "confusion_truth_by_predicted": {
+        "crash": {
+          "crash": 47,
+          "hihat": 0,
+          "kick": 0,
+          "ride": 0,
+          "snare": 0,
+          "tom": 3
+        },
+        "hihat": {
+          "crash": 0,
+          "hihat": 30,
+          "kick": 0,
+          "ride": 0,
+          "snare": 0,
+          "tom": 8
+        },
+        "kick": {
+          "crash": 0,
+          "hihat": 0,
+          "kick": 35,
+          "ride": 0,
+          "snare": 0,
+          "tom": 6
+        },
+        "ride": {
+          "crash": 0,
+          "hihat": 0,
+          "kick": 0,
+          "ride": 35,
+          "snare": 0,
+          "tom": 8
+        },
+        "snare": {
+          "crash": 0,
+          "hihat": 0,
+          "kick": 0,
+          "ride": 0,
+          "snare": 25,
+          "tom": 5
+        },
+        "tom": {
+          "crash": 0,
+          "hihat": 0,
+          "kick": 0,
+          "ride": 0,
+          "snare": 0,
+          "tom": 38
+        }
+      },
+      "n": 240
+    },
+    "missing_hits": {
+      "common_support": 178,
+      "common_support_fraction": 0.7416666666666667,
+      "estimators": {
+        "calibrated_energy": {
+          "accent_ordering": {
+            "accuracy": 0.9025785443984863,
+            "correct": 20512,
+            "min_gap": 10.0,
+            "pairs": 22726,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": null,
+          "common_support_mae": 5.002610812476099,
+          "coverage": 0.9541666666666667,
+          "mae_available": 4.922559369980454,
+          "pearson_available": 0.9849737211513494,
+          "per_class": {
+            "crash": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 29,
+                "-20..-10": 5,
+                "0..10": 12,
+                "10..20": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 50
+            },
+            "hihat": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 9,
+                "0..10": 24,
+                "10..20": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            },
+            "kick": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 23,
+                "-20..-10": 5,
+                "0..10": 9,
+                "10..20": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 41
+            },
+            "ride": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 18,
+                "0..10": 22,
+                "10..20": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 43
+            },
+            "snare": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 12,
+                "-20..-10": 1,
+                "0..10": 16
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 30
+            },
+            "tom": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 20,
+                "-20..-10": 1,
+                "0..10": 13,
+                "10..20": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            }
+          },
+          "rmse_available": 6.056167481412491,
+          "support_available": 229
+        },
+        "fixed_100": {
+          "accent_ordering": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "min_gap": 10.0,
+            "pairs": 22726,
+            "sampled": false,
+            "ties": 22726
+          },
+          "class_agreement": null,
+          "common_support_mae": 26.223927513458936,
+          "coverage": 1.0,
+          "mae_available": 27.1419936517206,
+          "pearson_available": null,
+          "per_class": {
+            "crash": {
+              "bias": 11.897406826014587,
+              "histogram": {
+                "-10..0": 9,
+                "-20..-10": 5,
+                "-30..-20": 3,
+                "0..10": 12,
+                "10..20": 6,
+                "20..30": 5,
+                "30..40": 5,
+                "40..50": 1,
+                "80..90": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": 19.676949494660406,
+              "pearson": null,
+              "rmse": 28.5879012922328,
+              "support": 50
+            },
+            "hihat": {
+              "bias": 45.00783205430088,
+              "histogram": {
+                "10..20": 3,
+                "20..30": 4,
+                "30..40": 7,
+                "40..50": 8,
+                "50..60": 10,
+                "60..70": 4,
+                "70..80": 1,
+                "80..90": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 45.00783205430088,
+              "pearson": null,
+              "rmse": 47.58574222907208,
+              "support": 38
+            },
+            "kick": {
+              "bias": 6.427415034364718,
+              "histogram": {
+                "-10..0": 11,
+                "-20..-10": 5,
+                "-30..-20": 3,
+                "0..10": 11,
+                "10..20": 3,
+                "20..30": 3,
+                "30..40": 1,
+                "60..70": 1,
+                "80..90": 3
+              },
+              "histogram_out_of_range": 0,
+              "mae": 16.455746343867677,
+              "pearson": null,
+              "rmse": 27.035982028944414,
+              "support": 41
+            },
+            "ride": {
+              "bias": 26.56337514575747,
+              "histogram": {
+                "-10..0": 2,
+                "-30..-20": 1,
+                "0..10": 7,
+                "10..20": 3,
+                "20..30": 12,
+                "30..40": 8,
+                "40..50": 5,
+                "50..60": 4,
+                "60..70": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 27.925455023091367,
+              "pearson": null,
+              "rmse": 32.44231949247851,
+              "support": 43
+            },
+            "snare": {
+              "bias": 22.526131612505928,
+              "histogram": {
+                "-10..0": 3,
+                "-30..-20": 2,
+                "0..10": 2,
+                "10..20": 7,
+                "20..30": 8,
+                "30..40": 3,
+                "40..50": 1,
+                "50..60": 1,
+                "60..70": 1,
+                "80..90": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": 27.462207419231856,
+              "pearson": null,
+              "rmse": 33.867496087695855,
+              "support": 30
+            },
+            "tom": {
+              "bias": 26.333413009328755,
+              "histogram": {
+                "-10..0": 4,
+                "-20..-10": 2,
+                "-30..-20": 1,
+                "0..10": 6,
+                "10..20": 4,
+                "20..30": 7,
+                "30..40": 6,
+                "40..50": 2,
+                "70..80": 1,
+                "80..90": 5
+              },
+              "histogram_out_of_range": 0,
+              "mae": 29.489131446000812,
+              "pearson": null,
+              "rmse": 38.4809703832686,
+              "support": 38
+            }
+          },
+          "rmse_available": 34.92952183841277,
+          "support_available": 240
+        },
+        "learned_per_instrument": {
+          "accent_ordering": {
+            "accuracy": 0.6049898794332482,
+            "correct": 13749,
+            "min_gap": 10.0,
+            "pairs": 22726,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": null,
+          "common_support_mae": 3.114137182678117,
+          "coverage": 0.775,
+          "mae_available": 3.108395282555659,
+          "pearson_available": 0.9937575889000868,
+          "per_class": {
+            "crash": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 25,
+                "-20..-10": 1,
+                "0..10": 9
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 50
+            },
+            "hihat": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 16,
+                "0..10": 16
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            },
+            "kick": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 29,
+                "0..10": 5
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 41
+            },
+            "ride": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 22,
+                "0..10": 12
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 43
+            },
+            "snare": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 18,
+                "0..10": 3
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 30
+            },
+            "tom": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 22,
+                "-20..-10": 1,
+                "0..10": 7
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            }
+          },
+          "rmse_available": 3.883085732876829,
+          "support_available": 186
+        }
+      },
+      "onsets": 240,
+      "view": "missing_hits"
+    },
+    "soft_drop_predictor": {
+      "coverage": 0.9,
+      "estimator": "fixed_100",
+      "kept": 216,
+      "mae_all_available": 27.1419936517206,
+      "mae_change": -5.277693791163621,
+      "mae_kept": 21.86429986055698,
+      "threshold": 40.0,
+      "total": 240
+    },
+    "swapped_dynamics": {
+      "estimators": {
+        "calibrated_energy": {
+          "mae_original": 4.922559369980454,
+          "mae_swapped_truth": 17.63094320306771
+        },
+        "fixed_100": {
+          "mae_original": 27.1419936517206,
+          "mae_swapped_truth": 27.1419936517206
+        },
+        "learned_per_instrument": {
+          "mae_original": 3.1129204934816483,
+          "mae_swapped_truth": 18.455400344117805
+        }
+      },
+      "pairs": 20
+    }
+  },
+  "schema_version": 1,
+  "seed": 0,
+  "target": "per-onset MIDI velocity 1-127; MIDI-derived truth only",
+  "views": {
+    "common_support": {
+      "common_support": 221,
+      "common_support_fraction": 1.0,
+      "estimators": {
+        "calibrated_energy": {
+          "accent_ordering": {
+            "accuracy": 0.995048988951428,
+            "correct": 19093,
+            "min_gap": 10.0,
+            "pairs": 19188,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": {
+            "agreed": 207,
+            "agreement": 0.9366515837104072,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 45,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 1,
+                "hihat": 33,
+                "kick": 0,
+                "ride": 1,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 37,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 36,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 2,
+                "kick": 0,
+                "ride": 0,
+                "snare": 23,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 2,
+                "tom": 33
+              }
+            },
+            "n": 221
+          },
+          "common_support_mae": 4.984654653662212,
+          "coverage": 1.0,
+          "mae_available": 4.984654653662212,
+          "pearson_available": 0.9846852561531307,
+          "per_class": {
+            "crash": {
+              "bias": -2.4009322940229447,
+              "histogram": {
+                "-10..0": 29,
+                "-20..-10": 5,
+                "0..10": 11,
+                "10..20": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": 4.943845337667676,
+              "pearson": 0.9843297555633702,
+              "rmse": 6.167371327052117,
+              "support": 47
+            },
+            "hihat": {
+              "bias": 4.1020035581287795,
+              "histogram": {
+                "-10..0": 9,
+                "0..10": 22,
+                "10..20": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": 5.27663905615686,
+              "pearson": 0.9443900769018262,
+              "rmse": 6.573043366876912,
+              "support": 35
+            },
+            "kick": {
+              "bias": -2.9912997965033283,
+              "histogram": {
+                "-10..0": 23,
+                "-20..-10": 5,
+                "0..10": 9,
+                "10..20": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 6.172578604877829,
+              "pearson": 0.9864119775419848,
+              "rmse": 7.144170749825945,
+              "support": 38
+            },
+            "ride": {
+              "bias": 1.3305395469917487,
+              "histogram": {
+                "-10..0": 17,
+                "0..10": 22,
+                "10..20": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 4.099255925752241,
+              "pearson": 0.9744206409308356,
+              "rmse": 4.783148646324391,
+              "support": 40
+            },
+            "snare": {
+              "bias": 0.6949154271590914,
+              "histogram": {
+                "-10..0": 9,
+                "-20..-10": 1,
+                "0..10": 15
+              },
+              "histogram_out_of_range": 0,
+              "mae": 4.352676953199397,
+              "pearson": 0.9855528860260802,
+              "rmse": 5.129977588397757,
+              "support": 25
+            },
+            "tom": {
+              "bias": 0.44417502516283214,
+              "histogram": {
+                "-10..0": 20,
+                "-20..-10": 1,
+                "0..10": 13,
+                "10..20": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": 4.922789799390165,
+              "pearson": 0.985524501707721,
+              "rmse": 6.3688953288939665,
+              "support": 36
+            }
+          },
+          "rmse_available": 6.118251450834316,
+          "support_available": 221
+        },
+        "fixed_100": {
+          "accent_ordering": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "min_gap": 10.0,
+            "pairs": 19188,
+            "sampled": false,
+            "ties": 19188
+          },
+          "class_agreement": {
+            "agreed": 207,
+            "agreement": 0.9366515837104072,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 45,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 1,
+                "hihat": 33,
+                "kick": 0,
+                "ride": 1,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 37,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 36,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 2,
+                "kick": 0,
+                "ride": 0,
+                "snare": 23,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 2,
+                "tom": 33
+              }
+            },
+            "n": 221
+          },
+          "common_support_mae": 26.441088287248654,
+          "coverage": 1.0,
+          "mae_available": 26.441088287248654,
+          "pearson_available": null,
+          "per_class": {
+            "crash": {
+              "bias": 11.30782956519936,
+              "histogram": {
+                "-10..0": 9,
+                "-20..-10": 5,
+                "-30..-20": 3,
+                "0..10": 12,
+                "10..20": 4,
+                "20..30": 4,
+                "30..40": 5,
+                "40..50": 1,
+                "80..90": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": 19.583938787162996,
+              "pearson": null,
+              "rmse": 28.971648335745055,
+              "support": 47
+            },
+            "hihat": {
+              "bias": 43.685221709504276,
+              "histogram": {
+                "10..20": 3,
+                "20..30": 4,
+                "30..40": 7,
+                "40..50": 7,
+                "50..60": 9,
+                "60..70": 4,
+                "70..80": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 43.685221709504276,
+              "pearson": null,
+              "rmse": 46.09433860246957,
+              "support": 35
+            },
+            "kick": {
+              "bias": 6.505171933404374,
+              "histogram": {
+                "-10..0": 11,
+                "-20..-10": 4,
+                "-30..-20": 3,
+                "0..10": 11,
+                "10..20": 2,
+                "20..30": 2,
+                "30..40": 1,
+                "60..70": 1,
+                "80..90": 3
+              },
+              "histogram_out_of_range": 0,
+              "mae": 16.52601775455727,
+              "pearson": null,
+              "rmse": 27.717135343107508,
+              "support": 38
+            },
+            "ride": {
+              "bias": 26.205270006476688,
+              "histogram": {
+                "-10..0": 2,
+                "-30..-20": 1,
+                "0..10": 6,
+                "10..20": 3,
+                "20..30": 11,
+                "30..40": 8,
+                "40..50": 5,
+                "50..60": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": 27.669505874610632,
+              "pearson": null,
+              "rmse": 31.92525159885538,
+              "support": 40
+            },
+            "snare": {
+              "bias": 19.249430147791244,
+              "histogram": {
+                "-10..0": 3,
+                "-30..-20": 2,
+                "0..10": 2,
+                "10..20": 5,
+                "20..30": 7,
+                "30..40": 3,
+                "40..50": 1,
+                "50..60": 1,
+                "80..90": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 25.172721115862352,
+              "pearson": null,
+              "rmse": 30.29902039978393,
+              "support": 25
+            },
+            "tom": {
+              "bias": 25.279121958470643,
+              "histogram": {
+                "-10..0": 4,
+                "-20..-10": 2,
+                "-30..-20": 1,
+                "0..10": 6,
+                "10..20": 3,
+                "20..30": 7,
+                "30..40": 6,
+                "40..50": 2,
+                "80..90": 5
+              },
+              "histogram_out_of_range": 0,
+              "mae": 28.610158086068925,
+              "pearson": null,
+              "rmse": 37.37593747552981,
+              "support": 36
+            }
+          },
+          "rmse_available": 34.10239811968176,
+          "support_available": 221
+        },
+        "learned_per_instrument": {
+          "accent_ordering": {
+            "accuracy": 0.9996873045653534,
+            "correct": 19182,
+            "min_gap": 10.0,
+            "pairs": 19188,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": {
+            "agreed": 207,
+            "agreement": 0.9366515837104072,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 45,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 1,
+                "hihat": 33,
+                "kick": 0,
+                "ride": 1,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 37,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 36,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 2,
+                "kick": 0,
+                "ride": 0,
+                "snare": 23,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 2,
+                "tom": 33
+              }
+            },
+            "n": 221
+          },
+          "common_support_mae": 3.1157867348775548,
+          "coverage": 1.0,
+          "mae_available": 3.1157867348775548,
+          "pearson_available": 0.9935726245794442,
+          "per_class": {
+            "crash": {
+              "bias": -2.6638397098966276,
+              "histogram": {
+                "-10..0": 37,
+                "-20..-10": 1,
+                "0..10": 9
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.310622461318447,
+              "pearson": 0.9933681980044736,
+              "rmse": 4.066415096666894,
+              "support": 47
+            },
+            "hihat": {
+              "bias": -0.5953029790900601,
+              "histogram": {
+                "-10..0": 20,
+                "0..10": 15
+              },
+              "histogram_out_of_range": 0,
+              "mae": 2.296859525483144,
+              "pearson": 0.9825893320814875,
+              "rmse": 2.8325880596983612,
+              "support": 35
+            },
+            "kick": {
+              "bias": -2.7620309879447307,
+              "histogram": {
+                "-10..0": 31,
+                "0..10": 7
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.5655762627829173,
+              "pearson": 0.9949949074190239,
+              "rmse": 4.172872109867579,
+              "support": 38
+            },
+            "ride": {
+              "bias": -1.9370635720615739,
+              "histogram": {
+                "-10..0": 29,
+                "0..10": 11
+              },
+              "histogram_out_of_range": 0,
+              "mae": 2.989962072743614,
+              "pearson": 0.985543451064262,
+              "rmse": 3.665050990372655,
+              "support": 40
+            },
+            "snare": {
+              "bias": -2.8740065638343855,
+              "histogram": {
+                "-10..0": 22,
+                "0..10": 3
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.1667522913953245,
+              "pearson": 0.9930904655558697,
+              "rmse": 4.066379506425066,
+              "support": 25
+            },
+            "tom": {
+              "bias": -2.419843650859758,
+              "histogram": {
+                "-10..0": 26,
+                "-20..-10": 1,
+                "0..10": 9
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.2872316987134464,
+              "pearson": 0.9936734637011776,
+              "rmse": 4.155623403040519,
+              "support": 36
+            }
+          },
+          "rmse_available": 3.8595676394124556,
+          "support_available": 221
+        }
+      },
+      "onsets": 221,
+      "view": "common_support"
+    },
+    "detector": {
+      "detected": 177,
+      "false_positives": 29,
+      "matched": 148,
+      "misses": 92,
+      "note": "simulated fixture detector; not a measured transcription result",
+      "precision": 0.8361581920903954,
+      "recall": 0.6166666666666667,
+      "truth": 240
+    },
+    "matched": {
+      "common_support": 138,
+      "common_support_fraction": 0.9324324324324325,
+      "estimators": {
+        "calibrated_energy": {
+          "accent_ordering": {
+            "accuracy": 0.9116324298043029,
+            "correct": 7500,
+            "min_gap": 10.0,
+            "pairs": 8227,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": {
+            "agreed": 138,
+            "agreement": 0.9324324324324325,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 37,
+                "hihat": 0,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 0,
+                "hihat": 16,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 25,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 23,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 15,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 1,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 1,
+                "tom": 22
+              }
+            },
+            "n": 148
+          },
+          "common_support_mae": 4.95404505484809,
+          "coverage": 0.9594594594594594,
+          "mae_available": 4.853799423452149,
+          "pearson_available": 0.9781506187677516,
+          "per_class": {
+            "crash": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 25,
+                "-20..-10": 4,
+                "0..10": 8
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            },
+            "hihat": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 5,
+                "0..10": 8,
+                "10..20": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 16
+            },
+            "kick": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 16,
+                "-20..-10": 5,
+                "0..10": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 26
+            },
+            "ride": {
+              "bias": 0.15364613136230393,
+              "histogram": {
+                "-10..0": 14,
+                "0..10": 13
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.8362714715696247,
+              "pearson": 0.9746814726969921,
+              "rmse": 4.3141866744108395,
+              "support": 27
+            },
+            "snare": {
+              "bias": 0.27057793371837846,
+              "histogram": {
+                "-10..0": 7,
+                "-20..-10": 1,
+                "0..10": 8
+              },
+              "histogram_out_of_range": 0,
+              "mae": 4.945530786579937,
+              "pearson": 0.9879663429914335,
+              "rmse": 5.682666776275186,
+              "support": 16
+            },
+            "tom": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 13,
+                "-20..-10": 1,
+                "0..10": 10
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 25
+            }
+          },
+          "rmse_available": 5.942297244007082,
+          "support_available": 142
+        },
+        "fixed_100": {
+          "accent_ordering": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "min_gap": 10.0,
+            "pairs": 8227,
+            "sampled": false,
+            "ties": 8227
+          },
+          "class_agreement": {
+            "agreed": 138,
+            "agreement": 0.9324324324324325,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 37,
+                "hihat": 0,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 0,
+                "hihat": 16,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 25,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 23,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 15,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 1,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 1,
+                "tom": 22
+              }
+            },
+            "n": 148
+          },
+          "common_support_mae": 19.510088721223408,
+          "coverage": 1.0,
+          "mae_available": 19.894816788919194,
+          "pearson_available": null,
+          "per_class": {
+            "crash": {
+              "bias": 3.573363555694017,
+              "histogram": {
+                "-10..0": 8,
+                "-20..-10": 5,
+                "-30..-20": 3,
+                "0..10": 11,
+                "10..20": 5,
+                "30..40": 5,
+                "40..50": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 13.627113475424236,
+              "pearson": null,
+              "rmse": 17.66617194821336,
+              "support": 38
+            },
+            "hihat": {
+              "bias": 44.30550884620169,
+              "histogram": {
+                "10..20": 2,
+                "20..30": 1,
+                "30..40": 4,
+                "40..50": 4,
+                "50..60": 1,
+                "60..70": 2,
+                "70..80": 1,
+                "80..90": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 44.30550884620169,
+              "pearson": null,
+              "rmse": 48.07565459891079,
+              "support": 16
+            },
+            "kick": {
+              "bias": -5.508528312259089,
+              "histogram": {
+                "-10..0": 10,
+                "-20..-10": 4,
+                "-30..-20": 3,
+                "0..10": 7,
+                "10..20": 1,
+                "20..30": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 9.012753628943333,
+              "pearson": null,
+              "rmse": 12.137909933420348,
+              "support": 26
+            },
+            "ride": {
+              "bias": 19.280602292751652,
+              "histogram": {
+                "-10..0": 2,
+                "-30..-20": 1,
+                "0..10": 6,
+                "10..20": 3,
+                "20..30": 10,
+                "30..40": 1,
+                "40..50": 2,
+                "50..60": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": 21.449840615913054,
+              "pearson": null,
+              "rmse": 25.955292203761406,
+              "support": 27
+            },
+            "snare": {
+              "bias": 13.753331484306514,
+              "histogram": {
+                "-10..0": 3,
+                "-30..-20": 2,
+                "10..20": 5,
+                "20..30": 3,
+                "30..40": 2,
+                "80..90": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 23.008473621917627,
+              "pearson": null,
+              "rmse": 28.98014561460551,
+              "support": 16
+            },
+            "tom": {
+              "bias": 16.818215952884287,
+              "histogram": {
+                "-10..0": 3,
+                "-20..-10": 2,
+                "-30..-20": 1,
+                "0..10": 5,
+                "10..20": 3,
+                "20..30": 5,
+                "30..40": 4,
+                "40..50": 1,
+                "80..90": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 21.444062488873268,
+              "pearson": null,
+              "rmse": 27.372702298181558,
+              "support": 25
+            }
+          },
+          "rmse_available": 26.384487119682532,
+          "support_available": 148
+        },
+        "learned_per_instrument": {
+          "accent_ordering": {
+            "accuracy": 0.9468822170900693,
+            "correct": 7790,
+            "min_gap": 10.0,
+            "pairs": 8227,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": {
+            "agreed": 138,
+            "agreement": 0.9324324324324325,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 37,
+                "hihat": 0,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 0,
+                "hihat": 16,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 25,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 23,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 15,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 1,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 1,
+                "tom": 22
+              }
+            },
+            "n": 148
+          },
+          "common_support_mae": 3.290837443695643,
+          "coverage": 0.972972972972973,
+          "mae_available": 3.285406779763823,
+          "pearson_available": 0.9909667169723254,
+          "per_class": {
+            "crash": {
+              "bias": -2.699943168299707,
+              "histogram": {
+                "-10..0": 29,
+                "-20..-10": 1,
+                "0..10": 8
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.499349784101709,
+              "pearson": 0.983158072886655,
+              "rmse": 4.190083996981035,
+              "support": 38
+            },
+            "hihat": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 9,
+                "0..10": 6
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 16
+            },
+            "kick": {
+              "bias": -3.289378765685197,
+              "histogram": {
+                "-10..0": 22,
+                "0..10": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.845814594442806,
+              "pearson": 0.9617852928235504,
+              "rmse": 4.432657249804522,
+              "support": 26
+            },
+            "ride": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 20,
+                "0..10": 6
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 27
+            },
+            "snare": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 13,
+                "0..10": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 16
+            },
+            "tom": {
+              "bias": -2.7875181104947844,
+              "histogram": {
+                "-10..0": 19,
+                "-20..-10": 1,
+                "0..10": 5
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.5888624087863423,
+              "pearson": 0.9868972918007989,
+              "rmse": 4.494261136074145,
+              "support": 25
+            }
+          },
+          "rmse_available": 4.058173812818209,
+          "support_available": 144
+        }
+      },
+      "onsets": 148,
+      "view": "matched"
+    },
+    "oracle": {
+      "common_support": 221,
+      "common_support_fraction": 0.9208333333333333,
+      "estimators": {
+        "calibrated_energy": {
+          "accent_ordering": {
+            "accuracy": 0.9025785443984863,
+            "correct": 20512,
+            "min_gap": 10.0,
+            "pairs": 22726,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": {
+            "agreed": 225,
+            "agreement": 0.9375,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 48,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 1,
+                "hihat": 36,
+                "kick": 0,
+                "ride": 1,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 40,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 39,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 2,
+                "kick": 0,
+                "ride": 0,
+                "snare": 28,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 1,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 2,
+                "tom": 34
+              }
+            },
+            "n": 240
+          },
+          "common_support_mae": 4.984654653662212,
+          "coverage": 0.9541666666666667,
+          "mae_available": 4.922559369980454,
+          "pearson_available": 0.9849737211513494,
+          "per_class": {
+            "crash": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 29,
+                "-20..-10": 5,
+                "0..10": 12,
+                "10..20": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 50
+            },
+            "hihat": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 9,
+                "0..10": 24,
+                "10..20": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            },
+            "kick": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 23,
+                "-20..-10": 5,
+                "0..10": 9,
+                "10..20": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 41
+            },
+            "ride": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 18,
+                "0..10": 22,
+                "10..20": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 43
+            },
+            "snare": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 12,
+                "-20..-10": 1,
+                "0..10": 16
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 30
+            },
+            "tom": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 20,
+                "-20..-10": 1,
+                "0..10": 13,
+                "10..20": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            }
+          },
+          "rmse_available": 6.056167481412491,
+          "support_available": 229
+        },
+        "fixed_100": {
+          "accent_ordering": {
+            "accuracy": 0.0,
+            "correct": 0,
+            "min_gap": 10.0,
+            "pairs": 22726,
+            "sampled": false,
+            "ties": 22726
+          },
+          "class_agreement": {
+            "agreed": 225,
+            "agreement": 0.9375,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 48,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 1,
+                "hihat": 36,
+                "kick": 0,
+                "ride": 1,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 40,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 39,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 2,
+                "kick": 0,
+                "ride": 0,
+                "snare": 28,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 1,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 2,
+                "tom": 34
+              }
+            },
+            "n": 240
+          },
+          "common_support_mae": 26.441088287248654,
+          "coverage": 1.0,
+          "mae_available": 27.1419936517206,
+          "pearson_available": null,
+          "per_class": {
+            "crash": {
+              "bias": 11.897406826014587,
+              "histogram": {
+                "-10..0": 9,
+                "-20..-10": 5,
+                "-30..-20": 3,
+                "0..10": 12,
+                "10..20": 6,
+                "20..30": 5,
+                "30..40": 5,
+                "40..50": 1,
+                "80..90": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": 19.676949494660406,
+              "pearson": null,
+              "rmse": 28.5879012922328,
+              "support": 50
+            },
+            "hihat": {
+              "bias": 45.00783205430088,
+              "histogram": {
+                "10..20": 3,
+                "20..30": 4,
+                "30..40": 7,
+                "40..50": 8,
+                "50..60": 10,
+                "60..70": 4,
+                "70..80": 1,
+                "80..90": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 45.00783205430088,
+              "pearson": null,
+              "rmse": 47.58574222907208,
+              "support": 38
+            },
+            "kick": {
+              "bias": 6.427415034364718,
+              "histogram": {
+                "-10..0": 11,
+                "-20..-10": 5,
+                "-30..-20": 3,
+                "0..10": 11,
+                "10..20": 3,
+                "20..30": 3,
+                "30..40": 1,
+                "60..70": 1,
+                "80..90": 3
+              },
+              "histogram_out_of_range": 0,
+              "mae": 16.455746343867677,
+              "pearson": null,
+              "rmse": 27.035982028944414,
+              "support": 41
+            },
+            "ride": {
+              "bias": 26.56337514575747,
+              "histogram": {
+                "-10..0": 2,
+                "-30..-20": 1,
+                "0..10": 7,
+                "10..20": 3,
+                "20..30": 12,
+                "30..40": 8,
+                "40..50": 5,
+                "50..60": 4,
+                "60..70": 1
+              },
+              "histogram_out_of_range": 0,
+              "mae": 27.925455023091367,
+              "pearson": null,
+              "rmse": 32.44231949247851,
+              "support": 43
+            },
+            "snare": {
+              "bias": 22.526131612505928,
+              "histogram": {
+                "-10..0": 3,
+                "-30..-20": 2,
+                "0..10": 2,
+                "10..20": 7,
+                "20..30": 8,
+                "30..40": 3,
+                "40..50": 1,
+                "50..60": 1,
+                "60..70": 1,
+                "80..90": 2
+              },
+              "histogram_out_of_range": 0,
+              "mae": 27.462207419231856,
+              "pearson": null,
+              "rmse": 33.867496087695855,
+              "support": 30
+            },
+            "tom": {
+              "bias": 26.333413009328755,
+              "histogram": {
+                "-10..0": 4,
+                "-20..-10": 2,
+                "-30..-20": 1,
+                "0..10": 6,
+                "10..20": 4,
+                "20..30": 7,
+                "30..40": 6,
+                "40..50": 2,
+                "70..80": 1,
+                "80..90": 5
+              },
+              "histogram_out_of_range": 0,
+              "mae": 29.489131446000812,
+              "pearson": null,
+              "rmse": 38.4809703832686,
+              "support": 38
+            }
+          },
+          "rmse_available": 34.92952183841277,
+          "support_available": 240
+        },
+        "learned_per_instrument": {
+          "accent_ordering": {
+            "accuracy": 0.9344363284343923,
+            "correct": 21236,
+            "min_gap": 10.0,
+            "pairs": 22726,
+            "sampled": false,
+            "ties": 0
+          },
+          "class_agreement": {
+            "agreed": 225,
+            "agreement": 0.9375,
+            "confusion_truth_by_predicted": {
+              "crash": {
+                "crash": 48,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "hihat": {
+                "crash": 1,
+                "hihat": 36,
+                "kick": 0,
+                "ride": 1,
+                "snare": 0,
+                "tom": 0
+              },
+              "kick": {
+                "crash": 0,
+                "hihat": 0,
+                "kick": 40,
+                "ride": 0,
+                "snare": 0,
+                "tom": 1
+              },
+              "ride": {
+                "crash": 0,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 39,
+                "snare": 0,
+                "tom": 3
+              },
+              "snare": {
+                "crash": 0,
+                "hihat": 2,
+                "kick": 0,
+                "ride": 0,
+                "snare": 28,
+                "tom": 0
+              },
+              "tom": {
+                "crash": 1,
+                "hihat": 1,
+                "kick": 0,
+                "ride": 0,
+                "snare": 2,
+                "tom": 34
+              }
+            },
+            "n": 240
+          },
+          "common_support_mae": 3.1157867348775548,
+          "coverage": 0.9666666666666667,
+          "mae_available": 3.1129204934816483,
+          "pearson_available": 0.9935082908822142,
+          "per_class": {
+            "crash": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 38,
+                "-20..-10": 1,
+                "0..10": 10
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 50
+            },
+            "hihat": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 20,
+                "0..10": 16
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 38
+            },
+            "kick": {
+              "bias": -2.6182048792509622,
+              "histogram": {
+                "-10..0": 33,
+                "0..10": 8
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.60034918473269,
+              "pearson": 0.9942016439754009,
+              "rmse": 4.174380556795214,
+              "support": 41
+            },
+            "ride": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 30,
+                "0..10": 12
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 43
+            },
+            "snare": {
+              "bias": NaN,
+              "histogram": {
+                "-10..0": 22,
+                "0..10": 4
+              },
+              "histogram_out_of_range": 0,
+              "mae": NaN,
+              "pearson": NaN,
+              "rmse": NaN,
+              "support": 30
+            },
+            "tom": {
+              "bias": -2.228896346651438,
+              "histogram": {
+                "-10..0": 27,
+                "-20..-10": 1,
+                "0..10": 10
+              },
+              "histogram_out_of_range": 0,
+              "mae": 3.179114687720444,
+              "pearson": 0.9939875460447543,
+              "rmse": 4.064128406424116,
+              "support": 38
+            }
+          },
+          "rmse_available": 3.851887876419479,
+          "support_available": 232
+        }
+      },
+      "onsets": 240,
+      "view": "oracle"
+    }
+  }
+}

@@ -202,6 +202,7 @@ SCNet remains **evaluation-only**: its records establish licence/provenance, an 
 | 2026-12-14 | [Velocity-estimation baseline](records/2026-12-14-velocity-estimation-baseline.md) | complete (bounded) | A calibrated onset-amplitude heuristic already captures most available signal, and the learned model's acoustic gain is not corroborated by validation. |
 | 2026-12-15 | [Expanded Groove MIDI velocity evidence](records/2026-12-15-velocity-estimation-expanded-groove.md) | complete | On 177 Groove recordings the per-instrument learned model beats the heuristic (MAE -1.76, macro r +0.25), but the production-transcriber view is still blocked. |
 | 2026-12-16 | [Velocity on ADTOF-detected onsets](records/2026-12-16-velocity-matched-adtof-production.md) | complete (seed 0) | On ADTOF-detected onsets the per-instrument learned estimator still ranks best, but only one seed ran and ADTOF has no velocity head and merges crash with ride. |
+| 2026-12-23 | [Velocity dynamics comparison and blind audition contract](records/2026-12-23-velocity-dynamics-comparison-blind-trial.md) | complete (offline contract); real comparison and listening unmeasured | The comparison, robustness and blinded-audition contract is exercised on a deterministic fixture; no real GMD/E-GMD evidence exists, so the dynamics trial is a no-go and fixed dynamics are retained. |
 
 No velocity model is adopted. [Ground-truth taxonomy](records/2026-12-14-ground-truth-taxonomy.md)
 establishes that velocity truth is MIDI-derived only and that no verified source has
