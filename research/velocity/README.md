@@ -177,8 +177,9 @@ The audition WAVs go to `$BASE/audition` (never committed); the blinded key is
 written separately to `research/velocity/results/velocity-dynamics-audition-key.json`.
 When a real feature cache exists, add `--cache <features.json>` (and optionally
 `--metadata <recordings.json>` with `performance_id`/`session` for GMD/E-GMD
-grouping) to score it. The matched real view still needs ADTOF events and lives
-in `run_matched.py`.
+grouping) to score it. The committed artifact includes a bounded real GMD cache
+run with per-class MAE and a GMD session grouping; the matched real view still
+needs ADTOF events and lives in `run_matched.py`.
 
 ## Tests
 

@@ -15,9 +15,11 @@ from dynamics import (
     coverage,
     evidence_class,
     fixture_chart,
+    group_summary,
     level_match,
     make_audition,
     missing_hits,
+    per_class_metrics,
     performance_groups,
     rms_dbfs,
     score_view,
@@ -97,6 +99,64 @@ def test_performance_groups_join_datasets_by_performance_id():
     assert groups[2] == "s2"
     assert evidence_class("held-out") == "independent"
     assert evidence_class("development") == "training-overlap"
+
+
+def test_group_summary_counts_overlap_and_independent_groups():
+    items = [
+        {"recording": "gmd-1", "session": "s1", "performance_id": "p1", "split": "development"},
+        {"recording": "egmd-1", "session": "s9", "performance_id": "p1", "split": "development"},
+        {"recording": "gmd-2", "session": "s2", "split": "held-out"},
+        {"recording": "gmd-3", "session": "s2", "split": "held-out"},
+    ]
+    summary = group_summary(items)
+    assert summary["groups"] == 2
+    assert summary["group_counts_by_evidence"] == {
+        "independent": 1,
+        "training-overlap": 1,
+    }
+    assert summary["mixed_split_groups"] == []
+    detail = {entry["group"]: entry for entry in summary["detail"]}
+    assert detail["p1"]["recordings"] == 2
+    assert detail["s2"]["recordings"] == 2
+
+
+def test_per_class_metrics_skip_missing_predictions_instead_of_nan():
+    truth = np.array([20.0, 60.0, 100.0, 90.0])
+    predictions = np.array([30.0, np.nan, 90.0, 80.0])
+    instruments = np.array(["snare", "snare", "kick", "kick"])
+    result = per_class_metrics(truth, predictions, instruments)
+    assert result["snare"]["onsets"] == 2
+    assert result["snare"]["support"] == 1
+    assert result["snare"]["unpredicted"] == 1
+    assert result["snare"]["mae"] == pytest.approx(10.0)
+    assert result["kick"]["support"] == 2
+    assert result["kick"]["mae"] == pytest.approx(10.0)
+    assert np.isfinite(result["snare"]["rmse"])
+
+
+def test_run_dynamics_writes_strict_json(tmp_path, monkeypatch):
+    from run_dynamics import main
+
+    output = tmp_path / "result.json"
+    markdown = tmp_path / "result.md"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "run_dynamics.py",
+            "--output",
+            str(output),
+            "--markdown",
+            str(markdown),
+            "--skip-audition",
+        ],
+    )
+    assert main() == 0
+    text = output.read_text()
+    assert "NaN" not in text
+    payload = json.loads(text)
+    assert payload["grouping"]["groups"] > 0
+    assert payload["deployment_feasibility"]["static_hosting"] == "unmeasured"
+    assert "Per-class MAE" in markdown.read_text()
 
 
 def test_transform_velocity_keeps_notes_and_timing():

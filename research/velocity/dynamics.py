@@ -96,7 +96,12 @@ def class_agreement(truth: np.ndarray, predicted: np.ndarray) -> dict:
 def per_class_metrics(
     truth: np.ndarray, predictions: np.ndarray, instruments: np.ndarray
 ) -> dict:
-    """MAE/RMSE/Pearson/support per truth instrument class."""
+    """MAE/RMSE/Pearson/support per truth instrument class.
+
+    Only finite truth/prediction pairs are scored. A missing prediction is
+    reported as ``unpredicted`` instead of turning the whole class's metrics
+    into NaN.
+    """
 
     truth = np.asarray(truth, dtype=np.float64)
     predictions = np.asarray(predictions, dtype=np.float64)
@@ -104,7 +109,13 @@ def per_class_metrics(
     result = {}
     for name in sorted(set(instruments)):
         mask = instruments == name
-        result[name] = instrument_metrics(truth[mask], predictions[mask])
+        class_truth = truth[mask]
+        class_predictions = predictions[mask]
+        finite = np.isfinite(class_truth) & np.isfinite(class_predictions)
+        metrics = instrument_metrics(class_truth[finite], class_predictions[finite])
+        metrics["onsets"] = int(mask.sum())
+        metrics["unpredicted"] = int(mask.sum() - finite.sum())
+        result[name] = metrics
     return result
 
 
@@ -285,7 +296,52 @@ def performance_groups(items: list[dict]) -> list[str]:
 def evidence_class(split: str) -> str:
     """Separate known training overlap from independent evidence."""
 
-    return "independent" if split == "held-out" else "training-overlap"
+    if split == "held-out":
+        return "independent"
+    if split in ("development", "validation"):
+        return "training-overlap"
+    return "unknown"
+
+
+def group_summary(items: list[dict]) -> dict:
+    """Group recordings and count each group's evidence class.
+
+    ``items`` are metadata rows with ``recording``, an optional ``session`` or
+    ``performance_id``, and a ``split``. The same performance recorded in GMD
+    and E-GMD therefore lands in one group when a shared ``performance_id`` is
+    present, and a group must never mix splits.
+    """
+
+    groups = performance_groups(items)
+    collected: dict[str, dict] = {}
+    for group, item in zip(groups, items):
+        entry = collected.setdefault(group, {"recordings": 0, "splits": set()})
+        entry["recordings"] += 1
+        entry["splits"].add(str(item.get("split", "unknown")))
+    detail = []
+    for group in sorted(collected):
+        entry = collected[group]
+        splits = sorted(entry["splits"])
+        detail.append(
+            {
+                "group": group,
+                "recordings": entry["recordings"],
+                "splits": splits,
+                "evidence": sorted({evidence_class(split) for split in splits}),
+                "mixed_split": len(splits) > 1,
+            }
+        )
+    counts: dict[str, int] = {}
+    for entry in detail:
+        for name in entry["evidence"]:
+            counts[name] = counts.get(name, 0) + 1
+    return {
+        "recordings": len(items),
+        "groups": len(detail),
+        "group_counts_by_evidence": counts,
+        "mixed_split_groups": [entry["group"] for entry in detail if entry["mixed_split"]],
+        "detail": detail,
+    }
 
 
 # ------------------------------------------------------------- audition audio
