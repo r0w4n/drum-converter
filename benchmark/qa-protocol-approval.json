@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "approvals": [
+    {
+      "path": "benchmark/drum_bench/metrics.py",
+      "head_sha256": "ea1cb24e00f5fa92df77c0565f024f7f95120f38ed8c8470d120c515780c4690",
+      "reason": "si_sdr scored an all-zero estimate as +inf, identical to a perfect estimate; the fix returns -inf for a degenerate target and adds a regression test.",
+      "approved_by": "r0w4n"
+    }
+  ]
+}
