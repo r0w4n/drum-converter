@@ -50,6 +50,11 @@ on:
         description: Exact target head for a confirmed sync conflict
         required: false
         type: string
+      admission_comment_id:
+        description: Trusted admission claim for a fresh continuation dispatch
+        required: false
+        default: ''
+        type: string
       dry_run:
         description: Run authorisation checks only
         required: false
@@ -89,7 +94,7 @@ jobs:
       (github.event_name == 'issues' && github.event.action == 'labeled' &&
        github.event.label.name == 'ai-task') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request)
-    uses: r0w4n/central-ai-workflow/.github/workflows/opencode-ai-task.yml@main
+    uses: r0w4n/central-ai-workflow/.github/workflows/opencode-ai-task.yml@b57b0de0bbae2cf113403f2d5f6d846811b4be7a
     with:
       task_mode: ${{ github.event_name == 'issue_comment' && 'revision' || inputs.task_mode || 'implementation' }}
       issue_number: ${{ format('{0}', github.event_name == 'issues' && github.event.issue.number || inputs.issue_number) }}
@@ -102,6 +107,7 @@ jobs:
       proposal_paths: ${{ inputs.proposal_paths || '' }}
       apply_proposal: ${{ inputs.apply_proposal || '' }}
       # Used to dispatch bounded automatic retries after a failed attempt.
+      admission_comment_id: ${{ inputs.admission_comment_id }}
       caller_workflow: opencode-ai-task.yml
       dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
       # Set this to the App bot login when initial PRs use App publication.
@@ -118,6 +124,7 @@ jobs:
       # successful work ready after required checks and review pass.
     secrets:
       OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       # Required for revision and remediation modes so branch pushes trigger
       # pull_request checks and preview workflows. Also recommended for
       # initial PRs. The App must be installed on this repository with
