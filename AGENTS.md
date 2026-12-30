@@ -89,6 +89,11 @@ Use the existing Central AI Workflow (`r0w4n/central-ai-workflow`) and product i
 `r0w4n/drum-converter`. Normal delivery is label pickup, a linked draft pull request,
 CI, independent review, ready promotion, trusted auto-merge and issue closure.
 
+Every PR that implements an issue must carry a closing keyword in its body — Fixes #<n>
+(or Closes/Resolves) — so GitHub auto-closes the issue on merge. A PR implementing
+several issues lists a keyword per issue. Linking without a keyword leaves
+implemented issues open.
+
 Do not manually merge, bypass gates, routinely dispatch workflows manually, or modify
 security/workflow configuration. Do not edit claimed issue requirements; commission a
 follow-up instead. Escalate shared workflow defects with evidence rather than changing
